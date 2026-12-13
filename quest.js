@@ -306,7 +306,7 @@ async function openScanner(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
     v.srcObject=stream; await v.play();
-  }catch(e){ closeScanner(); modalWord(null,"Camera isn't available, so use the show's secret word instead. (To use the camera, allow camera access for this app in your phone's settings.)"); return; }
+  }catch(e){ closeScanner(); snd.bonk(); toast("Camera blocked. Allow camera access for this app in your phone or browser settings, then try again."); return; }
   scanFrame.t0=0; scanFrame.help=false; scanTimer=setInterval(()=>scanFrame(v,sc,list),200);
 }
 function closeScanner(){ clearInterval(scanTimer); scanTimer=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } const sc=$("#qscanner"); if(sc) sc.classList.remove("on"); }
@@ -321,8 +321,7 @@ function scanFrame(v,sc,list){
   if(good) streak = (m.id===lastId ? streak+1 : 1); else streak = Math.max(0,streak-.5);
   if(!scanFrame.t0) scanFrame.t0=Date.now();
   if(!scanFrame.help && Date.now()-scanFrame.t0>12000){ scanFrame.help=true;
-    sc.querySelector(".msg").innerHTML=`Having trouble?<small>Tilt the card away from lights to kill the glare, or <button id="qhelpw" style="color:#ffe28a;text-decoration:underline;font:inherit">use the secret word</button></small>`;
-    const hb=sc.querySelector("#qhelpw"); if(hb) hb.onclick=()=>{ closeScanner(); modalWord(null); }; }
+    sc.querySelector(".msg").innerHTML=`Having trouble?<small>Tilt the card away from lights to kill the glare, fill the frame, and hold steady. Out of the sleeve works best.</small>`; }
   lastId = good?m.id:lastId;
   sc.querySelector(".meter b").style.width = Math.min(100, Math.max(0,(m.score-.3)/(THRESH-.3))*60 + streak*14)+"%";
   if(good) snd.tick();
@@ -347,10 +346,7 @@ async function claim(card, opt={}){
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
     if(r.status==="new"||r.status==="already"){ saveState(r); celebrate(card,opt.rect,r); return true; }
     if(r.status==="badword"){ snd.bonk(); return "That's not the secret word for this card."; }
-    snd.bonk(); modalWord(card, isShowNight(card)
-      ? "We couldn't confirm you're at the venue. Turn on location for this app, or ask the merch table for tonight's secret word."
-      : (r.wordOpen ? "This card was given out at the show. Enter the show's secret word to add it." : "Claiming for this card is closed."));
-    return false;
+    snd.bonk(); toast(r.status==="nocard" ? "That card isn't active yet." : "This card can't be claimed right now."); return false;
   }catch(e){ snd.bonk(); toast(e.message); return false; }
 }
 function celebrate(card, fromRect, r){
@@ -426,7 +422,7 @@ function render(){
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div>
       <div class="qcover ${showCover?"":"open"}" id="qcover"><img src="img/logo.webp" alt=""><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
-    <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button><button class="qword" id="qwordBtn">Secret<br>word</button></div>
+    <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
     <div id="qdetail"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
@@ -438,7 +434,6 @@ function render(){
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
   const ch=$("#qchest"); if(ch) ch.onclick=()=>{ const vv=(state.vouchers||[]).find(x=>!x.redeemed); if(vv) openChest(vv); else { snd.lock(); toast(`Collect ${GOAL} cards to unlock the reward ✦`); } };
   $("#qscanBtn").onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
-  $("#qwordBtn").onclick=()=>modalWord(null);
   $("#qcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } };
   $("#qrestore").onclick=restoreKey;
   // swipe pages
