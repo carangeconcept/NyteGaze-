@@ -1356,7 +1356,8 @@ document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]");
   ${sizes?`<div class="row" id="mSizes" style="margin:14px 0;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<button class="btn ghost" data-size="${z.n}" style="padding:8px 12px">${z.n}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</button>`:`<button class="btn ghost" disabled style="padding:8px 12px;opacity:.35;text-decoration:line-through">${z.n}</button>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
   <div id="mBuy">${online?`<button class="btn full" data-buyway="ship" style="margin-bottom:8px">Buy and ship it</button><button class="btn ghost full" data-buyway="pickup">Buy now, pick up at a show (free)</button>`
      :`<div class="card" style="text-align:center;padding:14px"><b>Get it at our next show</b><p class="muted" style="font-size:13px;margin-top:4px">Online checkout through Square is being set up. Find us at the merch table.</p></div>`}</div>`);
-  const box=document.querySelector("#mSizes"); if(box) box.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{ box.querySelectorAll("button").forEach(x=>x.style.borderColor=""); b.style.borderColor=it.color; merchPick=b.dataset.size; SFX.tap(); });
+  const box=document.querySelector("#mSizes"); if(box) box.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{ box.querySelectorAll("button").forEach(x=>{ x.style.borderColor=""; x.style.background=""; x.style.color=""; }); b.style.borderColor=it.color; b.style.background=it.color; b.style.color="#1a1030"; merchPick=b.dataset.size; SFX.tap();
+    if(!online){ const z=sizes.find(q=>q.n===merchPick); toast(`${merchPick} picked (${z.stock} left). Online ordering opens soon, so grab it at our next show ✦`); } });
   document.querySelectorAll("[data-buyway]").forEach(b=>b.onclick=()=>{ const key=sizes?merchPick:"one"; if(sizes&&!key){ toast("Pick a size first ✦"); SFX.shake&&SFX.shake(); return; }
     const url=(links[key]||{})[b.dataset.buyway]; if(!url){ toast("That option isn't available yet"); return; } SFX.win(); window.open(url,"_blank","noopener"); }); });
 
@@ -1475,7 +1476,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-9";
+const APP_BUILD="2026.12.13-10";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
