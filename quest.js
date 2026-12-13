@@ -34,7 +34,7 @@ async function rpc(fn, body){
   return j;
 }
 let state = S.get("state",{claims:[],vouchers:[]});
-function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[]}; S.set("state",state); } }
+function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); } }
 async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()})); if(isOn()) render(); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -47,6 +47,42 @@ function fmtDay(d){ try{ return new Date(d+(d.length===10?"T12:00:00":"")).toLoc
 function isShowNight(c){ const t=Date.now(); return c.opens && c.closes && t>=Date.parse(c.opens) && t<=Date.parse(c.closes); }
 function wordOpen(c){ return c.wordUntil ? Date.now()<=Date.parse(c.wordUntil) : !!c.word; }
 const isOn = () => { const v=$("#v-quest"); return v && v.classList.contains("on"); };
+
+/* ---------- icons ---------- */
+const IP={
+  card:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4l-2.5 1.3.5-2.8-2-2 2.8-.4z"/>',
+  gem:'<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M12 20 8.5 9 12 4l3.5 5z"/>',
+  shirt:'<path d="M9 3 4 6l2 4 2-1v11h8V9l2 1 2-4-5-3a3 3 0 0 1-6 0z"/>',
+  sticker:'<path d="M12 3a9 9 0 1 0 9 9h-6a3 3 0 0 1-3-3z"/><path d="M12 3l9 9"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>',
+  fan:'<rect x="3" y="6" width="9" height="13" rx="1.5" transform="rotate(-12 7 12)"/><rect x="11" y="5" width="9" height="13" rx="1.5" transform="rotate(10 15 11)"/>',
+  pin:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  flame:'<path d="M12 3s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s0 3 2 4c0-5 2-10 2-10z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/>',
+  scroll:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2z"/><path d="M6 4a2 2 0 0 0-2 2v2h2M10 9h6M10 13h6"/>',
+  chest:'<path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3z"/><path d="M3 12h18M10.5 12v3h3v-3"/>'
+};
+const ICON=(n,c="")=>`<svg class="qi ${c}" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||IP.star}</svg>`;
+const PER_CARD=100;
+const DEFAULT_SHOP=[{id:"sticker",name:"Die-cut logo sticker",cost:300,icon:"sticker",blurb:"Grab a NYTEGAZE sticker at the merch table"},{id:"discount5",name:"$5 off any merch",cost:500,icon:"tag",blurb:"Take $5 off anything at the merch table"},{id:"shirt",name:"Free NYTEGAZE shirt",cost:1000,icon:"shirt",blurb:"Any size the merch table has in stock"}];
+const shopItems=()=>(state.shop&&state.shop.length?state.shop:DEFAULT_SHOP);
+const unlockLv=it=>Math.ceil(it.cost/PER_CARD);
+const TITLES=["Recruit","Stargazer","Wanderer","Regular","Night Owl","Devoted","Pit Dweller","Moon Chaser","Star Keeper","Void Walker","Nyte Crew"];
+const titleFor=lv=>lv>10?"Legend":TITLES[lv];
+const fmtN=n=>Number(n||0).toLocaleString();
+function questList(){ const have=owned(), cl=state.claims||[], vs=state.vouchers||[];
+  const names={sticker:"The Regular",discount5:"Devoted",shirt:"Nyte Crew"};
+  const qs=[{id:"first",icon:"card",t:"First Light",d:"Collect your first show card",g:1,p:have,r:"+100 ✦"}];
+  shopItems().forEach(it=>{ const L=unlockLv(it); qs.push({id:"u-"+it.id,icon:it.icon||"star",t:names[it.id]||("Collector "+L),d:`Collect ${L} cards`,g:L,p:have,r:`Unlocks: ${it.name}`}); });
+  qs.push({id:"venue",icon:"pin",t:"Front Row",d:"Scan a card at the venue on show night",g:1,p:cl.some(c=>c.method==="venue")?1:0,r:"Badge"},
+    {id:"key",icon:"key",t:"Keeper of the Key",d:"Copy your quest key somewhere safe",g:1,p:S.get("keysaved",false)?1:0,r:"Badge"},
+    {id:"draw",icon:"fan",t:"Card Shark",d:"Shuffle your deck and draw a card",g:1,p:S.get("drew",false)?1:0,r:"Badge"},
+    {id:"spend",icon:"chest",t:"Treasure Hunter",d:"Redeem a reward in the Merch Vault",g:1,p:vs.length?1:0,r:"Badge"});
+  return qs.map(q=>({...q,p:Math.min(q.p,q.g),done:q.p>=q.g})); }
 
 /* ---------- sounds (8-bit, Web Audio) ---------- */
 const snd = {
@@ -148,6 +184,94 @@ const css = `
 .qkey code{display:block;margin:6px 0 8px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#fff;letter-spacing:.06em;word-break:break-all}
 .qkey button{font-size:13px;color:var(--cyan);text-decoration:underline;margin-right:14px}
 #qfx{position:fixed;inset:0;pointer-events:none;z-index:120}
+/* HUD, level track, quest log, vault */
+.qi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.qhud{position:relative;display:flex;gap:14px;align-items:center;margin:2px 0 10px;padding:14px;border-radius:18px;background:linear-gradient(150deg,rgba(28,20,90,.92),rgba(8,7,32,.95));border:1px solid rgba(255,226,138,.35);box-shadow:0 0 30px -10px rgba(185,140,255,.8),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.qhud:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 0%,rgba(185,140,255,.25),transparent 60%);pointer-events:none}
+.qcrest{position:relative;width:66px;height:74px;flex:none;display:grid;place-items:center}
+.qcrest svg{position:absolute;inset:0;width:100%;height:100%}
+.qcrest b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;color:#ffe28a;text-shadow:0 0 12px rgba(255,190,90,.8);line-height:1;margin-top:-4px}
+.qcrest small{position:absolute;bottom:9px;font-size:8px;letter-spacing:.2em;color:#fff;opacity:.8}
+.qhud .mid{flex:1;min-width:0;position:relative}
+.qhud .nm{font-family:'Metal Mania',cursive;font-size:24px;line-height:1.05;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.8)}
+.qhud .sub{font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:3px 0 8px}
+.qxp{height:12px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);overflow:hidden;position:relative}
+.qxp i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 12px #b98cff;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.qxp i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:qshine 2.6s ease-in-out infinite}
+.qhud .xpl{font-size:11.5px;color:#d9d6ff;margin-top:5px}
+.qstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.qstat{padding:9px 6px;border-radius:14px;background:rgba(6,8,34,.7);border:1px solid var(--line);text-align:center;cursor:pointer}
+.qstat .qi{width:18px;height:18px;margin:0 auto 3px;display:block}
+.qstat b{display:block;font-size:17px;color:#fff;line-height:1.1}
+.qstat span{font-size:9.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.qstat.sd{border-color:rgba(255,226,138,.45);box-shadow:0 0 16px -8px rgba(255,210,110,.9)}
+.qstat.sd .qi,.qstat.sd b{color:#ffe28a}
+.qstat.cd .qi{color:#7cc4ff}.qstat.qs .qi{color:#ff9fe0}.qstat.vc .qi{color:#9dffd0}
+.qtrack{margin:0 0 12px;padding:12px 10px 10px;border-radius:16px;background:rgba(6,8,34,.6);border:1px solid var(--line)}
+.qtrack .hd{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px}
+.qtrack .hd b{font-family:'Metal Mania',cursive;font-weight:400;font-size:18px;color:#ffe28a}
+.qtrack .hd span{font-size:11px;color:var(--dim)}
+.qnodes{position:relative;display:flex;justify-content:space-between;padding:0 2px 28px}
+.qnodes .rail{position:absolute;left:16px;right:16px;top:15px;height:3px;border-radius:3px;background:rgba(255,255,255,.1)}
+.qnodes .rail i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#7cc4ff,#b98cff,#ffe28a);box-shadow:0 0 8px #b98cff}
+.qn{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#0d0b30;border:1.5px solid rgba(255,255,255,.2);color:var(--dim);cursor:pointer}
+.qn.done{border-color:#b98cff;color:#fff;background:linear-gradient(150deg,#3a2a9a,#1a1460);box-shadow:0 0 10px -2px #b98cff}
+.qn.next{border-color:#ffe28a;color:#ffe28a;animation:qpulse 1.6s ease-in-out infinite}
+.qn.ms{width:36px;height:36px;margin-top:-3px;border-radius:50%;border-width:2px;border-color:rgba(255,226,138,.45);color:rgba(255,226,138,.7)}
+.qn.ms .qi{width:18px;height:18px}
+.qn.ms.done{background:radial-gradient(circle at 50% 35%,#8a6a18,#3a2a08);border-color:#ffe28a;color:#ffe28a;box-shadow:0 0 14px -2px #ffd36e}
+.qn.ms.next{border-color:#ffe28a;color:#ffe28a}
+.qn .lb{position:absolute;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#ffe28a}
+.qsec{margin-top:16px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(20,18,70,.85),rgba(8,7,30,.92));border:1px solid rgba(255,226,138,.25)}
+.qsec h3{display:flex;align-items:center;gap:8px;font-family:'Metal Mania',cursive;font-weight:400;font-size:24px;color:#ffe28a;margin:0 0 4px;text-shadow:0 0 12px rgba(255,190,90,.5)}
+.qsec h3 .qi{width:24px;height:24px}
+.qsec .lead{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+.qquest{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-top:8px}
+.qquest .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(185,140,255,.12);border:1px solid rgba(185,140,255,.35);color:#cdb8ff}
+.qquest .ib .qi{width:22px;height:22px}
+.qquest.done .ib{background:rgba(255,226,138,.14);border-color:rgba(255,226,138,.55);color:#ffe28a;box-shadow:0 0 12px -4px #ffd36e}
+.qquest .tx{flex:1;min-width:0}
+.qquest .t{font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px}
+.qquest .t .qi{width:14px;height:14px;color:#9dffd0;stroke-width:2.6}
+.qquest .d{font-size:12px;color:var(--dim);margin:1px 0 6px}
+.qquest .pb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.qquest .pb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7cc4ff,#b98cff)}
+.qquest.done .pb i{background:linear-gradient(90deg,#ffe28a,#ff9fe0)}
+.qquest .rw{font-size:10.5px;font-weight:700;color:#ffe28a;margin-top:4px;letter-spacing:.03em}
+.qquest .ct{font-size:12px;font-weight:800;color:#fff;align-self:flex-start;white-space:nowrap}
+.qquest.done{opacity:.8}
+.qlogtabs{display:flex;gap:6px;margin:4px 0 2px}
+.qlogtabs button{flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim);border:1px solid var(--line)}
+.qlogtabs button.on{color:#1a1030;background:linear-gradient(90deg,#ffe28a,#ff9fe0);border-color:transparent}
+.qbal{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);margin-bottom:10px}
+.qbal b{font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,200,90,.6)}
+.qbal .qi{color:#ffe28a;width:22px;height:22px}
+.qitems{display:grid;gap:10px}
+.qitem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.qitem .ib{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,226,138,.1);border:1px solid rgba(255,226,138,.4);color:#ffe28a}
+.qitem .ib .qi{width:26px;height:26px}
+.qitem .tx{flex:1;min-width:0}
+.qitem .t{font-weight:800;color:#fff;font-size:14.5px}
+.qitem .d{font-size:12px;color:var(--dim);margin-top:2px}
+.qitem .need{font-size:11px;color:#ff9fe0;margin-top:3px}
+.qitem button{padding:9px 12px;border-radius:12px;font-weight:800;font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.qitem button .qi{width:15px;height:15px}
+.qitem button.can{background:var(--galaxy);background-size:200% 100%;animation:drift 6s linear infinite;color:#fff;box-shadow:0 0 16px -4px #b98cff}
+.qitem button.no{border:1px solid var(--line);color:var(--dim)}
+.qitem.locked .ib{color:var(--dim);border-color:var(--line);background:rgba(255,255,255,.03)}
+.qvouchers{margin-top:12px}
+.qvouchers .v{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(255,226,138,.45);margin-top:8px;cursor:pointer}
+.qvouchers .v code{font-family:'JetBrains Mono',monospace;color:#fff;font-size:14px;letter-spacing:.06em}
+.qvouchers .v small{display:block;color:var(--dim);font-size:11.5px}
+.qvouchers .v .st{font-size:11px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:99px;background:rgba(157,255,208,.14);color:#9dffd0}
+.qvouchers .v.used{opacity:.5;border-style:solid}
+.qvouchers .v.used .st{background:rgba(255,255,255,.08);color:var(--dim)}
+.qfloat{position:fixed;z-index:126;pointer-events:none;font-family:'Metal Mania',cursive;font-size:34px;color:#ffe28a;text-shadow:0 0 14px rgba(255,190,90,.9),0 2px 0 #3a2a08;animation:qfloat 1.6s ease-out forwards}
+@keyframes qfloat{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}
+.qlvlup{position:fixed;left:50%;top:22%;z-index:127;transform:translateX(-50%);text-align:center;pointer-events:none;animation:qlvl 2.8s ease-out forwards}
+.qlvlup b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:52px;line-height:1;background:linear-gradient(90deg,#ffe28a,#ff9fe0,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,190,140,.8))}
+.qlvlup span{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(4,5,26,.85);border:1px solid rgba(255,226,138,.5);color:#fff;font-size:13px;font-weight:700}
+@keyframes qlvl{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}22%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
 /* card backs, flips, deck */
 .qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
 .qslot .flip>.got,.qslot .flip>.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -224,6 +348,7 @@ const css = `
 .qmodal .no{border:1px solid var(--line);color:var(--text)}
 .qmodal .voucher{margin:12px 0;padding:16px;border-radius:14px;background:repeating-linear-gradient(45deg,rgba(255,226,138,.08) 0 10px,rgba(255,226,138,.02) 10px 20px);border:2px dashed #ffe28a}
 .qmodal .voucher code{display:block;font-family:'JetBrains Mono',monospace;font-size:24px;color:#fff;letter-spacing:.08em;margin-top:6px}
+.qmodal .qi.big{width:56px;height:56px;filter:drop-shadow(0 0 14px rgba(255,200,90,.7))}
 .qmodal .err{color:#ff9fb8;min-height:18px;font-size:13px;margin-top:8px}
 /* home entry */
 .qhome{display:flex;align-items:center;gap:14px;cursor:pointer;border-color:rgba(255,226,138,.35);box-shadow:0 0 26px -12px rgba(255,200,110,.7)}
@@ -358,9 +483,15 @@ function celebrate(card, fromRect, r){
       document.body.appendChild(ghost); requestAnimationFrame(()=>requestAnimationFrame(()=>{ Object.assign(ghost.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",transform:"rotate(-6deg)"}); }));
       setTimeout(()=>{ ghost.remove(); land(); },920); } else land();
     function land(){ el.classList.add("land"); snd.slot(); setTimeout(()=>snd.sparkle(),120); sparkle(to.left+to.width/2,to.top+to.height/2,70,1); select(card.id,true);
-      const v=(r.vouchers||[]).find(x=>!x.redeemed&&x.milestone===r.count); if(v) setTimeout(()=>openChest(v),1600); }
+      if(r.status==="new"){ floatText(`+${r.gained||PER_CARD} ✦`, to.left+to.width/2, to.top+10);
+        const lv=owned(), it=shopItems().find(x=>unlockLv(x)===lv);
+        setTimeout(()=>levelUp(lv, it?`${it.name} unlocked in the Merch Vault!`:`You're now a ${titleFor(lv)}`), 900); } }
   }, 750);
 }
+
+function floatText(t,x,y){ const f=document.createElement("div"); f.className="qfloat"; f.textContent=t; f.style.left=x+"px"; f.style.top=y+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1700); }
+function levelUp(lv,msg){ const b=document.createElement("div"); b.className="qlvlup"; b.innerHTML=`<b>Level ${lv}!</b><span>${esc(msg)}</span>`; document.body.appendChild(b);
+  snd.chest(); sparkle(innerWidth/2,innerHeight*.26,110,1.4); setTimeout(()=>b.remove(),2900); }
 
 /* ---------- modals ---------- */
 function modal(html){ const m=document.createElement("div"); m.className="qmodal"; m.innerHTML=`<div class="box">${html}</div>`; document.body.appendChild(m);
@@ -379,9 +510,9 @@ function modalWord(card, msg){
 }
 function openChest(v){
   snd.chest(); const m=modal(`<div style="font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.8))">🎁</div>
-    <h3>Quest reward!</h3><p>You collected ${v.milestone} cards. Show this at the NYTEGAZE merch table for a <b style="color:#fff">free shirt</b>.</p>
+    <h3>${esc(v.name||"Reward")}</h3><p>Show this code at the NYTEGAZE merch table to claim it.</p>
     <div class="voucher"><small style="letter-spacing:.2em;color:#ffe28a">VOUCHER</small><code>${esc(v.code)}</code></div>
-    <p style="font-size:12px">One use. The band marks it as used when you pick up your shirt.</p>
+    <p style="font-size:12px">One use. The band marks it as used when you pick it up. It's saved in the Merch Vault.</p>
     <div class="row2"><button class="go">Close</button></div>`);
   m.querySelector(".go").onclick=()=>m.remove(); const b=m.querySelector(".box").getBoundingClientRect(); sparkle(b.left+b.width/2,b.top+60,120,1.4);
 }
@@ -410,11 +541,12 @@ function render(){
     return `<div class="qpage ${p<page?"gone":p>page?"next":""}"><h3>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</h3>
       <div class="ch">${p===0?"Cards collected at NYTEGAZE shows":`Cards ${start+1}–${start+PER_PAGE}`}</div>
       <div class="qslots">${[...Array(PER_PAGE)].map((_,k)=>slotHTML(start+k)).join("")}
-      ${last?`<div class="qreward ${unredeemed?"ready":"locked"}" id="qchest"><span class="chest">${unredeemed?"🎁":"🔒"}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">Reward: free shirt</b><br>${unredeemed?"Tap to open your reward!":`Collect ${GOAL} cards to unlock`}</div></div>`:""}</div></div>`; }).join("");
+      ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
   const showCover = !S.get("opened",false) && !coverOpen;
   v.innerHTML=`
     <div class="qhead"><div class="qt">Quest Book</div><div class="qs">Collect the cards · earn the loot</div></div>
-    <div class="qbar"><span class="lv">Lv ${lvl}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${have%GOAL===0&&have?GOAL:have%GOAL}/${GOAL}</span></div>
+    ${hudHTML()}
+    ${trackHTML()}
     <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
       <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw">DRAW</span></div>
     <div class="qbook"><div class="qbookin">
@@ -424,6 +556,8 @@ function render(){
     </div></div>
     <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
     <div id="qdetail"></div>
+    <div class="qsec" id="qlog"></div>
+    <div class="qsec" id="qvault"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
   $("#qcover").onclick=()=>openCover();
@@ -432,9 +566,12 @@ function render(){
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id) return; select(s.dataset.id); if(typeof SFX!=="undefined") SFX.tap();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
-  const ch=$("#qchest"); if(ch) ch.onclick=()=>{ const vv=(state.vouchers||[]).find(x=>!x.redeemed); if(vv) openChest(vv); else { snd.lock(); toast(`Collect ${GOAL} cards to unlock the reward ✦`); } };
+  const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); $("#qvault").scrollIntoView({behavior:"smooth",block:"start"}); };
+  v.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ if(typeof SFX!=="undefined") SFX.tap(); const t=$("#"+b.dataset.jump); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
+  v.querySelectorAll(".qn").forEach(n=>n.onclick=()=>{ snd.tick(); toast(n.dataset.tip); });
+  renderLog(); renderVault();
   $("#qscanBtn").onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
-  $("#qcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } };
+  $("#qcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); };
   $("#qrestore").onclick=restoreKey;
   // swipe pages
   let sx=null; const bk=v.querySelector(".qbookin"); bk.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; },{passive:true});
@@ -442,6 +579,52 @@ function render(){
   if(!sel){ const first=(state.claims||[])[state.claims.length-1]; sel=first?first.card:(cards()[0]&&cards()[0].id); }
   select(sel);
 }
+function hudHTML(){ const have=owned(), earned=state.earned||have*PER_CARD, bal=state.balance||0;
+  const steps=shopItems().map(unlockLv).sort((a,b)=>a-b), nextL=steps.find(L=>L>have), prevL=[0,...steps].filter(L=>L<=have).pop()||0;
+  const nextIt=shopItems().find(it=>unlockLv(it)===nextL);
+  const pct=nextL? (have-prevL)/(nextL-prevL)*100 : 100;
+  const qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
+  return `<div class="qhud"><div class="qcrest"><svg viewBox="0 0 66 74"><defs><linearGradient id="qcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#ff9fe0"/><stop offset="1" stop-color="#8b62ff"/></linearGradient></defs><path d="M33 2 63 14v24c0 17-13 28-30 34C16 66 3 55 3 38V14z" fill="#140f4a" stroke="url(#qcg)" stroke-width="2.5"/><path d="M33 9 57 18v20c0 13-10 22-24 27C19 60 9 51 9 38V18z" fill="none" stroke="rgba(255,226,138,.35)"/></svg><b>${have}</b><small>LEVEL</small></div>
+    <div class="mid"><div class="nm">${esc(titleFor(have))}</div><div class="sub">Lv ${have} · ${fmtN(earned)} ✦ earned</div>
+      <div class="qxp"><i style="width:${pct}%"></i></div><div class="xpl">${nextL?`${nextL-have} more card${nextL-have>1?"s":""} to unlock <b style="color:#ffe28a">${esc(nextIt.name)}</b>`:"Every reward unlocked. Keep collecting!"}</div></div></div>
+  <div class="qstats"><div class="qstat sd" data-jump="qvault">${ICON("gem")}<b>${fmtN(bal)}</b><span>Stardust</span></div><div class="qstat cd" data-jump="qdeckrow">${ICON("card")}<b>${have}</b><span>Cards</span></div><div class="qstat qs" data-jump="qlog">${ICON("scroll")}<b>${qd}/${qs.length}</b><span>Quests</span></div><div class="qstat vc" data-jump="qvault">${ICON("chest")}<b>${ready}</b><span>Rewards</span></div></div>`; }
+function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
+  const max=10, fill=Math.min(have,max-1)/(max-1)*100;
+  const short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
+  return `<div class="qtrack"><div class="hd"><b>Level rewards</b><span>1 card = 1 level = ${PER_CARD} ✦</span></div><div class="qnodes"><div class="rail"><i style="width:${have?fill:0}%"></i></div>
+    ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
+      return it?`<div class="qn ms ${st}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)">${ICON(it.icon||"star")}<span class="lb">${esc(short[it.id]||it.name)}</span></div>`
+               :`<div class="qn ${st}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><span>${L}</span></div>`; }).join("")}</div></div>`; }
+let logTab="active";
+function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
+  if(q){ snd.slot(); toast(`Quest complete: ${q.t} ✦`); } if(isOn()){ renderLog(); refreshHud(); } }
+function refreshHud(){ const h=document.querySelector(".qhud"), st=document.querySelector(".qstats"); if(!h||!st) return;
+  const t=document.createElement("div"); t.innerHTML=hudHTML(); const [nh,ns]=t.children; h.replaceWith(nh); st.replaceWith(ns);
+  ns.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ const x=$("#"+b.dataset.jump); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); }); }
+function renderLog(){ const el=$("#qlog"); if(!el) return; const qs=questList(), act=qs.filter(q=>!q.done), dn=qs.filter(q=>q.done);
+  const list=logTab==="active"?act:dn;
+  el.innerHTML=`<h3>${ICON("scroll")}Quest Log</h3><div class="lead">Complete quests to level up, earn stardust and unlock merch.</div>
+    <div class="qlogtabs"><button data-t="active" class="${logTab==="active"?"on":""}">ACTIVE (${act.length})</button><button data-t="done" class="${logTab==="done"?"on":""}">COMPLETED (${dn.length})</button></div>
+    ${list.length?list.map(q=>`<div class="qquest ${q.done?"done":""}"><div class="ib">${ICON(q.icon)}</div><div class="tx"><div class="t">${esc(q.t)}${q.done?ICON("check"):""}</div><div class="d">${esc(q.d)}</div><div class="pb"><i style="width:${q.p/q.g*100}%"></i></div><div class="rw">${esc(q.r)}</div></div><div class="ct">${q.p}/${q.g}</div></div>`).join("")
+      :`<div class="lead" style="text-align:center;padding:14px 0">${logTab==="active"?"All quests complete. Legend.":"No quests completed yet. Scan your first card!"}</div>`}`;
+  el.querySelectorAll(".qlogtabs button").forEach(b=>b.onclick=()=>{ logTab=b.dataset.t; snd.page(); renderLog(); }); }
+function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.balance||0, vs=state.vouchers||[];
+  el.innerHTML=`<h3>${ICON("chest")}The Merch Vault</h3><div class="lead">Every card earns ${PER_CARD} stardust. Spend it here, then show the code at the merch table.</div>
+    <div class="qbal">${ICON("gem")}<b>${fmtN(bal)}</b> stardust to spend</div>
+    <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"":"locked"}"><div class="ib">${ICON(it.icon||"star")}</div><div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
+    ${vs.length?`<div class="qvouchers"><div class="lead" style="margin:4px 0 0">Your reward codes</div>${vs.map(x=>`<div class="v ${x.redeemed?"used":""}" data-code="${esc(x.code)}"><div><code>${esc(x.code)}</code><small>${esc(x.name||"Reward")}</small></div><span class="st">${x.redeemed?"USED":"READY"}</span></div>`).join("")}</div>`:""}`;
+  el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+  el.querySelectorAll(".v[data-code]").forEach(r=>r.onclick=()=>{ const x=vs.find(y=>y.code===r.dataset.code); if(x&&!x.redeemed) openChest(x); }); }
+function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const bal=state.balance||0;
+  if(bal<it.cost){ snd.lock(); toast(`You need ${fmtN(it.cost-bal)} more stardust ✦`); return; }
+  const m=modal(`<div style="color:#ffe28a;display:grid;place-items:center">${ICON(it.icon||"star","big")}</div><h3>${esc(it.name)}</h3><p>Spend <b style="color:#ffe28a">${fmtN(it.cost)} ✦</b>? You'll get a one-time code to show at the NYTEGAZE merch table.</p><p style="font-size:12px">You'll have ${fmtN(bal-it.cost)} ✦ left.</p><div class="err" id="qbe"></div><div class="row2"><button class="no">Not yet</button><button class="go">Redeem</button></div>`);
+  m.querySelector(".no").onclick=()=>m.remove();
+  m.querySelector(".go").onclick=async()=>{ m.querySelector(".go").disabled=true;
+    try{ const r=await rpc("quest_spend",{p_fan:fanKey(),p_item:id});
+      if(r.status==="ok"){ saveState(r); m.remove(); render(); openChest({code:r.code,name:r.name}); return; }
+      m.querySelector("#qbe").textContent=r.status==="broke"?"Not enough stardust yet.":"That reward isn't available right now."; snd.bonk(); }
+    catch(e){ m.querySelector("#qbe").textContent=e.message; snd.bonk(); }
+    m.querySelector(".go").disabled=false; }; }
 function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(sel); if(!c){ d.innerHTML=""; return; }
   const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id);
   const lineup = s&&s.lineup ? s.lineup.map(b=>b.name+(b.desc?` (${b.desc})`:"")).join(" · ") : "";
@@ -456,7 +639,7 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
 function drawCard(){
   const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=$("#qdeck");
   if(!owned.length){ snd.bonk(); dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
-  dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); snd.shuffle();
+  dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); snd.shuffle(); setTimeout(()=>questDone("drew"),2500);
   const c=owned[Math.floor(Math.random()*owned.length)];
   setTimeout(()=>{ dk.classList.remove("shuffle"); reveal(c); },1050);
 }
@@ -485,10 +668,10 @@ async function restoreKey(){
 }
 
 /* ---------- home card ---------- */
-function renderHome(){ const h=$("#homeQuest"); if(!h) return; const have=owned(), pr=(have%GOAL===0&&have?GOAL:have%GOAL);
-  h.innerHTML=`<div class="card qhome tap" data-go="quest"><div class="ic">📖</div><div style="flex:1;min-width:0"><b>Quest Book</b>
-    <span class="muted" style="font-size:13px">${have?`${have} card${have>1?"s":""} collected · ${GOAL-pr||GOAL} to your next free shirt`:"Scan the card from each show. Every 10 = free shirt"}</span>
-    <div class="mini"><i style="width:${pr/GOAL*100}%"></i></div></div><span style="font-size:20px;color:#ffe28a">›</span></div>`; }
+function renderHome(){ const h=$("#homeQuest"); if(!h) return; const have=owned(), bal=state.balance||0, shirt=shopItems().find(x=>x.id==="shirt")||shopItems().at(-1);
+  h.innerHTML=`<div class="card qhome tap" data-go="quest"><div class="ic">📖</div><div style="flex:1;min-width:0"><b>Quest Book <span style="font-size:12px;color:#ffe28a;font-weight:800;margin-left:4px">Lv ${have} · ✦ ${fmtN(bal)}</span></b>
+    <span class="muted" style="font-size:13px">${have?`${esc(titleFor(have))} · ${fmtN(Math.max(0,shirt.cost-bal))} ✦ to a free shirt`:"Scan each show's card. Earn stardust, spend it on merch"}</span>
+    <div class="mini"><i style="width:${Math.min(100,bal/shirt.cost*100)}%"></i></div></div><span style="font-size:20px;color:#ffe28a">›</span></div>`; }
 
 /* ---------- staff screen (band only, PIN) ---------- */
 function renderStaff(){ const v=$("#v-staff"); if(!v) return;
@@ -504,9 +687,9 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
       if(r.status==="badpin"){ out.innerHTML=`<div class="res" style="background:rgba(255,80,120,.15);color:#ff9fb8">Wrong PIN</div>`; return; }
       S.set("pin",pin);
       if(r.status==="notfound") out.innerHTML=`<div class="res" style="background:rgba(255,80,120,.15);color:#ff9fb8">✕ No voucher with that code</div>`;
-      else if(r.status==="used") out.innerHTML=`<div class="res" style="background:rgba(255,180,80,.15);color:#ffd28a">⚠ Already used on ${esc(new Date(r.redeemed_at).toLocaleString())}</div>`;
-      else if(r.status==="valid"){ out.innerHTML=`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Valid: free shirt (${r.milestone} cards)<button class="btn full" id="sgive" style="margin-top:12px">Give the shirt and mark as used</button></div>`; $("#sgive").onclick=()=>check(true); }
-      else if(r.status==="redeemed"){ out.innerHTML=`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Marked as used. Ring it up in Square as a $0 shirt.</div>`; snd.chest(); }
+      else if(r.status==="used") out.innerHTML=`<div class="res" style="background:rgba(255,180,80,.15);color:#ffd28a">⚠ ${esc(r.name||"Reward")} already used on ${esc(new Date(r.redeemed_at).toLocaleString())}</div>`;
+      else if(r.status==="valid"){ out.innerHTML=`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Valid: ${esc(r.name||"Free shirt")}<button class="btn full" id="sgive" style="margin-top:12px">Hand it over and mark as used</button></div>`; $("#sgive").onclick=()=>check(true); }
+      else if(r.status==="redeemed"){ out.innerHTML=`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Marked as used: ${esc(r.name||"reward")}. Ring it up in Square as a reward.</div>`; snd.chest(); }
     }catch(e){ out.innerHTML=`<div class="res" style="background:rgba(255,80,120,.15);color:#ff9fb8">${esc(e.message)}</div>`; } };
   $("#scheck").onclick=()=>check(false);
   $("#sreset").onclick=()=>{ if($("#sreset").dataset.sure!=="1"){ $("#sreset").dataset.sure="1"; $("#sreset").textContent="Tap again to empty this device's book"; return; }
