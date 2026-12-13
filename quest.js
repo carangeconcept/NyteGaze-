@@ -261,9 +261,12 @@ function sigFrom(src, sx, sy, sw, sh){ // returns {g,e,col} for region of src dr
   const c=sigFrom.c||(sigFrom.c=document.createElement("canvas")); c.width=SW; c.height=SH;
   const x=c.getContext("2d",{willReadFrequently:true}); x.imageSmoothingQuality="high"; x.drawImage(src,sx,sy,sw,sh,0,0,SW,SH);
   const d=x.getImageData(0,0,SW,SH).data, n=SW*SH, g=new Float32Array(n), col=new Float32Array(3*12);
-  for(let i=0;i<n;i++){ const r=d[i*4],gg=d[i*4+1],b=d[i*4+2]; g[i]=.299*r+.587*gg+.114*b;
+  const glare=new Uint8Array(n); let gs=0,gc=0;
+  for(let i=0;i<n;i++){ const r=d[i*4],gg=d[i*4+1],b=d[i*4+2], mx=Math.max(r,gg,b), mn=Math.min(r,gg,b); if(mx>225&&mx-mn<45){ glare[i]=1; continue; } gs+=.299*r+.587*gg+.114*b; gc++; }
+  const gm=gc?gs/gc:128;
+  for(let i=0;i<n;i++){ const r=d[i*4],gg=d[i*4+1],b=d[i*4+2]; if(glare[i]){ g[i]=gm; continue; } g[i]=.299*r+.587*gg+.114*b;
     const cx=Math.min(2,(i%SW)/SW*3|0), cy=Math.min(3,((i/SW)|0)/SH*4|0), k=(cy*3+cx)*3; const s=r+gg+b+1; col[k]+=r/s; col[k+1]+=gg/s; col[k+2]+=b/s; }
-  const e=new Float32Array(n); for(let y=1;y<SH-1;y++) for(let xx=1;xx<SW-1;xx++){ const i=y*SW+xx; const gx=g[i+1]-g[i-1], gy=g[i+SW]-g[i-SW]; e[i]=Math.sqrt(gx*gx+gy*gy); }
+  const e=new Float32Array(n); for(let y=1;y<SH-1;y++) for(let xx=1;xx<SW-1;xx++){ const i=y*SW+xx; if(glare[i]||glare[i+1]||glare[i-1]||glare[i+SW]||glare[i-SW]) continue; const gx=g[i+1]-g[i-1], gy=g[i+SW]-g[i-SW]; e[i]=Math.sqrt(gx*gx+gy*gy); }
   return {g:norm(g),e:norm(e),col:unit(col)};
 }
 function norm(v){ let m=0; for(const a of v) m+=a; m/=v.length; let s=0; for(let i=0;i<v.length;i++){ v[i]-=m; s+=v[i]*v[i]; } s=Math.sqrt(s)||1; for(let i=0;i<v.length;i++) v[i]/=s; return v; }
@@ -288,7 +291,7 @@ window.NQ_recog = { sigFrom, score, coverRect, loadRef, refs }; // exposed for t
 
 /* ---------- scanner ---------- */
 let stream=null, scanTimer=null, streak=0, lastId=null;
-const THRESH = Q.matchThreshold || .55;
+const THRESH = Q.matchThreshold || .52;
 function buildScanner(){ if($("#qscanner")) return;
   const d=document.createElement("div"); d.id="qscanner";
   d.innerHTML=`<video playsinline muted autoplay></video><div class="frame"><i></i></div><div class="flash"></div>
@@ -304,7 +307,7 @@ async function openScanner(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
     v.srcObject=stream; await v.play();
   }catch(e){ closeScanner(); modalWord(null,"Camera isn't available, so use the show's secret word instead. (To use the camera, allow camera access for this app in your phone's settings.)"); return; }
-  scanTimer=setInterval(()=>scanFrame(v,sc,list),220);
+  scanFrame.t0=0; scanFrame.help=false; scanTimer=setInterval(()=>scanFrame(v,sc,list),200);
 }
 function closeScanner(){ clearInterval(scanTimer); scanTimer=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } const sc=$("#qscanner"); if(sc) sc.classList.remove("on"); }
 function frameRect(v,sc){ // map the on-screen frame to video pixels (video is object-fit:cover)
@@ -315,11 +318,15 @@ function scanFrame(v,sc,list){
   if(!v.videoWidth) return; const [x,y,w,h]=frameRect(v,sc); const m=bestMatch(v,x,y,w,h,list);
   const margin = list.length>1 ? m.score-m.second : 1;
   const good = m.score>=THRESH && margin>=.04;
-  if(good && m.id===lastId) streak++; else streak = good?1:Math.max(0,streak-1);
+  if(good) streak = (m.id===lastId ? streak+1 : 1); else streak = Math.max(0,streak-.5);
+  if(!scanFrame.t0) scanFrame.t0=Date.now();
+  if(!scanFrame.help && Date.now()-scanFrame.t0>12000){ scanFrame.help=true;
+    sc.querySelector(".msg").innerHTML=`Having trouble?<small>Tilt the card away from lights to kill the glare, or <button id="qhelpw" style="color:#ffe28a;text-decoration:underline;font:inherit">use the secret word</button></small>`;
+    const hb=sc.querySelector("#qhelpw"); if(hb) hb.onclick=()=>{ closeScanner(); modalWord(null); }; }
   lastId = good?m.id:lastId;
   sc.querySelector(".meter b").style.width = Math.min(100, Math.max(0,(m.score-.3)/(THRESH-.3))*60 + streak*14)+"%";
   if(good) snd.tick();
-  if(streak>=3){ const card=cardById(m.id); recognized(card,v,sc); }
+  if(streak>=2.5){ const card=cardById(m.id); recognized(card,v,sc); }
 }
 function recognized(card,v,sc){
   clearInterval(scanTimer); scanTimer=null; sc.querySelector(".frame").classList.add("hit");
