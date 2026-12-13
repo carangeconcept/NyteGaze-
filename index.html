@@ -421,7 +421,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
     <!-- MERCH -->
     <section class="view" id="v-merch">
       <h1 class="big">Merch</h1>
-      <p class="muted" style="margin:0 4px 12px">Official NYTEGAZE gear is on the way. Tap an item to get notified when it drops.</p>
+      <p class="muted" style="margin:0 4px 12px">Official NYTEGAZE gear. Every shirt comes with a free collector card.</p>
       <div class="grid2" id="merch"></div>
     </section>
 
@@ -779,11 +779,16 @@ const BAND = {
     { title:"Behind the scenes: rehearsal", sub:"Coming soon" },
   ],
   merch: [
-    // image: a picture of the item (put it in img/merch/). Without one, a simple drawing is shown.
-    { name:"NYTEGAZE Logo Tee", price:"$25", kind:"tee",    color:"#7cc4ff", image:"img/merch/nytegaze-logo-tee.jpg", note:"Black tee with the galaxy NYTEGAZE logo. Mockup, final print may vary." },
-    { name:"NYTEGAZE Logo Hoodie", price:"$45", kind:"hoodie", color:"#3df6ff", image:"img/merch/nytegaze-hoodie.jpg", note:"Heavyweight black pullover hoodie with the galaxy NYTEGAZE logo on the chest. Mockup, final print may vary." },
-    { name:"Logo Sticker Pack", price:"$5",  kind:"sticker",color:"#ffd86b", image:"img/merch/nytegaze-sticker-pack.jpg", sizes:"6 die-cut vinyl stickers", note:"Six stickers: the logo in galaxy, neon pink, ice blue and gold, plus two star designs." },
-    { name:"\"World Tour*\" Cartoon Poster", price:"$15", kind:"poster", color:"#9b6bff", image:"img/merch/nytegaze-tour-poster.jpg", sizes:"18×24 in print", note:"The whole band as cartoons on one poster. *Mostly Fresno." },
+    // Matches Square (the items and stock the band actually sells). The nightly sync refreshes stock from Square.
+    // buy: Square checkout links per size, {ship:"url", pickup:"url"}. Empty until the links are created.
+    { id:"EOJPLOVH7JXZCSSV7HWRD7GT", name:"Lilac NYTEGAZE Logo Shirt", price:"$20", kind:"tee", color:"#c9a6ff",
+      image:"https://items-images-production.s3.us-west-2.amazonaws.com/files/a3b65a01b6df6ee1492687c5f4f3e5cef8c3e459/original.jpeg",
+      note:"The official NYTEGAZE logo tee in lilac.", perk:"Comes with a free Limited Collectors Card",
+      sizes:[{n:"S",stock:1},{n:"M",stock:1},{n:"L",stock:0},{n:"XL",stock:3},{n:"2XL",stock:0},{n:"3XL",stock:1}], buy:{} },
+    { id:"YOFFOFWF4NZDIV7I6CQJCDZJ", name:"Limited Collectors Card: Pop Goes Punk", price:"$5", kind:"card", color:"#ffe28a",
+      image:"img/cards/2026-12-12-pop-goes-punk.jpg",
+      note:"Holographic limited-edition card from Pop Goes Punk at Fulton 55. Scan it into your Quest Book for 100 stardust.", perk:"Free with any shirt",
+      stock:32, buy:{} },
   ],
   giveaway: {
     title:"Signed Setlist + Merch Bundle",
@@ -1337,17 +1342,23 @@ const MERCH_SVG={
   sticker:c=>`<svg viewBox="0 0 100 100"><circle cx="40" cy="42" r="26" fill="url(#gx)" stroke="#141a6a" stroke-width="1.5"/><path d="M40 26 44 38 56 42 44 46 40 58 36 46 24 42 36 38z" fill="${c}"/><rect x="52" y="56" width="32" height="32" rx="8" fill="#140b30" stroke="#ff3df2" stroke-width="2" transform="rotate(12 68 72)"/></svg>`,
   poster:c=>`<svg viewBox="0 0 100 100"><rect x="22" y="10" width="56" height="80" rx="3" fill="url(#gx)" stroke="#141a6a" stroke-width="1.5"/><path d="M50 26 54 40 68 44 54 48 50 62 46 48 32 44 46 40z" fill="${c}"/><path d="M32 72h36M36 78h28" stroke="${c}" stroke-width="2"/></svg>`,
 };
-let notifs=store.get("merchN",[]);
-function renderMerch(){ $("#merch").innerHTML=BAND.merch.map((m,i)=>`<div class="merch-item tap" data-merch="${i}" style="cursor:pointer">
-  <div class="merch-img" style="background:radial-gradient(circle,${m.color}33,transparent 70%)">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:MERCH_SVG[m.kind](m.color)}<span class="pill soon" style="background:rgba(0,0,0,.5);z-index:2">Soon</span></div>
-  <div class="info"><b>${esc(m.name)}</b><span class="mono" style="color:${m.color}">${esc(m.price)}</span>${notifs.includes(i)?`<span class="muted" style="float:right;font-size:12px">✓ notify</span>`:""}</div></div>`).join(""); }
-document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]"); if(!m) return; const i=+m.dataset.merch, it=BAND.merch[i]; SFX.open();
-  openSheet(`<div class="merch-img" style="border-radius:18px;background:radial-gradient(circle,${it.color}44,transparent 70%);margin-bottom:14px">${it.image?`<img src="${esc(it.image)}" alt="${esc(it.name)}" style="width:100%;display:block;border-radius:18px;cursor:zoom-in" onclick="openLB([{kind:'photo',src:'${esc(it.image)}',cap:'${esc(it.name)}'}],0)">`:MERCH_SVG[it.kind](it.color)}</div>
-  <h1 class="big" style="margin:0">${esc(it.name)}</h1><div class="mono" style="color:${it.color};font-size:20px;margin:4px 0 10px">${esc(it.price)}</div>
-  ${it.note?`<p class="muted" style="margin-bottom:6px">${esc(it.note)}</p>`:""}<p class="muted">${it.sizes?esc(it.sizes):"Sizes S–XXL"} · Ships soon. Tap below and we'll let you know the moment it drops.</p>
-  <div class="row" style="margin:14px 0">${["S","M","L","XL","XXL"].map(s=>`<button class="btn ghost" style="padding:8px 12px" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='');this.style.borderColor='${it.color}';SFX.tap()">${s}</button>`).join("")}</div>
-  <button class="btn full" onclick="notifyMerch(${i})">${notifs.includes(i)?"✓ You'll be notified":"Notify me when it drops"}</button>`); });
-function notifyMerch(i){ if(!notifs.includes(i)){ notifs.push(i); store.set("merchN",notifs);} SFX.win(); confetti(25); closeSheet(); renderMerch(); toast("You're on the list ✦"); }
+const mStock=m=>m.sizes?m.sizes.reduce((t,z)=>t+z.stock,0):(m.stock??1);
+function renderMerch(){ $("#merch").innerHTML=BAND.merch.map((m,i)=>{ const st=mStock(m);
+  return `<div class="merch-item tap" data-merch="${i}" style="cursor:pointer">
+  <div class="merch-img" style="background:radial-gradient(circle,${m.color}33,transparent 70%)">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:(MERCH_SVG[m.kind]||MERCH_SVG.tee)(m.color)}${st?(st<=5?`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2;color:#ffe28a">Only ${st} left</span>`:""):`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2">Sold out</span>`}</div>
+  <div class="info"><b>${esc(m.name)}</b><span class="mono" style="color:${m.color}">${esc(m.price)}</span>${m.perk?`<span class="muted" style="display:block;font-size:11.5px;margin-top:2px">${esc(m.perk)}</span>`:""}</div></div>`; }).join(""); }
+let merchPick=null;
+document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]"); if(!m) return; const i=+m.dataset.merch, it=BAND.merch[i]; SFX.open(); merchPick=null;
+  const sizes=it.sizes||null, links=it.buy||{}, online=Object.keys(links).length>0;
+  openSheet(`<div class="merch-img" style="border-radius:18px;background:radial-gradient(circle,${it.color}44,transparent 70%);margin-bottom:14px">${it.image?`<img src="${esc(it.image)}" alt="${esc(it.name)}" style="width:100%;display:block;border-radius:18px;cursor:zoom-in" onclick="openLB([{kind:'photo',src:'${esc(it.image)}',cap:'${esc(it.name)}'}],0)">`:(MERCH_SVG[it.kind]||MERCH_SVG.tee)(it.color)}</div>
+  <h1 class="big" style="margin:0">${esc(it.name)}</h1><div class="mono" style="color:${it.color};font-size:20px;margin:4px 0 8px">${esc(it.price)}</div>
+  ${it.note?`<p class="muted" style="margin-bottom:6px">${esc(it.note)}</p>`:""}${it.perk?`<p style="color:#ffe28a;font-size:13px;font-weight:700">✦ ${esc(it.perk)}</p>`:""}
+  ${sizes?`<div class="row" id="mSizes" style="margin:14px 0;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<button class="btn ghost" data-size="${z.n}" style="padding:8px 12px">${z.n}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</button>`:`<button class="btn ghost" disabled style="padding:8px 12px;opacity:.35;text-decoration:line-through">${z.n}</button>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
+  <div id="mBuy">${online?`<button class="btn full" data-buyway="ship" style="margin-bottom:8px">Buy and ship it</button><button class="btn ghost full" data-buyway="pickup">Buy now, pick up at a show (free)</button>`
+     :`<div class="card" style="text-align:center;padding:14px"><b>Get it at our next show</b><p class="muted" style="font-size:13px;margin-top:4px">Online checkout through Square is being set up. Find us at the merch table.</p></div>`}</div>`);
+  const box=document.querySelector("#mSizes"); if(box) box.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{ box.querySelectorAll("button").forEach(x=>x.style.borderColor=""); b.style.borderColor=it.color; merchPick=b.dataset.size; SFX.tap(); });
+  document.querySelectorAll("[data-buyway]").forEach(b=>b.onclick=()=>{ const key=sizes?merchPick:"one"; if(sizes&&!key){ toast("Pick a size first ✦"); SFX.shake&&SFX.shake(); return; }
+    const url=(links[key]||{})[b.dataset.buyway]; if(!url){ toast("That option isn't available yet"); return; } SFX.win(); window.open(url,"_blank","noopener"); }); });
 
 /* ================= giveaways ================= */
 const TASKS=[
@@ -1394,7 +1405,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-task]"); 
 
 /* ================= more ================= */
 $("#moreList").innerHTML=[
-  ["giveaways",ICO.gift,"Giveaways","Win signed gear & merch"],["merch",ICO.merch,"Merch","Shirts, hoodies, stickers"],["video",ICO.video,"Video","Live sets & behind the scenes"],
+  ["giveaways",ICO.gift,"Giveaways","Win signed gear & merch"],["merch",ICO.merch,"Merch","Shirts and collector cards"],["video",ICO.video,"Video","Live sets & behind the scenes"],
   ["shows",ICO.shows,"Shows","Upcoming flyers"],["band",ICO.band,"The Band","Meet all five of us"],
 ].map(([id,ic,t,s])=>`<div class="card tap member" data-go="${id}" style="cursor:pointer"><div style="width:40px;height:40px;flex:none">${ic}</div><div style="flex:1"><b>${t}</b><div class="muted">${s}</div></div><svg viewBox="0 0 24 24" width="20" fill="none" stroke="#a7a3c9" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>`).join("")
   +`<h2>Links</h2><div class="socials">${socialTiles(BAND.socials)}</div>`;
@@ -1464,7 +1475,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-8";
+const APP_BUILD="2026.12.13-9";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
