@@ -418,7 +418,9 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
   v.innerHTML=`<div class="qstaff"><h1 class="big" style="text-align:center">Merch table</h1><p class="muted" style="text-align:center">Check and redeem Quest Book vouchers. Band only.</p>
     <div class="card"><label class="muted" style="font-size:13px">Staff PIN</label><input id="spin" type="password" inputmode="numeric" autocomplete="off" value="${esc(S.get("pin",""))}">
     <label class="muted" style="font-size:13px;display:block;margin-top:12px">Voucher code</label><input id="scode" placeholder="NYTE-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
-    <button class="btn full" id="scheck" style="margin-top:14px">Check voucher</button><div id="sres"></div></div></div>`;
+    <button class="btn full" id="scheck" style="margin-top:14px">Check voucher</button><div id="sres"></div></div>
+    <div class="card" style="margin-top:14px"><b>Testing</b><p class="muted" style="font-size:13px;margin:6px 0 10px">Empties the Quest Book on this device only, so you can scan and claim cards again. Fans' books aren't touched.</p>
+    <button class="btn ghost full" id="sreset">Start a fresh test Quest Book</button></div></div>`;
   const out=$("#sres");
   const check=async(confirm)=>{ const pin=$("#spin").value.trim(), code=$("#scode").value.trim().toUpperCase(); if(!pin||!code) return;
     try{ const r=await rpc("quest_redeem",{p_pin:pin,p_code:code,p_confirm:!!confirm});
@@ -430,6 +432,9 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
       else if(r.status==="redeemed"){ out.innerHTML=`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Marked as used. Ring it up in Square as a $0 shirt.</div>`; snd.chest(); }
     }catch(e){ out.innerHTML=`<div class="res" style="background:rgba(255,80,120,.15);color:#ff9fb8">${esc(e.message)}</div>`; } };
   $("#scheck").onclick=()=>check(false);
+  $("#sreset").onclick=()=>{ if($("#sreset").dataset.sure!=="1"){ $("#sreset").dataset.sure="1"; $("#sreset").textContent="Tap again to empty this device's book"; return; }
+    S.set("key",newKey()); S.set("opened",false); S.set("page",0); saveState({claims:[],vouchers:[]}); sel=null; coverOpen=false; renderHome();
+    $("#sreset").dataset.sure=""; $("#sreset").textContent="Done. Fresh Quest Book ready ✦"; snd.slot(); };
 }
 
 /* ---------- boot ---------- */
