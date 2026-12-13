@@ -457,6 +457,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
         <button class="btn ghost full" id="copyLink" style="margin-top:10px">Copy app link</button></div>
       <h2>Booking</h2>
       <div class="card"><p class="muted">Want NYTEGAZE at your venue or event?</p><p class="mono" style="margin-top:6px;color:var(--cyan)" id="bookingEmail"></p></div>
+      <button class="tap" data-go="staff" style="display:block;margin:26px auto 6px;padding:10px 16px;border-radius:12px;border:1px dashed var(--line);color:var(--dim);font-size:13px">🔒 Merch table (band only)</button>
     </section>
   </main>
 </div>
@@ -1464,7 +1465,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-1";
+const APP_BUILD="2026.12.13-2";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
