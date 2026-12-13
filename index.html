@@ -308,6 +308,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
     <section class="view on" id="v-home">
       <div class="logo-wrap"><img class="hero-logo" id="heroLogo" src="img/logo.webp" alt="NYTEGAZE logo"></div>
       <div id="homeUpdate"></div>
+      <div id="homeQuest"></div>
       <div class="card glow hero">
         <img class="hero-flyer" id="heroFlyer" alt="Next show flyer" hidden>
         <div class="tag">Next show</div>
@@ -398,6 +399,9 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
     <section class="view" id="v-member"></section>
 
     <!-- VIDEO -->
+    <section class="view" id="v-quest"></section>
+    <section class="view" id="v-staff"></section>
+
     <section class="view" id="v-updates">
       <h1 class="big">Weekly Update</h1>
       <p class="muted" style="margin:-4px 0 14px">What we're up to this week: show recaps, plans and sneak peeks at new songs.</p>
@@ -751,6 +755,18 @@ const BAND = {
   ],
   pollOptions: ["Cover idea #1","Cover idea #2","Cover idea #3","Cover idea #4"],
   // Add  src:"video/clip.mp4"  for real videos
+  // QUEST BOOK: one collector card per show. Fans scan the card art with their camera to collect it.
+  // art = the card's front (also what the camera recognizes). opens/closes = show night (scans count at the venue then).
+  // wordUntil = last day the show's secret word works (the word itself is kept on the server, not here).
+  quest: {
+    goal: 10, reward: "Free NYTEGAZE shirt",
+    cards: [
+      { id:"2026-12-12-pop-goes-punk", title:"Pop Goes Punk", show:"2026-12-12", art:"img/cards/2026-12-12-pop-goes-punk.jpg",
+        rarity:"Limited", edition:"Pop Goes Punk Vol. 2",
+        lore:"The night NYTEGAZE crashed Pop Goes Punk at Fulton 55. Pop songs, punk volume, and a barefoot guitarist.",
+        opens:"2026-12-12T18:00:00-08:00", closes:"2026-12-13T02:00:00-08:00", wordUntil:"2026-12-31T23:59:00-08:00" },
+    ],
+  },
   // WEEKLY UPDATES: newest first. video can be a Google Drive link (add #video), YouTube, Instagram, TikTok or an .mp4 in videos/.
   // thumb is optional (a picture shown before play). date is the week it covers.
   updates: [
@@ -896,15 +912,16 @@ const NAV=[
   {id:"more",label:"More",svg:'<path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M5.00 7.40 L5.91 11.09 L9.60 12.00 L5.91 12.91 L5.00 16.60 L4.09 12.91 L0.40 12.00 L4.09 11.09Z M12.00 5.60 L13.27 10.73 L18.40 12.00 L13.27 13.27 L12.00 18.40 L10.73 13.27 L5.60 12.00 L10.73 10.73Z M19.00 7.40 L19.91 11.09 L23.60 12.00 L19.91 12.91 L19.00 16.60 L18.09 12.91 L14.40 12.00 L18.09 11.09Z"/>'},
 ];
 $("#nav").innerHTML=NAV.map(n=>`<button data-go="${n.id}"><svg viewBox="0 0 24 24">${n.svg}</svg>${n.label}</button>`).join("");
-const VALID=["home","shows","music","band","more","video","merch","giveaways","updates"];
+const VALID=["home","shows","music","band","more","video","merch","giveaways","updates","quest","staff"];
 function go(id,silent){
   if(id.startsWith("member-")){ renderMember(id.slice(7)); }
   else if(id.startsWith("show-")){ if(!renderShowPage(id.slice(5))) id="shows"; }
   else if(!VALID.includes(id)) id="home";
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
   const vid=id.startsWith("member-")?"member":id.startsWith("show-")?"show":id; $("#v-"+vid).classList.add("on");
-  const tab={updates:"home",video:"more",merch:"more",giveaways:"more",member:"band",show:"shows"}[vid]||vid;
+  const tab={updates:"home",quest:"home",staff:"more",video:"more",merch:"more",giveaways:"more",member:"band",show:"shows"}[vid]||vid;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
+  if(vid==="quest"&&window.QUEST) QUEST.render(); if(vid==="staff"&&window.QUEST) QUEST.renderStaff(); if(vid==="home"&&window.QUEST) QUEST.renderHome();
   $("#main").scrollTop=0; if(window.syncHeaderLogo) syncHeaderLogo();
   if(!silent){ SFX.nav(); if(location.hash!=="#"+id) history.replaceState(null,"","#"+id); }
 }
@@ -1447,7 +1464,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.11.16-8";
+const APP_BUILD="2026.12.13-1";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1475,5 +1492,6 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
+<script src="quest.js?v=1" defer></script>
 </body>
 </html>
