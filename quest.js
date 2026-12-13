@@ -65,6 +65,8 @@ const snd = {
   sparkle(){ if(!this.ok()) return; for(let i=0;i<9;i++) tone(1800+Math.random()*2400,.18,"sine",.035,i*.05); },
   slot(){ if(!this.ok()) return; tone(523,.1,"square",.07); tone(659,.1,"square",.07,.08); tone(1047,.35,"triangle",.08,.16); },
   chest(){ this.noise(.6,.14,300,2600); if(!this.ok()) return; [262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,.5,"square",.06,.15+i*.09)); tone(1568,1.2,"triangle",.07,.85); },
+  shuffle(){ for(let i=0;i<7;i++) setTimeout(()=>this.noise(.06,.2,4200,1800),i*70+(i>3?120:0)); },
+  flip(){ this.noise(.12,.2,2600,900); if(this.ok()){ tone(660,.08,"triangle",.05,.05); tone(990,.14,"triangle",.05,.12); } },
   bonk(){ if(this.ok()){ tone(196,.14,"square",.08); tone(147,.22,"square",.07,.12); } },
 };
 
@@ -146,6 +148,49 @@ const css = `
 .qkey code{display:block;margin:6px 0 8px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#fff;letter-spacing:.06em;word-break:break-all}
 .qkey button{font-size:13px;color:var(--cyan);text-decoration:underline;margin-right:14px}
 #qfx{position:fixed;inset:0;pointer-events:none;z-index:120}
+/* card backs, flips, deck */
+.qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
+.qslot .flip>.got,.qslot .flip>.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.qslot .bk,.qslot .down{position:absolute;inset:0;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 14px -6px #000}
+.qslot .bk{transform:rotateY(180deg)}
+.qslot .bk img,.qslot .down img{width:100%;height:100%;object-fit:cover;display:block}
+.qslot.land .flip{animation:qflipin 1.1s cubic-bezier(.3,1.25,.4,1)}
+@keyframes qflipin{0%{transform:rotateY(180deg) scale(1.25);filter:brightness(1.8)}55%{transform:rotateY(-12deg) scale(1.05)}100%{transform:none;filter:none}}
+.qslot.land .got{animation:none}
+.qslot .down{filter:saturate(.6) brightness(.62)}
+.qslot .downlbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10px;line-height:1.25;color:#e9e6ff;text-shadow:0 1px 6px #000;padding:0 6px}
+.qslot .downlbl b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:20px;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.7)}
+.qslot .downlock{position:absolute;top:6px;right:6px;font-size:12px;opacity:.85}
+.qslot.future .down{filter:saturate(.3) brightness(.35)}
+.qslot:hover .down{filter:saturate(.8) brightness(.75)}
+.qdeckrow{display:flex;align-items:center;gap:16px;margin:12px 2px 4px;padding:10px 14px;border-radius:16px;background:rgba(6,8,34,.6);border:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qdeck{position:relative;width:58px;height:80px;flex:none}
+.qdeck i{position:absolute;inset:0;border-radius:6px;background:url(img/cards/back.jpg) center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 4px 10px -3px #000;transition:transform .3s}
+.qdeck.shuffle i:nth-child(odd){animation:qriffL .5s ease-in-out 2}
+.qdeck.shuffle i:nth-child(even){animation:qriffR .5s ease-in-out 2}
+@keyframes qriffL{50%{transform:translateX(-26px) rotate(-12deg)}}
+@keyframes qriffR{50%{transform:translateX(26px) rotate(12deg)}}
+.qdeck.empty i{filter:brightness(.4) saturate(.4)}
+.qdeckrow .cnt{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:linear-gradient(90deg,#ffe28a,#ff9fe0);color:#1a1030;font-weight:900;font-size:12px;display:grid;place-items:center;padding:0 5px;z-index:6;box-shadow:0 0 10px rgba(255,200,120,.7)}
+.qdeckrow .txt{flex:1;font-size:13px;color:var(--dim);line-height:1.4}
+.qdeckrow .txt b{color:#fff;font-size:16px;font-family:'Metal Mania',cursive;font-weight:400;letter-spacing:.03em}
+.qdeckrow .draw{font-size:12px;font-weight:800;letter-spacing:.14em;color:#ffe28a;border:1px solid rgba(255,226,138,.45);padding:7px 10px;border-radius:10px}
+#qreveal{position:fixed;inset:0;z-index:128;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(60,40,140,.6),rgba(2,3,16,.92) 70%);backdrop-filter:blur(5px);perspective:1200px;animation:qfade .3s}
+#qreveal .big{position:relative;width:min(72vw,330px);aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.2,.4,1);transform:rotateY(180deg) translateY(40px) scale(.6)}
+#qreveal .big.up{transform:rotateY(0) translateY(0) scale(1)}
+#qreveal .big .f,#qreveal .big .b{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 2px rgba(255,226,138,.75),0 0 60px -6px rgba(185,140,255,.9),0 30px 60px -20px #000}
+#qreveal .big .b{transform:rotateY(180deg)}
+#qreveal img{width:100%;height:100%;object-fit:cover;display:block}
+#qreveal .f:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--ha,115deg),transparent 30%,rgba(255,255,255,.4) 44%,rgba(124,196,255,.3) 50%,rgba(255,127,214,.3) 56%,transparent 70%);background-size:250% 250%;background-position:var(--hx,50%) var(--hy,50%);mix-blend-mode:screen;pointer-events:none}
+#qreveal .cap{position:absolute;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom,0px));text-align:center;padding:0 20px}
+#qreveal .cap b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;color:#ffe28a;text-shadow:0 0 14px rgba(255,190,90,.6)}
+#qreveal .cap span{color:var(--dim);font-size:13px;letter-spacing:.14em}
+.qdetail .art{cursor:pointer;perspective:600px;background:none;box-shadow:none;overflow:visible}
+.qdetail .art .fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.4,1)}
+.qdetail .art.flipped .fl{transform:rotateY(180deg)}
+.qdetail .art .fl>div{position:absolute;inset:0;border-radius:8px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(255,226,138,.5),0 0 16px -4px rgba(255,190,255,.6)}
+.qdetail .art .fl>div+div{transform:rotateY(180deg)}
+.qdetail .art .hint{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:9px;letter-spacing:.18em;color:var(--dim)}
 /* scanner */
 #qscanner{position:fixed;inset:0;z-index:110;background:#000;display:none}
 #qscanner.on{display:block}
@@ -226,14 +271,17 @@ function unit(v){ let s=0; for(const a of v) s+=a*a; s=Math.sqrt(s)||1; for(let 
 function dot(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return s; }
 function score(a,b){ return .45*dot(a.g,b.g)+.35*dot(a.e,b.e)+.2*dot(a.col,b.col); }
 function coverRect(w,h){ const r=5/7; let sw=w, sh=w/r; if(sh>h){ sh=h; sw=h*r; } return [(w-sw)/2,(h-sh)/2,sw,sh]; }
-async function loadRef(c){ if(refs[c.id]) return refs[c.id]; const img=new Image(); img.decoding="async"; img.src=c.ref||c.art; await img.decode();
-  const [x,y,w,h]=coverRect(img.naturalWidth,img.naturalHeight); const s=sigFrom(img,x,y,w,h); refs[c.id]=s; return s; }
+async function loadRef(c){ if(refs[c.id]) return refs[c.id];
+  const srcs=[].concat(c.ref||c.art), out=[];
+  for(const src of srcs){ const img=new Image(); img.decoding="async"; img.src=src; await img.decode();
+    const [x,y,w,h]=coverRect(img.naturalWidth,img.naturalHeight); out.push(sigFrom(img,x,y,w,h)); }
+  refs[c.id]=out; return out; }
 function bestMatch(src, fx, fy, fw, fh, list){ // try a few scales/offsets inside the frame, return {id,score,second}
   let res={id:null,score:-1,second:-1};
-  const tries=[[0,0,1],[0,0,.92],[0,0,1.08],[-.03,0,1],[.03,0,1],[0,-.03,1],[0,.03,1]];
+  const tries=[[0,0,1],[0,0,.92],[0,0,1.08],[-.03,0,1],[.03,0,1],[0,-.03,1],[0,.03,1],[-.06,0,1],[.06,0,1],[0,-.06,1],[0,.06,1],[-.04,-.04,.95],[.04,.04,.95]];
   for(const c of list){ const r=refs[c.id]; if(!r) continue; let best=-1;
     for(const [ox,oy,sc] of tries){ const w=fw*sc, h=fh*sc, x=fx+(fw-w)/2+ox*fw, y=fy+(fh-h)/2+oy*fh;
-      if(x<0||y<0||x+w>src.videoWidth+1||y+h>src.videoHeight+1) continue; const s=score(sigFrom(src,x,y,w,h),r); if(s>best) best=s; }
+      if(x<0||y<0||x+w>src.videoWidth+1||y+h>src.videoHeight+1) continue; const sg=sigFrom(src,x,y,w,h); for(const rr of r){ const s=score(sg,rr); if(s>best) best=s; } }
     if(best>res.score){ res.second=res.score; res.score=best; res.id=c.id; } else if(best>res.second) res.second=best; }
   return res; }
 window.NQ_recog = { sigFrom, score, coverRect, loadRef, refs }; // exposed for testing
@@ -345,10 +393,12 @@ function showPage(p, silent){ const n=pagesCount(); p=Math.max(0,Math.min(n-1,p)
   const nav=$("#qpnum"); if(nav) nav.textContent=`PAGE ${page+1} / ${n}`; const pv=$("#qprev"), nx=$("#qnext"); if(pv) pv.disabled=page===0; if(nx) nx.disabled=page===n-1;
   if(!silent) snd.page(); }
 function select(id, scroll){ sel=id; document.querySelectorAll(".qslot").forEach(s=>s.classList.toggle("sel",s.dataset.id===id)); renderDetail(); if(scroll){ const d=$("#qdetail"); if(d) setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"nearest"}),300); } }
-function slotHTML(i){ const c=cards()[i]; if(!c) return `<div class="qslot" data-id=""><div class="empty"><div><b>?</b>Future show</div></div></div>`;
+const BACK = Q.back || "img/cards/back.jpg";
+function slotHTML(i){ const c=cards()[i];
+  if(!c) return `<div class="qslot future" data-id=""><div class="down"><img src="${BACK}" alt="" loading="lazy"></div><div class="downlbl"><b>?</b>Future show</div></div>`;
   const got=claimOf(c.id);
-  return `<div class="qslot" data-id="${esc(c.id)}">${got?`<div class="got"><img src="${esc(c.art)}" alt="${esc(c.title)} card" loading="lazy"></div><span class="tag">#${String(i+1).padStart(2,"0")}</span>`
-    :`<div class="empty"><div><b>?</b>${esc(c.title)}<br><span style="opacity:.7">${esc(fmtDay(c.show))}</span></div></div>`}</div>`; }
+  return got ? `<div class="qslot" data-id="${esc(c.id)}"><div class="flip"><div class="got"><img src="${esc(c.art)}" alt="${esc(c.title)} card" loading="lazy"></div><div class="bk"><img src="${BACK}" alt=""></div></div><span class="tag">#${String(i+1).padStart(2,"0")}</span></div>`
+    : `<div class="qslot" data-id="${esc(c.id)}"><div class="down"><img src="${BACK}" alt="Face-down card" loading="lazy"></div><span class="downlock">🔒</span><div class="downlbl"><b>?</b>${esc(c.title)}<br>${esc(fmtDay(c.show))}</div></div>`; }
 function render(){
   const v=$("#v-quest"); if(!v) return; const n=pagesCount(), have=owned(), toNext=GOAL-(have%GOAL||(have?GOAL:0)), lvl=Math.floor(have/GOAL)+1;
   const pct = have%GOAL===0 && have>0 ? 100 : (have%GOAL)/GOAL*100;
@@ -362,6 +412,8 @@ function render(){
   v.innerHTML=`
     <div class="qhead"><div class="qt">Quest Book</div><div class="qs">Collect the cards · earn the loot</div></div>
     <div class="qbar"><span class="lv">Lv ${lvl}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${have%GOAL===0&&have?GOAL:have%GOAL}/${GOAL}</span></div>
+    <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
+      <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw">DRAW</span></div>
     <div class="qbook"><div class="qbookin">
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div>
@@ -372,6 +424,7 @@ function render(){
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
   $("#qcover").onclick=()=>openCover();
+  $("#qdeckrow").onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id) return; select(s.dataset.id); if(typeof SFX!=="undefined") SFX.tap();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
@@ -391,12 +444,34 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
   const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id);
   const lineup = s&&s.lineup ? s.lineup.map(b=>b.name+(b.desc?` (${b.desc})`:"")).join(" · ") : "";
   d.innerHTML=`<div class="qdetail">
-    <div class="art ${got?"":"lock"}">${got?`<img src="${esc(c.art)}" alt="">`:"?"}</div>
+    <div class="art" id="qart"><div class="fl"><div>${got?`<img src="${esc(c.art)}" alt="">`:`<img src="${BACK}" alt="" style="filter:brightness(.6)">`}</div><div><img src="${BACK}" alt=""></div></div><span class="hint">TAP TO FLIP</span></div>
     <div><span class="rar">${esc((c.rarity||"Show card").toUpperCase())}</span><h4>${esc(c.title)}</h4>
       <div class="meta">${s?esc(s.venue+" · "+(s.city||"")):""}<br>${esc(fmtDay(c.show))}${got?`<br><span style="color:#ffe28a">✦ Collected ${esc(fmtDay((got.at||"").slice(0,10)))}</span>`:`<br><span style="color:#ff9fe0">Not collected yet</span>`}</div></div>
     ${c.lore?`<div class="lore">${esc(c.lore)}</div>`:""}
     <div class="stats"><span>🃏 Card #${String(i+1).padStart(2,"0")}</span>${s&&s.presenter?`<span>🎟️ ${esc(s.presenter)}</span>`:""}${c.edition?`<span>✨ ${esc(c.edition)}</span>`:""}${lineup?`<span style="flex-basis:100%">🎸 ${esc(lineup)}</span>`:""}</div>
-  </div>`; }
+  </div>`;
+  $("#qart").onclick=()=>{ $("#qart").classList.toggle("flipped"); snd.flip(); }; }
+function drawCard(){
+  const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=$("#qdeck");
+  if(!owned.length){ snd.bonk(); dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
+  dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); snd.shuffle();
+  const c=owned[Math.floor(Math.random()*owned.length)];
+  setTimeout(()=>{ dk.classList.remove("shuffle"); reveal(c); },1050);
+}
+function reveal(c){
+  const s=showOf(c), r=document.createElement("div"); r.id="qreveal";
+  r.innerHTML=`<div class="big"><div class="f"><img src="${esc(c.art)}" alt=""></div><div class="b"><img src="${BACK}" alt=""></div></div>
+    <div class="cap"><b>${esc(c.title)}</b><span>${esc(fmtDay(c.show))}${s?" · "+esc(s.venue):""}<br><br>TAP THE CARD TO FLIP · TAP OUTSIDE TO CLOSE</span></div>`;
+  document.body.appendChild(r); const big=r.querySelector(".big"), f=r.querySelector(".f");
+  let up=false, tilt="";
+  setTimeout(()=>{ big.classList.add("up"); up=true; snd.flip(); setTimeout(()=>{ snd.sparkle(); const b=big.getBoundingClientRect(); sparkle(b.left+b.width/2,b.top+b.height/2,80,1.2); },450); },200);
+  const setT=(dx,dy)=>{ tilt=`rotateY(${(up?0:180)+dx*24}deg) rotateX(${-dy*20}deg)`; big.style.transform=tilt; f.style.setProperty("--hx",(50+dx*90)+"%"); f.style.setProperty("--hy",(50+dy*90)+"%"); };
+  r.addEventListener("pointermove",e=>{ const b=big.getBoundingClientRect(); setT(Math.max(-1,Math.min(1,(e.clientX-b.left)/b.width-.5)),Math.max(-1,Math.min(1,(e.clientY-b.top)/b.height-.5))); });
+  const ori=e=>{ if(e.gamma==null) return; setT(Math.max(-.5,Math.min(.5,e.gamma/60)),Math.max(-.5,Math.min(.5,(e.beta-45)/60))); };
+  addEventListener("deviceorientation",ori);
+  big.onclick=e=>{ e.stopPropagation(); up=!up; big.style.transition="transform .7s cubic-bezier(.3,1.2,.4,1)"; big.style.transform=`rotateY(${up?0:180}deg)`; snd.flip(); };
+  r.onclick=()=>{ removeEventListener("deviceorientation",ori); r.style.transition="opacity .25s"; r.style.opacity="0"; setTimeout(()=>r.remove(),250); select(c.id,true); };
+}
 async function restoreKey(){
   const m=modal(`<h3>Use a quest key</h3><p>Enter the quest key from your other phone. Cards on this phone will be added to it.</p>
     <input id="qk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><div class="err" id="qke"></div>

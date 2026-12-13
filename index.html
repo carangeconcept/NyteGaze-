@@ -760,9 +760,9 @@ const BAND = {
   // art = the card's front (also what the camera recognizes). opens/closes = show night (scans count at the venue then).
   // wordUntil = last day the show's secret word works (the word itself is kept on the server, not here).
   quest: {
-    goal: 10, reward: "Free NYTEGAZE shirt",
+    goal: 10, reward: "Free NYTEGAZE shirt", back: "img/cards/back.jpg",
     cards: [
-      { id:"2026-12-12-pop-goes-punk", title:"Pop Goes Punk", show:"2026-12-12", art:"img/cards/2026-12-12-pop-goes-punk.jpg",
+      { id:"2026-12-12-pop-goes-punk", title:"Pop Goes Punk", show:"2026-12-12", art:"img/cards/2026-12-12-pop-goes-punk.jpg", ref:["img/cards/2026-12-12-pop-goes-punk-ref.jpg","img/cards/2026-12-12-pop-goes-punk-ref2.jpg"],
         rarity:"Limited", edition:"Pop Goes Punk Vol. 2",
         lore:"The night NYTEGAZE crashed Pop Goes Punk at Fulton 55. Pop songs, punk volume, and a barefoot guitarist.",
         opens:"2026-12-12T18:00:00-08:00", closes:"2026-12-13T02:00:00-08:00", wordUntil:"2026-12-31T23:59:00-08:00" },
@@ -1465,7 +1465,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-3";
+const APP_BUILD="2026.12.13-5";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1493,6 +1493,6 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="quest.js?v=2" defer></script>
+<script src="quest.js?v=4" defer></script>
 </body>
 </html>
