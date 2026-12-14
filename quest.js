@@ -948,7 +948,7 @@ function scanFrame(v,sc,list){
 function recognized(card,v,sc){
   clearInterval(scanTimer); scanTimer=null; sc.querySelector(".frame").classList.add("hit");
   const fl=sc.querySelector(".flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
-  if(navigator.vibrate) navigator.vibrate([30,40,60]); snd.found();
+  if(navigator.vibrate) navigator.vibrate([30,40,60]); if(!bookSfx.play("appear")) snd.found();
   const r=sc.querySelector(".frame").getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,90,1.3);
   sc.querySelector(".msg").innerHTML=`✦ ${esc(card.title)} card found! ✦<small>Checking you were at the show…</small>`;
   setTimeout(()=>{ closeScanner(); claim(card,{fromScan:true,rect:r}); },1100);
@@ -1005,7 +1005,7 @@ function startDrop(card, slot, r, fromRect){
     // line it up above the sleeve, then slide it down inside
     const sc=t.width/W;
     place(t.left-(W-t.width)/2, t.top-t.height*.55-(H-t.height)/2, sc, 0, "transform .38s cubic-bezier(.3,.9,.3,1)");
-    setTimeout(()=>{ cd.classList.add("sliding"); place(t.left-(W-t.width)/2, t.top-(H-t.height)/2, sc, 0, "transform .42s cubic-bezier(.6,0,.4,1)"); snd.slot(); },400);
+    setTimeout(()=>{ cd.classList.add("sliding"); place(t.left-(W-t.width)/2, t.top-(H-t.height)/2, sc, 0, "transform .42s cubic-bezier(.6,0,.4,1)"); if(!bookSfx.play("sparkle")) snd.slot(); },400);
     setTimeout(()=>{ ov.remove(); pendingDrop=null; slot.classList.remove("await","hot"); land(); },860); }
   function land(){ const to=slot.getBoundingClientRect(); slot.classList.add("land","sealed"); setTimeout(()=>slot.classList.remove("sealed"),1400);
     setTimeout(()=>snd.sparkle(),120); sparkle(to.left+to.width/2,to.top+to.height/2,80,1.1); select(card.id,true);
@@ -1073,8 +1073,8 @@ function prepOpenArt(){ const c=$("#qcover"); if(!c) return; const k=((window.SH
   im.onload=()=>{ c.style.setProperty("--covopen",`url(${src})`); c.classList.add("hasopen"); }; im.src=src; }
 window.__nqPrepOpenArt=prepOpenArt;
 /* book open/close SFX: pre-rendered foley files (sfx/book-open.mp3, sfx/book-close.mp3), synth fallback */
-const bookSfx={ buf:{}, raw:{}, ok(){ return typeof sfxOn==="undefined"||sfxOn!==false; },
-  load(n){ if(this.raw[n]||this.buf[n]) return; this.raw[n]=fetch(`sfx/book-${n}.mp3`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
+const bookSfx={ buf:{}, raw:{}, src(n){ return /^(open|close)$/.test(n)?`sfx/book-${n}.mp3`:`sfx/${n}.mp3`; }, ok(){ return typeof sfxOn==="undefined"||sfxOn!==false; },
+  load(n){ if(this.raw[n]||this.buf[n]) return; this.raw[n]=fetch(this.src(n)).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
     .then(ab=>{ const c=(typeof AC!=="undefined"&&AC)||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
       return new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); })
     .then(b=>{ this.buf[n]=b; return b; }).catch(()=>{ this.raw[n]=null; this.buf[n]=false; return null; }); },
@@ -1082,7 +1082,7 @@ const bookSfx={ buf:{}, raw:{}, ok(){ return typeof sfxOn==="undefined"||sfxOn!=
   play(n){ if(!this.ok()) return true; if(this.buf[n]===false) return false;
     try{ const c=ac(), go=b=>{ const s=c.createBufferSource(); s.buffer=b; s.connect(master); s.start(); };
       if(this.buf[n]){ go(this.buf[n]); return true; }
-      const a=new Audio(`sfx/book-${n}.mp3`); a.volume=.9; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); this.load(n); return true;
+      const a=new Audio(this.src(n)); a.volume=.9; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); this.load(n); return true;
     }catch(e){ return false; } } };
 window.__nqBookSfx=bookSfx;
 function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened",true);
@@ -1147,7 +1147,7 @@ function render(){
     <div class="qsec" id="qshop"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
-  $("#qcover").onclick=()=>openCover(); prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); $("#qclose").onclick=closeCover;
+  $("#qcover").onclick=()=>openCover(); prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
   $("#qdeckrow").onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
@@ -1191,7 +1191,7 @@ function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const
     </div></div>`; }
 let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
-  if(q){ snd.slot(); toast(`Quest complete: ${q.t} ✦`); } if(isOn()){ renderLog(); refreshHud(); } }
+  if(q){ if(!bookSfx.play("coin")) snd.slot(); toast(`Quest complete: ${q.t} ✦`); } if(isOn()){ renderLog(); refreshHud(); } }
 function refreshHud(){ const h=document.querySelector(".qhud"), st=document.querySelector(".qstats"); if(!h||!st) return;
   const t=document.createElement("div"); t.innerHTML=hudHTML(); const [nh,ns]=t.children; h.replaceWith(nh); st.replaceWith(ns);
   ns.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ const x=$("#"+b.dataset.jump); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); }); }
@@ -1300,8 +1300,8 @@ function countUp(el,from,to){ if(!el) return; if(from==null||from===to||matchMed
   const r=p.getBoundingClientRect(); if(r.width) sparkle(r.left+r.width/2,r.top+r.height/2,26,.7); }
 function curInfo(k){ snd.tick();
   const m=modal(k==="sd"?`<div style="display:grid;place-items:center">${SI("gem","big")}</div><h3>Stardust</h3><p style="font-size:14px"><b style="color:#ffe28a">For real merch.</b> You get ${PER_CARD} Stardust for every collector card you scan at a NYTEGAZE show. Spend it in the Merch Vault on stickers, discounts and shirts, then show your code at the merch table.</p><button class="btn full no">Got it</button>`
-    :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Earn them by unlocking badges, playing songs, posting on the fan wall, voting and catching wishing stars. Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><button class="btn full no">Got it</button>`);
-  m.querySelector(".no").onclick=()=>m.remove(); }
+    :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><div style="font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;margin-top:10px">How to earn them</div>${window.SHARDS&&SHARDS.earnHTML?SHARDS.earnHTML():""}<button class="btn full shgo" style="margin-bottom:8px">Open the Moonshard Shop</button><button class="btn full no">Got it</button>`);
+  m.querySelector(".no").onclick=()=>m.remove(); const sg=m.querySelector(".shgo"); if(sg) sg.onclick=()=>{ m.remove(); if(window.SHARDS&&SHARDS.showEarn) SHARDS.showEarn(); }; }
 function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
   const on=document.querySelector(".view.on"), vid=on?on.id.slice(2):"home";
   if(vid==="quest"||vid==="staff"){ bar.hidden=true; return; }
@@ -1351,7 +1351,7 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
       sqo.innerHTML=`${r.status==="stamped"?`<div class="res" style="background:rgba(80,255,170,.12);color:#9dffd0">✓ Stamped! +${STAMP_PTS} ✦ sent</div>`:`<div class="muted" style="margin-top:12px;font-size:13px">Fan found · ${r.cards||0} card${r.cards===1?"":"s"} · ${has.length}/5 stamps. Pick the quest they did:</div>`}
         <div class="sqbtns">${STAMPED.map(q=>`<button data-sq="${q.id}" class="${has.includes(q.id)?"has":""}" ${has.includes(q.id)?"disabled":""}><img src="${BADGE(q.id)}" alt="">${esc(q.t)}${has.includes(q.id)?" ✓":""}</button>`).join("")}</div>
         <button class="btn full" id="sqgo" style="margin-top:10px" disabled>Stamp it</button>`;
-      if(r.status==="stamped") snd.found();
+      if(r.status==="stamped"){ if(!bookSfx.play("appear")) snd.found(); }
       sqo.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{ sq=b.dataset.sq; sqo.querySelectorAll("[data-sq]").forEach(x=>x.classList.toggle("sel",x===b)); $("#sqgo").disabled=false; $("#sqgo").textContent="Stamp: "+STAMPED.find(q=>q.id===sq).t; });
       $("#sqgo").onclick=()=>sq&&stamp(sq);
     }catch(e){ sqo.innerHTML=bad(esc(e.message)); } };
