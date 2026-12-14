@@ -52,7 +52,8 @@ including the game-planning one. This repo is public: never put passwords, PINs,
 ## Band Room (`band/`)
 - nytegaze.com/band. Google sign-in, band emails only. Shared plan saved in Supabase table `band_docs` (row `main`),
   live updates. Home hub, Master Plan view, To-Do Board, Meeting, Ideas, Merch, The App (with fan currency table via
-  `band_fans()`), Accounts, and a **Playbook** (show night, stamping quests, redeeming rewards, troubleshooting). Member colours: Dana orange, Augie mint, Naya purple, Josh pink.
+  `band_fans()`, the Cover poll, and a **Mailing list** card: `band_mail_list()`/`band_mail_remove()`; announcements open as a
+  draft in the band Gmail with fans in BCC, nothing auto-sends), Accounts, and a **Playbook** (show night, stamping quests, redeeming rewards, troubleshooting). Member colours: Dana orange, Augie mint, Naya purple, Josh pink.
 - Never use browser `confirm/alert/prompt`; use the in-app `ask()` sheet.
 
 ## Style rules

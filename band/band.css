@@ -488,3 +488,13 @@ a.ring:active{transform:scale(.97)}
   .pb-fix{grid-template-columns:1fr 1fr}
   .pb-tiers{max-width:560px}
 }
+
+/* mailing list card */
+.ml-comp{display:grid;gap:12px;margin:16px 0;padding:16px;border-radius:20px;background:rgba(255,255,255,.04);border:1.5px solid var(--line)}
+.ml-comp label{display:grid;gap:6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--lilac)}
+.ml-comp input,.ml-comp textarea{font:inherit;font-size:16px;letter-spacing:0;text-transform:none;color:inherit;background:rgba(0,0,0,.25);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;resize:vertical}
+.ml-comp input:focus,.ml-comp textarea:focus{outline:none;border-color:var(--gold,#ffe28a)}
+.ml-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ml-list{list-style:none;margin:0;padding:0}
+.ml-list li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--faint)}
+.ml-e{flex:1;min-width:0}.ml-e b{word-break:break-all}

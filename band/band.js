@@ -847,6 +847,8 @@
       '<div class="seg" role="group" aria-label="Sort fans">' + [["stardust", "Most Stardust"], ["cards", "Most cards"], ["newest", "Newest"]].map(function (s) {
         return '<button type="button" data-fsort="' + s[0] + '" aria-pressed="' + (fans.sort === s[0]) + '">' + s[1] + "</button>";
       }).join("") + '</div></div><div id="fans-body">' + fansBody() + "</div></section>";
+    h += '<section id="mailing-list">' + sh("MAIL", "Mailing list", "Fans who joined from the app. Write an announcement here and it opens in the band Gmail with everyone hidden in BCC.",
+      '<button class="btn ghost small" type="button" data-mail-refresh>Refresh</button>') + '<div id="mail-body">' + mailBody() + "</div></section>";
     h += '<section id="cover-poll">' + sh("POLL", "Cover poll", "“What should we cover next?” on the fan app. Fans add songs themselves (a junk filter checks them first). Remove anything that slips through.",
       '<button class="btn ghost small" type="button" data-cpoll-refresh>Refresh</button>') + '<div id="poll-body">' + pollBody() + "</div></section>";
     return h;
@@ -1030,6 +1032,96 @@
     });
   });
 
+
+  // ---------- mailing list (band_mail_list / band_mail_remove in Supabase, band only) ----------
+  // Sending happens in the band's own Gmail: we open a ready-made email with every fan in BCC (hidden from each other).
+  var mail = { rows: null, state: "idle", at: 0, busy: false, subj: "", msg: "" };
+  var MAIL_FROM = "nytegaze.ca@gmail.com", MAIL_BATCH = 90;
+  var MAIL_FOOT = "\n\n—\nYou’re getting this because you joined the NYTEGAZE mailing list at nytegaze.com. Reply “unsubscribe” and we’ll take you off the list.";
+  function fakeMail() {
+    var d = function (n) { return new Date(Date.now() - n * 3600e3).toISOString(); };
+    return [{ email: "fan1@example.com", source: "app", created_at: d(2) }, { email: "fan2@example.com", source: "app", created_at: d(30) }, { email: "fan3@example.com", source: "app", created_at: d(300) }];
+  }
+  function loadMail(force) {
+    if (previewMode || !sb) {
+      if (previewMode && !mail.rows) { mail.rows = fakeMail(); mail.state = "ok"; mail.at = Date.now(); }
+      if (!previewMode) mail.state = "off";
+      refreshMail(); return;
+    }
+    if (mail.busy || (!force && mail.at && Date.now() - mail.at < 30000)) return;
+    mail.busy = true; if (!mail.rows) { mail.state = "loading"; refreshMail(); }
+    sb.rpc("band_mail_list").then(function (r) {
+      mail.busy = false; mail.at = Date.now();
+      if (r.error) mail.state = fanMissing(r.error) ? "off" : (mail.rows ? "ok" : "err");
+      else { mail.rows = Array.isArray(r.data) ? r.data : []; mail.state = "ok"; }
+      refreshMail();
+    }, function () { mail.busy = false; mail.at = Date.now(); mail.state = mail.rows ? "ok" : "err"; refreshMail(); });
+  }
+  function refreshMail() { var b = $("mail-body"); if (b) b.innerHTML = mailBody(); }
+  function mailBatches() {
+    var em = (mail.rows || []).map(function (r) { return r.email; }), out = [];
+    for (var i = 0; i < em.length; i += MAIL_BATCH) out.push(em.slice(i, i + MAIL_BATCH));
+    return out;
+  }
+  function gmailURL(list) {
+    return "https://mail.google.com/mail/?authuser=" + encodeURIComponent(MAIL_FROM) + "&view=cm&fs=1&to=" + encodeURIComponent(MAIL_FROM) +
+      "&bcc=" + encodeURIComponent(list.join(",")) + "&su=" + encodeURIComponent(mail.subj.trim()) + "&body=" + encodeURIComponent(mail.msg.trim() + MAIL_FOOT);
+  }
+  function mailBody() {
+    if (mail.state === "off") return '<p class="fan-msg">The mailing list card switches on soon.</p>';
+    if (mail.state === "err") return '<p class="fan-msg">Couldn’t load the list just now. Tap Refresh to try again.</p>';
+    if (!mail.rows) return '<p class="fan-msg">Loading the list…</p>';
+    var wk = mail.rows.filter(function (r) { return Date.now() - tms(r.created_at) < 7 * 864e5; }).length;
+    var h = '<div class="stats"><div class="stat"><b>' + mail.rows.length + '</b><span>on the list</span></div><div class="stat" style="--c:var(--lilac)"><b>' + wk + "</b><span>this week</span></div></div>";
+    if (!mail.rows.length) return h + '<p class="fan-msg">No signups yet. Fans join from the app’s mailing list box.</p>';
+    var bs = mailBatches();
+    h += '<div class="ml-comp"><label>Subject<input type="text" id="ml-subj" maxlength="140" placeholder="e.g. New show this Friday 🌙" value="' + esc(mail.subj) + '"></label>' +
+      '<label>Message<textarea id="ml-msg" rows="6" placeholder="Write the announcement. An unsubscribe line is added at the bottom for you.">' + esc(mail.msg) + "</textarea></label>" +
+      '<div class="ml-btns">' + bs.map(function (b, i) {
+        return '<button type="button" class="btn small" data-mail="send" data-i="' + i + '">' + (bs.length > 1 ? "Open batch " + (i + 1) + " of " + bs.length + " in Gmail" : "Open in band Gmail") + "</button>";
+      }).join("") + '<button type="button" class="btn ghost small" data-mail="copy">Copy all emails</button></div>' +
+      '<p class="note">Opens a draft in the band Gmail (' + esc(MAIL_FROM) + ") with " + plural(mail.rows.length, "fan") +
+      " hidden in BCC. Nothing sends until you press Send in Gmail. If Gmail opens the wrong account, switch to the band account first." +
+      (bs.length > 1 ? " Big lists go out in batches of " + MAIL_BATCH + "." : "") + "</p></div>";
+    h += '<ul class="ml-list">' + mail.rows.map(function (r) {
+      return '<li><div class="ml-e"><b>' + esc(r.email) + '</b><div class="note">joined ' + fanWhen(r.created_at) + (r.source ? " · from the " + esc(r.source) : "") +
+        '</div></div><button type="button" class="btn small ghost" data-mail="remove" data-em="' + esc(r.email) + '">Remove</button></li>';
+    }).join("") + "</ul>";
+    return h;
+  }
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "ml-subj") mail.subj = e.target.value;
+    if (e.target.id === "ml-msg") mail.msg = e.target.value;
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-mail-refresh]")) { if (previewMode) mail.rows = null; loadMail(true); toast("Refreshing the list"); return; }
+    var b = e.target.closest("[data-mail]"); if (!b) return;
+    var act = b.getAttribute("data-mail");
+    if (act === "copy") {
+      var all = (mail.rows || []).map(function (r) { return r.email; }).join(", ");
+      (navigator.clipboard ? navigator.clipboard.writeText(all) : Promise.reject()).then(function () { toast("Copied " + plural(mail.rows.length, "email")); },
+        function () { toast("Couldn’t copy. Long-press the list to copy instead."); });
+      return;
+    }
+    if (act === "send") {
+      if (!mail.subj.trim() || !mail.msg.trim()) { toast("Add a subject and a message first"); return; }
+      var list = mailBatches()[+b.getAttribute("data-i")] || [];
+      window.open(gmailURL(list), "_blank", "noopener"); return;
+    }
+    if (act === "remove") {
+      var em = b.getAttribute("data-em");
+      ask({ title: "Take this email off the list?", danger: true, yes: "Remove", no: "Cancel",
+        text: em + " won’t get band emails anymore. Use this when someone replies “unsubscribe”. They can join again from the app." }).then(function (ok) {
+        if (!ok) return;
+        if (previewMode || !sb) { mail.rows = mail.rows.filter(function (r) { return r.email !== em; }); refreshMail(); toast("Removed (preview)"); return; }
+        sb.rpc("band_mail_remove", { p_email: em }).then(function (res) {
+          if (res.error) { toast(fanMissing(res.error) ? "The mailing list isn’t switched on yet" : "Couldn’t save that. Try again."); return; }
+          mail.rows = Array.isArray(res.data) ? res.data : mail.rows; mail.at = Date.now(); refreshMail(); toast("Taken off the list");
+        }, function () { toast("No connection. Nothing changed."); });
+      });
+    }
+  });
+
   // ---------- render ----------
   var NAV = ["home", "plan-view", "playbook", "board", "meeting", "ideas", "merch", "app", "accounts"];
   function renderNav() {
@@ -1045,14 +1137,14 @@
       "merch": viewMerch, "app": viewApp, "accounts": viewAccounts }[current] || viewHome;
     $("panes").innerHTML = V();
     if (current === "home" || current === "app") loadFans(false);
-    if (current === "app") loadPoll(false);
+    if (current === "app") { loadPoll(false); loadMail(false); }
   }
   function render() { renderNav(); renderPane(); }
   function go(v) {
     current = v; takeDeferred(); render();
     var a = pendingAnchor && $(pendingAnchor); pendingAnchor = "";
     if (a && a.scrollIntoView) a.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    if (v === "app") { loadFans(true); loadPoll(true); }
+    if (v === "app") { loadFans(true); loadPoll(true); loadMail(true); }
   }
 
   // ---------- events ----------
