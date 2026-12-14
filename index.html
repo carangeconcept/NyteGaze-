@@ -1886,6 +1886,8 @@ function flyLogo(sp){ const lg=$("#logo"), im=sp.querySelector("img"), dst=lg&&l
 function tapShield(){ const d=document.createElement("div"); d.style.cssText="position:fixed;inset:0;z-index:9989;background:transparent"; document.body.appendChild(d); setTimeout(()=>d.remove(),900); }
 /* first visit: ask once whether to play music while browsing; the answer becomes the AUTO setting (store "autoplay") */
 function askMusic(){ if(store.get("autoplay",null)!==null||$("#musAsk")) return;
+  /* never on top of the first-book walk or an open sheet: wait until the fan has their book and the screen is clear */
+  try{ if((window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook())||$("#sheetBg.show")||document.querySelector("#nqw,.qdrop,.qmodal")){ clearTimeout(askMusic.t); askMusic.t=setTimeout(askMusic,1500); return; } }catch(e){}
   const w=document.createElement("div"); w.id="musAsk"; w.setAttribute("role","dialog"); w.setAttribute("aria-label","Music");
   w.innerHTML=`<img src="img/icons/music.webp" alt=""><div class="t"><b>Play NYTEGAZE music while you browse?</b>You can change this any time with AUTO in the music bar.</div><div class="r"><button class="btn" id="musYes">Yes, play</button><button class="btn ghost" id="musNo">Not now</button></div>`;
   document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("show"));
@@ -1973,7 +1975,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-128";
+const APP_BUILD="2026.12.14-130";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2015,7 +2017,7 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); updatePlayer();
 { const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
 </script>
-<script src="shards.js?v=22" defer></script>
+<script src="shards.js?v=24" defer></script>
 <script src="arcade.js?v=3" defer></script>
 <script src="live.js?v=7" defer></script>
 <script src="help.js?v=3" defer></script>

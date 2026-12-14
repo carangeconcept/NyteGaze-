@@ -279,7 +279,7 @@ function tryOn(id,re){ const it=ITEMS.find(x=>x.id===id); if(!it||typeof openShe
   const act=on?`<button class="btn full shgo2" disabled>Equipped ✓</button>`
     :own?`<button class="btn full shgo2" id="shPvEq">Equip</button>`
     :need>0?`<button class="btn full shgo2 short" disabled>Need ${fmt(need)} more <img src="${ICON}" alt="Moonshards"></button>`
-    :`<button class="btn full shgo2" id="shPvBuy">Buy for ${fmt(it.cost)} <img src="${ICON}" alt="Moonshards"></button>`;
+    :`${needsBook()&&it.id===STARTER_BOOK.id?`<div class="shbuytap" aria-hidden="true"><b>Tap to buy your book</b><i></i></div>`:""}<button class="btn full shgo2${needsBook()&&it.id===STARTER_BOOK.id?" shbuyglow":""}" id="shPvBuy">Buy for ${fmt(it.cost)} <img src="${ICON}" alt="Moonshards"></button>`;
   const live=(it.type==="skin"||(it.type==="flair"&&it.id!=="fl-none"))&&!on?`<button class="btn ghost full shlivebtn" id="shPvLive"><span class="lvdot"></span>Try it live for 10 seconds</button>`:"";
   const html=`<div class="shpv" id="shPv" data-id="${esc(it.id)}" data-type="${it.type}"><div class="shpvk">${TYPE_NAME[it.type]}</div>
     <div class="shpvstage">${bigPreview(it)}<div class="shburst" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${(i%3)*.06}s"></i>`).join("")}</div></div>
@@ -336,7 +336,7 @@ function showEarn(){ if(window.NQHELP){ NQHELP.open("moonshards"); return; } S.s
   if(typeof openStore==="function"){ openStore("shards","#shearn"); return; }
   const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
-function tile(it,e){ const starter=needsBook()&&it.id===STARTER_BOOK.id; return tile0(it,e).replace(/^<button type="button" class="shitem /,starter?'<button type="button" class="shitem shstart ':'<button type="button" class="shitem ').replace(/(data-pv="[^"]+"[^>]*>)/,starter?'$1<em class="shstarter">Your starter book</em>':'$1'); }
+function tile(it,e){ const starter=needsBook()&&it.id===STARTER_BOOK.id; return tile0(it,e).replace(/^<button type="button" class="shitem /,starter?'<button type="button" class="shitem shstart ':'<button type="button" class="shitem ').replace(/(data-pv="[^"]+"[^>]*>)/,starter?'$1<em class="shstarter">Your starter book</em><span class="shtapme" aria-hidden="true"><b>Tap me</b><i></i></span><span class="shsweep" aria-hidden="true"></span><span class="shsparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'$1'); }
 function tile0(it,e){ const own=isOwned(it), on=e[it.type]===it.id, can=!own&&it.cost<=bal, nw=isNew(it);
   const tag=on?`<span class="shtag eq">Equipped</span>`:own?`<span class="shtag own">Owned</span>`:`<span class="shtag cost${can?" can":""}"><img src="${ICON}" alt="">${fmt(it.cost)}</span>`;
   return `<button type="button" class="shitem t-${it.type}${on?" on":""}${own?" own":""}${can?" can":""}" data-pv="${it.id}" aria-label="${esc(it.name)}${on?", equipped":own?", owned":`, ${it.cost} Moonshards`}: try it on">${nw?`<span class="shnew">New</span>`:""}${preview(it)}${it.type==="title"?`<small class="shtd">${esc(it.desc)}</small>`:`<b>${esc(it.name)}</b>`}${tag}</button>`; }
@@ -380,11 +380,12 @@ function quickBook(){ if(!needsBook()) return; giveGift(); const it=ITEMS.find(i
 let coachShown=false;
 function paintCoach(el){ const sec=el.querySelector(".s-cover"); if(!sec||!walkOn()) return;
   const it=ITEMS.find(i=>i.id===STARTER_BOOK.id), wc=waitingCards();
+  sec.classList.add("walking");
   const co=document.createElement("div"); co.className="shcoach"; co.setAttribute("role","note");
   co.innerHTML=`${wc.length?`<span class="cowait" aria-hidden="true"><img src="${esc(wc[0].art)}" alt="">${wc.length>1?`<i>×${wc.length}</i>`:""}</span>`:`<img class="cogift" src="${ICON}" alt="">`}
     <p><b>${fmt(STARTER_BOOK.cost)} Moonshards, on us ✦</b>${wc.length?`Your card is waiting. `:""}Tap the <b>${esc(it.name)}</b> to get your first Quest Book.</p>`;
   sec.querySelector(".shcat").after(co);
-  if(!coachShown&&el.offsetParent){ coachShown=true; setTimeout(()=>{ sec.scrollIntoView({behavior:"smooth",block:"center"}); },120); } }
+  if(!coachShown&&el.offsetParent){ coachShown=true; setTimeout(()=>{ const t=sec.querySelector(".shstart")||sec; t.scrollIntoView({behavior:"smooth",block:"center"}); },120); } }
 
 /* ---------- styles ---------- */
 const css=`
@@ -567,6 +568,36 @@ const css3=`
 .shcoach .cowait img{width:36px;height:50px;object-fit:cover;border-radius:4px;border:1.5px solid #ffe28a;transform:rotate(6deg);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 10px rgba(255,226,138,.5)}
 .shcoach .cowait i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:10px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:6px;padding:1px 4px}
 @media (prefers-reduced-motion:reduce){.shitem.shstart,.shcoach,.shcoach .cogift{animation:none}}
+/* louder: the starter book pulses, shines and sparkles, with a bouncing "Tap me"; the other covers step back */
+.s-cover.walking .shitem:not(.shstart){opacity:.38;filter:saturate(.5) brightness(.8);transform:scale(.94)}
+.shitem.shstart{outline:3px solid #ffe28a;outline-offset:3px;border-color:#ffe28a!important;animation:shstartglow 1.2s ease-in-out infinite,shstartbeat 1.2s ease-in-out infinite;overflow:visible!important}
+@keyframes shstartglow{0%,100%{box-shadow:0 0 18px 2px rgba(255,226,138,.55),0 0 0 0 rgba(255,226,138,.5)}50%{box-shadow:0 0 42px 10px rgba(255,214,120,.95),0 0 0 10px rgba(255,226,138,0)}}
+@keyframes shstartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.shstart .shsweep{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.shstart .shsweep:after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,250,220,.75),transparent);transform:skewX(-18deg);animation:shsweep 2s ease-in-out infinite}
+@keyframes shsweep{0%{left:-60%}55%,100%{left:130%}}
+.shstart .shsparks{position:absolute;inset:-14px;pointer-events:none;z-index:4}
+.shstart .shsparks i{position:absolute;width:10px;height:10px;background:#fff6cf;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 6px #ffd66b);animation:shspark 1.6s ease-in-out infinite}
+.shstart .shsparks i:nth-child(1){left:2px;top:22%;animation-delay:0s}.shstart .shsparks i:nth-child(2){right:0;top:12%;animation-delay:.35s;width:14px;height:14px}
+.shstart .shsparks i:nth-child(3){right:4px;bottom:26%;animation-delay:.7s}.shstart .shsparks i:nth-child(4){left:8px;bottom:10%;animation-delay:1.05s;width:13px;height:13px}.shstart .shsparks i:nth-child(5){left:46%;bottom:-2px;animation-delay:1.3s}
+@keyframes shspark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+.shstart .shtapme{position:absolute;left:50%;top:34%;z-index:6;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);animation:shtapbounce .9s ease-in-out infinite;pointer-events:none}
+.shstart .shtapme b{font:400 17px 'Metal Mania',cursive;letter-spacing:.04em;color:#2a1546;background:linear-gradient(180deg,#fff3c4,#f5c55a);border:2px solid #fff;border-radius:99px;padding:3px 12px;white-space:nowrap;box-shadow:0 3px 0 #8a5a14,0 0 18px rgba(255,214,120,.95)}
+.shstart .shtapme i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:11px solid #f5c55a;filter:drop-shadow(0 2px 0 #8a5a14)}
+@keyframes shtapbounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+.shstart .shstarter{top:auto;bottom:-10px}
+.shstart .shnew{display:none}
+/* try-on sheet: the Buy button for the starter book */
+.shbuytap{display:flex;flex-direction:column;align-items:center;margin:2px 0 4px;animation:shtapbounce2 .9s ease-in-out infinite}
+.shbuytap b{font:400 18px 'Metal Mania',cursive;color:#ffe28a;text-shadow:0 0 12px rgba(255,214,120,.9)}
+.shbuytap i{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:12px solid #ffe28a;filter:drop-shadow(0 0 6px rgba(255,214,120,.9))}
+@keyframes shtapbounce2{50%{transform:translateY(6px)}}
+.shgo2.shbuyglow{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff2bd,#f6c75a 55%,#d99a2b)!important;color:#2a1546!important;border:2px solid #fff6d6!important;font-size:22px!important;min-height:60px;
+  animation:shbuypulse 1.1s ease-in-out infinite;text-shadow:0 1px 0 rgba(255,255,255,.6)!important}
+.shgo2.shbuyglow:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:shsweep 1.8s ease-in-out infinite}
+@keyframes shbuypulse{0%,100%{box-shadow:0 4px 0 #8a5a14,0 0 16px 2px rgba(255,214,120,.6);transform:scale(1)}50%{box-shadow:0 4px 0 #8a5a14,0 0 40px 12px rgba(255,214,120,.95);transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.shitem.shstart,.shstart .shsweep:after,.shstart .shsparks i,.shstart .shtapme,.shbuytap,.shgo2.shbuyglow,.shgo2.shbuyglow:after{animation:none}}
+
 .shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
 #qshop .shrow{padding-top:9px}
 .pv.pv-skin2,.pv.pv-sleeve2,.pv.pv-title2{height:auto;background:none;overflow:visible}
