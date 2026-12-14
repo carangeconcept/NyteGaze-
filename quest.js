@@ -1031,6 +1031,81 @@ html[data-view="quest"] #qdock{display:flex}
 .qdeckrow .draw::before{content:"";position:absolute;inset:-6px -4px}
 .qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
 #sdearn{scroll-margin-top:20px}
+/* ---------- full-screen Collector's Book + card viewer ---------- */
+.qfsbtn,.qinsp .qix.qfsx,.qfsarr{-webkit-tap-highlight-color:transparent;font-family:'Metal Mania',cursive;font-weight:400;color:#ffe28a;background:var(--gb-fill);border:2px solid #ffe28a;
+  box-shadow:0 0 0 2.5px #f3eeff,0 4px 0 2.5px #0b0624,0 9px 18px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,236,170,.2);text-shadow:0 1px 0 #0b0624}
+.qfsbtn svg,.qfsx svg,.qfsarr svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.qfsbtn{position:absolute;top:-9px;right:-4px;z-index:9;display:none;align-items:center;gap:4px;padding:3px 11px 3px 4px;border-radius:999px;font-size:14px;letter-spacing:.03em;transform:rotate(4deg);transition:transform .15s}
+.qfsbtn img{width:28px;height:28px;margin:-6px 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.qfsbtn::before{content:"";position:absolute;inset:-9px -6px}
+.qfsbtn:active{transform:rotate(4deg) translateY(2px) scale(.96)}
+.qbook:has(.qcover.open:not(.flipping)) .qfsbtn{display:inline-flex;animation:qfspop .5s cubic-bezier(.2,1.5,.3,1)}
+@keyframes qfspop{from{transform:rotate(4deg) scale(.3);opacity:0}}
+.qfs .qfsbtn{display:none!important}
+html.qfs-lock,html.qfs-lock body{overflow:hidden!important;overscroll-behavior:none}
+.qinsp.qfs,.qinsp.qfv{display:grid;justify-items:stretch;align-items:stretch;justify-content:stretch;align-content:stretch;grid-template-columns:minmax(0,1fr);gap:0;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:radial-gradient(ellipse 75% 65% at 50% 48%,transparent 30%,rgba(2,2,12,.88) 100%),linear-gradient(180deg,rgba(4,5,26,.5),rgba(4,5,26,.72) 60%,rgba(4,5,26,.9)),url(img/bg/quest-bg.webp) center/cover no-repeat,#04051a}
+.qinsp.qfs{z-index:140;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--safe-t,0px) + 10px) 12px calc(var(--safe-b,0px) + 10px)}
+.qinsp.qfv{z-index:150;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--safe-t,0px) + 10px) 0 0;background-color:#04051a}
+.qfstop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;width:100%;max-width:1100px;margin:0 auto;padding:0 2px}
+.qfsttl b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:25px;line-height:1;background:linear-gradient(180deg,#fff3c4,#f2c86a 45%,#b07a22 70%,#ffe7a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 8px rgba(255,200,90,.35))}
+.qfsttl span{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#d6ccf5}
+.qinsp .qix.qfsx{position:relative;top:auto;right:auto;flex:none;width:auto;height:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 15px 6px 10px;border-radius:999px;font-size:18px;transform:rotate(-3deg);transition:transform .15s}
+.qinsp .qix.qfsx svg{width:18px;height:18px}
+.qinsp .qix.qfsx::before{content:"";position:absolute;inset:-8px}
+.qinsp .qix.qfsx:active{transform:rotate(-3deg) translateY(2px) scale(.96)}
+.qfsstage{position:relative;display:grid;place-items:center;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.qfs .qbook{margin:0!important;max-width:none!important;width:var(--fsbw,360px)}
+.qfs.on .qbook{animation:qfsin .5s cubic-bezier(.2,1.25,.3,1)}
+@keyframes qfsin{from{transform:scale(.86);opacity:.2}}
+.qfs .qnav,.qfs .qclose{display:none!important}
+.qfs .qslot{cursor:zoom-in}
+.qfsstage img,.qfvstage img{-webkit-user-drag:none;user-drag:none}
+.qfsbar{display:flex;align-items:center;justify-content:center;gap:20px;min-height:64px;padding-top:6px}
+.qfsarr{position:relative;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.qfsarr svg{width:24px;height:24px}
+.qfsarr::before{content:"";position:absolute;inset:-6px}
+.qfsarr[data-d="-1"]{transform:rotate(-4deg)}.qfsarr[data-d="1"]{transform:rotate(4deg)}
+.qfsarr:active{transform:translateY(2px) scale(.94)}
+.qfsarr:disabled{opacity:.28;pointer-events:none}
+.qfspg{min-width:130px;text-align:center}
+.qfspg b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;color:#ffe28a;letter-spacing:.04em;text-shadow:0 0 10px rgba(255,190,90,.45),0 1px 0 #000}
+.qfspg span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#b9b0e0;margin-top:2px}
+.qfspg .dots{display:flex;justify-content:center;gap:5px;margin-top:5px}
+.qfspg .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,226,138,.25);transition:background .2s,transform .2s}
+.qfspg .dots i.on{background:#ffe28a;transform:scale(1.3);box-shadow:0 0 6px rgba(255,210,110,.9)}
+/* card viewer */
+.qfvtop{padding:0 12px}
+.qfvno{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;color:#ffe28a}
+.qfvno b{font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;letter-spacing:.02em;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.7)}
+.qfvstage{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;min-height:0;padding:4px 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.qfvstage .qfsarr{width:44px;height:44px;z-index:2}.qfvstage .qfsarr svg{width:20px;height:20px}
+.qfvwrap{position:relative;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;perspective:1300px;transition:transform .25s ease,opacity .25s}
+.qfv .qicard{width:var(--fvw,260px);flex:none;cursor:pointer;outline:none}
+.qfv .qicard.in-l{animation:qfvinl .4s cubic-bezier(.2,1.1,.3,1)}.qfv .qicard.in-r{animation:qfvinr .4s cubic-bezier(.2,1.1,.3,1)}
+@keyframes qfvinl{from{opacity:0;translate:-60px 0;rotate:-6deg}}@keyframes qfvinr{from{opacity:0;translate:60px 0;rotate:6deg}}
+.qfv .qicard.flipping{transition:transform .65s cubic-bezier(.3,1.25,.4,1)}
+.qfv .qicard:focus-visible .fr{outline:3px solid #7cc4ff;outline-offset:4px}
+.qfv .qicard.locked .fr img.art{filter:grayscale(.7) brightness(.55) contrast(1.15)}
+.qfv .qicard.locked .fr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 20%,rgba(5,4,20,.6) 78%)}
+.qfv .qicard .fr img.lk{position:absolute;z-index:1;left:50%;top:40%;width:40%;height:auto;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.8))}
+.qfv .qicard .rib{position:absolute;z-index:2;left:-6%;right:-6%;top:64%;padding:7px 0;text-align:center;font-size:12px;font-weight:900;letter-spacing:.22em;color:#2a0a24;background:linear-gradient(90deg,#ff9fe0,#ffc4ec 50%,#ff9fe0);transform:rotate(-8deg);box-shadow:0 3px 10px rgba(0,0,0,.6);border-top:1.5px dashed rgba(42,10,36,.45);border-bottom:1.5px dashed rgba(42,10,36,.45)}
+.qfvhint{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:#d6ccf5;opacity:.85;text-align:center}
+.qfvsheet{position:relative;width:100%;max-width:560px;margin:0 auto;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px calc(var(--safe-b,0px) + 14px);
+  border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(12,10,46,.55),rgba(6,5,26,.92) 30%);box-shadow:0 -10px 30px -10px rgba(0,0,0,.8);-webkit-overflow-scrolling:touch}
+.qfvsheet .grab{display:block;width:44px;height:4px;margin:0 auto 6px;border-radius:9px;background:rgba(255,226,138,.45)}
+.qfv .qfvinfo .qtcg{margin:0!important;animation:none}
+.qfv .qfvinfo .qtcg .side{margin-bottom:2px}
+.qfv .qinspbtn{display:none}
+@media (min-width:900px){
+  .qinsp.qfv{grid-template-columns:minmax(0,1fr) min(430px,36vw);grid-template-rows:auto minmax(0,1fr);padding-bottom:16px}
+  .qfv .qfvtop{grid-column:1/-1;max-width:none}
+  .qfvstage{padding:10px 24px}
+  .qfvstage .qfsarr{width:54px;height:54px}
+  .qfvsheet{grid-column:2;grid-row:2;align-self:center;max-height:100%;margin:0 20px 0 0;border-radius:22px;padding:14px 12px;background:rgba(6,5,26,.55)}
+  .qfvsheet .grab{display:none}
+}
+@media (prefers-reduced-motion: reduce){.qfs.on .qbook,.qfv .qicard.in-l,.qfv .qicard.in-r,.qbook:has(.qcover.open:not(.flipping)) .qfsbtn{animation:none!important}.qfv .qicard.flipping{transition:none}.qfvwrap{transition:none}}
 
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
@@ -1209,7 +1284,7 @@ function startDrop(card, slot, r, fromRect){
 }
 
 /* ---------- inspect a card: lift it out, tilt for holo, tap to flip ---------- */
-function openInspect(c){ if(!c) return; document.querySelectorAll(".qinsp").forEach(x=>x.remove());
+function openInspect(c){ if(!c) return; document.querySelectorAll(".qinsp:not(.qfs):not(.qfv)").forEach(x=>x.remove());
   const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-","");
   const o=document.createElement("div"); o.className="qinsp"; o.dataset.sleeve=sl;
   o.innerHTML=`<button class="qix" aria-label="Close">✕</button><div class="qistage"><div class="qicard" id="qicard"><div class="fr"><img src="${esc(c.art)}" alt=""><i class="holo"></i><i class="glare"></i><i class="slv"></i></div><div class="bk"><img src="${BACK}" alt=""></div></div></div>
@@ -1301,7 +1376,7 @@ function cascade(quiet){ const sl=[...document.querySelectorAll(".qpage:not(.gon
 function showPage(p, silent){ const n=pagesCount(); p=Math.max(0,Math.min(n-1,p)); if(p===page&&!silent){ return; } page=p; S.set("page",page);
   document.querySelectorAll(".qpage").forEach((el,i)=>{ el.classList.toggle("gone",i<page); el.classList.toggle("next",i>page); });
   const nav=$("#qpnum"); if(nav) nav.textContent=`PAGE ${page+1} / ${n}`; const pv=$("#qprev"), nx=$("#qnext"); if(pv) pv.disabled=page===0; if(nx) nx.disabled=page===n-1;
-  if(!silent){ snd.rustle(); setTimeout(()=>cascade(true),60); } }
+  if(!silent){ snd.rustle(); setTimeout(()=>cascade(true),60); } if(fsEl) fsSync(); }
 function select(id, scroll){ sel=id; document.querySelectorAll(".qslot").forEach(s=>s.classList.toggle("sel",s.dataset.id===id)); renderDetail(); if(scroll){ const d=$("#qdetail"); if(d) setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"nearest"}),300); } }
 const BACK = Q.back || "img/cards/back.jpg";
 function slotHTML(i){ const c=cards()[i];
@@ -1345,7 +1420,7 @@ function renderCards(b){ const n=pagesCount(), have=owned();
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}"><div class="qbookin">
       <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>
       ${pagesHTML}
-      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>
+      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>${fsBtnHTML()}
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
         <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
@@ -1354,18 +1429,21 @@ function renderCards(b){ const n=pagesCount(), have=owned();
   $("#qcover").onclick=e=>{ if(Date.now()-(window.__nqQuestShownAt||0)<600) return; /* ignore the ghost tap from switching tabs */ openCover(); }; prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
   const dr=$("#qdeckrow"); if(dr) dr.onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
-  v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
+  const fb=v.querySelector(".qfsbtn"); if(fb) fb.onclick=e=>{ e.stopPropagation(); enterFs(); };
+  v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(fsEl&&fsEl.contains(s)){ if(Date.now()-fsDragAt>350&&s.dataset.id&&!s.classList.contains("await")) openViewer(slotIndexFor(s.dataset.id)); return; }
+    if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
   const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); openVault(); };
   if(window.SHARDS) SHARDS.apply();
   // swipe pages
-  let sx=null; const bk=v.querySelector(".qbookin"); bk.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; },{passive:true});
+  let sx=null; const bk=v.querySelector(".qbookin"); bk.addEventListener("touchstart",e=>{ sx=fsEl?null:e.touches[0].clientX; },{passive:true});
   bk.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>45) showPage(page+(dx<0?1:-1)); sx=null; });
   if(!sel){ const first=(state.claims||[])[state.claims.length-1]; sel=first?first.card:(cards()[0]&&cards()[0].id); }
   select(sel);
   // the book always starts closed: it only opens on a deliberate tap on the cover (no auto-open)
   window.__nqQuestShownAt=Date.now();
+  if(fsEl) fsAdopt();
 }
 function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
   b.innerHTML=`${trackHTML()}
@@ -1490,13 +1568,33 @@ function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const
       m.querySelector("#qbe").textContent=r.status==="broke"?"Not enough stardust yet.":"That reward isn't available right now."; snd.bonk(); }
     catch(e){ m.querySelector("#qbe").textContent=e.message; snd.bonk(); }
     m.querySelector(".go").disabled=false; }; }
-function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(sel); if(!c){ d.innerHTML=""; return; }
-  const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id), n=String(i+1).padStart(2,"0");
-  const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-","");
+/* the card's stat-panel parts, shared by the detail panel under the book and the full-screen card viewer */
+function tcgParts(c, scanAttr){ const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id), n=String(i+1).padStart(2,"0");
   const IC=k=>`<img src="img/icons/${k}.webp" alt="" decoding="async">`;
   const row=(ic,lab,val,cls="")=>`<div class="r ${cls}">${IC(ic)}<div><small>${lab}</small><b>${val}</b></div></div>`;
   const tm=s&&s.time?(()=>{ const [h,m]=s.time.split(":").map(Number); return `${(h%12)||12}:${String(m||0).padStart(2,"0")} ${h<12?"AM":"PM"}`; })():"";
   const lore=c.lore||(got?"A night burned into the Quest Book. Tilt it and the stars move.":"This card is still out there in the dark. Be at the show, find it at the merch table, and seal it in your book.");
+  return { got, n, IC,
+    side:`<div class="hd"><span class="rar">${esc((c.rarity||"Show card").toUpperCase())}</span><span class="num">No. ${n}</span></div>
+        <h4>${esc(c.title)}</h4>
+        <div class="rows">
+          ${row("u-calendar","Date",esc(fmtDay(c.show)))}
+          ${s?row("f-pin","Venue",`${esc(s.venue)}${s.city?`<br><i>${esc(s.city)}</i>`:""}`):""}
+          ${row("gem","Value",`+${PER_CARD} Stardust`,"gold")}
+        </div>`,
+    rest:`<div class="grid">
+      ${got?`<div class="r st got">${IC("crest")}<div><small>Status</small><b>Collected ✓</b><b><i>on ${esc(fmtDay((got.at||c.show).slice(0,10)))}</i></b></div></div>`
+           :`<div class="r st no">${IC("lock")}<div><small>Status</small><b>Not collected yet</b><b><i>Scan it at the show</i></b></div><button class="go" ${scanAttr}>${IC("scan")}Scan</button></div>`}
+      ${c.edition?row("f-sparkle","Edition",esc(c.edition)):""}
+      ${s&&s.presenter?row("f-mic","Presented by",esc(s.presenter)):""}
+      ${row("card","Rarity",esc(c.rarity||"Show card"))}
+      ${tm?row("f-hourglass","Doors",esc(tm)):""}
+    </div>
+    <div class="flav">${esc(lore)}</div>
+    ${s&&s.lineup&&s.lineup.length?`<div class="lu"><small>${IC("band")}LINEUP</small><div class="chips">${s.lineup.map(b=>b.us?`<span class="us">${IC("band")}NYTEGAZE</span>`:`<span>${IC("f-guitar")}${esc(b.name)}</span>`).join("")}</div></div>`:""}` }; }
+function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(sel); if(!c){ d.innerHTML=""; return; }
+  const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-","");
+  const P=tcgParts(c,'id="qdScanCta"'), got=P.got, IC=P.IC;
   d.innerHTML=`<div class="qtcg stkp sp-auto sp-g3 ${got?"owned":"locked"}" data-sleeve="${esc(got?sl:"clear")}">
     <div class="top">
       <div class="cw" id="qart" role="button" tabindex="0" aria-label="Flip the ${esc(c.title)} card">
@@ -1506,24 +1604,9 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
         </div>${got?`<i class="slv"></i>`:""}</div>
         <span class="hint">TAP TO FLIP</span></div>
       <div class="side">
-        <div class="hd"><span class="rar">${esc((c.rarity||"Show card").toUpperCase())}</span><span class="num">No. ${n}</span></div>
-        <h4>${esc(c.title)}</h4>
-        <div class="rows">
-          ${row("u-calendar","Date",esc(fmtDay(c.show)))}
-          ${s?row("f-pin","Venue",`${esc(s.venue)}${s.city?`<br><i>${esc(s.city)}</i>`:""}`):""}
-          ${row("gem","Value",`+${PER_CARD} Stardust`,"gold")}
-        </div></div>
+        ${P.side}</div>
     </div>
-    <div class="grid">
-      ${got?`<div class="r st got">${IC("crest")}<div><small>Status</small><b>Collected ✓</b><b><i>on ${esc(fmtDay((got.at||c.show).slice(0,10)))}</i></b></div></div>`
-           :`<div class="r st no">${IC("lock")}<div><small>Status</small><b>Not collected yet</b><b><i>Scan it at the show</i></b></div><button class="go" id="qdScanCta">${IC("scan")}Scan</button></div>`}
-      ${c.edition?row("f-sparkle","Edition",esc(c.edition)):""}
-      ${s&&s.presenter?row("f-mic","Presented by",esc(s.presenter)):""}
-      ${row("card","Rarity",esc(c.rarity||"Show card"))}
-      ${tm?row("f-hourglass","Doors",esc(tm)):""}
-    </div>
-    <div class="flav">${esc(lore)}</div>
-    ${s&&s.lineup&&s.lineup.length?`<div class="lu"><small>${IC("band")}LINEUP</small><div class="chips">${s.lineup.map(b=>b.us?`<span class="us">${IC("band")}NYTEGAZE</span>`:`<span>${IC("f-guitar")}${esc(b.name)}</span>`).join("")}</div></div>`:""}
+    ${P.rest}
     ${got?`<button class="qinspbtn" id="qinspBtn">${IC("f-sparkle")}Inspect card</button>`:""}
   </div>`;
   const cw=$("#qart"), tl=cw.querySelector(".tilt");
@@ -1645,6 +1728,128 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
     S.set("key",newKey()); S.set("opened",false); S.set("page",0); saveState({claims:[],vouchers:[]}); sel=null; coverOpen=false; renderHome();
     $("#sreset").dataset.sure=""; $("#sreset").textContent="Done. Fresh Quest Book ready ✦"; snd.slot(); };
 }
+
+/* ---------- full-screen Collector's Book ----------
+   The open book moves into a full-screen overlay (a placeholder keeps its spot), so page, sleeves and page turns stay the same.
+   Both overlays carry .qinsp + a .qix close button, so the app's Back handling (index.html ovList/ovClose) adds one history
+   entry for each: Back closes the card viewer first, then the full-screen book. */
+let fsEl=null, fvEl=null, fsPh=null, fsNative=false, fsScroll=null, fsDragAt=0, fvIdx=0;
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FSI={ x:'<path d="M6 6l12 12M18 6 6 18"/>', l:'<path d="M15 5l-7 7 7 7"/>', r:'<path d="M9 5l7 7-7 7"/>' };
+const fsIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FSI[k]}</svg>`;
+function fsBtnHTML(){ return `<button class="qfsbtn" aria-label="View your Collector's Book full screen"><img src="img/icons/u-book.webp" alt="">Full screen</button>`; }
+function scrollParent(el){ let e=el&&el.parentElement; while(e&&e!==document.body){ const o=getComputedStyle(e).overflowY; if(o==="auto"||o==="scroll") return e; e=e.parentElement; } return document.scrollingElement; }
+function inStandalone(){ return ["standalone","fullscreen","minimal-ui"].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true; }
+function enterFs(){ if(fsEl) return; const bk=document.querySelector("#v-quest .qbook"); if(!bk) return;
+  if(!coverOpen||!$("#qcover").classList.contains("open")) openCover(true);
+  const sp=scrollParent(bk); fsScroll={el:sp,top:sp.scrollTop,ov:sp.style.overflow};
+  fsPh=document.createElement("div"); fsPh.className="qfsph"; fsPh.style.height=bk.offsetHeight+"px"; bk.replaceWith(fsPh);
+  const o=document.createElement("div"); o.className="qinsp qfs"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Collector's Book, full screen");
+  o.innerHTML=`<div class="qfstop"><div class="qfsttl"><b>The Nyte Quest</b><span>${owned()} of ${cards().length} cards collected</span></div><button class="qix qfsx" aria-label="Close full screen">${fsIco("x")}Close</button></div>
+    <div class="qfsstage"></div>
+    <div class="qfsbar"><button class="qfsarr" data-d="-1" aria-label="Previous page">${fsIco("l")}</button><div class="qfspg" aria-live="polite"><b id="qfspn"></b><div class="dots"></div><span>Swipe to turn · tap a card</span></div><button class="qfsarr" data-d="1" aria-label="Next page">${fsIco("r")}</button></div>`;
+  o.querySelector(".qfsstage").appendChild(bk); document.body.appendChild(o); fsEl=o;
+  document.documentElement.classList.add("qfs-lock"); sp.style.overflow="hidden";
+  o.querySelector(".qfsx").onclick=()=>exitFs();
+  o.querySelectorAll(".qfsbar .qfsarr").forEach(b=>b.onclick=()=>showPage(page+ +b.dataset.d));
+  fsBindDrag(o.querySelector(".qfsstage")); fsFit(); fsSync();
+  snd.whoosh(); setTimeout(()=>snd.rustle(),180); try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  requestAnimationFrame(()=>o.classList.add("on")); setTimeout(()=>{ const x=o.querySelector(".qfsx"); if(x) x.focus({preventScroll:true}); },60);
+  // real full screen is only a bonus: phones in a browser tab (not the installed app, not iOS which has no element full screen)
+  try{ const d=document.documentElement; if(d.requestFullscreen&&!document.fullscreenElement&&!inStandalone()&&matchMedia("(pointer:coarse)").matches)
+    d.requestFullscreen({navigationUI:"hide"}).then(()=>{ fsNative=true; setTimeout(fsFit,250); }).catch(()=>{}); }catch(_){} }
+/* a re-render while full screen (e.g. the state refresh) builds a new book in the tab: move that one in */
+function fsAdopt(){ const nb=document.querySelector("#v-quest .qbook"), st=fsEl&&fsEl.querySelector(".qfsstage"); if(!nb||!st) return;
+  const ph=document.createElement("div"); ph.className="qfsph"; ph.style.height=nb.offsetHeight+"px"; nb.replaceWith(ph); fsPh=ph;
+  st.querySelectorAll(".qbook").forEach(x=>x.remove()); st.appendChild(nb); fsSync(); }
+function exitFs(after){ if(!fsEl) return; const o=fsEl; fsEl=null; const v=fvEl?closeViewer(true):null;
+  o.classList.add("off"); o.classList.remove("on");
+  if(fsNative){ fsNative=false; try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(_){} }
+  snd.whoosh();
+  setTimeout(()=>{ const bk=o.querySelector(".qbook");
+    if(bk){ if(fsPh&&fsPh.isConnected) fsPh.replaceWith(bk); else bk.remove(); } else if(fsPh) fsPh.remove(); fsPh=null;
+    if(v) v.remove(); o.remove();      // same task: the Back handler sees both overlays go at once
+    document.documentElement.classList.remove("qfs-lock");
+    if(fsScroll){ fsScroll.el.style.overflow=fsScroll.ov; fsScroll.el.scrollTop=fsScroll.top; fsScroll=null; }
+    try{ bookFit(); }catch(_){} if(after) after(); }, reduced()?0:260); }
+function fsFit(){ if(fsEl){ const st=fsEl.querySelector(".qfsstage"), r=st.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-14, (r.height-6)*5/7.95, 760)); if(w>120) fsEl.style.setProperty("--fsbw",w+"px"); }
+  if(fvEl){ const wr=fvEl.querySelector(".qfvwrap"), r=wr.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-8, (r.height-30)*5/7, 520)); if(w>100) fvEl.style.setProperty("--fvw",w+"px"); } }
+addEventListener("resize",()=>{ if(fsEl) fsFit(); });
+function fsSync(){ if(!fsEl) return; const n=pagesCount(); const pn=fsEl.querySelector("#qfspn"); if(pn) pn.textContent=`Page ${page+1} / ${n}`;
+  const dots=fsEl.querySelector(".qfspg .dots"); if(dots) dots.innerHTML=[...Array(n)].map((_,i)=>`<i class="${i===page?"on":""}"></i>`).join("");
+  fsEl.querySelectorAll(".qfsbar .qfsarr").forEach(b=>b.disabled=+b.dataset.d<0?page===0:page>=n-1); }
+/* drag the page itself: it lifts and turns under your finger, then finishes (or falls back) with the book's own page-turn */
+function fsBindDrag(st){ let id=null, x0=0, y0=0, dir=0, drag=false, a=null, b=null;
+  const pages=()=>[...st.querySelectorAll(".qpage")]; st.addEventListener("dragstart",e=>e.preventDefault());
+  st.addEventListener("pointerdown",e=>{ if(e.button>0||fvEl) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; drag=false; dir=0; });
+  st.addEventListener("pointermove",e=>{ if(e.pointerId!==id) return; const dx=e.clientX-x0, dy=e.clientY-y0;
+    if(!drag){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2) return; dir=dx<0?1:-1; const p=pages(), n=pagesCount();
+      if(page+dir<0||page+dir>n-1){ id=null; snd.bonk(); return; }
+      drag=true; try{ st.setPointerCapture(id); }catch(_){} a=dir>0?p[page]:p[page-1]; b=dir>0?p[page+1]:p[page];
+      if(!a||!b){ drag=false; id=null; return; } if(!reduced()){ a.style.transition=b.style.transition="none"; } snd.crinkle(); }
+    if(reduced()) return; const w=(st.querySelector(".qbook")||st).getBoundingClientRect().width||360, t=Math.max(0,Math.min(1,(dir>0?-dx:dx)/(w*.75)));
+    if(dir>0){ a.style.transform=`rotateY(${-170*t}deg)`; a.style.opacity=String(1-t*.5); b.style.opacity=String(Math.min(1,t*1.4)); }
+    else { a.style.transform=`rotateY(${-170*(1-t)}deg)`; a.style.opacity=String(Math.min(1,.15+t)); b.style.opacity=String(1-t*.7); } });
+  const end=e=>{ if(e.pointerId!==id) return; id=null; if(!drag) return; drag=false; fsDragAt=Date.now();
+    const dx=e.clientX-x0, w=(st.querySelector(".qbook")||st).getBoundingClientRect().width||360, t=(dir>0?-dx:dx)/(w*.75);
+    [a,b].forEach(p=>{ if(p){ p.style.transition=""; p.style.transform=""; p.style.opacity=""; } });
+    if(t>.22&&e.type!=="pointercancel") showPage(page+dir); a=b=null; };
+  st.addEventListener("pointerup",end); st.addEventListener("pointercancel",end); }
+
+/* card viewer: the card big (tap to flip, tilt for holo), its stats in a sheet (side panel on desktop), arrows/swipe for the next card */
+let fvFlip=false, fvRx=0, fvRy=0, fvOri=null;
+function fvSet(){ const c=fvEl&&fvEl.querySelector(".qicard"); if(!c) return; c.style.transform=`rotateX(${fvRx}deg) rotateY(${fvRy+(fvFlip?180:0)}deg)`; c.style.setProperty("--px",(50+fvRy*2.2)+"%"); c.style.setProperty("--py",(50-fvRx*2.2)+"%"); }
+function fvFlipIt(){ const c=fvEl&&fvEl.querySelector(".qicard"); if(!c) return; fvFlip=!fvFlip; c.classList.add("flipping"); snd.flip(); fvSet(); clearTimeout(c._ft); c._ft=setTimeout(()=>c.classList.remove("flipping"),660);
+  c.setAttribute("aria-pressed",fvFlip); }
+function fvRender(dir){ if(!fvEl) return; const list=cards(), c=list[fvIdx]; if(!c) return; const got=claimOf(c.id);
+  const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-",""); fvEl.dataset.sleeve=got?sl:"clear";
+  const P=tcgParts(c,'data-fvscan="1"'); fvFlip=false; fvRx=fvRy=0;
+  fvEl.querySelector(".qfvno").innerHTML=`No. ${P.n}<b>${fvIdx+1} / ${list.length}</b>`;
+  const card=fvEl.querySelector(".qicard"); card.className="qicard"+(got?"":" locked"); card.setAttribute("aria-label",`${c.title}: tap to flip the card`);
+  card.innerHTML=`<div class="fr"><img class="art" src="${esc(c.art)}" alt="${esc(c.title)} card">${got?`<i class="holo"></i><i class="glare"></i><i class="slv"></i>`:`<img class="lk" src="img/icons/lock.webp" alt=""><span class="rib">NOT COLLECTED</span>`}</div><div class="bk"><img src="${BACK}" alt="Card back"></div>`;
+  if(dir&&!reduced()){ void card.offsetWidth; card.classList.add(dir>0?"in-r":"in-l"); setTimeout(()=>card.classList.remove("in-r","in-l"),420); }
+  fvEl.querySelector(".qfvhint").textContent=got?"TAP TO FLIP · TILT TO SHINE":"NOT COLLECTED YET · TAP TO FLIP";
+  const inf=fvEl.querySelector(".qfvinfo"); inf.innerHTML=`<div class="qtcg stkp sp-auto sp-g3 ${got?"owned":"locked"}"><div class="side">${P.side}</div>${P.rest}</div>`;
+  const sb=inf.querySelector("[data-fvscan]"); if(sb) sb.onclick=e=>{ e.stopPropagation(); exitFs(()=>setTimeout(startScan,380)); };
+  const sh=fvEl.querySelector(".qfvsheet"); if(sh) sh.scrollTop=0;
+  fvEl.querySelectorAll(".qfvstage .qfsarr").forEach(b=>b.disabled=+b.dataset.d<0?fvIdx===0:fvIdx>=list.length-1);
+  fvSet(); }
+function fvStep(d){ const n=cards().length, i=fvIdx+d; if(i<0||i>=n){ snd.bonk(); return; } fvIdx=i; snd.crinkle(); fvRender(d);
+  // keep the book behind in step: turn to the page that holds this card
+  const p=Math.floor(i/PER_PAGE); if(p!==page) showPage(p,true); if(fsEl) fsSync(); select(cards()[i].id); }
+function openViewer(i){ const list=cards(); if(!list[i]||!fsEl) return; if(fvEl) closeViewer(true).remove(); fvIdx=i;
+  const o=document.createElement("div"); o.className="qinsp qfv"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Card viewer");
+  o.innerHTML=`<div class="qfstop qfvtop"><span class="qfvno"></span><button class="qix qfsx" aria-label="Close the card">${fsIco("x")}Close</button></div>
+    <div class="qfvstage"><button class="qfsarr" data-d="-1" aria-label="Previous card">${fsIco("l")}</button><div class="qfvwrap"><div class="qicard" role="button" tabindex="0"></div><span class="qfvhint"></span></div><button class="qfsarr" data-d="1" aria-label="Next card">${fsIco("r")}</button></div>
+    <div class="qfvsheet"><i class="grab"></i><div class="qfvinfo"></div></div>`;
+  document.body.appendChild(o); fvEl=o; fvRender(0); fsFit(); select(list[i].id);
+  o.querySelector(".qfsx").onclick=()=>closeViewer();
+  o.querySelectorAll(".qfvstage .qfsarr").forEach(b=>b.onclick=e=>{ e.stopPropagation(); fvStep(+b.dataset.d); });
+  const card=()=>o.querySelector(".qicard"), wrap=o.querySelector(".qfvwrap"), stage=o.querySelector(".qfvstage");
+  o.querySelector(".qicard").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fvFlipIt(); } };
+  // gestures: tap the card = flip, swipe sideways = next/prev card, swipe down = close; mouse hover tilts the card
+  let id=null, x0=0, y0=0, t0=0, onCard=false; stage.addEventListener("dragstart",e=>e.preventDefault());
+  stage.addEventListener("pointerdown",e=>{ if(e.button>0||e.target.closest(".qfsarr")) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; t0=Date.now(); onCard=!!e.target.closest(".qicard"); });
+  stage.addEventListener("pointermove",e=>{ if(e.pointerType!=="touch"){ const r=card().getBoundingClientRect(); fvRy=Math.max(-22,Math.min(22,((e.clientX-r.left)/r.width-.5)*30)); fvRx=Math.max(-22,Math.min(22,-((e.clientY-r.top)/r.height-.5)*30)); fvSet(); snd.shimmer(); }
+    if(e.pointerId!==id||reduced()) return; const dx=e.clientX-x0, dy=e.clientY-y0;
+    if(dy>10&&dy>Math.abs(dx)){ wrap.style.transition="none"; wrap.style.transform=`translateY(${dy*.7}px) scale(${1-Math.min(.15,dy/2000)})`; o.style.opacity=String(Math.max(.45,1-dy/600)); } });
+  const up=e=>{ if(e.pointerId!==id) return; id=null; const dx=e.clientX-x0, dy=e.clientY-y0, quick=Date.now()-t0<600;
+    wrap.style.transition=""; wrap.style.transform=""; o.style.opacity="";
+    if(e.type==="pointercancel") return;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)) fvStep(dx<0?1:-1);
+    else if(dy>90&&dy>Math.abs(dx)) closeViewer();
+    else if(onCard&&Math.abs(dx)<10&&Math.abs(dy)<10&&quick) fvFlipIt(); };
+  stage.addEventListener("pointerup",up); stage.addEventListener("pointercancel",up);
+  stage.addEventListener("pointerleave",e=>{ if(e.pointerType!=="touch"){ fvRx=fvRy=0; fvSet(); } });
+  fvOri=e=>{ if(e.gamma==null||!fvEl) return; fvRy=Math.max(-22,Math.min(22,e.gamma)); fvRx=Math.max(-22,Math.min(22,(e.beta||45)-45)); fvSet(); };
+  try{ if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(p=>{ if(p==="granted") addEventListener("deviceorientation",fvOri); }).catch(()=>{}); } else addEventListener("deviceorientation",fvOri); }catch(_){}
+  snd.whoosh(); setTimeout(()=>snd.shimmer(),280); requestAnimationFrame(()=>o.classList.add("on")); setTimeout(()=>{ const x=o.querySelector(".qicard"); if(x) x.focus({preventScroll:true}); },60); }
+/* returns the closing element; keep=true leaves removing it to the caller (exitFs removes both overlays in one go) */
+function closeViewer(keep){ if(!fvEl) return null; const o=fvEl; fvEl=null; if(fvOri){ removeEventListener("deviceorientation",fvOri); fvOri=null; }
+  o.classList.add("off"); o.classList.remove("on"); if(!keep){ snd.whoosh(); setTimeout(()=>o.remove(),reduced()?0:260); } return o; }
+addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.key;
+  if(k==="Escape"){ e.preventDefault(); if(fvEl) closeViewer(); else exitFs(); }
+  else if(k==="ArrowRight"||k==="ArrowLeft"){ e.preventDefault(); const d=k==="ArrowRight"?1:-1; if(fvEl) fvStep(d); else showPage(page+d); } });
 
 /* ---------- boot ---------- */
 /* every visit to the Quests tab starts with the book closed: leaving the tab shuts it (no animation) */

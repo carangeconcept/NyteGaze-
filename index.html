@@ -1799,7 +1799,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-67";
+const APP_BUILD="2026.12.13-68";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1840,7 +1840,7 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
 <script src="shards.js?v=11" defer></script>
-<script src="quest.js?v=41" defer></script>
+<script src="quest.js?v=42" defer></script>
 <script src="fx-earn.js?v=3" defer></script>
 </body>
 </html>
