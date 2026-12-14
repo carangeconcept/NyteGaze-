@@ -1017,7 +1017,7 @@ function catchWish(){ if(!wish) return; const x=wish.x, y=wish.y;
   for(const st of stars){ if(Math.hypot(st.x-x,(st._y||st.y)-y)<90) st.glow=1; }
   wish=null; wishEl.className="caught"; setTimeout(()=>{ if(!wish) wishEl.className=""; },400); schedWish();
   if(wishes>=WISH_GOAL){ wishes=0; store.set("wishes",0); SFX.win(); confetti(70); openSheet(`<div style="text-align:center"><img src="${LOGO}" alt="" style="width:46%;margin:6px auto 4px;display:block"><div class="gothic" style="font-size:30px;margin:4px 0 8px">Secret Found</div><p class="muted">You caught 5 wishing stars and found the NYTEGAZE constellation. Show this screen at our merch table for a free sticker.</p><p class="mono" style="color:var(--gold);margin-top:12px;font-size:20px">CODE: STARGAZER</p><button class="btn full" style="margin-top:16px" onclick="closeSheet()">Nice</button></div>`); }
-  else toast(`Wishing star caught ✦ ${wishes}/${WISH_GOAL}`); }
+  else toast(`Wishing star caught ✦ ${wishes}/${WISH_GOAL}`); if(window.SHARDS) setTimeout(()=>SHARDS.earn("wish"),1200); }
 schedWish(true);
 // the wishing star lives behind the app, so it's caught by tapping open sky near it
 document.addEventListener("pointerdown",e=>{ if(!wish||!wishEl.classList.contains("slow")) return;
@@ -1089,7 +1089,7 @@ $("#wallForm").onsubmit=async e=>{ e.preventDefault(); const m=$("#wallMsg").val
   const n=$("#wallName").value.trim()||"Anonymous", btn=e.target.querySelector("button"); btn.disabled=true; btn.textContent="Posting…";
   try{ const r=await fetch(WALL_API,{method:"POST",headers:{...wallHdr,Prefer:"return=minimal"},body:JSON.stringify({name:n,message:m})});
     if(!r.ok){ let msg="Couldn't post right now. Try again in a bit."; try{ const j=await r.json(); if(j&&j.message&&!/violates|policy|permission/i.test(j.message)) msg=j.message; }catch(_){} toast(msg); return; }
-    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); try{ localStorage.setItem("nq_wall","true"); }catch(_){} loadWall(); $("#wallForm").hidden=true; $("#wallOpen").textContent="Post to the wall ✦";
+    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); try{ localStorage.setItem("nq_wall","true"); }catch(_){} if(window.SHARDS) SHARDS.earn("wall"); loadWall(); $("#wallForm").hidden=true; $("#wallOpen").textContent="Post to the wall ✦";
   }catch(err){ toast("No connection. Your post wasn't sent."); }
   finally{ btn.disabled=false; btn.textContent="Post to the wall"; } };
 $("#wallName").value=store.get("wallName","");
@@ -1347,7 +1347,7 @@ requestAnimationFrame(drawViz);
 let votes=store.get("votes",BAND.pollOptions.map(()=>Math.floor(Math.random()*20)+5)), voted=store.get("voted",-1);
 function renderPoll(){ const tot=votes.reduce((a,b)=>a+b,0);
   $("#poll").innerHTML=BAND.pollOptions.map((o,i)=>`<button data-vote="${i}"><i style="width:${voted>=0?votes[i]/tot*100:0}%"></i><span><b>${voted===i?"✓ ":""}${esc(o)}</b>${voted>=0?`<span class="mono">${Math.round(votes[i]/tot*100)}%</span>`:""}</span></button>`).join("")+`<div class="preview-note">${voted>=0?"Thanks for voting!":"Tap to vote"} · preview numbers</div>`; }
-document.addEventListener("click",e=>{ const v=e.target.closest("[data-vote]"); if(v&&voted<0){ voted=+v.dataset.vote; votes[voted]++; store.set("votes",votes); store.set("voted",voted); SFX.win(); renderPoll(); completeTask("vote"); } });
+document.addEventListener("click",e=>{ const v=e.target.closest("[data-vote]"); if(v&&voted<0){ voted=+v.dataset.vote; votes[voted]++; store.set("votes",votes); store.set("voted",voted); SFX.win(); renderPoll(); completeTask("vote"); if(window.SHARDS) SHARDS.earn("vote"); } });
 
 /* ================= band ================= */
 function avatarHtml(m,big){ return `<div class="avatar" style="background:radial-gradient(circle at 30% 30%,${m.color}55,#070926 70%)">${m.photo?`<img src="${esc(m.photo)}" alt="" style="position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover">`:`<span class="gothic">${esc(m.name[0])}</span>`}</div>`; }
@@ -1606,7 +1606,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-40";
+const APP_BUILD="2026.12.13-42";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1645,6 +1645,7 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="quest.js?v=20" defer></script>
+<script src="shards.js?v=1" defer></script>
+<script src="quest.js?v=23" defer></script>
 </body>
 </html>
