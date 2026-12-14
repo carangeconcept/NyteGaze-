@@ -893,7 +893,7 @@ function dot(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return s; 
 function score(a,b){ return .45*dot(a.g,b.g)+.35*dot(a.e,b.e)+.2*dot(a.col,b.col); }
 function coverRect(w,h){ const r=5/7; let sw=w, sh=w/r; if(sh>h){ sh=h; sw=h*r; } return [(w-sw)/2,(h-sh)/2,sw,sh]; }
 async function loadRef(c){ if(refs[c.id]) return refs[c.id];
-  const srcs=[].concat(c.ref||c.art), out=[];
+  const srcs=[...new Set([].concat(c.art||[],c.ref||[]))], out=[];   // clean card art + real-world photos (glare, angles)
   for(const src of srcs){ const img=new Image(); img.decoding="async"; img.src=src; await img.decode();
     const [x,y,w,h]=coverRect(img.naturalWidth,img.naturalHeight); out.push(sigFrom(img,x,y,w,h)); }
   refs[c.id]=out; return out; }
