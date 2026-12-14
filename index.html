@@ -815,8 +815,8 @@ const BAND = {
       optLabel:"Designs", sizes:[{n:"Pop Goes Punk",stock:27},{n:"Next Show (Coming Soon)",stock:0},{n:"4-Pack",stock:5,price:"$20"}], checkout:"https://square.link/u/2Rflm4ac" },
   ],
   giveaway: {
-    title:"Signed Setlist + Merch Bundle",
-    desc:"A setlist signed by all five of us, plus a tee and sticker pack.",
+    title:"Signed Drumhead + Merch Bundle",
+    desc:"A drumhead signed by the whole band, plus a NYTEGAZE tee and a limited collectors card.",
     ends:"2026-12-20T23:59:00",
   },
 };
@@ -1507,7 +1507,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-15";
+const APP_BUILD="2026.12.13-16";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
