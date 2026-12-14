@@ -8,3 +8,6 @@
 6. wax-seal.webp: crimson wax seal with NG monogram, transparent bg. (sent 10:56)
 7. wax-seal v2: same seal recolored royal purple to near-black, lilac highlights, transparent. (sent 10:55)
    chosen: purple seal (#7) → img/book/wax-seal.webp; title parchment (#5) → img/book/quest-title.webp
+8. quest-page v3: plain parchment, same border, NO ledger lines/rings, open middle. (sent 11:11)
+9. quest-title v3: plain parchment with only 'Quests' painted at top, open middle. (sent 11:13)
+   → user prefers the ringed art: kept #4 parchment ledger + #5 ring title; #8/#9 not used

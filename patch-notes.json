@@ -3,6 +3,19 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "The Quest Log & a brand-new Shop",
+      "items": [
+        "Quests now live inside your book on worn parchment pages: see what's up next, your progress and your rewards at a glance.",
+        "Merch-table quests get a purple NYTEGAZE wax seal when the band stamps them.",
+        "The Shop puts Looks first: try any cover, skin, sleeve or title on before you buy.",
+        "App skins preview on a mini phone, and every title has its own color and icon.",
+        "Scan a card and Get stamped now sit right under your reward path on every page.",
+        "A new ? button explains Stardust, Moonshards, rewards and saving your progress.",
+        "Skull Arcade has its own spot on Home."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Your Book, reimagined",
       "items": [
         "The Book is home base: your cards live inside, and a Quests bookmark opens your quest log.",

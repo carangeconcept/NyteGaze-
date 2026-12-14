@@ -24,17 +24,35 @@ including the game-planning one. This repo is public: never put passwords, PINs,
   - **Stardust** (server side): 100 per card; buys real merch rewards (vouchers shown at the merch table).
   - **Moonshards** (`shards.js`, stored on the phone): earned by using the app; buys cosmetics only
     (Quest Book covers, app skins, card sleeves, titles, flair). `SHARDS.award(n, why)` pays out, max 50 per call.
-- `arcade.js`: "Skull Arcade" / Catch the Moonshards mini game in Quests. Pays Moonshards: 15 per round, 50 per day.
+- `arcade.js`: "Skull Arcade" / Catch the Moonshards mini game (tile on Home). Pays Moonshards: 15 per round, 50 per day.
   **The new game should plug in the same way**: earn Moonshards through `SHARDS.award`, respect a daily cap.
 - `god.js`: hidden tester mode (secret gesture + keyword). Turns the phone into a tester so it doesn't count as a fan.
 - `live.js`: "online now" and "total fans" counter. Testers and non-nytegaze.com hosts never count.
 - `fx-earn.js`: earn animations. `sw.js`: offline cache.
 - Optional "Save my progress" Google sign-in for fans (`fan_accounts`, `fan_link`). Fans are never forced to log in.
 
+## Fan app layout (Dec 14)
+- Bottom nav: Home · Shows · **Book** (centre) · Media · **Shop**.
+- Top panel (#qhudbar) on every page: level crest + title, sound-wave XP bar, Stardust/Moonshards, a 10-step reward path
+  ("Rewards ›"), and **Scan a card / Get stamped** buttons. "N online · N fans" is a small label tab on its top edge (live.js).
+- Header: logo, music bar, **?** help button (help.js → `NQHELP.open(section)`: book, stardust, moonshards, rewards, save,
+  music, new) holding Settings/quest key and the patch notes, then the sound-effects speaker.
+- Book page: just the closed book (whole book fits on phones). Tapping opens the fullscreen book: Cards pages, then the
+  **Quest Log** (parchment art img/book/quest-page.webp + quest-title.webp, purple wax-seal.webp), reached by leather
+  Cards/Quests index tabs that match the equipped cover. Badges = rewards for finishing quests.
+- Shop: **Looks** tab first (covers row, skins on a mini phone, sleeves, titles with colour + icon, crest flair; try-it-on
+  sheet before buying), then **Merch** (Square merch + Merch Vault for Stardust rewards; ready reward codes show big).
+- Band-only: hold the header logo 3s → merch table screen (staff PIN). Tester/God-mode phones see extra tools.
+
+## Patch notes
+- `patch-notes.json` holds the fan-facing patch notes (shown in Help → What's new). **Always add an entry for every
+  major update as you ship it** (major only, plain fan language, newest first). The bandleader asked for this.
+- AI art prompts are logged in `tools/image-log.md` (no duplicate generations; one prompt at a time).
+
 ## Band Room (`band/`)
 - nytegaze.com/band. Google sign-in, band emails only. Shared plan saved in Supabase table `band_docs` (row `main`),
   live updates. Home hub, Master Plan view, To-Do Board, Meeting, Ideas, Merch, The App (with fan currency table via
-  `band_fans()`), Accounts. Member colours: Dana orange, Augie mint, Naya purple, Josh pink.
+  `band_fans()`), Accounts, and a **Playbook** (show night, stamping quests, redeeming rewards, troubleshooting). Member colours: Dana orange, Augie mint, Naya purple, Josh pink.
 - Never use browser `confirm/alert/prompt`; use the in-app `ask()` sheet.
 
 ## Style rules
