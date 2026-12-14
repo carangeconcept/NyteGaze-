@@ -32,3 +32,5 @@ Member fact icons (img/icons/f-*.webp, POP=True): pin 172/#ff5c8a, hourglass 26/
 guitar 120/#6f86ff, moon 140/#c08bff, sparkle 160/#ff8ff0, repeat 82/#4fffc8, vinyl 104/#4ac6ff, controller 90/#39e6d6,
 chili 2/#ff4545, owl 125/#8a7dff, flame 16/#ff9b3d, cape 155/#ff5fd2, foot 20/#ffb38a, mic 145/#d6b3ff, bass 58/#8cff5a, keys 98/#59c8ff.
 Fact questions without a sticker yet still fall back to an emoji. Make stickers for them (same rule) when a member answers one.
+Level number stickers (img/icons/lv-0..10.webp, made by shells.py with drawn centers; the number is HTML text in Metal Mania on top):
+0 120/#9aa6ff, 1 84/#5cf2d6, 2 48/#c3ff57, 3 26/#ffcc4d, 4 14/#ff9550, 5 176/#ff5f7a, 6 160/#ff79d9, 7 140/#bc8cff, 8 104/#55bfff, 9 66/#7dff8c, 10 30/#ffd94a.
