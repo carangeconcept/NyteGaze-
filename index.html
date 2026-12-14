@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* One-time fresh start (Dec 14, 2026): clears this phone's Moonshards, cosmetics, arcade winnings and cached
+   quest progress once, to match the server reset. Keeps the fan's quest key, wall posts and tester flags. */
+(function(){ try{ var E="2026-12-14-reset"; if(localStorage.getItem("nq_resetEpoch")===E) return;
+  ["shards","shardOwned","shardEquip","shardPaid","shardDay","shardLog","godBackup","arcadeBest","arcadeDay","arcadeOwed","state","godHide","coverSeen","earnOpen","shopTab"]
+    .forEach(function(k){ localStorage.removeItem("nq_"+k); });
+  localStorage.setItem("nq_resetEpoch",E); }catch(e){} })();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04051a">
@@ -1814,7 +1822,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-84";
+const APP_BUILD="2026.12.14-85";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
