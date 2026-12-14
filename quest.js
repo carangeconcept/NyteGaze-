@@ -141,6 +141,42 @@ const snd = {
   rustle(){ if(!this.ok()) return; for(let i=0;i<4;i++) setTimeout(()=>this.noise(.07,.14,5200-i*500,1800),i*45); this.noise(.3,.08,700,2400); },
   crinkle(){ if(!this.ok()) return; for(let i=0;i<5;i++) setTimeout(()=>this.noise(.025,.12,7000,4000),i*28+Math.random()*20); },
   chime(i=0){ if(this.ok()){ const n=[1047,1175,1319,1568,1760,2093]; tone(n[i%6],.35,"sine",.05); tone(n[i%6]*2,.25,"sine",.015,.02); } },
+  /* AAA book opening: metal unlatch, rising charge, big cinematic hit + whoosh, landing boom with choir tail */
+  _env(c,node,t0,a,peak,d){ const g=c.createGain(); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(peak,t0+a); g.gain.exponentialRampToValueAtTime(.0001,t0+a+d); node.connect(g); g.connect(master); return g; },
+  _noiseBuf(c,dur){ const n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; return b; },
+  unlatch(){ if(!this.ok()) return; const c=ac(), t=c.currentTime;
+    const o=c.createOscillator(); o.type="square"; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(70,t+.12);
+    const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1200; o.connect(f); this._env(c,f,t,.004,.16,.18); o.start(t); o.stop(t+.25);
+    this.noise(.06,.32,7000,2500); setTimeout(()=>this.noise(.05,.22,5000,1800),70);
+    [2637,3136,3520].forEach((fr,i)=>tone(fr,.09,"triangle",.03,.1+i*.045)); },
+  charge(){ if(!this.ok()) return; const c=ac(), t=c.currentTime, D=.75;
+    const s=c.createBufferSource(); s.buffer=this._noiseBuf(c,D+.1); const f=c.createBiquadFilter(); f.type="lowpass"; f.Q.value=4;
+    f.frequency.setValueAtTime(90,t); f.frequency.exponentialRampToValueAtTime(1400,t+D); s.connect(f);
+    const g=c.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.28,t+D); g.gain.linearRampToValueAtTime(0,t+D+.05); f.connect(g); g.connect(master); s.start(t); s.stop(t+D+.1);
+    const o=c.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(48,t); o.frequency.linearRampToValueAtTime(62,t+D);
+    const og=c.createGain(); og.gain.setValueAtTime(0,t); og.gain.linearRampToValueAtTime(.3,t+D); og.gain.linearRampToValueAtTime(0,t+D+.05); o.connect(og); og.connect(master); o.start(t); o.stop(t+D+.1);
+    [440,554,659,880].forEach((fr,i)=>{ const x=c.createOscillator(); x.type="sine"; x.frequency.setValueAtTime(fr*.5,t); x.frequency.exponentialRampToValueAtTime(fr,t+D);
+      const xg=c.createGain(); xg.gain.setValueAtTime(0,t); xg.gain.linearRampToValueAtTime(.035,t+D); xg.gain.linearRampToValueAtTime(0,t+D+.04); x.connect(xg); xg.connect(master); x.start(t); x.stop(t+D+.1); }); },
+  epicHit(){ if(!this.ok()) return; const c=ac(), t=c.currentTime;
+    // sub boom
+    const b=c.createOscillator(); b.type="sine"; b.frequency.setValueAtTime(95,t); b.frequency.exponentialRampToValueAtTime(34,t+.9); this._env(c,b,t,.008,.55,1.2); b.start(t); b.stop(t+1.3);
+    // orchestral brass stab: detuned saws in D minor through a closing lowpass
+    const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=1.2; lp.frequency.setValueAtTime(3800,t); lp.frequency.exponentialRampToValueAtTime(500,t+1.6);
+    const g=this._env(c,lp,t,.02,.16,2.2);
+    [73.4,110,146.8,174.6,220,293.7].forEach(fr=>[-7,7].forEach(dt=>{ const o=c.createOscillator(); o.type="sawtooth"; o.frequency.value=fr; o.detune.value=dt; o.connect(lp); o.start(t); o.stop(t+2.4); }));
+    // big whoosh of the cover swinging through the air
+    const s=c.createBufferSource(); s.buffer=this._noiseBuf(c,1.3); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=.9;
+    bp.frequency.setValueAtTime(260,t); bp.frequency.exponentialRampToValueAtTime(2200,t+.55); bp.frequency.exponentialRampToValueAtTime(320,t+1.2); s.connect(bp);
+    const wg=c.createGain(); wg.gain.setValueAtTime(0,t); wg.gain.linearRampToValueAtTime(.38,t+.5); wg.gain.linearRampToValueAtTime(0,t+1.25); bp.connect(wg); wg.connect(master); s.start(t); s.stop(t+1.3);
+    // cymbal shimmer
+    this.noise(1.4,.07,9000,5000); },
+  land(){ if(!this.ok()) return; const c=ac(), t=c.currentTime;
+    const b=c.createOscillator(); b.type="sine"; b.frequency.setValueAtTime(72,t); b.frequency.exponentialRampToValueAtTime(38,t+.4); this._env(c,b,t,.004,.5,.55); b.start(t); b.stop(t+.7);
+    this.noise(.3,.26,600,110);
+    // choir / pad tail (D major lift)
+    [293.7,370,440,587.3,740].forEach((fr,i)=>{ [-5,5].forEach(dt=>{ const o=c.createOscillator(); o.type=i<2?"triangle":"sine"; o.frequency.value=fr; o.detune.value=dt;
+      const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.028,t+.35); g.gain.exponentialRampToValueAtTime(.0001,t+2.6); o.connect(g); g.connect(master); o.start(t); o.stop(t+2.7); }); });
+    [1760,2349,2637,3520].forEach((fr,i)=>tone(fr,.4,"sine",.02,.15+i*.09)); },
   shimmer(){ if(!this.ok()) return; const now=Date.now(); if(now-(this._sh||0)<450) return; this._sh=now; [2093,2637,3136].forEach((f,i)=>tone(f,.25,"sine",.018,i*.05)); },
 };
 
@@ -604,7 +640,7 @@ const css = `
 .qcover.opening .clasp{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform:translate(26px,-50%) rotate(8deg)}
 .qcover.burst{box-shadow:0 0 80px 20px rgba(217,184,255,.75),0 0 160px 40px rgba(139,98,255,.5)!important;filter:brightness(1.25)}
 .qcover{transition:transform 1.25s cubic-bezier(.55,.02,.18,1),opacity 1.25s,box-shadow .35s,filter .35s!important}
-.qcover.open{transform:rotateY(-172deg) translateZ(4px)!important}
+.qcover.open{transform:perspective(1300px) rotateY(-178deg) translateZ(4px)!important}
 .qslot.rise{animation:qrise2 .6s cubic-bezier(.2,1.3,.3,1) both}
 @keyframes qrise2{from{opacity:0;transform:translateY(26px) scale(.86) rotate(-3deg)}}
 .qclose{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 12px);padding:6px 14px;border-radius:9px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border:1.5px dashed rgba(255,226,138,.3);z-index:6}
@@ -750,6 +786,57 @@ const css = `
 .qstaff{max-width:420px;margin:0 auto}
 .qstaff input{width:100%;margin-top:8px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(4,5,26,.8);color:#fff;font:inherit;font-size:18px;text-align:center;letter-spacing:.08em}
 .qstaff .res{margin-top:14px;padding:16px;border-radius:14px;text-align:center;font-weight:700;font-size:17px}
+/* ===== AAA opening: unlatch -> charge -> one heavy flip -> land ===== */
+.riffle{display:none!important}
+.qcover .flapbed{position:absolute;right:0;top:36%;width:22%;height:28%;z-index:1;pointer-events:none;opacity:0;border-radius:14px 0 0 14px;
+  background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%);transition:opacity .25s}
+.qcover.unlatch .flapbed{opacity:1}
+.qcover .flap{transform-origin:100% 50%!important;filter:drop-shadow(-6px 4px 8px rgba(0,0,0,.7))}
+.qcover.unlatch .flap{animation:qflapoff .62s cubic-bezier(.3,.0,.35,1) forwards!important;transition:none!important}
+@keyframes qflapoff{0%{transform:perspective(600px) rotateY(0) translateX(0);opacity:1}
+  22%{transform:perspective(600px) rotateY(18deg) translateX(-4%) scale(1.04);opacity:1}
+  70%{transform:perspective(600px) rotateY(118deg) translateX(10%) scale(1.06);opacity:1}
+  100%{transform:perspective(600px) rotateY(150deg) translateX(30%) scale(1.06);opacity:0}}
+.qcover .core,.qcover .rays{position:absolute;left:50%;top:44%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);border-radius:50%;pointer-events:none;opacity:0;z-index:2;mix-blend-mode:screen}
+.qcover .core{background:radial-gradient(circle,#fff 0%,rgba(236,220,255,.95) 14%,rgba(185,140,255,.6) 34%,rgba(120,80,255,.18) 58%,transparent 72%)}
+.qcover .rays{width:150%;background:repeating-conic-gradient(from 0deg,rgba(255,240,255,.55) 0 3deg,transparent 3deg 17deg);
+  -webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.6) 30%,transparent 62%)}
+.qcover.charge .core{animation:qcore .78s cubic-bezier(.5,0,.8,.6) forwards}
+.qcover.charge .rays{animation:qrays .78s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes qcore{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}40%{opacity:.55;transform:translate(-50%,-50%) scale(.7)}55%{opacity:.4}100%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes qrays{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}100%{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(50deg)}}
+.qcover.charge{animation:qrumble .78s linear!important}
+@keyframes qrumble{0%,100%{translate:0 0}10%{translate:-1px 1px}20%{translate:1px -1px}30%{translate:-2px 0}40%{translate:2px 1px}50%{translate:-2px -1px}60%{translate:3px 1px}70%{translate:-3px -1px}80%{translate:3px 0}90%{translate:-2px 1px}}
+.qbook.charge{animation:qpush .9s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes qpush{to{transform:scale(1.045)}}
+.qcover.flipopen{animation:qflipopen 1.2s cubic-bezier(.58,0,.2,1) forwards!important;transition:none!important}
+.qcover.flipopen .core{opacity:1;transform:translate(-50%,-50%) scale(1.25);animation:qcorefade .45s ease-out forwards}
+.qcover.flipopen .rays{opacity:.9;transform:translate(-50%,-50%) scale(1);animation:qcorefade .4s ease-out forwards}
+@keyframes qcorefade{to{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+@keyframes qflipopen{0%{transform:perspective(1300px) rotateY(0) translateZ(0);filter:brightness(1.4)}
+  12%{transform:perspective(1300px) rotateY(-16deg) translateZ(40px);filter:brightness(1.25)}
+  55%{transform:perspective(1300px) rotateY(-100deg) translateZ(50px);filter:brightness(.65)}
+  84%{transform:perspective(1300px) rotateY(-165deg) translateZ(12px);filter:brightness(.35);opacity:1}
+  100%{transform:perspective(1300px) rotateY(-178deg) translateZ(4px);filter:brightness(.3);opacity:0}}
+.qspill{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;border-radius:10px 18px 18px 10px;mix-blend-mode:screen;
+  background:radial-gradient(70% 60% at 30% 45%,rgba(255,250,240,.9),rgba(217,184,255,.55) 35%,rgba(120,80,255,.15) 65%,transparent 80%),
+             linear-gradient(90deg,rgba(255,255,255,.65),transparent 22%)}
+.qbook.spill .qspill{animation:qspill 1.5s ease-out forwards}
+@keyframes qspill{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.qbook.slam{animation:qslam .42s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes qslam{0%{transform:scale(1.045)}18%{transform:scale(1.01) translateY(4px)}40%{transform:scale(1.02) translateY(-2px)}70%{transform:translateY(1px)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){.qcover.charge,.qbook.charge,.qbook.slam,.qcover.flipopen,.qbook.spill .qspill{animation:none!important}}
+
+.qbook.prep .qslot{opacity:0!important}
+/* ===== clean binder frame (matches the painted covers) ===== */
+.qbook .qcover.painted{border-radius:5px 9px 9px 5px!important;
+  box-shadow:0 1px 0 rgba(255,226,138,.35),0 0 0 1px rgba(10,6,24,.9),0 0 0 2px rgba(201,160,82,.55),0 22px 34px -14px rgba(0,0,0,.9)!important}
+.qbook .qcover.painted::after{border-radius:inherit}
+.qbook:not(.isopen) .qbookin{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.qbookin .edges{top:5px!important;bottom:5px!important;right:-5px!important;width:6px!important;border-radius:0 3px 3px 0!important;
+  background:repeating-linear-gradient(180deg,#f7ecd0 0 1px,#cdb58a 1px 2px)!important;box-shadow:inset 1px 0 0 rgba(0,0,0,.35),2px 0 3px rgba(0,0,0,.55)!important}
+.qcover .flapbed{background:var(--covopen,none) 100% 50%/454.5% 357% no-repeat,radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)!important;border-radius:0!important}
+.qcover.hasopen .flapbed{background:var(--covopen) 100% 50%/454.5% 357% no-repeat!important}
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
@@ -955,7 +1042,8 @@ function openChest(v){
     <h3>${esc(v.name||"Reward")}</h3><p>Show this code at the NYTEGAZE merch table to claim it.</p>
     <div class="voucher"><small style="letter-spacing:.2em;color:#ffe28a">VOUCHER</small><code>${esc(v.code)}</code></div>
     <p style="font-size:12px">One use. The band marks it as used when you pick it up. It's saved in the Merch Vault.</p>
-    <div class="row2"><button class="go">Close</button></div>`);
+    <div class="row2"><button class="go">Close</button></div>
+`);
   m.querySelector(".go").onclick=()=>m.remove(); const b=m.querySelector(".box").getBoundingClientRect(); sparkle(b.left+b.width/2,b.top+60,120,1.4);
 }
 
@@ -963,17 +1051,26 @@ function openChest(v){
 let page=S.get("page",0), sel=null, coverOpen=false;
 function slotIndexFor(id){ const i=cards().findIndex(c=>c.id===id); return i<0?0:i; }
 function pagesCount(){ return Math.max(1, Math.ceil(Math.max(GOAL, cards().length)/PER_PAGE)); }
+/* strapless twin of the cover (cover-<name>-open.webp): shown under the strap as it peels away */
+function prepOpenArt(){ const c=$("#qcover"); if(!c) return; const k=((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","");
+  if(c.dataset.openArt===k) return; c.dataset.openArt=k; c.classList.remove("hasopen"); const src=`img/book/cover-${k}-open.webp`, im=new Image();
+  im.onload=()=>{ c.style.setProperty("--covopen",`url(${src})`); c.classList.add("hasopen"); }; im.src=src; }
+window.__nqPrepOpenArt=prepOpenArt;
 function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened",true);
-  if(!c||c.classList.contains("open")||c.classList.contains("opening")) return;
+  if(!c||c.classList.contains("open")||c.classList.contains("flipping")) return;
   if(silent||matchMedia("(prefers-reduced-motion: reduce)").matches){ c.classList.add("open"); cascade(true); return; }
-  const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,26,.6); }
-  c.classList.add("unlatch"); snd.clasp();                                   // 1. strap lifts off the clasp
-  setTimeout(()=>{ c.classList.add("opening"); },300);                       // 2. book shudders
-  setTimeout(()=>{ c.classList.add("burst"); const r=c.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height*.45,90,1.3); snd.open(); },650);
-  setTimeout(()=>{ snd.creak(); c.classList.add("open"); c.classList.remove("opening","burst"); },950);   // 3. cover swings open
-  setTimeout(()=>{ const rf=document.querySelector(".riffle"); if(rf){ rf.classList.remove("go"); void rf.offsetWidth; rf.classList.add("go"); }
-    [0,1,2,3,4].forEach(i=>setTimeout(()=>snd.rustle(),i*120)); },1300);       // 4. pages riffle past
-  setTimeout(()=>{ c.classList.remove("unlatch"); cascade(); },2050); }       // 5. cards rise into their sleeves
+  prepOpenArt(); const book=c.closest(".qbook"); c.classList.add("flipping"); book&&book.classList.add("prep");
+  const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,30,.7); }
+  c.classList.add("unlatch"); snd.unlatch(); try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}                 // 1. strap peels off the clasp
+  setTimeout(()=>{ book&&book.classList.add("charge"); c.classList.add("charge"); snd.charge(); },420);                 // 2. medallion charges up, camera pushes in
+  setTimeout(()=>{ c.classList.remove("charge"); c.classList.add("flipopen"); book&&book.classList.add("spill"); snd.epicHit();  // 3. ONE heavy cover flip
+    try{navigator.vibrate&&navigator.vibrate([30,40,20])}catch(_){}
+    const r=c.getBoundingClientRect(); sparkle(r.left+r.width*.5,r.top+r.height*.45,110,1.5);
+    setTimeout(()=>{ const r2=c.getBoundingClientRect(); for(let k=0;k<4;k++) sparkle(r2.left+6,r2.top+r2.height*(.15+k*.23),22,.6); },520);
+    setTimeout(()=>{ book&&book.classList.remove("prep"); cascade(); },650); },1180);
+  setTimeout(()=>{ snd.land(); book&&book.classList.remove("charge"); book&&book.classList.add("slam"); try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}  // 4. lands open
+    c.classList.add("open"); c.classList.remove("flipopen","unlatch"); },2380);
+  setTimeout(()=>{ c.classList.remove("flipping"); book&&book.classList.remove("slam","spill"); },3300); }
 function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; snd.whoosh(); c.classList.remove("open"); setTimeout(()=>snd.thud(),620); coverOpen=false; S.set("opened",false); }
 function cascade(quiet){ const sl=[...document.querySelectorAll(".qpage:not(.gone):not(.next) .qslot")];
   sl.forEach((el,i)=>{ el.classList.remove("rise"); void el.offsetWidth; el.style.animationDelay=(quiet?0:.25+i*.14)+"s"; el.classList.add("rise"); if(!quiet&&claimOf(el.dataset.id)) setTimeout(()=>snd.chime(i),(250+i*140)); }); }
@@ -997,7 +1094,7 @@ function render(){
       <div class="ch">${p===0?"Cards collected at NYTEGAZE shows":`Cards ${start+1}–${start+PER_PAGE}`}</div>
       <div class="qslots">${[...Array(PER_PAGE)].map((_,k)=>slotHTML(start+k)).join("")}
       ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
-  const showCover = !S.get("opened",false) && !coverOpen;
+  const showCover = !coverOpen;   /* book always starts closed: tap the clasp to open */
   v.innerHTML=`
     <div class="qhead"><div class="qt">Quest Book</div><div class="qs">Collect the cards · earn the loot</div></div>
     ${hudHTML()}
@@ -1005,11 +1102,11 @@ function render(){
     <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
       <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}"><div class="qbookin">
-      <div class="edges"></div><div class="ribbon"></div><div class="riffle"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
-        <div class="flap"></div><span class="flapglow"></span><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
+        <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
     <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
     <div id="qdetail"></div>
@@ -1018,7 +1115,7 @@ function render(){
     <div class="qsec" id="qshop"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
-  $("#qcover").onclick=()=>openCover(); $("#qclose").onclick=closeCover;
+  $("#qcover").onclick=()=>openCover(); prepOpenArt(); $("#qclose").onclick=closeCover;
   $("#qdeckrow").onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
