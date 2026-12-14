@@ -14,7 +14,7 @@ function fanKey(){ try{ const v=localStorage.getItem("nq_key"); return v?JSON.pa
 async function anonId(){ const k=fanKey()||("v"+Math.random().toString(36).slice(2)); try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nytegaze-live:"+k)); return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(_){ return k.slice(0,12); } }
 function show(){ const el=$("#liveStats"); if(el) el.hidden=false; }
 function setOnline(n){ const b=$("#lsOnline"); if(b){ b.textContent=fmt(Math.max(1,n)); show(); } }
-function setTotal(n){ const b=$("#lsTotal"), w=$("#lsTotalWrap"); if(b&&w&&n>0){ b.textContent=fmt(n); w.hidden=false; show(); } }
+function setTotal(n){ const b=$("#lsTotal"), w=$("#lsTotalWrap"); if(b&&w&&n>0){ b.textContent=fmt(n); const f=$("#lsFans"); if(f) f.textContent=n===1?"fan":"fans"; w.hidden=false; show(); } }
 
 async function total(){
   const k=fanKey(); if(!k) return;
