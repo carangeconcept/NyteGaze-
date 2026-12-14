@@ -463,7 +463,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
       <div id="tiers"></div>
       <div class="card">
         <b>How it works</b>
-        <p class="muted" style="margin-top:6px">Join once with your name and email. Following us adds 2 more. Every collector card in your Quest Book adds 3, and stamped quests will count too. The winner is drawn at random when the timer hits zero and announced on our Instagram. No purchase necessary.</p>
+        <p class="muted" style="margin-top:6px">Join once with your name and email. Following us adds 2 more. Every collector card in your Quest Book adds 3, and every quest stamped at the merch table adds 1. The winner is drawn at random when the timer hits zero and announced on our Instagram. No purchase necessary.</p>
       </div>
       <h2>Past winners</h2>
       <div class="card"><p class="muted">Our first giveaway is coming soon. Your name could be here ✦</p></div>
@@ -1005,7 +1005,7 @@ $("#wallForm").onsubmit=async e=>{ e.preventDefault(); const m=$("#wallMsg").val
   const n=$("#wallName").value.trim()||"Anonymous", btn=e.target.querySelector("button"); btn.disabled=true; btn.textContent="Posting…";
   try{ const r=await fetch(WALL_API,{method:"POST",headers:{...wallHdr,Prefer:"return=minimal"},body:JSON.stringify({name:n,message:m})});
     if(!r.ok){ let msg="Couldn't post right now. Try again in a bit."; try{ const j=await r.json(); if(j&&j.message&&!/violates|policy|permission/i.test(j.message)) msg=j.message; }catch(_){} toast(msg); return; }
-    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); loadWall(); $("#wallForm").hidden=true; $("#wallOpen").textContent="Post to the wall ✦";
+    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); try{ localStorage.setItem("nq_wall","true"); }catch(_){} loadWall(); $("#wallForm").hidden=true; $("#wallOpen").textContent="Post to the wall ✦";
   }catch(err){ toast("No connection. Your post wasn't sent."); }
   finally{ btn.disabled=false; btn.textContent="Post to the wall"; } };
 $("#wallName").value=store.get("wallName","");
@@ -1410,7 +1410,7 @@ async function gwRefresh(){ const k=gwFan(); if(!k) return; try{ gw=await gwCall
 function renderGift(){
   const g=BAND.giveaway, end=new Date(g.ends), ms=Math.max(0,end-now()), D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
   const box=`<svg class="gift-box" id="giftBox" viewBox="0 0 100 100"><g transform="scale(4.1667)"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".5" fill-rule="evenodd" d="${'M2.5 9 L21.5 9 L21.5 12.5 L20 12.5 L20 23 L4 23 L4 12.5 L2.5 12.5 Z M12 9 C10 4 4.5 1.5 5.5 5.5 C6.2 8 10 8.6 12 9 Z M12 9 C14 4 19.5 1.5 18.5 5.5 C17.8 8 14 8.6 12 9 Z M11 12.5 L13 12.5 L13 23 L11 23 Z'}"/></g><path d="M30 64l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM70 52l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fff"/></svg>`;
-  const ent=gw&&gw.entered, cards=(gw&&gw.cards)||0;
+  const ent=gw&&gw.entered, cards=(gw&&gw.cards)||0, stamps=(gw&&gw.stamps)||0;
   $("#giftCard").innerHTML=`<span class="pill">Live giveaway</span>${box}
     <h1 class="big" style="font-size:26px">${esc(g.title)}</h1><p class="muted">${esc(g.desc)}</p>
     <div class="count" id="gCount">${[[D,"DAYS"],[Hh,"HRS"],[M,"MIN"],[S,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("")}</div>
@@ -1423,7 +1423,7 @@ function renderGift(){
     tier("📡","Follow the signal",`+2`,"Follow NYTEGAZE on Instagram, TikTok and Spotify.",!!(gw&&gw.followed),
       ent?(gw.followed?"":`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${["Instagram","TikTok","Spotify"].filter(soc).map(n=>`<a class="btn ghost" style="padding:8px 12px" href="${esc(soc(n))}" target="_blank" rel="noopener" data-follow>${n}</a>`).join("")}<button class="btn" style="padding:8px 12px" id="gwFollowed">I followed ✦</button></div>`)
         :`<div class="muted" style="font-size:12px;margin-top:6px">Join first to unlock.</div>`)+
-    tier("🃏","Real fan",`+3 each`,`Every collector card in your Quest Book counts. You have <b style="color:#ffe28a">${cards}</b> card${cards===1?"":"s"} = <b style="color:#ffe28a">+${cards*3}</b>.`,cards>0,
+    tier("🃏","Real fan",`+3 per card`,`Every collector card in your Quest Book is +3, and every quest stamped at the merch table is +1. You have <b style="color:#ffe28a">${cards}</b> card${cards===1?"":"s"}${stamps?` and <b style="color:#ffe28a">${stamps}</b> stamp${stamps===1?"":"s"}`:""} = <b style="color:#ffe28a">+${cards*3+stamps}</b>.`,cards+stamps>0,
       `<button class="btn ghost" style="padding:8px 12px;margin-top:10px" data-go="quest">Open Quest Book</button>`);
   const f=$("#enterForm"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const k=gwFan(); if(!k){ toast("One sec, setting up your Quest Book…"); return; }
     const btn=f.querySelector("button"); btn.disabled=true;
@@ -1507,7 +1507,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-17";
+const APP_BUILD = "2026.12.13-18";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1535,6 +1535,6 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="quest.js?v=9" defer></script>
+<script src="quest.js?v=10" defer></script>
 </body>
 </html>
