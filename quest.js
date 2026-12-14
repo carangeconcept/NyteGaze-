@@ -912,6 +912,14 @@ const css = `
 .qcover .flap{transform-origin:100% 50%!important;filter:none!important;box-shadow:none!important}
 /* only the strap itself flips: trim the flap box to the strap's rounded shape (same spot on every cover) */
 .qcover .flap{clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%)}
+/* closing: the reverse. Cover swings shut showing the strap-less art, then the strap flips back on and latches */
+.qcover.relatch .flapbed{opacity:1!important;transition:opacity .3s .1s}
+.qcover.relatch .flap{animation:qflapon .5s cubic-bezier(.35,0,.25,1) 1s both!important;transition:none!important}
+.qcover.relatch .flapglow{animation:none!important;opacity:0;transition:none}
+@keyframes qflapon{0%{transform:perspective(600px) rotateY(150deg) translateX(30%) scale(1.06);opacity:0}
+  25%{transform:perspective(600px) rotateY(118deg) translateX(10%) scale(1.06);opacity:1}
+  82%{transform:perspective(600px) rotateY(-8deg) translateX(-3%) scale(1.03);opacity:1}
+  100%{transform:perspective(600px) rotateY(0) translateX(0) scale(1);opacity:1}}
 .qcover.unlatch .flap{animation:qflapoff .62s cubic-bezier(.3,.0,.35,1) forwards!important;transition:none!important}
 @keyframes qflapoff{0%{transform:perspective(600px) rotateY(0) translateX(0);opacity:1}
   22%{transform:perspective(600px) rotateY(18deg) translateX(-4%) scale(1.04);opacity:1}
@@ -1416,8 +1424,15 @@ function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened"
   setTimeout(()=>{ if(!file) snd.land(); book&&book.classList.remove("charge"); book&&book.classList.add("slam"); try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}  // 4. lands open
     c.classList.add("open"); c.classList.remove("flipopen","unlatch"); },LAND);
   setTimeout(()=>{ c.classList.remove("flipping"); book&&book.classList.remove("slam","spill"); },LAND+950); }
-function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; c.classList.remove("open"); coverOpen=false; S.set("opened",false);
-  if(!bookSfx.play("close")){ snd.whoosh(); setTimeout(()=>snd.thud(),1100); } }
+function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; coverOpen=false; S.set("opened",false);
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!still){ prepOpenArt(); c.classList.add("relatch"); }   // the strap waits off to the side while the cover swings shut...
+  c.classList.remove("open");
+  const file=bookSfx.play("close"); if(!file){ snd.whoosh(); setTimeout(()=>snd.thud(),1100); }
+  if(still) return;
+  setTimeout(()=>{ const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,26,.6); }   // ...then flips back over and clicks shut
+    try{navigator.vibrate&&navigator.vibrate(18)}catch(_){} if(!file) snd.unlatch(); },1480);
+  setTimeout(()=>c.classList.remove("relatch"),1800); }
 function cascade(quiet){ const sl=[...document.querySelectorAll(".qpage:not(.gone):not(.next) .qslot")];
   sl.forEach((el,i)=>{ el.classList.remove("rise"); void el.offsetWidth; el.style.animationDelay=(quiet?0:.25+i*.14)+"s"; el.classList.add("rise"); if(!quiet&&claimOf(el.dataset.id)) setTimeout(()=>snd.chime(i),(250+i*140)); }); }
 function showPage(p, silent){ const n=pagesCount(); p=Math.max(0,Math.min(n-1,p)); if(p===page&&!silent){ return; } page=p; S.set("page",page);
@@ -1895,7 +1910,7 @@ function fsAdopt(){ const nb=document.querySelector("#v-quest .qbook"), st=fsEl&
 /* Close book (button, Back, Esc, swipe down): the cover swings shut, then the book shrinks back to its spot on the tab */
 function closeBookFs(){ if(!fsEl||fsClosing) return; fsClosing=true; const o=fsEl; o.classList.add("off","closing"); if(fvEl) closeViewer();
   const c=o.querySelector(".qcover");
-  const shut=()=>{ let wait=0; if(c&&c.classList.contains("open")){ closeCover(); wait=reduced()?0:1250; } coverOpen=false; setTimeout(()=>exitFs(),wait); };
+  const shut=()=>{ let wait=0; if(c&&c.classList.contains("open")){ closeCover(); wait=reduced()?0:1950; } coverOpen=false; setTimeout(()=>exitFs(),wait); };
   const ready=()=>{ if(c&&c.classList.contains("flipping")||fsBusy) setTimeout(ready,120); else shut(); };   // let an opening finish first
   ready(); }
 function exitFs(after, quick){ if(!fsEl) return; const o=fsEl; fsEl=null; fsClosing=true; const v=fvEl?closeViewer(true):null;
