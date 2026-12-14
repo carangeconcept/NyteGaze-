@@ -396,11 +396,23 @@ const css = `
 #qhudbar .cr svg{position:absolute;inset:0;width:100%;height:100%}
 #qhudbar .cr b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:16px;color:#ffe28a;text-shadow:0 0 8px rgba(255,190,90,.8);margin-top:-2px}
 #qhudbar .md{flex:1;min-width:0}
+#qhudbar .st.cur{flex-direction:column;align-items:center;gap:1px;line-height:1}
+#qhudbar .st.cur .cv{display:flex;align-items:center;gap:3px}
+#qhudbar .st.cur small{font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--dim);line-height:1.15}
+#qhudbar .st.cur small i{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;font-size:9px;opacity:.85}
+#qhudbar .st.sd small{color:#ffe28a}#qhudbar .st.msh small{color:#d9b8ff}
+#qhudbar .hbst em{font-style:normal;font-weight:600;font-size:10px;color:var(--dim);margin-left:2px}
+#qhudbar .st.cur{min-width:62px}
+#qhudbar .md{overflow:hidden}
+@media (max-width:380px){#qhudbar .st.cur{min-width:54px}#qhudbar .st.cur small{font-size:7.5px}#qhudbar .st.cur small i{font-size:8px}
+ #qhudbar .hbst{gap:5px;font-size:10.5px}#qhudbar .hbst em{font-size:9px;margin-left:1px}#qhudbar .hbst .si{width:14px!important;height:14px!important}
+ #qhudbar .go{display:none}#qhudbar .cr.lvc{width:34px!important;height:34px!important}#qhudbar{gap:6px!important}}
+#qhudbar .st.cur .cv .si{width:20px!important;height:20px!important}
 #qhudbar .ttrow{display:flex;align-items:center;gap:7px;min-width:0}
 #qhudbar .ttrow .tt{flex:0 1 auto;min-width:0}
-#qhudbar .hbst{display:flex;align-items:center;gap:6px;flex:none;font-size:12.5px;font-weight:800}
+#qhudbar .hbst{display:flex;align-items:center;gap:8px;flex:none;font-size:11.5px;font-weight:800;margin-top:4px}
 #qhudbar .hbst>span{display:flex;align-items:center;gap:2px}
-#qhudbar .hbst .si{width:19px!important;height:19px!important;margin:-4px 0!important}
+#qhudbar .hbst .si{width:16px!important;height:16px!important;margin:-3px 1px -3px 0!important}
 #qhudbar .hbst #qbBadges{color:#c8b8ff}#qhudbar .hbst #qbCards{color:#c6ff4a}
 #qhudbar .tt{font-family:'Metal Mania',cursive;font-size:16px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 8px rgba(185,140,255,.8)}
 #qhudbar .xl{height:4px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden;position:relative}
@@ -1085,16 +1097,20 @@ function countUp(el,from,to){ if(!el) return; if(from==null||from===to||matchMed
   const t0=performance.now(), d=900; const step=t=>{ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmtN(Math.round(from+(to-from)*e)); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   const p=el.parentElement; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
   const r=p.getBoundingClientRect(); if(r.width) sparkle(r.left+r.width/2,r.top+r.height/2,26,.7); }
+function curInfo(k){ snd.tick();
+  const m=modal(k==="sd"?`<div style="display:grid;place-items:center">${SI("gem","big")}</div><h3>Stardust</h3><p style="font-size:14px"><b style="color:#ffe28a">For real merch.</b> You get ${PER_CARD} Stardust for every collector card you scan at a NYTEGAZE show. Spend it in the Merch Vault on stickers, discounts and shirts, then show your code at the merch table.</p><button class="btn full no">Got it</button>`
+    :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Earn them by unlocking badges, playing songs, posting on the fan wall, voting and catching wishing stars. Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><button class="btn full no">Got it</button>`);
+  m.querySelector(".no").onclick=()=>m.remove(); }
 function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
   const on=document.querySelector(".view.on"), vid=on?on.id.slice(2):"home";
   if(vid==="quest"||vid==="staff"){ bar.hidden=true; return; }
   const bal=state.balance||0, n=nextUnlock(), have=n.have;
   if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quest Book");
-    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b></span><span>${SI("card")}<b id="qbCards"></b></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd">${SI("gem")}<span id="qbBal"></span></div><div class="st msh"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards"></span></div><span class="go">›</span>`;
-    bar.onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); go("quest"); }; }
+    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="sd"><div class="cv">${SI("gem")}<span id="qbBal"></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="ms"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards"></span></div><small>Moonshards<br><i>cosmetics</i></small></div><span class="go">›</span>`;
+    bar.onclick=e=>{ const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); go("quest"); }; }
   bar.hidden=false;
   $("#qbLv").textContent=have; { const li=$("#qbLvImg"); if(li&&!li.src.endsWith(lvImg(have))) li.src=lvImg(have); } $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
-  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const bq=questList(); $("#qbBadges").textContent=bq.filter(q=>q.done).length; if(window.SHARDS){ SHARDS.syncBadges(bq); const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
+  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const bq=questList(), nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards"; if(window.SHARDS){ SHARDS.syncBadges(bq); const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
   barShown={bal,cards:have}; }
 function renderHome(){ const h=$("#homeQuest"); if(!h) return; const n=nextUnlock(), have=n.have, bal=state.balance||0;
   h.innerHTML=`<div class="card qyq"><div class="tp"><div class="cr lvc"><img src="${lvImg(have)}" alt=""><b>${have}</b></div><div style="flex:1;min-width:0"><div class="lbl">YOUR QUEST</div><div class="nm">${esc(titleFor(have))}</div></div><div style="text-align:right"><div style="color:#ffe28a;font-weight:800;font-size:18px">✦ ${fmtN(bal)}</div><div class="muted" style="font-size:11px">stardust</div></div></div>
