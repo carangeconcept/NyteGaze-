@@ -6,7 +6,9 @@
  * band's emails read or write band data. Never put a secret, a PIN or anyone's
  * home address in this file or in the seed lists: this whole page is public code.
  *
- * Until the band tables exist, edits are kept in this browser's localStorage.
+ * Lists are shared through one row (id 'main') in the Supabase table band_docs
+ * (see tools/sql/band-room.sql). localStorage keeps an offline copy; until the
+ * table exists, edits simply stay on this device.
  */
 (function () {
   "use strict";
@@ -112,7 +114,188 @@
     try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var d = JSON.parse(raw); if (d && d.v === 1) return d; } } catch (e) {}
     return seed();
   }
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+  function cacheLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+  // Sync bookkeeping kept next to the cache: {dirty:bool, at:iso} = local edits not yet in the cloud.
+  var SYNC_KEY = STORE_KEY + "-sync";
+  function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } }
+  function setSyncMeta(m) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(m)); } catch (e) {} }
+  function save() {
+    cacheLocal();
+    if (cloud.on) { setSyncMeta({ dirty: true, at: new Date().toISOString() }); queuePush(); }
+  }
+
+  // ---------- shared cloud copy (Supabase table band_docs, one row id 'main') ----------
+  // Last write wins. Our own pending/just-made change always beats an older remote copy.
+  var DOC_ID = "main";
+  var cloud = {
+    on: false, me: "", off: false, live: false, offline: false,
+    timer: null, inflight: false, again: false,
+    lastWriteAt: 0,   // ms of our latest upsert
+    remoteAt: 0,      // ms of the cloud copy we currently show
+    remoteBy: "", deferred: null, chan: null, poll: null, tick: null
+  };
+  var NAMES = { "dana@nytegaze.com": "Dana", "augie@nytegaze.com": "Augie", "naya@nytegaze.com": "Naya",
+    "josh@nytegaze.com": "Josh", "band@nytegaze.com": "the band account", "nytegaze.ca@gmail.com": "the band account" };
+  function who(email) {
+    var e = String(email || "").toLowerCase();
+    if (!e) return "";
+    if (e === cloud.me) return "you";
+    return NAMES[e] || e.split("@")[0];
+  }
+  function ago(ms) {
+    var s = Math.max(0, (Date.now() - ms) / 1000);
+    if (s < 45) return "just now";
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " hr ago";
+    var d = Math.round(s / 86400); return d + (d === 1 ? " day ago" : " days ago");
+  }
+  var cloudState = "local";
+  function setStatus(st) {
+    cloudState = st || cloudState;
+    var t;
+    if (cloudState === "ok") {
+      t = "Saved for the whole band ✓";
+      if (cloud.remoteBy && cloud.remoteAt) t += " · last change by " + who(cloud.remoteBy) + ", " + ago(cloud.remoteAt);
+    } else if (cloudState === "saving") t = "Saving…";
+    else if (cloudState === "offline") t = "Offline: saved on this device, will sync";
+    else if (cloudState === "off") t = "Cloud saving switches on soon. Saved on this device for now.";
+    else if (cloudState === "preview") t = "Local preview: saved on this device only.";
+    else t = "Saved on this device.";
+    var el = $("cloud"); if (!el) return;
+    el.setAttribute("data-state", cloudState === "preview" ? "local" : cloudState);
+    if ($("cloud-txt").textContent !== t) $("cloud-txt").textContent = t;
+    // Resetting a shared copy would wipe everyone's lists, so only offer it while working locally.
+    $("b-reset").hidden = cloud.on && !cloud.off;
+  }
+  function savedMsg() { return cloud.on && !cloud.off ? "Saved" : "Saved on this device"; }
+
+  function tms(iso) { var n = Date.parse(iso || ""); return isNaN(n) ? 0 : n; }
+  function isMissingTable(e) {
+    var code = String((e && e.code) || ""), msg = String((e && (e.message || e.hint || e.details)) || "");
+    return code === "42P01" || code === "PGRST205" || code === "PGRST204" || (e && e.status === 404) ||
+      /does not exist|could not find the table|schema cache/i.test(msg);
+  }
+  function cloudFail(e) {
+    if (isMissingTable(e)) { cloud.off = true; cloud.offline = false; setStatus("off"); }
+    else { cloud.offline = true; setStatus(cloud.off ? "off" : "offline"); }
+  }
+  function cloudOk() {
+    var wasOff = cloud.off;
+    cloud.off = false; cloud.offline = false;
+    if (wasOff) setStatus(); // re-show the reset button state
+  }
+
+  // Someone may be typing: an open item editor, or focus in any field in the dashboard.
+  function editing() {
+    if (document.querySelector("#panes form[data-editing]")) return true;
+    var a = document.activeElement;
+    return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("v-dash").contains(a));
+  }
+
+  function useRow(row, rerender) {
+    S = row.data; cacheLocal();
+    cloud.remoteAt = tms(row.updated_at); cloud.remoteBy = row.updated_by || "";
+    cloud.deferred = null;
+    if (rerender && !$("v-dash").hidden) renderPane();
+  }
+  // Swap in a waiting remote copy without redrawing (used right before the user's own action,
+  // so their action lands on top of the newest band copy instead of overwriting it).
+  function takeDeferred() { if (cloud.deferred) useRow(cloud.deferred, false); }
+  function flushDeferred() {
+    if (cloud.deferred && !editing()) { useRow(cloud.deferred, true); setStatus("ok"); }
+  }
+
+  function handleRow(row) {
+    if (!row || !row.data || row.data.v !== 1) return;
+    var at = tms(row.updated_at);
+    if (cloud.timer || cloud.inflight) return;               // our newer write is on its way
+    var m = syncMeta();
+    if (m.dirty && tms(m.at) > at) { pushNow(); return; }     // unsynced local edit is newer
+    if (cloud.lastWriteAt && at <= cloud.lastWriteAt) { setStatus("ok"); return; } // our own echo / older
+    if (cloud.remoteAt && at <= cloud.remoteAt) { setStatus("ok"); return; }        // already showing it
+    if (m.dirty) setSyncMeta({ dirty: false });
+    if (JSON.stringify(row.data) === JSON.stringify(S)) {
+      cloud.remoteAt = at; cloud.remoteBy = row.updated_by || ""; cloud.deferred = null; setStatus("ok"); return;
+    }
+    if (editing()) { cloud.deferred = row; cloud.remoteAt = at; cloud.remoteBy = row.updated_by || ""; setStatus("ok"); return; }
+    useRow(row, true); setStatus("ok");
+  }
+
+  function pull() {
+    if (!cloud.on) return;
+    sb.from("band_docs").select("data,updated_at,updated_by").eq("id", DOC_ID).maybeSingle().then(function (r) {
+      if (!cloud.on) return;
+      if (r.error) { cloudFail(r.error); return; }
+      cloudOk();
+      if (!r.data) { if (!cloud.inflight) pushNow(); return; } // no cloud copy yet: ours becomes the first one
+      handleRow(r.data);
+    }, cloudFail);
+  }
+
+  function queuePush() {
+    if (!cloud.on) return;
+    if (!cloud.off) setStatus("saving");
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(pushNow, 600);
+  }
+  function pushNow() {
+    clearTimeout(cloud.timer); cloud.timer = null;
+    if (!cloud.on) return;
+    if (cloud.inflight) { cloud.again = true; return; }
+    var iso = new Date().toISOString(), at = tms(iso);
+    cloud.inflight = true; cloud.lastWriteAt = at;
+    if (!cloud.off) setStatus("saving");
+    var startedMeta = syncMeta();
+    sb.from("band_docs").upsert({ id: DOC_ID, data: S, updated_at: iso, updated_by: cloud.me }).then(function (r) {
+      cloud.inflight = false;
+      if (!cloud.on) return;
+      if (r.error) { cloudFail(r.error); return; }
+      cloudOk();
+      cloud.remoteAt = at; cloud.remoteBy = cloud.me;
+      var m = syncMeta(); if (!m.dirty || m.at === startedMeta.at || tms(m.at) <= at) setSyncMeta({ dirty: false });
+      if (cloud.again || cloud.timer) { cloud.again = false; if (!cloud.timer) pushNow(); return; }
+      setStatus("ok");
+    }, function (e) { cloud.inflight = false; cloudFail(e); });
+  }
+
+  function tick() {
+    if (!cloud.on || document.hidden) return;
+    if (cloud.timer || cloud.inflight) return;
+    if (syncMeta().dirty) { pushNow(); return; }               // retry unsynced edits
+    if (!cloud.live || cloud.off || cloud.offline) pull();     // realtime down: poll
+  }
+
+  function cloudStart(email) {
+    if (cloud.on && cloud.me === email) return;
+    cloudStop();
+    cloud.on = true; cloud.me = email; cloud.off = false; cloud.offline = false; cloud.live = false;
+    cloud.lastWriteAt = 0; cloud.remoteAt = 0; cloud.remoteBy = "";
+    setStatus("saving");
+    pull();
+    try {
+      cloud.chan = sb.channel("band_docs")
+        .on("postgres_changes", { event: "*", schema: "public", table: "band_docs", filter: "id=eq." + DOC_ID }, function (p) {
+          if (cloud.on && p && p["new"]) { cloudOk(); handleRow(p["new"]); }
+        })
+        .subscribe(function (status) {
+          var was = cloud.live; cloud.live = status === "SUBSCRIBED";
+          if (cloud.live && !was) pull(); // catch anything missed while connecting
+        });
+    } catch (e) { cloud.chan = null; cloud.live = false; }
+    cloud.poll = setInterval(tick, 20000);
+    cloud.tick = setInterval(function () { if (cloudState === "ok") setStatus(); flushDeferred(); }, 30000);
+  }
+  function cloudStop() {
+    clearTimeout(cloud.timer); cloud.timer = null;
+    clearInterval(cloud.poll); clearInterval(cloud.tick);
+    if (cloud.chan && sb) { try { sb.removeChannel(cloud.chan); } catch (e) {} }
+    cloud.chan = null; cloud.on = false; cloud.live = false; cloud.deferred = null;
+  }
+
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && cloud.on) { if (syncMeta().dirty) pushNow(); else pull(); } });
+  window.addEventListener("online", function () { if (cloud.on) { if (syncMeta().dirty) pushNow(); else pull(); } });
+  window.addEventListener("offline", function () { if (cloud.on && !cloud.off) { cloud.offline = true; setStatus("offline"); } });
+  document.addEventListener("focusout", function () { setTimeout(flushDeferred, 400); });
 
   // ---------- list widget ----------
   // opts: {who:bool, status:[...]|null, check:bool, addPh:string}
@@ -238,11 +421,12 @@
       current = tab.getAttribute("data-tab");
       try { sessionStorage.setItem("nytegaze-band-tab", current); } catch (er) {}
       history.replaceState(null, "", location.pathname + location.search + "#" + current);
-      render(); tab = document.querySelector('[data-tab="' + current + '"]'); if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: "nearest", block: "nearest" });
+      takeDeferred(); render(); tab = document.querySelector('[data-tab="' + current + '"]'); if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: "nearest", block: "nearest" });
       return;
     }
     var b = e.target.closest("[data-act]"); if (!b || !$("v-dash").contains(b)) return;
     var act = b.getAttribute("data-act");
+    takeDeferred(); // act on the newest band copy
     if (act === "inc" || act === "dec" || act === "medit") {
       var m = S.merch[+b.closest("[data-merch]").getAttribute("data-merch")];
       if (act === "medit") {
@@ -270,12 +454,13 @@
   document.addEventListener("submit", function (e) {
     var form = e.target; if (!$("v-dash").contains(form)) return;
     e.preventDefault();
-    if (form.hasAttribute("data-when")) { S.meeting.when = form.when.value.trim(); save(); toast("Saved on this device"); return; }
+    takeDeferred(); // a band-mate's change that arrived while typing: apply it first, then this edit on top
+    if (form.hasAttribute("data-when")) { S.meeting.when = form.when.value.trim(); save(); toast(savedMsg()); return; }
     if (form.hasAttribute("data-editing")) {
       var f = findItem(form); if (!f) return;
       var t = form.t.value.trim(); if (!t) return;
       f.x.text = t; if (form.w) f.x.who = form.w.value.trim(); if (form.s) f.x.status = form.s.value;
-      save(); renderPane(); toast("Saved on this device"); return;
+      save(); renderPane(); toast(savedMsg()); return;
     }
     var key = form.getAttribute("data-add"); var L = LISTS[key]; if (!L) return;
     var text = form.t.value.trim(); if (!text) { form.t.focus(); return; }
@@ -303,12 +488,15 @@
   function isBand(email) { return BAND_EMAILS.indexOf(String(email || "").toLowerCase().trim()) >= 0; }
 
   function route(user) {
-    if (!user) { show("v-signin"); return; }
+    if (!user) { cloudStop(); show("v-signin"); return; }
     var email = user.email || "";
-    if (!isBand(email)) { $("denied-email").textContent = email || "this account"; show("v-denied"); return; }
+    if (!isBand(email)) { cloudStop(); $("denied-email").textContent = email || "this account"; show("v-denied"); return; }
+    if (!$("v-dash").hidden && $("me-email").textContent === email && S) { if (sb && !previewMode) cloudStart(email.toLowerCase()); return; } // token refresh: don't redraw
     $("me-email").textContent = email;
     if (!S) S = load();
     render(); show("v-dash");
+    if (sb && !previewMode) cloudStart(email.toLowerCase().trim());
+    else setStatus(previewMode ? "preview" : "local");
   }
 
   function friendly(err) {
@@ -350,6 +538,7 @@
 
   function signOut() {
     if (previewMode) { location.href = location.pathname; return; }
+    cloudStop();
     var done = function () { show("v-signin"); };
     if (sb) sb.auth.signOut().then(done, done); else done();
   }
