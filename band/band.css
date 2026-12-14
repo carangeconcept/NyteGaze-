@@ -389,6 +389,18 @@ ul.items.feats .item:has(form) .note{display:block}
 .fan-wide{display:none}
 @media(min-width:820px){.fan-wide{display:block}.fcards{display:none}}
 
+/* ---------- cover poll ---------- */
+#cover-poll{margin-top:36px}
+.cp-list{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.cp-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.045)}
+.cp-row>*{position:relative}
+.cp-row .cp-bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(201,184,255,.22),rgba(242,200,102,.12));border-radius:18px 0 0 18px}
+.cp-row.off{opacity:.65}
+.cp-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.cp-v{text-align:center;font-size:11px;color:var(--dim);min-width:44px}
+.cp-v b{display:block;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
+.cp-h{margin:18px 4px 8px;font-family:var(--ui);font-weight:400;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--lilac)}
+
 /* ---------- footer, sheet, toast ---------- */
 .foot{margin-top:70px;padding-top:24px;border-top:1px solid var(--faint);text-align:center;font-size:12.5px;color:var(--dim);display:grid;gap:12px;justify-items:center}
 .foot-me{font-size:13px;overflow-wrap:anywhere}

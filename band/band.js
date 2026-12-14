@@ -847,6 +847,8 @@
       '<div class="seg" role="group" aria-label="Sort fans">' + [["stardust", "Most Stardust"], ["cards", "Most cards"], ["newest", "Newest"]].map(function (s) {
         return '<button type="button" data-fsort="' + s[0] + '" aria-pressed="' + (fans.sort === s[0]) + '">' + s[1] + "</button>";
       }).join("") + '</div></div><div id="fans-body">' + fansBody() + "</div></section>";
+    h += '<section id="cover-poll">' + sh("POLL", "Cover poll", "“What should we cover next?” on the fan app. Fans add songs themselves (a junk filter checks them first). Remove anything that slips through.",
+      '<button class="btn ghost small" type="button" data-cpoll-refresh>Refresh</button>') + '<div id="poll-body">' + pollBody() + "</div></section>";
     return h;
   }
   var ACCT_GROUP = { "Band": ["Owned by the band", "#8fe3a8"], "Personal: move": ["On a personal account: move to the band", "#ffb36b"],
@@ -957,6 +959,77 @@
   });
   document.addEventListener("input", function (e) { if (e.target.id === "fan-q") { fans.q = e.target.value; refreshFans(); } });
 
+  // ---------- cover poll (cover_admin_list / cover_remove / cover_restore in Supabase, band only) ----------
+  var cpoll = { rows: null, state: "idle", at: 0, busy: false };
+  function fakePoll() {
+    var d = function (n) { return new Date(Date.now() - n * 3600e3).toISOString(); };
+    return [
+      { id: 1, title: "Beat It", artist: "Michael Jackson", votes: 14, fan_no: "#3F9A2C", created_at: d(200), removed: false },
+      { id: 2, title: "Toxic", artist: "Britney Spears", votes: 9, fan_no: "#A1B2C3", created_at: d(80), removed: false },
+      { id: 3, title: "Bring Me to Life", artist: "Evanescence", votes: 3, fan_no: "#77E0D1", created_at: d(20), removed: false },
+      { id: 4, title: "Song with a bad joke", artist: "", votes: 0, fan_no: "#C0FFEE", created_at: d(10), removed: true, removed_by: "band", removed_at: d(9) },
+      { id: 5, title: "Old Filler", artist: "Someone", votes: 0, fan_no: "#5EED42", created_at: d(400), removed: true, removed_by: "replaced", removed_at: d(30) }
+    ];
+  }
+  function loadPoll(force) {
+    if (previewMode || !sb) {
+      if (previewMode && !cpoll.rows) { cpoll.rows = fakePoll(); cpoll.state = "ok"; cpoll.at = Date.now(); }
+      if (!previewMode) cpoll.state = "off";
+      refreshPoll(); return;
+    }
+    if (cpoll.busy || (!force && cpoll.at && Date.now() - cpoll.at < 30000)) return;
+    cpoll.busy = true; if (!cpoll.rows) { cpoll.state = "loading"; refreshPoll(); }
+    sb.rpc("cover_admin_list").then(function (r) {
+      cpoll.busy = false; cpoll.at = Date.now();
+      if (r.error) cpoll.state = fanMissing(r.error) ? "off" : (cpoll.rows ? "ok" : "err");
+      else { cpoll.rows = Array.isArray(r.data) ? r.data : []; cpoll.state = "ok"; }
+      refreshPoll();
+    }, function () { cpoll.busy = false; cpoll.at = Date.now(); cpoll.state = cpoll.rows ? "ok" : "err"; refreshPoll(); });
+  }
+  function refreshPoll() { var b = $("poll-body"); if (b) b.innerHTML = pollBody(); }
+  function pollBody() {
+    if (cpoll.state === "off") return '<p class="fan-msg">The cover poll switches on soon.</p>';
+    if (cpoll.state === "err") return '<p class="fan-msg">Couldn’t load the poll just now. Tap Refresh to try again.</p>';
+    if (!cpoll.rows) return '<p class="fan-msg">Loading the poll…</p>';
+    var open = cpoll.rows.filter(function (r) { return !r.removed; }), gone = cpoll.rows.filter(function (r) { return r.removed; });
+    var tot = 0; open.forEach(function (r) { tot += num(r.votes); });
+    var max = 1; open.forEach(function (r) { max = Math.max(max, num(r.votes)); });
+    var h = '<div class="stats"><div class="stat"><b>' + open.length + '</b><span>songs open</span></div><div class="stat" style="--c:var(--lilac)"><b>' + tot +
+      '</b><span>votes</span></div><div class="stat" style="--c:var(--dim)"><b>' + gone.length + "</b><span>removed</span></div></div>";
+    if (!cpoll.rows.length) return h + '<p class="fan-msg">No songs yet. Fans add them from the Media page.</p>';
+    function row(r) {
+      var why = r.removed ? (r.removed_by === "band" ? "Removed by the band" : "Bumped from a full poll") : "";
+      return '<li class="cp-row' + (r.removed ? " off" : "") + '"><div class="cp-bar" style="width:' + (r.removed ? 0 : num(r.votes) / max * 100) + '%"></div>' +
+        '<div class="cp-main"><b>' + esc(r.title) + "</b>" + (r.artist ? ' <span class="muted">· ' + esc(r.artist) + "</span>" : "") +
+        '<div class="note">' + (why ? esc(why) + " · " : "") + "suggested by " + esc(r.fan_no || "a fan") + " · " + fanWhen(r.created_at) + "</div></div>" +
+        '<div class="cp-v"><b>' + num(r.votes) + "</b>" + (num(r.votes) === 1 ? "vote" : "votes") + "</div>" +
+        '<button type="button" class="btn small ' + (r.removed ? "ghost" : "danger") + '" data-cpoll="' + (r.removed ? "restore" : "remove") + '" data-id="' + esc(r.id) + '">' + (r.removed ? "Restore" : "Remove") + "</button></li>";
+    }
+    h += '<ul class="cp-list">' + (open.length ? open.map(row).join("") : '<li class="fan-msg">No open songs right now.</li>') + "</ul>";
+    if (gone.length) h += '<h4 class="cp-h">Removed</h4><ul class="cp-list">' + gone.map(row).join("") + "</ul>";
+    return h;
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest('[data-cpoll-refresh]')) { if (previewMode) cpoll.rows = null; loadPoll(true); toast("Refreshing the poll"); return; }
+    var b = e.target.closest("[data-cpoll]"); if (!b) return;
+    var act = b.getAttribute("data-cpoll"), id = +b.getAttribute("data-id");
+    var r = (cpoll.rows || []).filter(function (x) { return +x.id === id; })[0]; if (!r) return;
+    var rm = act === "remove";
+    ask({ title: rm ? "Remove this song?" : "Put this song back?", danger: rm, yes: rm ? "Remove" : "Restore", no: "Cancel",
+      text: rm ? "“" + r.title + "” leaves the poll for every fan. Its " + plural(num(r.votes), "vote") + " are cleared so those fans can vote again, and it can’t be suggested again."
+               : "“" + r.title + "” goes back into the poll (with no votes yet)." }).then(function (ok) {
+      if (!ok) return;
+      if (previewMode || !sb) {
+        r.removed = rm; r.removed_by = rm ? "band" : null; if (rm) r.votes = 0;
+        refreshPoll(); toast(rm ? "Removed (preview)" : "Restored (preview)"); return;
+      }
+      sb.rpc(rm ? "cover_remove" : "cover_restore", { p_id: id }).then(function (res) {
+        if (res.error) { toast(fanMissing(res.error) ? "The poll isn’t switched on yet" : "Couldn’t save that. Try again."); return; }
+        cpoll.rows = Array.isArray(res.data) ? res.data : cpoll.rows; cpoll.at = Date.now(); refreshPoll(); toast(rm ? "Removed from the poll" : "Back in the poll");
+      }, function () { toast("No connection. Nothing changed."); });
+    });
+  });
+
   // ---------- render ----------
   var NAV = ["home", "plan-view", "playbook", "board", "meeting", "ideas", "merch", "app", "accounts"];
   function renderNav() {
@@ -972,13 +1045,14 @@
       "merch": viewMerch, "app": viewApp, "accounts": viewAccounts }[current] || viewHome;
     $("panes").innerHTML = V();
     if (current === "home" || current === "app") loadFans(false);
+    if (current === "app") loadPoll(false);
   }
   function render() { renderNav(); renderPane(); }
   function go(v) {
     current = v; takeDeferred(); render();
     var a = pendingAnchor && $(pendingAnchor); pendingAnchor = "";
     if (a && a.scrollIntoView) a.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    if (v === "app") loadFans(true);
+    if (v === "app") { loadFans(true); loadPoll(true); }
   }
 
   // ---------- events ----------

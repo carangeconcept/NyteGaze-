@@ -284,6 +284,14 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .poll button{width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.28);margin-bottom:8px;position:relative;overflow:hidden;border:1px solid var(--line)}
 .poll i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(66,87,255,.45),rgba(255,111,216,.25));transition:width .6s}
 .poll span{position:relative;display:flex;justify-content:space-between}
+.poll .cp-opt b{display:block;min-width:0;overflow-wrap:anywhere}.poll .cp-opt b small{display:block;font-weight:500;font-size:12px;color:var(--dim);margin-top:1px}
+.poll .cp-opt em{font-style:normal;font-size:12px;flex:none;margin-left:10px;align-self:center;color:var(--dim)}
+.poll .cp-opt.mine{border-style:solid!important;border-color:#ffe28a!important;box-shadow:0 0 0 1px rgba(255,226,138,.35),0 0 14px rgba(255,226,138,.18)}
+.poll .cp-opt.mine b,.poll .cp-opt.mine em{color:#ffe28a}.poll .cp-opt.mine i{background:linear-gradient(90deg,rgba(255,226,138,.35),rgba(201,170,255,.25))}
+.poll .cp-opt[disabled]{opacity:.75;cursor:default}
+.poll .cp-sug{text-align:center!important;font-weight:800;letter-spacing:.04em;color:#ffe28a;border-color:rgba(255,226,138,.55)!important}
+.cp-msg{text-align:center;padding:16px 12px 12px}.cp-msg b{display:block;font-family:"Metal Mania",serif;font-weight:400;font-size:21px;color:#ffe28a;letter-spacing:.02em}.cp-msg span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+.cp-err{display:none;margin:-2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,110,199,.1);border:1px solid rgba(255,110,199,.35);font-size:13px;color:#ffd1ec}.cp-err.on{display:block}
 
 /* nav */
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));width:calc(100% - 24px);max-width:456px;z-index:5;
@@ -990,7 +998,6 @@ const BAND = {
     { title:"Beat It", type:"cover", sub:"Cover · Michael Jackson · Instrumental", src:"music/beat-it-cover.mp3", bg:true },
     { title:"Your Very Own Lullaby", type:"original", sub:"Potential OG song · Demo", src:"music/your-very-own-lullaby.mp3", bg:true, latest:true },
   ],
-  pollOptions: ["Cover idea #1","Cover idea #2","Cover idea #3","Cover idea #4"],
   // Add  src:"video/clip.mp4"  for real videos
   // QUEST BOOK: one collector card per show. Fans scan the card art with their camera to collect it.
   // art = the card's front (also what the camera recognizes). opens/closes = show night (scans count at the venue then).
@@ -1182,7 +1189,7 @@ function go(id,silent){
   if(vid==="store") setStoreTab(sub||storeDefault(),true);
   if(window.QUEST&&QUEST.refreshBar) QUEST.refreshBar();
   $("#main").scrollTop=0; if(window.syncHeaderLogo) syncHeaderLogo();
-  if(vid==="media"){ setMediaJump(sub==="videos"?"videos":"music"); if(sub==="videos") setTimeout(()=>{ const v=$("#mVideos"); if(v) v.scrollIntoView({behavior:"smooth",block:"start"}); },120); }
+  if(vid==="media"){ loadPoll(false); setMediaJump(sub==="videos"?"videos":"music"); if(sub==="videos") setTimeout(()=>{ const v=$("#mVideos"); if(v) v.scrollIntoView({behavior:"smooth",block:"start"}); },120); }
   const full=vid==="store"?"store/"+storeTab:vid==="quest"?"quest/"+((window.QUEST&&QUEST.seg&&QUEST.seg())||sub||"cards"):sub?id+"/"+sub:id;
   curView=full;
   const bb=$("#backBtn"); if(bb) bb.hidden=MAIN_TABS.includes(id);
@@ -1550,11 +1557,99 @@ function drawViz(){
   requestAnimationFrame(drawViz);
 }
 requestAnimationFrame(drawViz);
-// cover poll
-let votes=store.get("votes",BAND.pollOptions.map(()=>Math.floor(Math.random()*20)+5)), voted=store.get("voted",-1);
-function renderPoll(){ const tot=votes.reduce((a,b)=>a+b,0);
-  $("#poll").innerHTML=BAND.pollOptions.map((o,i)=>`<button data-vote="${i}"><i style="width:${voted>=0?votes[i]/tot*100:0}%"></i><span><b>${voted===i?"✓ ":""}${esc(o)}</b>${voted>=0?`<span class="mono">${Math.round(votes[i]/tot*100)}%</span>`:""}</span></button>`).join("")+`<div class="preview-note">${voted>=0?"Thanks for voting!":"Tap to vote"} · preview numbers</div>`; }
-document.addEventListener("click",e=>{ const v=e.target.closest("[data-vote]"); if(v&&voted<0){ voted=+v.dataset.vote; votes[voted]++; store.set("votes",votes); store.set("voted",voted); SFX.win(); renderPoll(); completeTask("vote"); if(window.SHARDS) SHARDS.earn("vote"); } });
+// cover poll: real and shared (Supabase cover_poll / cover_vote / cover_suggest, tools/sql/cover-poll.sql).
+// Starts empty; fans add songs (checked on the server, no approval step). One vote per fan, keyed by the quest key.
+// Test phones (any host but nytegaze.com, or a God-mode/tester phone) see the poll but never vote or suggest.
+const POLL_API="https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/", POLL_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
+const pollTester=()=>{ try{ return location.hostname!=="nytegaze.com"||localStorage.getItem("nq_tester")==="1"||localStorage.getItem("nq_god")==="1"; }catch(e){ return false; } };
+const pollKey=()=>{ try{ if(window.QUEST&&QUEST.key) return QUEST.key(); const v=localStorage.getItem("nq_key"); return v?JSON.parse(v):null; }catch(e){ return null; } };
+const PL={ c:store.get("pollCache",null), st:"loading", busy:false, at:0 };
+async function pollRpc(fn,body){
+  let r; try{ r=await fetch(POLL_API+fn,{method:"POST",headers:{apikey:POLL_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}); }
+  catch(e){ const x=new Error("offline"); x.kind="offline"; throw x; }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok){ const code=String(j&&j.code||""), x=new Error((j&&j.message)||"poll error");
+    x.kind=(code==="PGRST202"||code==="42883"||r.status===404)?"soon":"err"; throw x; }
+  return j;
+}
+function pollTake(p){ if(!p||!Array.isArray(p.options)) return; PL.c={options:p.options,my:p.my_vote??null,total:+p.total||0,at:Date.now()}; store.set("pollCache",PL.c); PL.st="ok"; }
+async function loadPoll(force){
+  if(PL.busy||(!force&&PL.at&&Date.now()-PL.at<30000)) return; PL.busy=true;
+  try{ const k=pollTester()?null:pollKey(); pollTake(await pollRpc("cover_poll",k?{p_fan:k}:{})); }
+  catch(e){ PL.st=e.kind==="soon"?"soon":e.kind==="offline"?"offline":(PL.c?"offline":"err"); }
+  PL.busy=false; PL.at=Date.now(); renderPoll();
+}
+function renderPoll(){ const el=$("#poll"); if(!el) return;
+  const c=PL.c, live=PL.st==="ok", ro=!live, test=pollTester();
+  if(PL.st==="soon"){ el.innerHTML=`<div class="cp-msg"><b>Voting opens soon ✦</b><span>Soon you can vote and suggest the next NYTEGAZE cover right here.</span></div>`; return; }
+  if(!c&&PL.st==="loading"){ el.innerHTML=`<div class="cp-msg"><span>Loading the poll…</span></div>`; return; }
+  if(!c){ el.innerHTML=`<div class="cp-msg"><b>${PL.st==="offline"?"You're offline":"The poll didn't load"}</b><span>${PL.st==="offline"?"Come back online to see the poll and vote.":"Try again in a bit."}</span></div><button class="cp-sug" data-cretry>Try again</button>`; return; }
+  const max=Math.max(1,...c.options.map(o=>+o.votes||0)), mine=c.my;
+  let h=c.options.length?c.options.map(o=>{ const n=+o.votes||0, me=String(o.id)===String(mine);
+    return `<button class="cp-opt${me?" mine":""}" data-copt="${esc(o.id)}"${ro?" disabled":""} aria-pressed="${me}"><i style="width:${n/max*100}%"></i><span><b>${me?"✓ ":""}${esc(o.title)}${o.artist?`<small>${esc(o.artist)}</small>`:""}</b><em class="mono">${n} ${n===1?"vote":"votes"}</em></span></button>`; }).join("")
+    :`<div class="cp-msg"><b>No songs yet.</b><span>Be the first to suggest one!</span></div>`;
+  if(live) h+=`<button class="cp-sug" data-csug>＋ Suggest a song</button>`;
+  h+=`<div class="preview-note">${PL.st==="offline"?"You're offline · showing the last results. Voting comes back when you're online."
+    :test?"Test phone · votes and suggestions from this phone aren't sent."
+    :c.options.length?(mine!=null?"Your vote is in ✓ Tap another song to move it.":"Tap a song to vote · "+c.total+" "+(c.total===1?"vote":"votes")+" so far"):"Your song goes straight into the poll."}</div>`;
+  el.innerHTML=h;
+}
+async function pollVote(id){
+  if(PL.st!=="ok"||!PL.c) return;
+  if(pollTester()){ toast("Test phone: votes aren't sent"); return; }
+  const k=pollKey(); if(!k){ toast("One sec, your app is still loading"); return; }
+  const c=PL.c; if(String(c.my)===String(id)) return;
+  const prev=JSON.parse(JSON.stringify(c)), first=c.my==null;
+  c.options.forEach(o=>{ if(String(o.id)===String(c.my)) o.votes=Math.max(0,(+o.votes||0)-1); if(String(o.id)===String(id)) o.votes=(+o.votes||0)+1; });
+  if(first) c.total++; c.my=id; SFX.win(); renderPoll();
+  try{ const r=await pollRpc("cover_vote",{p_fan:k,p_option:+id}); pollTake(r&&r.poll);
+    if(r&&r.status==="gone") toast("That song just left the poll");
+    else { toast(first?"Vote in ✦":"Vote moved ✦"); if(window.SHARDS) SHARDS.earn("vote"); } }
+  catch(e){ PL.c=prev; if(e.kind==="soon") PL.st="soon"; toast(e.kind==="offline"?"No connection. Your vote wasn't sent.":"Couldn't save your vote. Try again."); }
+  renderPoll();
+}
+const CP_WHY={ length:"Song titles need 2 to 60 letters (artist up to 40).", letters:"That doesn't look like a song title.", link:"Just the song and artist, please. No links.",
+  contact:"Just the song and artist, please. No emails, handles or phone numbers.", spam:"That looks like a typo. Try typing the song title again.",
+  words:"Let's keep it clean. Try another song.", removed:"That song isn't in the running. Try a different one." };
+function pollPre(t,a){ const s=t+" "+a;
+  if(t.length<2||t.length>60||a.length>40) return "length"; if(!/\p{L}/u.test(t)) return "letters";
+  if(/https?:|www\.|:\/\//i.test(s)) return "link"; if(/@/.test(s)||s.replace(/\D/g,"").length>=10) return "contact"; if(/(.)\1{3,}/.test(s)) return "spam"; return ""; }
+function openSuggest(){
+  if(PL.st!=="ok"){ toast(PL.st==="soon"?"Voting opens soon":"You're offline right now"); return; }
+  openSheet(`<form id="cpForm" autocomplete="off"><div class="gothic" style="font-size:26px;text-align:center;margin:2px 0 4px">Suggest a song</div>
+    <p class="muted" style="text-align:center;margin-bottom:14px">What should NYTEGAZE cover next? Your song goes straight into the poll with your vote on it.</p>
+    <input class="field" id="cpT" placeholder="Song title" aria-label="Song title" maxlength="60" required>
+    <input class="field" id="cpA" placeholder="Artist (optional)" aria-label="Artist" maxlength="40">
+    <div id="cpErr" class="cp-err" role="status"></div>
+    <button class="btn full" id="cpGo">Add to the poll</button>
+    <div class="preview-note">1 suggestion a day, 3 in total · keep it clean</div></form>`);
+  setTimeout(()=>{ const i=$("#cpT"); if(i) i.focus(); },250);
+}
+async function sendSuggest(){
+  const t=$("#cpT").value.trim().replace(/\s+/g," "), a=$("#cpA").value.trim().replace(/\s+/g," "), err=$("#cpErr"), btn=$("#cpGo");
+  const say=m=>{ err.textContent=m; err.classList.add("on"); };
+  const pre=pollPre(t,a); if(pre){ say(CP_WHY[pre]); return; }
+  if(pollTester()){ say("Test phone: suggestions from this phone aren't sent."); return; }
+  const k=pollKey(); if(!k){ say("One sec, your app is still loading. Try again."); return; }
+  btn.disabled=true; btn.textContent="Adding…";
+  try{ const r=await pollRpc("cover_suggest",{p_fan:k,p_title:t,p_artist:a}); pollTake(r&&r.poll); renderPoll();
+    const st=r&&r.status, o=r&&r.option||{};
+    if(st==="ok"){ closeSheet(); SFX.win(); confetti(24); toast("Added! Your vote is on it ✦"); if(window.SHARDS) SHARDS.earn("vote"); return; }
+    if(st==="duplicate"){ closeSheet(); toast(`“${o.title||t}” is already in. Your vote moved to it ✦`); return; }
+    if(st==="too_soon"){ const hrs=Math.max(1,Math.ceil((Date.parse(r.next_at)-Date.now())/36e5)||24); say(`One suggestion a day. You can add another in about ${hrs} ${hrs===1?"hour":"hours"}. You can still vote!`); }
+    else if(st==="limit") say("You've suggested 3 songs already. Thank you! Vote for your favourite instead.");
+    else if(st==="full") say("The poll is full right now. Vote for a favourite and check back soon.");
+    else if(st==="blocked") say(CP_WHY[r.reason]||"That one can't go in the poll. Try another song.");
+    else say("Something went wrong. Try again in a bit.");
+  }catch(e){ if(e.kind==="soon"){ PL.st="soon"; renderPoll(); say("Voting opens soon. Hang on to that idea!"); }
+    else say(e.kind==="offline"?"No connection. Nothing was sent. Try again when you're back online.":"Couldn't add it just now. Try again in a bit."); }
+  btn.disabled=false; btn.textContent="Add to the poll";
+}
+document.addEventListener("click",e=>{ const v=e.target.closest("[data-copt]"); if(v){ if(!v.disabled) pollVote(v.dataset.copt); return; }
+  if(e.target.closest("[data-csug]")) openSuggest(); if(e.target.closest("[data-cretry]")){ PL.st="loading"; renderPoll(); loadPoll(true); } });
+document.addEventListener("submit",e=>{ if(e.target.id==="cpForm"){ e.preventDefault(); sendSuggest(); } });
+addEventListener("online",()=>loadPoll(true));
+setTimeout(()=>loadPoll(true),900);
 
 /* ================= band ================= */
 function avatarHtml(m,big){ return `<div class="avatar" style="background:radial-gradient(circle at 30% 30%,${m.color}55,#070926 70%)">${m.photo?`<img src="${esc(m.photo)}" alt="" style="position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover">`:`<span class="gothic">${esc(m.name[0])}</span>`}</div>`; }
@@ -1752,7 +1847,7 @@ function netMsg(err,what){ return (err instanceof TypeError||!navigator.onLine||
 function openSheet(html){ $("#sheet").innerHTML='<div class="grab"></div>'+html; $("#sheetBg").classList.add("show"); }
 function closeSheet(){ $("#sheetBg").classList.remove("show"); }
 $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
-document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-vote],[data-merch],#playBtn,#miniPlay,#miniNext,#miniAp,#apBtn,#next,#prev")) SFX.tap(); },true);
+document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-copt],[data-merch],#playBtn,#miniPlay,#miniNext,#miniAp,#apBtn,#next,#prev")) SFX.tap(); },true);
 /* header logo = the brand mark: on Home a tap plays the little star chime, elsewhere it goes Home */
 /* tester phones see band-only bits; band secret: hold the header logo 3 s to open the merch table (staff) screen */
 function markTester(){ let t=false; try{ t=localStorage.getItem("nq_tester")==="1"||sessionStorage.getItem("nyte_band")==="1"; }catch(e){} document.documentElement.classList.toggle("tester",t); }
@@ -1867,7 +1962,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-118";
+const APP_BUILD="2026.12.14-119";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
