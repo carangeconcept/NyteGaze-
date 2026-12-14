@@ -18,9 +18,9 @@ const today=()=>new Date().toISOString().slice(0,10);
 /* ---------- what you can buy ---------- */
 const ITEMS=[
   {id:"cov-luna",type:"cover",name:"Luna Moth",cost:0,desc:"Jade and gold moth wings on midnight velvet. The original Nyte Quest cover."},
-  {id:"cov-midnight",type:"cover",name:"Midnight Grimoire",cost:150,desc:"Violet tooled leather, silver filigree and a crescent medallion."},
-  {id:"cov-blood",type:"cover",name:"Blood Moon",cost:200,desc:"Oxblood leather, a coffin plate, bat-wing corners and roses."},
-  {id:"cov-leviathan",type:"cover",name:"Abyss Leviathan",cost:250,desc:"A glowing sea monster wrapped around your book."},
+  {id:"cov-midnight",type:"cover",name:"Midnight Grimoire",cost:150,desc:"Violet velvet, silver moon phases and an open spellbook."},
+  {id:"cov-blood",type:"cover",name:"Blood Moon",cost:200,desc:"Oxblood leather, a rising blood moon, black roses and thorns."},
+  {id:"cov-leviathan",type:"cover",name:"Abyss Leviathan",cost:250,desc:"A glowing sea serpent coiled around your book, pearls and tide."},
   {id:"cov-serpent",type:"cover",name:"Serpent Crown",cost:300,desc:"An emerald serpent coiled around a silver crown."},
   {id:"cov-raven",type:"cover",name:"Raven Cathedral",cost:350,desc:"Amber stained glass, black ravens and wrought-iron arches."},
   {id:"cov-frost",type:"cover",name:"Frostbound",cost:400,desc:"A frozen crown of ice spires under the aurora."},
@@ -71,7 +71,7 @@ function syncBadges(list){ if(!list) return; const first=!badgeSyncs++; const pa
 /* ---------- owning and equipping ---------- */
 const owned=()=>S.get("shardOwned",[]);
 const isOwned=it=>it.cost===0||owned().includes(it.id);
-const ART_COVERS=["cov-luna","cov-serpent","cov-raven","cov-frost","cov-ember"]; /* covers whose painted art exists in img/book */
+const ART_COVERS=["cov-luna","cov-midnight","cov-blood","cov-leviathan","cov-serpent","cov-raven","cov-frost","cov-ember"]; /* covers whose painted art exists in img/book */
 const equip=()=>{ const e=Object.assign({},DEFAULTS,S.get("shardEquip",{})); if(!ART_COVERS.includes(e.cover)) e.cover="cov-luna"; return e; };
 function equipped(type){ return equip()[type]; }
 function setEquip(type,id){ const e=S.get("shardEquip",{}); e[type]=id; S.set("shardEquip",e); apply(); }
