@@ -1034,6 +1034,24 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 
 /* ===== rewards always in reach ===== */
 #qrewstrip{margin:2px 0 10px}
+/* ===== parchment quest pages: rows sit on the painted ledger lines, dark ink text ===== */
+html.qart-qp .qql{color:#3a2210}
+html.qart-qp .qql .qqlist{position:absolute;left:0;right:0;top:17.7%;height:58.2%;padding:0!important;grid-template-rows:repeat(6,minmax(0,1fr))!important}
+html.qart-qp .qql .qqrow,html.qart-qp .qql .qqarc{--md:8.6cqw;grid-template-columns:var(--md) minmax(0,1fr) auto;column-gap:4cqw;padding:0 7cqw 0 8.9cqw;align-items:center}
+html.qart-qp .qql .qqrow::after,html.qart-qp .qql .qqarc::after{display:none}
+html.qart-qp .qql .qqmed{transform:translateY(6.2cqw);background:none!important;box-shadow:none!important}
+html.qart-qp .qql .done:not(.fresh) .qqmed{box-shadow:0 0 10px rgba(255,200,90,.65)!important}
+html.qart-qp .qql .todo .qqmed .bdg{opacity:.28;filter:sepia(1) brightness(.55)}
+html.qart-qp .qql .qqn{background:none!important;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#3b220e;color:#3b220e!important;text-shadow:0 1px 0 rgba(255,240,210,.5)!important;filter:none!important}
+html.qart-qp .qql .qqrow.done .qqn{-webkit-text-fill-color:#7a4a0c;color:#7a4a0c!important}
+html.qart-qp .qql .qqd{color:#5a3c20!important;text-shadow:none!important}
+html.qart-qp .qql .qqr,html.qart-qp .qql .qqr *{color:#4a2c12!important;text-shadow:none!important}
+html.qart-qp .qql .qqrow:active{background:rgba(90,50,10,.08)}
+@media (hover:hover){html.qart-qp .qql .qqrow:hover{background:radial-gradient(80% 100% at 30% 50%,rgba(120,70,10,.10),transparent 70%)}}
+html.qart-qp .qql .ch{color:#f6e6c4}
+html.qart-qp .qql .qqact{background:rgba(120,70,20,.10)!important;border:1.5px dashed rgba(90,50,15,.55)!important;border-radius:12px;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.qart-qp .qql .qqact .qqgo{color:#fff3d0}
+
 #qhudbar .qhact{flex:1 0 100%;display:grid;grid-template-columns:1.25fr 1fr;gap:6px;margin:6px -2px 0}
 .qha{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border-radius:11px;font:inherit;cursor:pointer;white-space:nowrap}
 .qha .si{width:24px;height:24px;flex:none}
