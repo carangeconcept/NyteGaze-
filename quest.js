@@ -1921,7 +1921,9 @@ function modalWord(card, msg){
   m.querySelector(".no").onclick=()=>m.remove();
   const go2=async()=>{ const w=inp.value.trim(); if(!w) return; m.querySelector(".go").disabled=true;
     let kh=""; try{ kh=await keyHash(w); }catch(_){}
-    for(const c of open){ if(claimOf(c.id)||!c.key||c.key!==kh) continue; m.remove(); const r=await claim(c); if(r===true) return; modalWord(card); return; }
+    for(const c of open){ if(!c.key||c.key!==kh) continue; m.remove();
+      if(claimOf(c.id)){ go("quest/cards"); select(c.id,true); toast("You already have "+(c.title||"this card")+" in your Book ✦"); return; }
+      const r=await claim(c,{word:w}); if(r===true) return; modalWord(card, typeof r==="string"?r:undefined); return; }
     for(const c of open){ if(claimOf(c.id)) continue; const r=await claim(c,{word:w}); if(r===true){ m.remove(); return; } }
     m.querySelector(".go").disabled=false; m.querySelector("#qwe").textContent="That word didn't unlock a card. Check the spelling."; snd.bonk(); };
   m.querySelector(".go").onclick=go2; inp.onkeydown=e=>{ if(e.key==="Enter") go2(); };
