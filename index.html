@@ -31,6 +31,20 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:Outfit,
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--text)}
 #sky{position:fixed;inset:0;z-index:0}
+#wish{position:fixed;left:0;top:0;z-index:60;width:0;height:0;padding:0;border:0;background:none;pointer-events:none;opacity:0;transition:opacity .3s}
+#wish.on{opacity:1}
+#wish i{position:absolute;right:0;top:-1.5px;width:150px;height:3px;border-radius:3px;transform-origin:100% 50%;transform:rotate(var(--a));background:linear-gradient(90deg,transparent,rgba(160,140,255,.5) 60%,#fff);transition:width .5s}
+#wish b{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #b8a6ff;transition:all .4s}
+#wish.slow{pointer-events:auto;cursor:pointer;width:64px;height:64px;margin:-32px 0 0 -32px}
+#wish.slow i{width:60px;right:32px;top:30.5px;background:linear-gradient(90deg,transparent,rgba(190,120,255,.7) 60%,#fff)}
+#wish.slow b{left:21px;top:21px;width:22px;height:22px;background:radial-gradient(circle,#fff 0 30%,#e6c9ff 45%,#b05cff 75%);box-shadow:0 0 18px 6px rgba(176,92,255,.9),0 0 46px 16px rgba(140,70,255,.55);animation:wishpulse .7s ease-in-out infinite alternate}
+@keyframes wishpulse{to{transform:scale(1.35);box-shadow:0 0 26px 10px rgba(190,110,255,1),0 0 70px 26px rgba(150,80,255,.6)}}
+#wish.caught{opacity:0;transition:opacity .35s}
+.wishpop{position:fixed;z-index:61;pointer-events:none;width:0;height:0}
+.wishpop span{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#e9d6ff;box-shadow:0 0 8px #b05cff;animation:wishburst .85s ease-out forwards}
+.wishpop span:nth-child(1){--dx:70.0px;--dy:0.0px}.wishpop span:nth-child(2){--dx:56.6px;--dy:41.1px}.wishpop span:nth-child(3){--dx:21.7px;--dy:66.6px}.wishpop span:nth-child(4){--dx:-21.6px;--dy:66.6px}.wishpop span:nth-child(5){--dx:-56.6px;--dy:41.2px}.wishpop span:nth-child(6){--dx:-70.0px;--dy:0.1px}.wishpop span:nth-child(7){--dx:-56.7px;--dy:-41.0px}.wishpop span:nth-child(8){--dx:-21.8px;--dy:-66.5px}.wishpop span:nth-child(9){--dx:21.5px;--dy:-66.6px}.wishpop span:nth-child(10){--dx:56.5px;--dy:-41.3px}
+@keyframes wishburst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion: reduce){#wish.slow b{animation:none}}
 #app{position:relative;z-index:1;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
 header{padding:calc(12px + var(--safe-t)) 18px 6px;display:flex;align-items:center;justify-content:space-between}
 .logo{height:52px;cursor:pointer;transition:opacity .4s,transform .4s}
@@ -930,20 +944,36 @@ function frame(t){
     sx.beginPath(); sx.moveTo(m.x,m.y); sx.lineTo(m.x-m.vx*12,m.y-m.vy*12); sx.stroke();
     m.x+=m.vx; m.y+=m.vy; m.l-=.012;
   }
-  sx.globalAlpha=1; requestAnimationFrame(frame);
+  sx.globalAlpha=1; const dt=Math.min(.05,(t-(frame.lt||t))/1000); frame.lt=t; stepWish(t,dt); requestAnimationFrame(frame);
 }
 const NEB=[{x:.85,y:.08,r:.6,c:"rgba(70,90,255,.28)",p:0},{x:.1,y:.9,r:.55,c:"rgba(139,98,255,.22)",p:2},{x:.6,y:.5,r:.35,c:"rgba(255,111,216,.10)",p:4},{x:.2,y:.3,r:.3,c:"rgba(124,196,255,.10)",p:1}];
 requestAnimationFrame(frame);
-// Easter egg: tap empty sky to light stars. Light 7 → secret.
-document.addEventListener("click",e=>{
-  if(e.target.closest("button,a,input,textarea,label,.card,nav,.mini,.sheet,.flyer,.merch-item,.soc")) return;
-  let best=null,bd=60;
-  for(const s of stars){ const d=Math.hypot(s.x-e.clientX,(s._y||s.y)-e.clientY); if(d<bd){bd=d;best=s;} }
-  if(best){ best.glow=1; SFX.star(lit); lit++;
-    if(lit===7){ lit=0; SFX.win(); confetti(70); openSheet(`<div style="text-align:center"><img src="${LOGO}" alt="" style="width:46%;margin:6px auto 4px;display:block"><div class="gothic" style="font-size:30px;margin:4px 0 8px">Secret Found</div><p class="muted">You found the NYTEGAZE constellation. Show this screen at our merch table for a free sticker.</p><p class="mono" style="color:var(--gold);margin-top:12px;font-size:20px">CODE: STARGAZER</p><button class="btn full" style="margin-top:16px" onclick="closeSheet()">Nice</button></div>`); }
-    else if(lit===3) toast("Keep going… "+(7-lit)+" more stars ✦");
-  }
-});
+// Easter egg: every so often one shooting star slows down and glows purple. Catch 5 → secret.
+const WISH_GOAL=5; let wishes=store.get("wishes",0), wishEl=null, wish=null;
+function spawnWish(){
+  if(document.hidden||wish){ return schedWish(); }
+  const ang=(14+Math.random()*18)*Math.PI/180, sp=Math.min(560,W*1.3);
+  wish={x:-40-Math.random()*40, y:H*(.12+Math.random()*.3), vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, t0:performance.now(), ang};
+  if(!wishEl){ wishEl=document.createElement("button"); wishEl.id="wish"; wishEl.type="button"; wishEl.setAttribute("aria-label","Catch the wishing star"); wishEl.innerHTML="<i></i><b></b>"; document.body.appendChild(wishEl);
+    wishEl.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); catchWish(); }); }
+  wishEl.style.setProperty("--a",(wish.ang*180/Math.PI)+"deg"); wishEl.className="on"; }
+function schedWish(first){ setTimeout(spawnWish,(first?14:32+Math.random()*28)*1000); }
+function wishSpeed(t){ // fast → slow & glowing for ~2.5s → fast again
+  if(t<.45) return 1; if(t<.85) return 1-(t-.45)/.4*.93; if(t<3.3) return .07; if(t<3.7) return .07+(t-3.3)/.4*.93; return 1; }
+function stepWish(now,dt){ if(!wish) return; const t=(now-wish.t0)/1000, f=wishSpeed(t);
+  wish.x+=wish.vx*f*dt; wish.y+=wish.vy*f*dt;
+  wishEl.style.transform=`translate(${wish.x}px,${wish.y}px)`;
+  wishEl.classList.toggle("slow",f<.5);
+  if(wish.x>W+80||wish.y>H+80||t>8){ endWish(); } }
+function endWish(){ wish=null; if(wishEl) wishEl.className=""; schedWish(); }
+function catchWish(){ if(!wish) return; const x=wish.x, y=wish.y;
+  wishes++; store.set("wishes",wishes); SFX.star(wishes-1);
+  const pop=document.createElement("div"); pop.className="wishpop"; pop.style.left=x+"px"; pop.style.top=y+"px"; pop.innerHTML="<span></span>".repeat(10); document.body.appendChild(pop); setTimeout(()=>pop.remove(),900);
+  for(const st of stars){ if(Math.hypot(st.x-x,(st._y||st.y)-y)<90) st.glow=1; }
+  wish=null; wishEl.className="caught"; setTimeout(()=>{ if(!wish) wishEl.className=""; },400); schedWish();
+  if(wishes>=WISH_GOAL){ wishes=0; store.set("wishes",0); SFX.win(); confetti(70); openSheet(`<div style="text-align:center"><img src="${LOGO}" alt="" style="width:46%;margin:6px auto 4px;display:block"><div class="gothic" style="font-size:30px;margin:4px 0 8px">Secret Found</div><p class="muted">You caught 5 wishing stars and found the NYTEGAZE constellation. Show this screen at our merch table for a free sticker.</p><p class="mono" style="color:var(--gold);margin-top:12px;font-size:20px">CODE: STARGAZER</p><button class="btn full" style="margin-top:16px" onclick="closeSheet()">Nice</button></div>`); }
+  else toast(`Wishing star caught ✦ ${wishes}/${WISH_GOAL}`); }
+schedWish(true);
 
 /* ================= navigation ================= */
 const NAV=[
@@ -1512,7 +1542,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD = "2026.12.13-20";
+const APP_BUILD = "2026.12.13-21";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });

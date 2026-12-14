@@ -1,0 +1,30 @@
+# NYTEGAZE sticker icon rule (applies to EVERY icon and badge in this app)
+
+Every icon, badge or small panel graphic in the app must be a die-cut sticker in this exact style.
+A raw ChatGPT sheet (purple and gold line art) is NEVER used directly in the app.
+
+Each sticker must have:
+1. Its own art color (hue shift of the center art). No two icons share a color.
+2. Its own border color that matches/complements the art. No repeats across the set.
+3. Its own die-cut edge: wavy, burst (starburst), scallop, gear, octa, or circle.
+4. Its own border detail: stitch, studs (tiny stars), dots, rivets, double ring, ticks, or notch (circle edge only).
+5. The same worn screen-print finish: hand-cut wobble, ink grain, halftone shading, scuffs, misregistered ink details, dark rim and gold inner ring, soft flat shadow, no gloss.
+
+## Making new ones
+1. In ChatGPT (chat "Create RPG Achievement Badge"), ask for a 3x3 sheet in the same style:
+   same round patch size and gold rims, purple and gold screen-print look, dark navy background,
+   no text, no letters, no faces, bold simple symbols. List the 9 symbols row by row.
+2. Save the 1254px sheet, then run grunge.py's make() on each badge (see proc.find for detection)
+   with a unique hue, edge, detail and border color. Set grunge.POP=True for sheets whose art is
+   all one color (new icon sheets) so each center shows its own color.
+   The original 18 quest badges (img/badges) were made with POP=False. Leave them as they are.
+3. Save as webp: badges 320px in img/badges/, UI icons 160px in img/icons/.
+
+## Colors already used (OpenCV hue / border)
+Quest badges: snap 95/#ff6fb5, friend 0/#ffe14d, merch 140/#7dffc9, crew 10/#8fb8ff, shout 165/#b6ff5c,
+double 55/#ff9a3c, road 108/#ffd27a, listener 78/#c9a6ff, wall 25/#6ff3ff, owl 118/#7a8cff,
+firstlight 28/#fff1a8, regular 150/#ff8ad8, devoted 176/#ff5a5a, nytecrew 22/#ffcf3a, frontrow 88/#5cffd8,
+keeper 40/#d9b26f, shark 102/#4fb3ff, treasure 14/#ffa347.
+App icons: home 84/#4dffe0, shows 168/#ff4fa8, music 12/#ff8a3d, band 31/#ffd84a, more 135/#a98bff,
+video 0/#ff4a4a, gift 150/#ff7ae6, hanger 62/#7dff6a, gem 100/#6fd0ff, card 48/#c6ff4a, scroll 18/#ffb066,
+crest 128/#8f7bff, scan 92/#38f0e8, quill 158/#ff6ec7, signal 112/#5aa8ff, mail 5/#ff6b6b, phone 70/#5dffa3, lock 34/#ffe066.
