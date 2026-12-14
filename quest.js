@@ -34,7 +34,7 @@ async function rpc(fn, body){
   return j;
 }
 let state = S.get("state",{claims:[],vouchers:[]});
-function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); try{ refreshBar(); }catch(e){} } }
+function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); try{ refreshBar(); }catch(e){} try{ if(storeOn()) renderStore(); }catch(e){} } }
 async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()})); if(isOn()) render(); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -47,6 +47,7 @@ function fmtDay(d){ try{ return new Date(d+(d.length===10?"T12:00:00":"")).toLoc
 function isShowNight(c){ const t=Date.now(); return c.opens && c.closes && t>=Date.parse(c.opens) && t<=Date.parse(c.closes); }
 function wordOpen(c){ return c.wordUntil ? Date.now()<=Date.parse(c.wordUntil) : !!c.word; }
 const isOn = () => { const v=$("#v-quest"); return v && v.classList.contains("on"); };
+const storeOn = () => { const v=$("#v-store"); return v && v.classList.contains("on"); };
 
 /* ---------- icons ---------- */
 const IP={
@@ -240,7 +241,9 @@ const css = `
 @keyframes qblink{50%{opacity:.25}}
 .qcover.open{transform:rotateY(-165deg);opacity:0;pointer-events:none}
 .qactions{display:flex;gap:10px;margin:16px 0 0}
-.qscan{flex:1;padding:16px;border-radius:16px;font-weight:800;font-size:17px;color:#fff;background:var(--galaxy);background-size:200% 100%;animation:drift 6s linear infinite;box-shadow:0 0 26px -6px #b98cff,inset 0 0 0 1px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:10px}
+.qscan{flex:1;min-height:54px;padding:10px 16px;border-radius:16px;font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;letter-spacing:.03em;color:#ffeab8;text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45);background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,box-shadow .12s,filter .12s}
+.qscan:active{transform:translateY(3px);box-shadow:var(--gb-shp);filter:brightness(.88)}
+.qscan svg{stroke:#ffe28a!important}
 .qscan svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
 .qword{padding:0 14px;border-radius:16px;border:1px solid var(--line);color:var(--text);background:rgba(10,12,48,.6);font-weight:700;font-size:13px}
 .qdetail{margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(20,18,70,.85),rgba(8,7,30,.9));border:1px solid rgba(255,226,138,.25);box-shadow:0 0 24px -10px rgba(185,140,255,.6);display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;animation:qrise .45s ease-out}
@@ -325,7 +328,7 @@ const css = `
 .qbal .si{width:28px;height:28px;margin:-6px 4px -6px 0;vertical-align:middle}
 .qstampbtn .sib{background:none!important;width:46px!important;height:46px!important}.qstampbtn .sib .si{width:46px;height:46px}
 .qmodal .si.big{width:110px;height:110px}
-.qyq .scan .si{width:26px;height:26px;margin:-4px 2px -4px -4px}
+.qyq .scan .si{width:34px;height:34px;margin:-8px 0 -8px -6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .qn.ms{background:none!important;border:none!important;box-shadow:none!important;overflow:visible}
 .qn.ms .msb{width:46px;height:46px;object-fit:contain;filter:grayscale(.75) brightness(.6) drop-shadow(0 2px 4px rgba(0,0,0,.5));transition:filter .4s,transform .3s}
 .qn.ms.next .msb{filter:grayscale(.3) brightness(.85) drop-shadow(0 0 8px rgba(255,226,138,.5));animation:qbob 2.6s ease-in-out infinite}
@@ -484,7 +487,8 @@ const css = `
 .qyq .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
 .qyq .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 10px #b98cff}
 .qyq .acts{display:flex;gap:8px;margin-top:12px}
-.qyq .scan{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:var(--galaxy);background-size:200% 100%;animation:drift 6s linear infinite;box-shadow:0 0 22px -6px #b98cff,inset 0 0 0 1px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+.qyq .scan{flex:1;min-height:52px;padding:10px 14px;border-radius:14px;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;letter-spacing:.03em;color:#ffeab8;text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45);background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s,filter .12s}
+.qyq .scan:active{transform:translateY(3px);box-shadow:var(--gb-shp);filter:brightness(.88)}
 .qyq .scan svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
 .qyq .open{padding:0 14px;border-radius:14px;border:1px solid rgba(255,226,138,.4);color:#ffe28a;font-weight:800;font-size:13px}
 /* Quest Book panels as die-cut stickers (frames in img/frames) */
@@ -697,6 +701,24 @@ const css = `
 .tn.hi .lb{top:-14px}.tn.lo .lb{top:48px}
 @media (prefers-reduced-motion: reduce){.tn.cur img,.tn.next::before{animation:none}}
 @keyframes qglowpulse{50%{filter:brightness(1.1) drop-shadow(0 0 14px var(--lc))}}
+/* Quest Book -> Store links, Stardust panel (Store > Merch) and pop-up */
+.qstorelinks{display:grid;gap:8px;margin-top:16px}
+.qsl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;text-align:left;border:1.5px dashed rgba(255,226,138,.45);background:rgba(14,10,44,.6)}
+.qsl .si{width:42px;height:42px;flex:none}.qsl span{flex:1;min-width:0}.qsl b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:19px;color:#ffe28a;line-height:1.1}
+.qsl small{display:block;font-size:12.5px;color:#d6ccf5}.qsl i{font-style:normal;font-size:12px;font-weight:800;color:#1a1030;background:#ffe28a;border-radius:8px;padding:4px 9px;box-shadow:0 2px 0 #6a4a10;flex:none}
+.qsl.ms{border-color:rgba(217,184,255,.5)}.qsl.ms i{background:#d9b8ff;box-shadow:0 2px 0 #34162a}
+.sdx .sebal b{text-shadow:0 0 12px rgba(255,200,110,.85)}.sdx .sebal span{color:#ffe28a}
+.sdbody[hidden]{display:none}
+.sdsub{font-family:'Metal Mania',cursive;font-size:18px;color:#ffe28a;margin:14px 2px 8px;text-align:left}
+.ew>img.ph{border-radius:10px;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,226,138,.5)}
+.ew.sdget.can{border-color:rgba(157,255,208,.6)}.ew.sdget.can small{color:#9dffd0}
+.qmodal .sebal.sdmbal{margin:10px 0 0;padding:10px 0;border:1.5px dashed rgba(255,226,138,.35);border-radius:12px}
+.sdfoot{font-size:13px;color:#d6ccf5;margin:10px 2px 0;text-align:left}.sdfoot b{color:#ffe28a}
+.qmodal:has(.sdmlist) .box{max-height:calc(100dvh - 24px);overflow:auto}
+.qmodal .sdmlist{max-height:34vh;overflow:auto;margin:8px 0 14px;text-align:left}
+.qmodal .sdmlist .selist{max-height:none;overflow:visible;margin:0}.qmodal .sdmlist .sdsub{margin-top:12px}
+#qvault.flash,#sdearn.flash{animation:seflash 1.4s ease-out}
+#qvault,#sdearn{scroll-margin-top:150px}
 @media (prefers-reduced-motion: reduce){.qstat .si,.qq2.done .bd img,.qbadgebig.on img,.qshelf img.on,.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
 /* card backs, flips, deck */
 .qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
@@ -860,6 +882,68 @@ const css = `
 /* chapter pages: gold-foil engraved look for the HTML headings */
 .qbook .qpage:not(.first)>h3{font-family:'Metal Mania',cursive!important;font-weight:400!important;letter-spacing:.04em;background:linear-gradient(180deg,#fff3c4 0%,#f2c86a 38%,#b07a22 62%,#ffe7a3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(255,200,90,.35))}
 .qbook .qpage:not(.first)>.ch{color:#d9b46a!important;letter-spacing:.28em!important;text-transform:uppercase;font-size:10px!important;opacity:.85}
+
+/* Quests tab backdrop: painted moonlit observatory library, darkened toward the bottom so text stays readable */
+html[data-view="quest"] #app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,5,26,.35) 0%,rgba(4,5,26,.55) 38%,rgba(4,5,26,.82) 70%,rgba(4,5,26,.92)),url(img/bg/quest-bg.webp) center top/cover no-repeat}
+html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
+/* ---- Quests hub: segment tabs (the old stat tiles) + gear ---- */
+.qhubtop{display:flex;align-items:stretch;gap:8px;margin:2px 0 12px}
+.qsegs{flex:1;grid-template-columns:repeat(3,1fr)!important;margin:0!important}
+.qsegs .qstat{font:inherit;color:inherit;opacity:.62;filter:saturate(.6);transition:opacity .2s,filter .2s,transform .2s}
+.qsegs .qstat.on{opacity:1;filter:none;transform:translateY(-2px)}
+.qsegs .qstat.on span{color:#ffe28a;font-weight:800}
+.qsegs .qstat b{font-size:15px}
+.qgear{flex:none;width:44px;align-self:center;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3b2384,#170b40 75%);box-shadow:0 0 0 2px #d9b25a,0 3px 0 #0b0624,0 0 14px -4px rgba(255,205,110,.7)}
+.qgear svg{width:24px;height:24px;fill:none;stroke:#ffe28a;stroke-width:1.7;stroke-linejoin:round}
+.qgear:active{transform:scale(.92)}
+.qkeycode{font-family:'JetBrains Mono',monospace;font-size:16px;color:#fff;letter-spacing:.06em;word-break:break-all;margin:12px 0 0;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,226,138,.5);background:rgba(0,0,0,.3)}
+/* zero-card empty state */
+.qsteps{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:qs}
+.qsteps li{display:flex;gap:10px;align-items:center;padding:8px 10px 8px 8px;border-radius:11px;border:1.5px dashed rgba(255,226,138,.35);background:rgba(10,8,34,.5);text-align:left;counter-increment:qs;position:relative}
+.qsteps li:before{content:counter(qs);position:absolute;left:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:'Metal Mania',cursive;font-size:14px;color:#1a1030;background:#ffe28a;box-shadow:0 2px 0 #6a4a10}
+.qsteps img{width:48px;height:48px;flex:none}
+.qsteps b{display:block;font-size:15px;color:#fff}.qsteps small{display:block;font-size:13px;color:#d6ccf5;line-height:1.35}.qsteps small b{display:inline;font-size:inherit;color:#ffe28a}
+.qsteps em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#ffe28a;margin-top:3px}
+/* Quest Log groups */
+.qgrp{display:flex;align-items:center;gap:10px;margin:16px 2px 8px;text-align:left}
+.qgrp .si{width:40px;height:40px;flex:none}
+.qgrp b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:20px;color:#ffe28a;line-height:1.1}
+.qgrp small{display:block;font-size:12.5px;color:#d6ccf5}.qgrp small b{display:inline;font-family:inherit;font-size:inherit;font-weight:800}
+.qspend{margin-top:12px}
+/* pinned dock above the nav (Quests tab only) */
+#qdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navtop,86px) + 40px);width:calc(100% - 28px);max-width:452px;z-index:6;display:none;gap:8px}
+html[data-view="quest"] #qdock{display:flex}
+#qdock .qscan{flex:1.4;min-height:50px;font-size:20px;box-shadow:var(--gb-sh),0 8px 18px rgba(0,0,0,.55)}
+#qdock .qscan .si,#qdock .qdstamp .si{width:32px;height:32px;margin:-8px 0 -8px -6px;flex:none}
+#qdock .qdstamp{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;font-weight:800;font-size:14px;color:#ffe28a;background:rgba(22,12,58,.92);border:1.5px solid rgba(255,226,138,.6);box-shadow:inset 0 0 0 1px rgba(255,236,170,.08),0 3px 0 #0b0624,0 8px 18px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+#qdock .qdstamp:active{transform:translateY(2px)}
+/* HUD bar progress line */
+#qhudbar{flex-wrap:wrap;row-gap:0}
+@media (max-width:430px){#qhudbar .hbst em{display:none}}
+#qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -1px;padding:3px 4px 0;border-top:1px dashed rgba(255,226,138,.25);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qhudbar .pl b{color:#ffe28a}
+/* scanner: light, typed code, camera-blocked help */
+#qscanner .scbar{position:absolute;left:0;right:0;bottom:calc(3% + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}
+#qscanner .scbar button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(14,8,40,.8);border:1.5px solid rgba(255,226,138,.55);color:#ffe28a;font-weight:800;font-size:13px}
+#qscanner .scbar button[hidden]{display:none}
+#qscanner .scbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#qscanner .torch[aria-pressed="true"]{background:#ffe28a;color:#1a1030}
+#qscanner.blocked .frame,#qscanner.blocked .msg,#qscanner.blocked .meter,#qscanner.blocked .scbar{display:none}
+#qscanner .denied{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:380px;max-height:calc(100% - 40px);overflow:auto;padding:20px;border-radius:20px;text-align:center;background:linear-gradient(160deg,#17145a,#0a092c);border:1px solid rgba(255,226,138,.4);box-shadow:0 0 40px -8px rgba(185,140,255,.8)}
+#qscanner .denied[hidden]{display:none}
+#qscanner .denied img{width:84px;height:84px}
+#qscanner .denied h3{font-family:'Metal Mania',cursive;font-weight:400;font-size:28px;color:#ffe28a;margin:4px 0}
+#qscanner .denied p{color:#d6ccf5;font-size:14px;margin:0 0 10px}
+#qscanner .denied ol{text-align:left;color:#d6ccf5;font-size:13px;line-height:1.45;margin:0 0 14px 18px;display:flex;flex-direction:column;gap:6px}
+#qscanner .denied ol b{color:#fff}
+#qscanner .denied .btn{margin-top:8px}
+/* modal buttons match the app's plaque buttons */
+.qmodal .row2 .go{background:var(--gb-fill)!important;border:2px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;box-shadow:var(--gb-sh);font-family:'Metal Mania',cursive;font-weight:400!important;font-size:19px;min-height:46px}
+.qmodal .row2 .no{min-height:46px;color:#ffe28a!important;border:1.5px solid rgba(255,226,138,.55)!important;background:rgba(22,12,58,.55)}
+.qmodal .btn .si{width:30px;height:30px}
+.qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
+#sdearn{scroll-margin-top:20px}
+
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
@@ -917,24 +1001,37 @@ window.NQ_recog = { sigFrom, score, coverRect, loadRef, refs }; // exposed for t
 /* ---------- scanner ---------- */
 let stream=null, scanTimer=null, streak=0, lastId=null;
 const THRESH = Q.matchThreshold || .52;
+const codeOK=()=>cards().some(c=>wordOpen(c)&&!claimOf(c.id));
 function buildScanner(){ if($("#qscanner")) return;
   const d=document.createElement("div"); d.id="qscanner";
   d.innerHTML=`<video playsinline muted autoplay></video><div class="frame"><i></i></div><div class="flash"></div>
     <div class="msg">Hold your card inside the frame<small>Flat, well lit, no glare. Fill the frame.</small></div><div class="meter"><b></b></div>
+    <div class="scbar"><button class="torch" hidden aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 2h8l-1 6H9zM9 8h6v13a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 12v3"/></svg><span>Light</span></button><button class="tcode" hidden><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg><span>Type a code</span></button></div>
+    <div class="denied" hidden><img src="img/icons/u-camera.webp" alt=""><h3>Camera is blocked</h3><p>The scanner needs your camera to read the card.</p>
+      <ol><li><b>iPhone:</b> tap <b>aA</b> in Safari's address bar › Website Settings › Camera › Allow. In the installed app: Settings › Safari › Camera.</li><li><b>Android:</b> tap the lock icon by the address (or long-press the app icon › App info) › Permissions › Camera › Allow.</li></ol>
+      <button class="btn full retry">Try again</button><button class="btn ghost full tcode2" hidden>Type a code instead</button><button class="btn ghost full close2">Close</button></div>
     <button class="x" aria-label="Close scanner">✕</button>`;
-  document.body.appendChild(d); d.querySelector(".x").onclick=closeScanner; }
+  document.body.appendChild(d); d.querySelector(".x").onclick=()=>closeScanner(); d.querySelector(".close2").onclick=()=>closeScanner();
+  d.querySelector(".retry").onclick=()=>openScanner();
+  const typed=()=>{ closeScanner(); setTimeout(()=>modalWord(null),120); }; d.querySelector(".tcode").onclick=typed; d.querySelector(".tcode2").onclick=typed;
+  d.querySelector(".torch").onclick=async e=>{ const b=e.currentTarget, tr=stream&&stream.getVideoTracks()[0]; if(!tr) return; const on=b.getAttribute("aria-pressed")!=="true";
+    try{ await tr.applyConstraints({advanced:[{torch:on}]}); b.setAttribute("aria-pressed",on); snd.tick(); }catch(_){ b.hidden=true; } }; }
 async function openScanner(){
-  buildScanner(); const sc=$("#qscanner"), v=sc.querySelector("video"); sc.classList.add("on"); streak=0; lastId=null;
+  buildScanner(); const sc=$("#qscanner"), v=sc.querySelector("video"); sc.classList.add("on"); sc.classList.remove("blocked"); sc.querySelector(".denied").hidden=true; streak=0; lastId=null;
   sc.querySelector(".frame").classList.remove("hit"); sc.querySelector(".meter b").style.width="0";
   sc.querySelector(".msg").innerHTML=`Hold your card inside the frame<small>Flat, well lit, no glare. Fill the frame.</small>`;
+  const tb=sc.querySelector(".torch"); tb.hidden=true; tb.setAttribute("aria-pressed","false"); sc.querySelector(".tcode").hidden=!codeOK(); sc.querySelector(".tcode2").hidden=!codeOK();
   const list=cards().filter(c=>c.art); try{ await Promise.all(list.map(loadRef)); }catch(e){}
   try{
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
     v.srcObject=stream; await v.play();
-  }catch(e){ closeScanner(); snd.bonk(); toast("Camera blocked. Allow camera access for this app in your phone or browser settings, then try again."); return; }
-  scanFrame.t0=0; scanFrame.help=false; scanTimer=setInterval(()=>scanFrame(v,sc,list),200);
+  }catch(e){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } snd.bonk(); sc.classList.add("blocked"); sc.querySelector(".denied").hidden=false; return; }
+  try{ const tr=stream.getVideoTracks()[0], caps=tr&&tr.getCapabilities&&tr.getCapabilities(); if(caps&&caps.torch) tb.hidden=false; }catch(_){}
+  clearInterval(scanTimer); scanFrame.t0=0; scanFrame.help=false; scanTimer=setInterval(()=>scanFrame(v,sc,list),200);
 }
-function closeScanner(){ clearInterval(scanTimer); scanTimer=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } const sc=$("#qscanner"); if(sc) sc.classList.remove("on"); }
+function closeScanner(fromHistory){ clearInterval(scanTimer); scanTimer=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } const sc=$("#qscanner"); if(sc) sc.classList.remove("on","blocked");
+  if(fromHistory!==true&&window.onScanClosed) window.onScanClosed(); }
 function frameRect(v,sc){ // map the on-screen frame to video pixels (video is object-fit:cover)
   const fr=sc.querySelector(".frame").getBoundingClientRect(), vw=v.videoWidth, vh=v.videoHeight, W=innerWidth, H=innerHeight;
   const s=Math.max(W/vw,H/vh), ox=(W-vw*s)/2, oy=(H-vh*s)/2;
@@ -965,7 +1062,7 @@ function recognized(card,v,sc){
 function getLocation(){ return new Promise(res=>{ if(!navigator.geolocation) return res(null);
   navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res(null),{enableHighAccuracy:true,timeout:9000,maximumAge:60000}); }); }
 async function claim(card, opt={}){
-  if(claimOf(card.id)){ go("quest"); select(card.id,true); toast("You already have this card in your Quest Book ✦"); return; }
+  if(claimOf(card.id)){ go("quest/cards"); select(card.id,true); toast("You already have this card in your Quest Book ✦"); return; }
   let loc=null; if(isShowNight(card)) loc=await getLocation();
   try{
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
@@ -976,7 +1073,7 @@ async function claim(card, opt={}){
 }
 let pendingDrop=null;
 function celebrate(card, fromRect, r){
-  go("quest"); openCover(true);
+  try{ sessionStorage.setItem("nq_coverSeen","1"); }catch(_){} go("quest/cards"); openCover(true);
   const idx=slotIndexFor(card.id); showPage(Math.floor(idx/PER_PAGE), true);
   pendingDrop=card.id;
   setTimeout(()=>{ render(); const el=document.querySelector(`.qslot[data-id="${card.id}"]`); if(!el){ pendingDrop=null; return; }
@@ -1124,22 +1221,40 @@ function slotHTML(i){ const c=cards()[i];
   const got=claimOf(c.id);
   return got ? `<div class="qslot ${pendingDrop===c.id?"await":""}" data-id="${esc(c.id)}"><div class="flip"><div class="got"><img src="${esc(c.art)}" alt="${esc(c.title)} card" loading="lazy"></div><div class="bk"><img src="${BACK}" alt=""></div></div><span class="tag">#${String(i+1).padStart(2,"0")}</span><i class="slv"></i><span class="drophere">DROP<br>HERE</span></div>`
     : `<div class="qslot" data-id="${esc(c.id)}"><div class="down"><img src="${BACK}" alt="Face-down card" loading="lazy"></div><span class="downlock">🔒</span><div class="downlbl"><b>?</b>${esc(c.title)}<br>${esc(fmtDay(c.show))}</div><i class="slv"></i></div>`; }
-function render(){
-  const v=$("#v-quest"); if(!v) return; const n=pagesCount(), have=owned(), toNext=GOAL-(have%GOAL||(have?GOAL:0)), lvl=Math.floor(have/GOAL)+1;
-  const pct = have%GOAL===0 && have>0 ? 100 : (have%GOAL)/GOAL*100;
+/* ---------- Quests hub: segment tabs (Cards · Quests · Rewards) + quest-key gear; the HUD bar at the top carries level/progress/currencies ---------- */
+const SEGS=["cards","log","rewards"]; let qSeg="cards";
+try{ if(sessionStorage.getItem("nq_coverSeen")) coverOpen=true; }catch(_){}
+function render(seg){
+  const v=$("#v-quest"); if(!v) return; if(seg&&SEGS.includes(seg)) qSeg=seg; ensureDock();
+  v.innerHTML=`<div class="qhubtop"><div class="qstats qsegs" role="tablist" id="qsegs">${segTabsHTML()}</div><button class="qgear" id="qgear" aria-label="Your quest key and settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg></button></div>
+    <div id="qsegbody"></div>`;
+  $("#qgear").onclick=openKeyModal; bindSegs(); renderSeg(); }
+function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
+  return `<button class="qstat cd" data-seg="cards" role="tab">${SI("card")}<b>${have}</b><span>Cards</span></button><button class="qstat qs" data-seg="log" role="tab">${SI("scroll")}<b>${qd}/${qs.length}</b><span>Quests</span></button><button class="qstat vc" data-seg="rewards" role="tab">${SI("chest")}<b>${ready?ready+" ready":"Lv "+have}</b><span>Rewards</span></button>`; }
+function bindSegs(){ document.querySelectorAll("#qsegs [data-seg]").forEach(b=>{ const on=b.dataset.seg===qSeg; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.onclick=()=>setSeg(b.dataset.seg); }); }
+function setSeg(s){ if(!SEGS.includes(s)||s===qSeg) return; qSeg=s; snd.page(); bindSegs(); renderSeg(); const m=$("#main"); if(m) m.scrollTop=0;
+  try{ if(typeof curView!=="undefined") curView="quest/"+s; history.replaceState(history.state,"","#quest/"+s); }catch(_){} }
+function renderSeg(){ const b=$("#qsegbody"); if(!b) return;
+  if(qSeg==="log"){ b.innerHTML=`<div class="qsec" id="qlog"></div>`; renderLog(); }
+  else if(qSeg==="rewards") renderRewards(b);
+  else renderCards(b); }
+function nextShowLine(){ const u=typeof upcoming==="function"?upcoming()[0]:null; if(!u) return "New dates soon. Follow us to hear first.";
+  const d=new Date(u.date+"T"+(u.time||"20:00")); return `Next show: ${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} · ${u.venue}`; }
+function renderCards(b){ const n=pagesCount(), have=owned();
   const pagesHTML=[...Array(n)].map((_,p)=>{ const start=p*PER_PAGE; const last=p===n-1;
     const vs=(state.vouchers||[]); const unredeemed=vs.find(x=>!x.redeemed);
     return `<div class="qpage ${p===0?"first":""} ${p<page?"gone":p>page?"next":""}"><h3>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</h3>
       <div class="ch">${p===0?"Cards collected at NYTEGAZE shows":`Cards ${start+1}–${start+PER_PAGE}`}</div>
       <div class="qslots">${[...Array(PER_PAGE)].map((_,k)=>slotHTML(start+k)).join("")}
       ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
-  const showCover = !coverOpen;   /* book always starts closed: tap the clasp to open */
-  v.innerHTML=`
-    <div class="qhead"><div class="qt">Quest Book</div><div class="qs">Collect the cards · earn the loot</div></div>
-    ${hudHTML()}
-    ${trackHTML()}
-    <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
-      <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>
+  const showCover = !coverOpen;
+  const first=shopItems().slice().sort((x,y)=>x.cost-y.cost)[0];
+  b.innerHTML=(have?`<div class="qdeckrow" id="qdeckrow"><div class="qdeck" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
+      <div class="txt"><b>Your deck</b><br>${have} card${have>1?"s":""} collected. Shuffle and draw one!</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>`
+    :`<div class="qsec qempty"><h3>${SI("card","h")}Start your Quest Book</h3>
+      <ol class="qsteps"><li><img src="img/icons/shows.webp" alt=""><div><b>Get a card at a show</b><small>Free with every shirt, or grab one at the merch table.</small><em>${esc(nextShowLine())}</em></div></li>
+      <li><img src="img/icons/scan.webp" alt=""><div><b>Scan it</b><small>Tap <b>Scan a card</b> below and hold the card inside the frame.</small></div></li>
+      <li><img src="img/icons/gem.webp" alt=""><div><b>Earn Stardust, get free merch</b><small>Every card is ${PER_CARD} Stardust${first?`. ${unlockLv(first)} cards unlock a ${esc(first.name.toLowerCase())}`:""}.</small></div></li></ol></div>`)+`
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}"><div class="qbookin">
       <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>
       ${pagesHTML}
@@ -1147,41 +1262,44 @@ function render(){
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
         <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
-    <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
-    <div id="qdetail"></div>
-    <div class="qsec" id="qlog"></div>
-    <div class="qsec" id="qvault"></div>
-    <div class="qsec" id="qshop"></div>
-    <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
-      <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
+    <div id="qdetail"></div>`;
+  const v=b;
   $("#qcover").onclick=()=>openCover(); prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
-  $("#qdeckrow").onclick=drawCard;
+  const dr=$("#qdeckrow"); if(dr) dr.onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
-  const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); $("#qvault").scrollIntoView({behavior:"smooth",block:"start"}); };
-  v.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ if(typeof SFX!=="undefined") SFX.tap(); const t=$("#"+b.dataset.jump); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
-  v.querySelectorAll(".qn,.tn").forEach(n=>n.onclick=()=>{ snd.tick(); toast(n.dataset.tip); });
-  renderLog(); renderVault(); if(window.SHARDS){ SHARDS.renderShop(); SHARDS.apply(); }
-  $("#qscanBtn").onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
-  $("#qcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); };
-  $("#qrestore").onclick=restoreKey;
+  const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); openVault(); };
+  if(window.SHARDS) SHARDS.apply();
   // swipe pages
   let sx=null; const bk=v.querySelector(".qbookin"); bk.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; },{passive:true});
   bk.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>45) showPage(page+(dx<0?1:-1)); sx=null; });
   if(!sel){ const first=(state.claims||[])[state.claims.length-1]; sel=first?first.card:(cards()[0]&&cards()[0].id); }
   select(sel);
+  // the cinematic cover opening plays once per session; after that the book is already open
+  if(showCover){ let seen=false; try{ seen=!!sessionStorage.getItem("nq_coverSeen"); sessionStorage.setItem("nq_coverSeen","1"); }catch(_){}
+    if(!seen){ const cv=$("#qcover"), fire=()=>setTimeout(()=>{ if(isOn()&&qSeg==="cards"&&cv.isConnected) openCover(); },350);
+      // play it when the book is actually on screen (for a new fan the 3-step intro sits above it)
+      if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fire(); } },{threshold:.55}); io.observe(cv); } else fire(); } }
 }
-function hudHTML(){ const have=owned(), earned=state.earned||have*PER_CARD, bal=state.balance||0;
-  const steps=shopItems().map(unlockLv).sort((a,b)=>a-b), nextL=steps.find(L=>L>have), prevL=[0,...steps].filter(L=>L<=have).pop()||0;
-  const nextIt=shopItems().find(it=>unlockLv(it)===nextL);
-  const pct=nextL? (have-prevL)/(nextL-prevL)*100 : 100;
-  const qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<div class="qhud"><div class="qcrest lvc2"><img src="${lvImg(have)}" alt=""><b>${have}</b><small>LEVEL</small></div>
-    <div class="mid"><div class="nm">${esc((window.SHARDS&&SHARDS.title())||titleFor(have))}</div><div class="sub">Lv ${have} · ${SI("gem","in")}${fmtN(earned)} earned</div>
-      <div class="qxp"><i style="width:${pct}%"></i></div><div class="xpl">${nextL?`<img class="nxb" src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[nextIt.id]||"treasure"}.webp" alt="">${nextL-have} more card${nextL-have>1?"s":""} to unlock <b style="color:#ffe28a">${esc(nextIt.name)}</b>`:"Every reward unlocked. Keep collecting!"}</div></div></div>
-  <div class="qstats"><div class="qstat sd" data-jump="qvault">${SI("gem")}<b>${fmtN(bal)}</b><span>Stardust</span></div><div class="qstat cd" data-jump="qdeckrow">${SI("card")}<b>${have}</b><span>Cards</span></div><div class="qstat qs" data-jump="qlog">${SI("scroll")}<b>${qd}/${qs.length}</b><span>Quests</span></div><div class="qstat vc" data-jump="qvault">${SI("chest")}<b>${ready}</b><span>Rewards</span></div></div>`; }
+function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
+  b.innerHTML=`${trackHTML()}
+    <div class="qsec qspend"><h3>${SI("chest","h")}Spend</h3><div class="lead">Rewards are spent in the Store.</div>
+    <div class="qstorelinks"><button class="qsl sd" data-store="merch">${SI("chest")}<span><b>Merch Vault</b><small>${ready?`${ready} reward code${ready>1?"s":""} ready to pick up`:`${fmtN(bal)} Stardust · spend it on real merch`}</small></span><i>Store ›</i></button><button class="qsl ms" data-store="shards"><img class="si" src="img/icons/m-shard.webp" alt=""><span><b>Moonshard Shop</b><small>Covers, skins, sleeves, titles</small></span><i>Store ›</i></button></div></div>`;
+  b.querySelectorAll(".qn,.tn").forEach(n=>n.onclick=()=>{ snd.tick(); toast(n.dataset.tip); });
+  b.querySelectorAll("[data-store]").forEach(x=>x.onclick=()=>{ snd.tick(); x.dataset.store==="merch"?openVault():(typeof openStore==="function"&&openStore("shards","#shearn")); }); }
+function openKeyModal(){ snd.open();
+  const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/lock.webp" alt=""></div><h3>Your quest key</h3><p>Screenshot it! It brings your Quest Book back on a new phone.</p>
+    <div class="qkeycode">${esc(prettyKey(fanKey()))}</div>
+    <button class="btn full go" style="margin-top:12px">Copy key</button><button class="btn ghost full alt" style="margin-top:8px">Use a different key</button><button class="btn ghost full no" style="margin-top:8px">Close</button>`);
+  m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); };
+  m.querySelector(".go").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); }; }
+/* pinned dock above the nav on the Quests tab */
+function startScan(){ if(typeof SFX!=="undefined") SFX.open(); if(typeof openScan==="function") openScan(); else openScanner(); }
+function ensureDock(){ if($("#qdock")) return; const d=document.createElement("div"); d.id="qdock";
+  d.innerHTML=`<button class="qscan" id="qdScan">${SI("scan")}Scan a card</button><button class="qdstamp" id="qdStamp">${SI("stamp")}Get stamped</button>`;
+  document.body.appendChild(d); $("#qdScan").onclick=startScan; $("#qdStamp").onclick=openStampCode; }
 function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
   const max=10, short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
   const Y=k=>k%2?72:30;                       // zigzag: odd slots low, even slots high (viewBox height 100)
@@ -1199,25 +1317,21 @@ function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const
 let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
   if(q){ if(!bookSfx.play("coin")) snd.slot(); toast(`Quest complete: ${q.t} ✦`); } if(isOn()){ renderLog(); refreshHud(); } }
-function refreshHud(){ const h=document.querySelector(".qhud"), st=document.querySelector(".qstats"); if(!h||!st) return;
-  const t=document.createElement("div"); t.innerHTML=hudHTML(); const [nh,ns]=t.children; h.replaceWith(nh); st.replaceWith(ns);
-  ns.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ const x=$("#"+b.dataset.jump); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); }); }
-let logFilter="all";
+function refreshHud(){ const t=$("#qsegs"); if(!t) return; t.innerHTML=segTabsHTML(); bindSegs(); }
+function openVault(){ if(typeof openStore==="function") openStore("merch","#qvault"); }
 function renderLog(){ const el=$("#qlog"); if(!el) return; const qs=questList(), dn=qs.filter(q=>q.done);
-  const groups=[["all","ALL"],["stamp","MERCH TABLE"],["card","CARDS"],["auto","BADGES"]];
-  const list=qs.filter(q=>logFilter==="all"||q.kind===logFilter).sort((a,b)=>(a.done-b.done)||((b.p/b.g)-(a.p/a.g)));
+  const ord=(a,b)=>(a.done-b.done)||((b.p/b.g)-(a.p/a.g));
+  const stamp=qs.filter(q=>q.kind==="stamp").sort(ord), auto=qs.filter(q=>q.kind!=="stamp").sort(ord);
   const row=q=>`<div class="qq2 ${q.done?"done":""} k-${q.kind}" data-q="${esc(q.id)}"><div class="bd"><img src="${BADGE(q.b)}" alt="" loading="lazy">${q.done?"":`<span class="lk">${ICON("lock")}</span>`}</div>
     <div class="tx"><div class="t">${esc(q.t)}</div><div class="d">${esc(q.d)}</div>
     ${q.g>1&&!q.done?`<div class="pb"><i style="width:${q.p/q.g*100}%"></i></div><div class="ct">${q.p}/${q.g}</div>`:""}
     <div class="rw">${q.done?"✓ EARNED":esc(q.r)}</div></div></div>`;
   el.innerHTML=`<h3>${SI("scroll","h")}Quest Log</h3><div class="lead">Earn badges, level up and collect stardust. <b style="color:#ffe28a">${dn.length}/${qs.length}</b> badges earned.</div>
-    <div class="qshelf">${qs.map(q=>`<img src="${BADGE(q.b)}" class="${q.done?"on":""}" alt="${esc(q.t)}" title="${esc(q.t)}" data-q="${esc(q.id)}" loading="lazy">`).join("")}</div>
-    <button class="qstampbtn" id="qGetStamp"><span class="sib">${SI("stamp")}</span><div><b>Get stamped at the merch table</b><small>Show the band your stamp code for +${STAMP_PTS} ✦ per quest</small></div></button>
-    <div class="qlogtabs">${groups.map(([k,l])=>`<button data-f="${k}" class="${logFilter===k?"on":""}">${l}</button>`).join("")}</div>
-    <div class="qq2list">${list.map(row).join("")}</div>`;
-  el.querySelectorAll(".qlogtabs button").forEach(b=>b.onclick=()=>{ logFilter=b.dataset.f; snd.page(); renderLog(); });
-  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>openBadge(qs.find(q=>q.id===b.dataset.q)));
-  $("#qGetStamp").onclick=openStampCode; }
+    <div class="qgrp">${SI("stamp")}<span><b>Merch-table quests</b><small>Do it at a show, tap <b>Get stamped</b> below and show the band your code. +${STAMP_PTS} ✦ each.</small></span></div>
+    <div class="qq2list">${stamp.map(row).join("")}</div>
+    <div class="qgrp">${SI("badge")}<span><b>Badges</b><small>These unlock on their own as you play.</small></span></div>
+    <div class="qq2list">${auto.map(row).join("")}</div>`;
+  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>openBadge(qs.find(q=>q.id===b.dataset.q))); }
 function openBadge(q){ if(!q) return; q.done?snd.sparkle():snd.tick();
   const m=modal(`<div class="qbadgebig ${q.done?"on":""}"><img src="${BADGE(q.b)}" alt=""></div><h3>${esc(q.t)}</h3><p style="font-size:13px">${esc(q.d)}</p>
     <p style="font-size:13px;color:#ffe28a;font-weight:700">${q.done?"✓ Badge earned":esc(q.r)}${q.g>1&&!q.done?` · ${q.p}/${q.g}`:""}</p>
@@ -1240,13 +1354,30 @@ function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.b
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
   el.querySelectorAll("[data-zoom]").forEach(z=>z.onclick=()=>{ const it=shopItems().find(x=>x.id===z.dataset.zoom); if(it&&typeof openLB==="function") openLB([{kind:"photo",src:shopImg(it),cap:it.name}],0); });
   el.querySelectorAll(".v[data-code]").forEach(r=>r.onclick=()=>{ const x=vs.find(y=>y.code===r.dataset.code); if(x&&!x.redeemed) openChest(x); }); }
+const SD_OPEN_KEY="sdEarnOpen";
+function sdRows(){ const have=owned(), st=(state.stamps||[]).length;
+  const ways=[
+    {ic:"img/icons/scan.webp",t:"Scan a collector card",s:`At NYTEGAZE shows. 1 card = 1 level = ${PER_CARD} Stardust`,r:`+${PER_CARD}`,per:"per card",prog:`${have} card${have===1?"":"s"} scanned`},
+    {ic:"img/icons/crest.webp",t:"Get a quest stamped",s:"Do a merch-table quest, show the band your stamp code",r:`+${STAMP_PTS}`,per:"per stamp",prog:`${st}/${STAMPED.length} stamped`,pct:st/STAMPED.length},
+    {ic:"img/icons/card.webp",t:"Where to get cards",s:"Free with every shirt, or grab one at the merch table",r:"",per:"",prog:""}];
+  return ways.map(w=>`<li class="ew"><img src="${w.ic}" alt=""><div class="et"><b>${esc(w.t)}</b><small>${esc(w.s)}</small>${w.prog?`<span class="ep">${w.pct!=null?`<span class="epb"><i style="width:${w.pct*100}%"></i></span>`:""}<span class="ept">${esc(w.prog)}</span></span>`:""}</div><span class="er">${w.r?`<strong>${w.r}<img src="img/icons/gem.webp" alt=""></strong><i>${w.per}</i>`:""}</span></li>`).join(""); }
+function sdGetRows(){ const bal=state.balance||0;
+  return shopItems().map(it=>{ const can=bal>=it.cost; return `<li class="ew sdget${can?" can":""}">${shopImg(it)?`<img class="ph" src="${esc(shopImg(it))}" alt="" loading="lazy">`:`<img src="img/icons/hanger.webp" alt="">`}<div class="et"><b>${esc(it.name)}</b><small>${can?"You can get this now":`${fmtN(it.cost-bal)} more to go`}</small></div><span class="er"><strong>${fmtN(it.cost)}<img src="img/icons/gem.webp" alt=""></strong><i>Stardust</i></span></li>`; }).join(""); }
+function sdEarnHTML(){ return `<ul class="selist">${sdRows()}</ul><div class="sdsub">What you can get</div><ul class="selist">${sdGetRows()}</ul>`; }
+function renderSdEarn(){ const el=$("#sdearn"); if(!el) return; const open=S.get(SD_OPEN_KEY,false), bal=state.balance||0;
+  el.innerHTML=`<h3>${SI("gem","h")}Stardust</h3><div class="lead">Stardust is the <b style="color:#ffe28a">real merch currency</b>. Earn it at shows, spend it in the Merch Vault below. Moonshards can't buy real merch.</div>
+    <div class="shearn sdx${open?" open":""}" id="sdpanel"><div class="sebal"><img src="img/icons/gem.webp" alt=""><div><b>${fmtN(bal)}</b><span>Stardust</span></div></div>
+    <button class="sehead" id="sdToggle" aria-expanded="${open}"><span>How Stardust works</span><i>${open?"Hide":"Show"}</i></button>
+    <div class="sdbody"${open?"":" hidden"}><ul class="selist">${sdRows()}</ul><p class="sdfoot">What it buys: see the <b>Merch Vault</b> below.</p></div></div>`;
+  $("#sdToggle").onclick=()=>{ S.set(SD_OPEN_KEY,!S.get(SD_OPEN_KEY,false)); snd.tick(); renderSdEarn(); }; }
+function renderStore(){ renderSdEarn(); renderVault(); }
 function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const bal=state.balance||0;
   if(bal<it.cost){ snd.lock(); toast(`You need ${fmtN(it.cost-bal)} more stardust ✦`); return; }
   const m=modal(`${shopImg(it)?`<div class="vimg"><img src="${esc(shopImg(it))}" alt="" class="${/logo/.test(shopImg(it))?"contain":""}"></div>`:`<div style="color:#ffe28a;display:grid;place-items:center">${ICON(it.icon||"star","big")}</div>`}<h3>${esc(it.name)}</h3><p style="font-size:13px">${esc(SHOP_INFO[it.id]||"")}</p><p>Spend <b style="color:#ffe28a">${fmtN(it.cost)} ✦</b>? You'll get a one-time code to show at the NYTEGAZE merch table.</p><p style="font-size:12px">You'll have ${fmtN(bal-it.cost)} ✦ left.</p><div class="err" id="qbe"></div><div class="row2"><button class="no">Not yet</button><button class="go">Redeem</button></div>`);
   m.querySelector(".no").onclick=()=>m.remove();
   m.querySelector(".go").onclick=async()=>{ m.querySelector(".go").disabled=true;
     try{ const r=await rpc("quest_spend",{p_fan:fanKey(),p_item:id});
-      if(r.status==="ok"){ saveState(r); m.remove(); render(); openChest({code:r.code,name:r.name,item:r.item||id}); return; }
+      if(r.status==="ok"){ saveState(r); m.remove(); if(isOn()) render(); else renderStore(); openChest({code:r.code,name:r.name,item:r.item||id}); return; }
       m.querySelector("#qbe").textContent=r.status==="broke"?"Not enough stardust yet.":"That reward isn't available right now."; snd.bonk(); }
     catch(e){ m.querySelector("#qbe").textContent=e.message; snd.bonk(); }
     m.querySelector(".go").disabled=false; }; }
@@ -1305,27 +1436,32 @@ function countUp(el,from,to){ if(!el) return; if(from==null||from===to||matchMed
   const t0=performance.now(), d=900; const step=t=>{ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmtN(Math.round(from+(to-from)*e)); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   const p=el.parentElement; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
   const r=p.getBoundingClientRect(); if(r.width) sparkle(r.left+r.width/2,r.top+r.height/2,26,.7); }
-function curInfo(k){ snd.tick();
-  const m=modal(k==="sd"?`<div style="display:grid;place-items:center">${SI("gem","big")}</div><h3>Stardust</h3><p style="font-size:14px"><b style="color:#ffe28a">For real merch.</b> You get ${PER_CARD} Stardust for every collector card you scan at a NYTEGAZE show. Spend it in the Merch Vault on stickers, discounts and shirts, then show your code at the merch table.</p><button class="btn full no">Got it</button>`
-    :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><div style="font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;margin-top:10px">How to earn them</div>${window.SHARDS&&SHARDS.earnHTML?SHARDS.earnHTML():""}<button class="btn full shgo" style="margin-bottom:8px">Open the Moonshard Shop</button><button class="btn full no">Got it</button>`);
-  m.querySelector(".no").onclick=()=>m.remove(); const sg=m.querySelector(".shgo"); if(sg) sg.onclick=()=>{ m.remove(); if(window.SHARDS&&SHARDS.showEarn) SHARDS.showEarn(); }; }
-function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
+function curInfo(k){ snd.tick(); if(k==="stardust") k="sd";
+  const m=modal(k==="sd"?`<div style="display:grid;place-items:center">${SI("gem","big")}</div><h3>Stardust</h3><p style="font-size:14px"><b style="color:#ffe28a">The real merch currency.</b> Spend it in the Merch Vault on stickers, discounts and shirts, then show your code at the merch table. Moonshards can't buy real merch.</p><div class="sebal sdmbal"><img src="img/icons/gem.webp" alt=""><div><b>${fmtN(state.balance||0)}</b><span>Your Stardust</span></div></div><div style="font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;margin-top:10px">How to earn it</div><div class="sdmlist">${sdEarnHTML()}</div><button class="btn full sdgo" style="margin-bottom:8px">${SI("chest")}Store · Merch</button><button class="btn ghost full no">Got it</button>`
+    :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><div style="font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;margin-top:10px">How to earn them</div>${window.SHARDS&&SHARDS.earnHTML?SHARDS.earnHTML():""}<button class="btn full shgo" style="margin-bottom:8px"><img class="si" src="img/icons/m-shard.webp" alt="">Store · Moonshard Shop</button><button class="btn ghost full no">Got it</button>`);
+  m.querySelector(".no").onclick=()=>m.remove(); const sg=m.querySelector(".shgo"); if(sg) sg.onclick=()=>{ m.remove(); if(window.SHARDS&&SHARDS.showEarn) SHARDS.showEarn(); };
+  const sd=m.querySelector(".sdgo"); if(sd) sd.onclick=()=>{ m.remove(); S.set(SD_OPEN_KEY,true); if(typeof openStore==="function") openStore("merch","#sdearn"); }; }
+function progressLine(n){ const have=n.have;
+  if(!have) return `Collect cards at shows, earn <b>free merch</b>`;
+  return n.nextL?`${n.nextL-have} more card${n.nextL-have>1?"s":""} to unlock <b>${esc(n.it.name)}</b>`:`Every reward unlocked. Keep collecting!`; }
+// gold dot on the Store tab when there's something to claim: a reward code waiting, or enough Stardust for a reward
+function updateStoreDot(){ const d=document.querySelector("nav .ndot"); if(!d) return; const bal=state.balance||0, costs=shopItems().map(i=>i.cost);
+  d.hidden=!(((state.vouchers||[]).some(x=>!x.redeemed))||(costs.length&&bal>=Math.min(...costs))); }
+function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) return;
+  const bq=questList(); if(window.SHARDS) SHARDS.syncBadges(bq);
   const on=document.querySelector(".view.on"), vid=on?on.id.slice(2):"home";
-  if(vid==="quest"||vid==="staff"){ bar.hidden=true; return; }
+  if(vid==="staff"){ bar.hidden=true; return; }
   const bal=state.balance||0, n=nextUnlock(), have=n.have;
-  if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quest Book");
-    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="sd"><div class="cv">${SI("gem")}<span id="qbBal"></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="ms"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards"></span></div><small>Moonshards<br><i>cosmetics</i></small></div><span class="go">›</span>`;
-    bar.onclick=e=>{ const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); go("quest"); }; }
+  if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quests");
+    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="stardust"><div class="cv">${SI("gem")}<span id="qbBal" data-cur-num></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="shards"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards" data-cur-num></span></div><small>Moonshards<br><i>cosmetics</i></small></div><div class="pl" id="qbProg"></div>`;
+    bar.onclick=e=>{ const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go(vid==="quest"?"quest/rewards":"quest"); }; }
   bar.hidden=false;
   $("#qbLv").textContent=have; { const li=$("#qbLvImg"); if(li&&!li.src.endsWith(lvImg(have))) li.src=lvImg(have); } $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
-  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const bq=questList(), nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards"; if(window.SHARDS){ SHARDS.syncBadges(bq); const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
+  $("#qbProg").innerHTML=progressLine(n);
+  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards";
+  if(window.SHARDS){ const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
   barShown={bal,cards:have}; }
-function renderHome(){ const h=$("#homeQuest"); if(!h) return; const n=nextUnlock(), have=n.have, bal=state.balance||0;
-  h.innerHTML=`<div class="card qyq"><div class="tp"><div class="cr lvc"><img src="${lvImg(have)}" alt=""><b>${have}</b></div><div style="flex:1;min-width:0"><div class="lbl">YOUR QUEST</div><div class="nm">${esc(titleFor(have))}</div></div><div style="text-align:right"><div style="color:#ffe28a;font-weight:800;font-size:18px">✦ ${fmtN(bal)}</div><div class="muted" style="font-size:11px">stardust</div></div></div>
-    <div class="nx">${n.nextL?`${n.nextL-have} more card${n.nextL-have>1?"s":""} to unlock <b>${esc(n.it.name)}</b>`:"Every reward unlocked. Spend your stardust in the Vault!"}</div><div class="bar"><i style="width:${n.pct}%"></i></div>
-    <div class="acts"><button class="scan" id="hqScan">${SI("scan")}Scan a card</button><button class="open" data-go="quest"><img class="bk" src="img/icons/u-book.webp" alt=""><span>Quest<br>Book</span></button></div></div>`;
-  $("#hqScan").onclick=e=>{ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
-  refreshBar(); }
+function renderHome(){ refreshBar(); }
 
 /* ---------- staff screen (band only, PIN) ---------- */
 function renderStaff(){ const v=$("#v-staff"); if(!v) return;
@@ -1369,8 +1505,8 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
 }
 
 /* ---------- boot ---------- */
-window.QUEST={ render, renderHome, renderStaff, claim, openScanner, refreshBar, state:()=>state, key:fanKey };
-renderHome(); if(isOn()) render(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
+window.QUEST={ render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
+renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });
 })();

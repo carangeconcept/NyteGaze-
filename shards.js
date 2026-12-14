@@ -92,7 +92,7 @@ function note(t){ if(typeof toast==="function") toast(t); }
 function sfx(k){ try{ if(typeof SFX==="undefined") return; if(k==="buy"&&SFX.win) SFX.win(); else if(k==="bonk"&&SFX.tap) SFX.tap(); else if(SFX.tap) SFX.tap(); }catch(_){} }
 function refresh(){ const b=$("#qbShards"); if(b) b.textContent=fmt(bal); const sb=$("#shopBal"); if(sb) sb.textContent=fmt(bal); if($("#qshop")) renderShop(); }
 
-/* ---------- shop UI (inside the Quest Book page) ---------- */
+/* ---------- shop UI (Store page, Moonshard Shop tab) ---------- */
 let tab=S.get("shopTab","cover");
 function preview(it){ const k=it.id.split("-")[1];
   if(it.type==="cover") return `<div class="pv pv-cover pv-art"><img src="img/book/cover-${k}.webp" alt="" loading="lazy" onerror="this.closest('.shitem')&&this.closest('.shitem').remove()"></div>`;
@@ -124,7 +124,8 @@ function earnPanel(){ const open=S.get("earnOpen",true);
     <ul class="selist"${open?"":" hidden"}>${earnRows()}</ul></div>`; }
 function earnHTML(){ return `<ul class="selist">${earnRows()}</ul>`; }
 function showEarn(){ S.set("earnOpen",true);
-  const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-quest")&&typeof go==="function") go("quest");
+  if(typeof openStore==="function"){ openStore("shards","#shearn"); return; }
+  const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
 function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
   const list=ITEMS.filter(i=>i.type===tab);
@@ -229,5 +230,5 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
 window.SHARDS={ earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
-apply();
+apply(); renderShop();
 })();
