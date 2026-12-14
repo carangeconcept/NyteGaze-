@@ -128,7 +128,7 @@ function showEarn(){ S.set("earnOpen",true);
   const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
 function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
-  const list=ITEMS.filter(i=>i.type===tab);
+  const list=ITEMS.filter(i=>i.type===tab&&(i.type!=="cover"||ART_COVERS.includes(i.id))); /* only covers whose art exists */
   el.innerHTML=`<h3><img class="si h" src="${ICON}" alt="">Moonshard Shop</h3>
     <div class="lead">Moonshards buy looks for your app and Quest Book. They can't buy real merch.</div>
     ${earnPanel()}
@@ -200,7 +200,11 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 .shitem b{font-size:13px;line-height:1.2}.shitem small{font-size:11px;color:var(--dim);line-height:1.3;flex:1}
 .shbtn{margin-top:4px;padding:7px;border-radius:8px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(217,184,255,.14);color:#e9dcff;border:1px solid rgba(217,184,255,.4)}
 .shbtn img{width:20px;height:20px;margin:-4px 0}
-.shbtn.buy{background:#d9b8ff;color:#1a1030;border-color:#34162a;box-shadow:0 2px 0 #34162a}.shbtn.buy.short{opacity:.55}
+.shbtn.buy{background:#d9b8ff;color:#1a1030;border-color:#34162a;box-shadow:0 2px 0 #34162a}.shbtn.buy.short{background:#3a2f63;color:#e6dcff;border-color:#6b5a9e;box-shadow:0 2px 0 #1a1030}
+/* all five shop tabs stay visible (wrap instead of scrolling off), with bigger tap areas */
+.shtabs{flex-wrap:wrap;overflow:visible;row-gap:7px}
+.shtabs button{padding:9px 12px;position:relative}.shtabs button::before{content:"";position:absolute;inset:-4px -3px}
+.shbtn{min-height:36px;position:relative}.shbtn::before{content:"";position:absolute;inset:-4px 0}
 .shbtn.eq{background:none;color:#9dffd0;border-color:rgba(157,255,208,.5)}
 /* previews */
 .pv{height:74px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:#0b0a26}
