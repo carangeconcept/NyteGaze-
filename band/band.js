@@ -336,8 +336,8 @@
 
   // ---------- "Who" picker: tap colour-coded member chips instead of typing ----------
   var MEMBERS = [
-    { n: "Dana", c: "#c9b8ff" }, { n: "Augie", c: "#7fe0c8" },
-    { n: "Naya", c: "#ff9ec4" }, { n: "Josh", c: "#ffb46b" }
+    { n: "Dana", c: "#ffb46b" }, { n: "Augie", c: "#7fe0c8" },
+    { n: "Naya", c: "#c9b8ff" }, { n: "Josh", c: "#ff9ec4" }
   ];
   function memberColor(n) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].n.toLowerCase() === n.toLowerCase()) return MEMBERS[i].c; return ""; }
   function whoList(v) { return String(v || "").split(/\s*,\s*/).filter(Boolean); }
