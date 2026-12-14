@@ -39,7 +39,16 @@ function godView(st){ const hid=S.get("godHide",[]); if(!hid.length||!st||!st.cl
   const n=st.claims.filter(c=>hid.includes(c.card)).length;
   return Object.assign({},st,{claims:st.claims.filter(c=>!hid.includes(c.card)),earned:Math.max(0,(st.earned??st.claims.length*100)-n*100),balance:Math.max(0,(st.balance||0)-n*100)}); }
 let state = godView(S.get("state",{claims:[],vouchers:[]}));
-function saveState(st){ if(st&&st.claims){ const full={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",full); state=godView(full); try{ refreshBar(); }catch(e){} try{ if(storeOn()) renderStore(); }catch(e){} } }
+function saveState(st){ if(st&&st.claims){ const full={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",full); state=godView(full); noBookWithCards(); try{ refreshBar(); }catch(e){} try{ if(storeOn()) renderStore(); }catch(e){} } }
+/* ---------- cards waiting for a book: claimed at a show before the fan had one ----------
+   The claim is already saved on the server; the card waits beside the empty stand (nq_bookWait) until the fan buys
+   their book, then drops in. Returning fans (a quest key or cloud restore) get their book first, so nothing waits for them. */
+const needsBook=()=>{ try{ return !!(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook()); }catch(_){ return false; } };
+const waiting=()=>S.get("bookWait",[]).filter(w=>w&&w.card&&cardById(w.card));
+function addWaiting(id,r){ const w=S.get("bookWait",[]); if(!w.some(x=>x.card===id)) w.push({card:id,r:{status:(r&&r.status)||"already",gained:(r&&r.gained)||0}}); S.set("bookWait",w); }
+window.__nqWaiting=()=>waiting().map(w=>{ const c=cardById(w.card); return {id:w.card,art:c.art,title:c.title}; });
+/* a phone that holds cards but has no book: every card waits for the book (never an empty or broken book) */
+function noBookWithCards(){ if((state.claims||[]).length&&needsBook()) state.claims.forEach(c=>addWaiting(c.card)); }
 async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()})); if(isOn()) render(); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -1027,6 +1036,22 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 .qgear:active{transform:scale(.92)}
 .qkeycode{font-family:'JetBrains Mono',monospace;font-size:16px;color:#fff;letter-spacing:.06em;word-break:break-all;margin:12px 0 0;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,226,138,.5);background:rgba(0,0,0,.3)}
 /* zero-card empty state */
+/* no book yet: an empty display stand with a faint book outline (inviting, not an error) */
+.qnobook{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;text-align:left;padding:14px 14px 16px}
+.qstand{position:relative;width:104px;height:128px;margin:0;background:radial-gradient(closest-side,rgba(255,226,138,.2),rgba(255,226,138,0))}
+.qstand .ghost{position:absolute;left:14px;right:14px;top:2px;bottom:22px;border:2.5px dashed rgba(255,226,138,.7);border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,rgba(201,184,255,.1),rgba(20,14,52,.35));box-shadow:inset 6px 0 0 rgba(255,226,138,.16)}
+.qstand .ghost b{position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,226,138,.55),rgba(255,226,138,0) 70%);animation:qnbglow 2.4s ease-in-out infinite}
+.qstand .ledge{position:absolute;left:4px;right:4px;bottom:10px;height:15px;border-radius:5px;background:linear-gradient(180deg,#6a4a10,#3a2608);border-top:2px solid #ffe28a;box-shadow:0 8px 16px rgba(0,0,0,.5)}
+.qwait{position:absolute;right:-12px;bottom:4px;width:48px;height:68px}
+.qwait img{position:absolute;inset:0;width:48px;height:68px;object-fit:cover;border-radius:5px;border:1.5px solid #ffe28a;box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 14px rgba(255,226,138,.45);transform:rotate(calc(8deg - var(--i)*7deg)) translateX(calc(var(--i)*-6px))}
+.qwait em{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.05em;color:#1a1030;background:#9dffd0;border-radius:6px;padding:2px 6px;box-shadow:0 2px 0 #1a4a3a}
+@keyframes qnbglow{50%{opacity:.35;transform:translate(-50%,-50%) scale(1.25)}}
+.qnobook p{margin:0 0 10px;font-size:14.5px;line-height:1.38;color:#ddd5f7}.qnobook p b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;line-height:1.1;color:#ffe28a;margin-bottom:4px}
+.qnbgo{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 12px;border-radius:14px;font-size:17px;font-weight:900;color:#1a1030;background:linear-gradient(180deg,#ffe28a,#e0a93a);border:2px solid #fff1bf;box-shadow:0 3px 0 #6a4a10,0 0 22px -4px rgba(255,226,138,.7)}
+.qnbgo img{width:34px;height:34px;margin:-8px 0}
+#qnbT{outline:none} /* focused for screen readers after a claim; it is text, not a control */
+.qnbgo:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.qstand .ghost b{animation:none}}
 .qsteps{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:qs}
 .qsteps li{display:flex;gap:10px;align-items:center;padding:8px 10px 8px 8px;border-radius:11px;border:1.5px dashed rgba(255,226,138,.35);background:rgba(10,8,34,.5);text-align:left;counter-increment:qs;position:relative}
 .qsteps li:before{content:counter(qs);position:absolute;left:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:'Metal Mania',cursive;font-size:14px;color:#1a1030;background:#ffe28a;box-shadow:0 2px 0 #6a4a10}
@@ -1815,11 +1840,23 @@ async function claim(card, opt={}){
   try{
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
     if(r&&r.status==="already"&&(window.__nqGodHide||[]).includes(card.id)) r.status="new"; /* tester replay: show the full first-time celebration (no extra Stardust: the server already has it) */
-    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); if(r.status==="new"&&!myName()&&!S.get("nameAsked",false)) whenQuiet(()=>{ if(!myName()&&!S.get("nameAsked",false)) openNameModal({first:true}); },1800); return true; }
+    if(r.status==="new"||r.status==="already"){ godUnhide(card.id);
+      /* no book yet (a fan at the merch table): the claim is saved; the card waits by the empty stand until they buy their book */
+      if(needsBook()){ addWaiting(card.id,r); saveState(r); heldForBook(); return true; }
+      saveState(r); celebrate(card,opt.rect,r); if(r.status==="new"&&!myName()&&!S.get("nameAsked",false)) whenQuiet(()=>{ if(!myName()&&!S.get("nameAsked",false)) openNameModal({first:true}); },1800); return true; }
     if(r.status==="badword"){ snd.bonk(); return "That's not the secret word for this card."; }
     snd.bonk(); toast(r.status==="nocard" ? "That card isn't active yet." : "This card can't be claimed right now."); return false;
   }catch(e){ snd.bonk(); toast(e.message); return false; }
 }
+function heldForBook(){ try{ sessionStorage.setItem("nq_coverSeen","1"); }catch(_){} go("quest/cards"); snd.found();
+  setTimeout(()=>{ const t=$("#qnbT"), w=$(".qwait"); if(w){ const r=w.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,50,.8); }
+    if(t){ t.tabIndex=-1; try{ t.focus({preventScroll:true}); }catch(_){} } },350); }
+/* the book exists: drop the waiting cards in one at a time with the usual card drop (each waits for the one before to land) */
+let dropping=false;
+function dropWaiting(){ if(dropping||needsBook()) return; const wl=waiting(); if(!wl.length) return; dropping=true;
+  const w=wl[0]; S.set("bookWait",S.get("bookWait",[]).filter(x=>x.card!==w.card)); celebrate(cardById(w.card),null,w.r);
+  const t0=Date.now(), iv=setInterval(()=>{ if(Date.now()-t0<2000||pendingDrop||document.querySelector(".qdrop")) return; clearInterval(iv); dropping=false;
+    if(waiting().length) setTimeout(dropWaiting,400); },300); }
 let pendingDrop=null;
 function celebrate(card, fromRect, r){
   try{ sessionStorage.setItem("nq_coverSeen","1"); }catch(_){} go("quest/cards");
@@ -2059,7 +2096,20 @@ function openBookToQuests(){ if(!qStarted()){ if(typeof go==="function"&&!onQues
   if(!onQuest()&&typeof go==="function"){ if(typeof SFX!=="undefined") SFX.open(); go("quest"); setTimeout(run,140); } else setTimeout(run,30); }
 function nextShowLine(){ const u=typeof upcoming==="function"?upcoming()[0]:null; if(!u) return "New dates soon. Follow us to hear first.";
   const d=new Date(u.date+"T"+(u.time||"20:00")); return `Next show: ${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} · ${u.venue}`; }
-function renderCards(b){ const n=pagesCount(), have=owned(); artReady.then(()=>{});
+/* no book yet (a brand-new phone): an empty stand where the book will go, one line and one button into the first-book walk */
+function renderNoBook(b){ const resume=window.SHARDS&&SHARDS.walkStep&&SHARDS.walkStep()>0, wl=waiting(), many=wl.length>1;
+  const line=wl.length?`<b>You got the card${many?"s":""}!</b> ${many?"They need":"It needs"} a Quest Book to live in.`:`<b>Your Quest Book goes here.</b> First you need a book: get one in the Moonshard Shop.`;
+  const cardsHTML=wl.length?`<div class="qwait">${wl.slice(0,3).map((w,i)=>`<img src="${esc(cardById(w.card).art)}" alt="" style="--i:${i}">`).join("")}<em>${many?wl.length+" waiting":"Waiting"}</em></div>`:"";
+  b.innerHTML=`<div class="qsec qnobook${wl.length?" held":""}"><div class="qstand" aria-hidden="true"><i class="ghost"><b></b></i><i class="ledge"></i>${cardsHTML}</div>
+    <div class="qnbtx"><p id="qnbT">${line}</p>
+    <button class="qnbgo" id="qnbGo" aria-describedby="qnbT"><img src="img/icons/u-book.webp" alt="">${resume?"Keep going":wl.length?`Get a book for ${many?"them":"it"}`:"Get your book"}</button></div></div>
+    <div class="qsec qempty"><h3>${SI("card","h")}Start your Quest Book</h3>
+      <ol class="qsteps"><li><img src="img/icons/shows.webp" alt=""><div><b>Get a card at a show</b><small>Free with every shirt, or grab one at the merch table.</small><em>${esc(nextShowLine())}</em></div></li>
+      <li><img src="img/icons/scan.webp" alt=""><div><b>Scan it</b><small>Tap <b>Scan a card</b> below and hold the card inside the frame. No book yet? Your card waits safely until you get one.</small></div></li></ol></div>`;
+  $("#qnbGo").onclick=()=>{ snd.open(); SHARDS.startWalk(); }; window.__nqQuestShownAt=Date.now(); }
+/* the fan just got their book: waiting cards go straight in */
+document.addEventListener("nq:book",()=>{ try{ if(waiting().length){ if(isOn()&&qSeg==="cards") renderSeg(); else go("quest/cards"); } else if(isOn()&&qSeg==="cards") renderSeg(); }catch(_){} });
+function renderCards(b){ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook()) return renderNoBook(b); const n=pagesCount(), have=owned(); artReady.then(()=>{});
   const pagesHTML=[...Array(n)].map((_,p)=>{ const start=p*PER_PAGE; const last=p===n-1;
     const vs=(state.vouchers||[]); const unredeemed=vs.find(x=>!x.redeemed);
     return `<div class="qpage ${p===0?"first":""} ${p<page?"gone":p>page?"next":""}"><h3><span>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</span></h3>
@@ -2111,6 +2161,7 @@ function renderCards(b){ const n=pagesCount(), have=owned(); artReady.then(()=>{
   // the book always starts closed: it only opens on a deliberate tap on the cover (no auto-open)
   window.__nqQuestShownAt=Date.now();
   if(fsEl) fsAdopt(); else { try{ bookFit(); }catch(_){} }
+  if(waiting().length) setTimeout(dropWaiting,250);
 }
 function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
   b.innerHTML=`${codeCardHTML()}
@@ -2505,7 +2556,7 @@ async function restoreKey(){
     <div class="row2"><button class="no">Cancel</button><button class="go">Use key</button></div>`);
   m.querySelector(".no").onclick=()=>m.remove();
   m.querySelector(".go").onclick=async()=>{ const k=cleanKey(m.querySelector("#qk").value); if(k.length<16){ m.querySelector("#qke").textContent="That key looks too short."; return; }
-    try{ const old=fanKey(); const r=old===k?await rpc("quest_state",{p_fan:k}):await rpc("quest_merge",{p_from:old,p_to:k}); S.set("key",k); saveState(r); m.remove(); render(); toast("Quest Book restored ✦"); snd.slot(); }
+    try{ const old=fanKey(); const r=old===k?await rpc("quest_state",{p_fan:k}):await rpc("quest_merge",{p_from:old,p_to:k}); S.set("key",k); try{ window.SHARDS&&SHARDS.grantLegacy&&SHARDS.grantLegacy(); }catch(_){} saveState(r); m.remove(); render(); toast("Quest Book restored ✦"); snd.slot(); }
     catch(e){ m.querySelector("#qke").textContent=e.message; } };
 }
 
@@ -2558,7 +2609,7 @@ async function cloudLink(manual){ if(linking) return; linking=true; lastLink=Dat
     const snap=window.SHARDS&&SHARDS.snapshot?SHARDS.snapshot():null;
     const {data:r,error,status}=await c.rpc("fan_link",{p_fan:fanKey(),p_shards:snap});
     if(error){ if(status===404||error.code==="PGRST202"||error.code==="42883"){ setCloud({setup:true}); if(manual) toast(SAVE_MSG.setup); return; } throw error; }
-    const ak=cleanKey(r&&r.quest_key); if(ak.length>=16&&ak!==fanKey()) S.set("key",ak);  // new phone: adopt the account's quest key
+    const ak=cleanKey(r&&r.quest_key); if(ak.length>=16&&ak!==fanKey()){ S.set("key",ak); try{ window.SHARDS&&SHARDS.grantLegacy&&SHARDS.grantLegacy(); }catch(_){} }  // new phone: adopt the account's quest key (a returning fan keeps their book)
     if(r&&r.shards&&window.SHARDS&&SHARDS.restore) SHARDS.restore(r.shards);
     setCloud({on:true});
     await refresh(); try{ renderHome(); }catch(_){} try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} paintSave();
@@ -2855,6 +2906,7 @@ function godReset(){ const real=S.get("state",{claims:[],vouchers:[]}); window._
 function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); state=godView(S.get("state",{claims:[],vouchers:[]})); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
 window.QUEST={ _ring:(n,t)=>{ document.querySelectorAll('.qqprog').forEach(pr=>{ pr.dataset.total=t||pr.dataset.total; setRing(pr,n/(+pr.dataset.total),n); }); }, keyModal:()=>openKeyModal(), nameModal:o=>openNameModal(o), name:myName, journey:journeyStart, godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
+noBookWithCards(); { const h=location.hash.slice(1); if(waiting().length&&(!h||h==="home")) go("quest/cards",true); }
 refresh().then(renderHome); cloudBoot();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });
 })();

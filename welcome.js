@@ -218,9 +218,16 @@ function draw(){ if(!el) return;
 function go(n){ const k=Math.max(0,Math.min(N-1,n)); if(k===i) return; i=k; tap(); draw(); }
 function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
   document.removeEventListener("keydown",onKey);
+  const cb=onDone; onDone=null;
   if(how==="start"){
-    try{ window.go && window.go("quest"); }catch(_){} try{ localStorage.setItem("nq_qstarted","true"); window.QUEST && QUEST.render && QUEST.render(); window.QUEST && QUEST.refreshBar && QUEST.refreshBar(); }catch(_){} }
-  const cb=onDone; onDone=null; if(cb) setTimeout(cb,450); }
+    try{ localStorage.setItem("nq_qstarted","true"); }catch(_){}
+    /* no book yet: straight to the Moonshard Shop for the starter book (after the music question, so nothing covers the tip) */
+    const walk=()=>{ try{ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook()){ SHARDS.startWalk(); return; } }catch(_){}
+      try{ window.go && window.go("quest"); window.QUEST && QUEST.render && QUEST.render(); window.QUEST && QUEST.refreshBar && QUEST.refreshBar(); }catch(_){} };
+    if(cb){ setTimeout(cb,350); let t=0; const iv=setInterval(()=>{ t+=200; if(t>=900&&!document.querySelector("#musAsk")||t>60000){ clearInterval(iv); walk(); } },200); }
+    else walk();
+    return; }
+  if(cb) setTimeout(cb,450); }
 function onKey(e){ if(!el) return; if(e.key==="ArrowRight") go(i+1); else if(e.key==="ArrowLeft") go(i-1); else if(e.key==="Escape") finish("skip"); }
 function open(done){ addCSS(); if(el) return; onDone=done||null; const P=pages(); N=P.length; i=0;
   el=document.createElement("div"); el.id="nqw"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Welcome to NYTEGAZE");

@@ -3,6 +3,15 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "Get your first Quest Book",
+      "items": [
+        "New fans now pick up their first Quest Book in the Moonshard Shop: we gift you the 25 Moonshards for the Luna Moth starter book, then tap Buy.",
+        "Scanned a card before you had a book? It waits safely by your empty book stand and drops in the moment you get one.",
+        "Already have a book? Nothing changes for you."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "A proper welcome",
       "items": [
         "New here? A quick welcome tour now shows how the Quest Book, Stardust (free merch) and Moonshards (looks) work, plus quests and badges.",

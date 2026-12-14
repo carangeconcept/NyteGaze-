@@ -30,6 +30,9 @@ including the game-planning one. This repo is public: never put passwords, PINs,
 - `live.js`: "online now" and "total fans" counter. Testers and non-nytegaze.com hosts never count.
 - `welcome.js`: one-time welcome tour for brand-new fans after the splash (Quest Book, Stardust, Moonshards, quests), then the
   music question. `NQWELCOME.open()`; Help has a "welcome tour" button. Keep its numbers in step with quest.js/shards.js.
+- **First book**: a brand-new phone (nq_book "new", decided by the first <head> script) has no Quest Book. Welcome → "Start my Book" →
+  `SHARDS.startWalk()`: 25 Moonshards gift, shop tip on the Luna Moth starter (`STARTER_BOOK` in shards.js, 25), try-on sheet → Buy →
+  "Open my Quest Book". Cards claimed before a book wait by an empty stand (quest.js `nq_bookWait`). Fans from before keep the moth free.
 - `fx-earn.js`: earn animations. `sw.js`: offline cache.
 - Optional "Save my progress" Google sign-in for fans (`fan_accounts`, `fan_link`). Fans are never forced to log in.
 

@@ -83,7 +83,7 @@ function panel(){
     if(g==="fill"){ try{ SHARDS.godFill(); }catch(_){} sync(); sfx("coin"); done("Moonshards refilled ✦"); }
     if(g==="unlock"){ try{ SHARDS.godUnlock(); }catch(_){} sfx("sparkle"); done("Everything unlocked. Equip it in the Moonshard Shop ✦"); }
     if(g==="reset"){ let n=0; try{ n=QUEST.godReset(); }catch(_){} sync(); sfx("close"); done(n?`Book emptied. Scan your ${n===1?"card":n+" cards"} again ✦`:"Your book is already empty."); }
-    if(g==="replay"){ try{ QUEST.godReset(); }catch(_){}
+    if(g==="replay"){ try{ QUEST.godReset(); }catch(_){} try{ SHARDS.godReplay&&SHARDS.godReplay(); }catch(_){}
       ["qstarted","journey","musAsked","nameAsked","qseen","opened","drew","keysaved","page","owl","installDismissed","coverSeen","autoplay","welcomed"].forEach(k=>{ try{ localStorage.removeItem("nq_"+k); localStorage.removeItem("nyte_"+k); sessionStorage.removeItem("nq_"+k); }catch(_){} });
       sfx("close"); close(w);
       /* restart right here (no page reload: Instagram's in-app browser can ignore reloads) */

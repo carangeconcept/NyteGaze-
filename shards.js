@@ -73,7 +73,14 @@ const SKINS={
 const skinVars=p=>`--pink:${p.pink};--cyan:${p.cyan};--violet:${p.violet};--blue:${p.blue};--galaxy:${p.galaxy}`+(p.x?Object.keys(p.x).map(k=>`;--${k}:${p.x[k]}`).join(""):"");
 function skinCSS(){ return Object.keys(SKINS).filter(k=>k!=="galaxy").map(k=>{ const p=SKINS[k], h=`html[data-skin="${k}"]`;
   return `${h}{${skinVars(p)}}${h} #sky{filter:${p.sky}}${h} body{background:${p.bg}}${h}[data-view="quest"] #app::before{filter:${p.sky}}`; }).join("\n"); }
-const DEFAULTS={cover:"cov-luna",skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
+/* ---------- the starter book: THE ONE SETTING for the first-book walk ----------
+   A brand-new fan starts with no Quest Book. "Start my Book" gives them a welcome gift of exactly the starter's
+   price in Moonshards, and they buy the starter book with it in this shop (zero net cost).
+   Fans from before this change keep LEGACY_COVER for free, forever (grantLegacy). */
+const STARTER_BOOK={id:"cov-luna", cost:25};
+const LEGACY_COVER="cov-luna";
+{ const it=ITEMS.find(i=>i.id===STARTER_BOOK.id); if(it) it.cost=STARTER_BOOK.cost; }
+const DEFAULTS={cover:STARTER_BOOK.id,skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
 /* Ghost Light frames: silver copies of the sticker frames (img/frames/ghost, same names) */
 const GHOST_FRAMES={".sp-g0":"g0",".sp-g1":"g1",".sp-g2":"g2",".sp-g3":"g3",".sp-g4":"g4",".sp-g5":"g5",".sp-g6":"g6",".sp-g7":"g7","nav.stkp":"nav","#qhudbar.stkp":"hudbar",
   ".sp-player":"player",".sp-tracks":"tracks",".sp-poll":"poll",".sp-chips":"chips",".sp-mini":"mini",".qhud":"qhud",".qtrack":"qtrack",
@@ -154,15 +161,29 @@ function syncBadges(list){ if(!list) return; const first=!badgeSyncs++; const pa
 const owned=()=>S.get("shardOwned",[]);
 const isOwned=it=>it.cost===0||owned().includes(it.id);
 const ART_COVERS=["cov-luna","cov-midnight","cov-blood","cov-leviathan","cov-serpent","cov-raven","cov-frost","cov-ember"]; /* covers whose painted art exists in img/book */
-const equip=()=>{ const e=Object.assign({},DEFAULTS,S.get("shardEquip",{})); if(!ART_COVERS.includes(e.cover)) e.cover="cov-luna"; return e; };
+/* a fan with no book yet has no cover at all (null), never a silent fallback to the moth */
+const equip=()=>{ const e=Object.assign({},DEFAULTS,S.get("shardEquip",{})); if(needsBook()){ e.cover=null; return e; } if(!ART_COVERS.includes(e.cover)) e.cover=DEFAULTS.cover; return e; };
+/* ---------- has this fan got a Quest Book? ----------
+   nq_book is decided once by the first script in index.html, before anything else is saved:
+   "new" = this phone had never opened the app (no book yet), "old" = a fan from before (keeps the moth, moved to "have"),
+   "have" = has a book. Missing or unreadable counts as "old", so any doubt leaves a fan exactly as they were. */
+function book(){ const b=S.get("book","old"); return b==="new"||b==="have"?b:"old"; }
+function needsBook(){ return book()==="new"; }
+function gotBook(){ S.set("book","have"); S.set("bookWalk",0); try{ document.dispatchEvent(new CustomEvent("nq:book")); }catch(_){} }
+function keepLegacy(o){ o.owned=o.owned||[]; if(!o.owned.includes(LEGACY_COVER)) o.owned=o.owned.concat(LEGACY_COVER); o.equip=o.equip||{}; if(!o.equip.cover) o.equip.cover=LEGACY_COVER; return o; }
+function grantLegacy(){ const o=keepLegacy({owned:owned(),equip:S.get("shardEquip",{})}); S.set("shardOwned",o.owned); S.set("shardEquip",o.equip);
+  const g=S.get("godBackup",null); if(g) S.set("godBackup",Object.assign(keepLegacy(g),{book:"have"}));
+  if(book()!=="have"){ gotBook(); try{ apply(); refresh(); }catch(_){} } }
 function equipped(type){ return equip()[type]; }
-function setEquip(type,id){ const e=S.get("shardEquip",{}); e[type]=id; S.set("shardEquip",e); apply(); }
+function setEquip(type,id){ const e=S.get("shardEquip",{}); e[type]=id; S.set("shardEquip",e); if(type==="cover"&&needsBook()) gotBook(); apply(); }
 function buy(id,quiet){ const it=ITEMS.find(x=>x.id===id); if(!it||isOwned(it)) return false;
   if(bal<it.cost){ note(`You need ${fmt(it.cost-bal)} more Moonshards`); sfx("bonk"); return false; }
+  const first=it.type==="cover"&&needsBook();
   bal-=it.cost; S.set("shards",bal); S.set("shardOwned",owned().concat(id)); setEquip(it.type,id); sfx("buy");
-  if(!quiet) note(`${it.name} unlocked and equipped ✦`); refresh(); return true; }
+  if(first){ S.set("bookWalk",0); firstBookJustBought=true; note("Your Quest Book is ready ✦"); } else if(!quiet) note(`${it.name} unlocked and equipped ✦`); refresh(); return true; }
+let firstBookJustBought=false;
 /* how many looks you could buy right now (not owned, cost within balance) */
-function shopList(type){ return ITEMS.filter(i=>(!type||i.type===type)&&(i.type!=="cover"||ART_COVERS.includes(i.id))); }
+function shopList(type){ const l=ITEMS.filter(i=>(!type||i.type===type)&&(i.type!=="cover"||ART_COVERS.includes(i.id))); if(type==="cover"&&needsBook()) l.sort((a,b)=>(b.id===STARTER_BOOK.id)-(a.id===STARTER_BOOK.id)); return l; }
 function affordable(){ return shopList().filter(i=>!isOwned(i)&&i.cost<=bal).length; }
 
 /* ---------- apply cosmetics ---------- */
@@ -183,7 +204,7 @@ function apply(){ const e=equip(), root=document.documentElement;
   root.dataset.skin=liveSkin||e.skin.replace("skin-",""); root.dataset.flair=curFlair();
   ghostFx(root.dataset.skin==="ghost");
   const ts=titleStyle(); if(ts) root.dataset.ttl=ts.cls; else delete root.dataset.ttl;
-  document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c){ c.style.setProperty("--cov",`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`); window.__nqPrepOpenArt&&window.__nqPrepOpenArt(); } });
+  if(e.cover) document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c){ c.style.setProperty("--cov",`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`); window.__nqPrepOpenArt&&window.__nqPrepOpenArt(); } });
   if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){}
   decorate(); }
 /* crests can be (re)built by quest.js after apply(): add the flair when a new one shows up */
@@ -233,7 +254,7 @@ function skinMock(k,big){ const p=SKINS[k]||SKINS.galaxy, m=me(), e=equip(), ts=
       <span class="skm-cur"><span><img src="img/icons/gem.webp" alt=""><b>${esc(m.stardust)}</b></span><span class="msh"><img src="${ICON}" alt=""><b>${fmt(bal)}</b></span></span></div>
       <div class="skm-path"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
     <div class="skm-h2">Quest Book</div>
-    <div class="skm-book"><img src="img/book/cover-${esc(e.cover.replace("cov-",""))}.webp" alt=""></div>
+    <div class="skm-book"><img src="img/book/cover-${esc((e.cover||STARTER_BOOK.id).replace("cov-",""))}.webp" alt=""></div>
     <div class="skm-nav"><img src="img/icons/home.webp" alt=""><img src="img/icons/shows.webp" alt=""><span class="skm-orb"><img src="img/icons/u-book.webp" alt=""></span><img src="img/icons/music.webp" alt=""><img src="img/icons/hanger.webp" alt=""></div></div>`; }
 /* a real card in the sleeve, layered the way the Quest Book layers it */
 function sleeveCard(k,cls,art){ return `<div class="slc${cls?" "+cls:""}" data-sleeve="${k}"><img src="${art||CARD_ART}" alt="" loading="lazy">${k==="clear"?"":`<i class="slf"></i>`}<i class="sls"></i></div>`; }
@@ -275,6 +296,8 @@ function tryOn(id,re){ const it=ITEMS.find(x=>x.id===id); if(!it||typeof openShe
 function done(it,bought){ const pv=$("#shPv"); if(!pv) return; pv.dataset.done="1"; pv.classList.add("won");
   try{ window.__nqBookSfx&&window.__nqBookSfx.play("sparkle"); }catch(_){} if(bought&&typeof confetti==="function") try{ confetti(50); }catch(_){}
   const a=pv.querySelector(".shgo2"); if(a){ a.disabled=false; a.id="shPvOk"; a.textContent=bought?"Unlocked & equipped ✦":"Equipped ✦"; a.classList.add("ok"); a.onclick=()=>closeSheet(); }
+  if(firstBookJustBought){ firstBookJustBought=false; if(a){ a.innerHTML=`<img src="img/icons/u-book.webp" alt="" style="width:30px;height:30px;margin:-6px 0">Open my Quest Book`; a.onclick=()=>{ sfx(); closeSheet(); if(typeof go==="function") go("quest/cards"); }; }
+    const h=pv.querySelector(".shpvn"); if(h) h.textContent="Your Quest Book is ready"; const d=pv.querySelector(".shpvd"); if(d) d.textContent="Every card you scan at a show goes inside. You can change the cover any time in this shop."; }
   const lv=$("#shPvLive"); if(lv) lv.remove();
   const x=$("#shPvX"); if(x) x.textContent="Close";
   const b=pv.querySelector(".shpvbal"); if(b) b.innerHTML=`<img src="${ICON}" alt="">${bought?`${esc(it.name)} is yours · <b>${fmt(bal)}</b> left`:`${esc(it.name)} is on`}`; }
@@ -313,7 +336,8 @@ function showEarn(){ if(window.NQHELP){ NQHELP.open("moonshards"); return; } S.s
   if(typeof openStore==="function"){ openStore("shards","#shearn"); return; }
   const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
-function tile(it,e){ const own=isOwned(it), on=e[it.type]===it.id, can=!own&&it.cost<=bal, nw=isNew(it);
+function tile(it,e){ const starter=needsBook()&&it.id===STARTER_BOOK.id; return tile0(it,e).replace(/^<button type="button" class="shitem /,starter?'<button type="button" class="shitem shstart ':'<button type="button" class="shitem ').replace(/(data-pv="[^"]+"[^>]*>)/,starter?'$1<em class="shstarter">Your starter book</em>':'$1'); }
+function tile0(it,e){ const own=isOwned(it), on=e[it.type]===it.id, can=!own&&it.cost<=bal, nw=isNew(it);
   const tag=on?`<span class="shtag eq">Equipped</span>`:own?`<span class="shtag own">Owned</span>`:`<span class="shtag cost${can?" can":""}"><img src="${ICON}" alt="">${fmt(it.cost)}</span>`;
   return `<button type="button" class="shitem t-${it.type}${on?" on":""}${own?" own":""}${can?" can":""}" data-pv="${it.id}" aria-label="${esc(it.name)}${on?", equipped":own?", owned":`, ${it.cost} Moonshards`}: try it on">${nw?`<span class="shnew">New</span>`:""}${preview(it)}${it.type==="title"?`<small class="shtd">${esc(it.desc)}</small>`:`<b>${esc(it.name)}</b>`}${tag}</button>`; }
 function catHead(c,list){ const own=list.filter(isOwned).length, nw=list.filter(isNew).length;
@@ -337,7 +361,32 @@ function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
   $("#seToggle").onclick=openEarn;
   $("#shBalBtn").onclick=()=>{ if(!S.get("earnOpen2",false)) openEarn(); const e2=$("#shearn"); if(e2) e2.scrollIntoView({behavior:"smooth",block:"center"}); };
   el.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{ sfx(); seeAll(b.dataset.all); });
-  el.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{ sfx(); tryOn(b.dataset.pv); }); }
+  el.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{ sfx(); tryOn(b.dataset.pv); });
+  paintCoach(el); }
+/* ---------- the first-book walk: one gold tip under Book covers, pointing at the starter book ----------
+   Not a modal: nothing is covered. Tapping the starter opens the normal try-it-on sheet, where "Buy" gets the book.
+   "Just give me the book" does it in one tap. */
+const walkOn=()=>needsBook()&&(S.get("bookWalk",0)|0)>0;
+const waitingCards=()=>{ try{ return window.__nqWaiting?window.__nqWaiting():[]; }catch(_){ return []; } };
+function giveGift(){ if(S.get("bookGift",false)) return; S.set("bookGift",true); bump(STARTER_BOOK.cost,"Welcome gift"); }
+function startWalk(){ if(!needsBook()){ if(typeof go==="function") go("quest/cards"); return; }
+  giveGift(); S.set("bookWalk",1); coachShown=false;
+  if(typeof go==="function") go("store/shards"); else renderShop();
+  setTimeout(()=>{ const r=document.querySelector("#qshop .s-cover"); if(r) r.scrollIntoView({behavior:"smooth",block:"center"}); const st=document.querySelector("#qshop .shrow.r-cover"); if(st) st.scrollLeft=0; },450); }
+function quickBook(){ if(!needsBook()) return; giveGift(); const it=ITEMS.find(i=>i.id===STARTER_BOOK.id)||ITEMS[0];
+  if(isOwned(it)) setEquip("cover",it.id); else if(bal>=it.cost) buy(it.id,true);
+  else { S.set("shardOwned",owned().concat(it.id)); setEquip("cover",it.id); } /* gift already spent elsewhere: never leave a fan without a book */
+  firstBookJustBought=false; S.set("bookWalk",0); refresh(); }
+let coachShown=false;
+function paintCoach(el){ const sec=el.querySelector(".s-cover"); if(!sec||!walkOn()) return;
+  const it=ITEMS.find(i=>i.id===STARTER_BOOK.id), wc=waitingCards();
+  const co=document.createElement("div"); co.className="shcoach"; co.setAttribute("role","note");
+  co.innerHTML=`${wc.length?`<span class="cowait" aria-hidden="true"><img src="${esc(wc[0].art)}" alt="">${wc.length>1?`<i>×${wc.length}</i>`:""}</span>`:`<img class="cogift" src="${ICON}" alt="">`}
+    <p><b>${fmt(STARTER_BOOK.cost)} Moonshards, on us ✦</b>${wc.length?`Your card is waiting. `:""}Tap the <b>${esc(it.name)}</b> to get your first Quest Book.</p>
+    <button type="button" class="coskip">Just give me the book</button>`;
+  sec.querySelector(".shcat").after(co);
+  co.querySelector(".coskip").onclick=()=>{ sfx(); quickBook(); if(typeof go==="function") go("quest/cards"); };
+  if(!coachShown&&el.offsetParent){ coachShown=true; setTimeout(()=>{ sec.scrollIntoView({behavior:"smooth",block:"center"}); },120); } }
 
 /* ---------- styles ---------- */
 const css=`
@@ -503,6 +552,23 @@ const css3=`
 .shrow.r-sleeve .shitem{flex:0 0 34%;max-width:136px}
 .shrow.r-title .shitem{flex:0 0 76%;max-width:290px}
 .shrow.r-flair .shitem{flex:0 0 30%;max-width:120px}
+/* first-book walk: the starter book glows gold, with a ribbon, and a tip sits right under "Book covers" */
+.shitem.shstart{outline:3px solid #ffe28a;outline-offset:3px;animation:shstartglow 1.6s ease-in-out infinite;z-index:2}
+@keyframes shstartglow{0%,100%{box-shadow:0 0 14px rgba(255,226,138,.45)}50%{box-shadow:0 0 0 5px rgba(255,226,138,.2),0 0 30px rgba(255,226,138,.85)}}
+.shstarter{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-3deg);z-index:5;white-space:nowrap;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.05em;color:#1a1030;background:#9dffd0;border-radius:7px;padding:2px 8px;box-shadow:0 2px 0 #1a4a3a}
+.shcoach{position:relative;display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:11px 12px;border-radius:14px;border:2px solid #ffe28a;background:linear-gradient(170deg,#2c1f62,#130d34);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 22px -6px rgba(255,226,138,.7);flex-wrap:wrap;animation:shcopop .4s cubic-bezier(.2,1.3,.4,1)}
+.shcoach:after{content:"";position:absolute;bottom:-9px;left:42px;width:14px;height:14px;background:#130d34;border-right:2px solid #ffe28a;border-bottom:2px solid #ffe28a;transform:rotate(45deg)}
+@keyframes shcopop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.shcoach .cogift{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 10px rgba(200,140,255,.8));animation:shcobob 2.4s ease-in-out infinite}
+@keyframes shcobob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.shcoach p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.38;color:#efeaff}
+.shcoach p b:first-child{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:19px;color:#ffe28a;line-height:1.1;margin-bottom:2px}
+.shcoach p b{color:#ffe28a}
+.shcoach .coskip{flex:1 0 100%;min-height:40px;margin-top:2px;background:none;border:0;font:700 13.5px Outfit,sans-serif;color:#cfc4ff;text-decoration:underline;text-underline-offset:3px}
+.shcoach .cowait{position:relative;flex:none;width:36px;height:50px}
+.shcoach .cowait img{width:36px;height:50px;object-fit:cover;border-radius:4px;border:1.5px solid #ffe28a;transform:rotate(6deg);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 10px rgba(255,226,138,.5)}
+.shcoach .cowait i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:10px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:6px;padding:1px 4px}
+@media (prefers-reduced-motion:reduce){.shitem.shstart,.shcoach,.shcoach .cogift{animation:none}}
 .shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
 #qshop .shrow{padding-top:9px}
 .pv.pv-skin2,.pv.pv-sleeve2,.pv.pv-title2{height:auto;background:none;overflow:visible}
@@ -759,9 +825,14 @@ const st=document.createElement("style"); st.textContent=css+css2+css3+FLAIR_CSS
 /* ---------- God mode (secret: tap the header logo 5 times) ---------- */
 const GOD_MAX=999999;
 function god(on){
-  if(on){ if(!S.get("godBackup",null)) S.set("godBackup",{bal,owned:owned(),equip:S.get("shardEquip",{})}); bal=GOD_MAX; S.set("shards",bal); }
-  else { const b=S.get("godBackup",null); if(b){ bal=b.bal||0; S.set("shards",bal); S.set("shardOwned",b.owned||[]); S.set("shardEquip",b.equip||{}); } S.set("godBackup",null); }
+  if(on){ if(!S.get("godBackup",null)) S.set("godBackup",{bal,owned:owned(),equip:S.get("shardEquip",{}),book:book(),gift:S.get("bookGift",false)}); bal=GOD_MAX; S.set("shards",bal); }
+  else { const b=S.get("godBackup",null); if(b){ bal=b.bal||0; S.set("shards",bal); S.set("shardOwned",b.owned||[]); S.set("shardEquip",b.equip||{});
+      S.set("book",b.book||"old"); S.set("bookGift",!!b.gift); S.set("bookWalk",0); S.set("godBackup",null); if(book()==="old") grantLegacy(); } else S.set("godBackup",null); }
   apply(); refresh(); }
+/* tester only (God mode on, real things kept in godBackup): back to a brand-new phone with no book and 0 Moonshards */
+function godReplay(){ if(!S.get("godBackup",null)) return false; bal=0; S.set("shards",0);
+  S.set("shardOwned",owned().filter(id=>!/^cov-/.test(id))); const e=S.get("shardEquip",{}); delete e.cover; S.set("shardEquip",e);
+  S.set("book","new"); S.set("bookGift",false); S.set("bookWalk",0); S.set("bookWait",[]); coachShown=false; apply(); refresh(); return true; }
 function godFill(){ bal=GOD_MAX; S.set("shards",bal); refresh(); }
 function godUnlock(){ S.set("shardOwned",ITEMS.map(i=>i.id)); refresh(); }
 /* ---------- optional cloud backup ("Save my progress" in quest.js): plain data in, plain data out. God mode values never leave the phone. ---------- */
@@ -771,10 +842,14 @@ function restore(o){ if(!o||typeof o!=="object") return; const ids=new Set(ITEMS
   const nb=Math.max(0,Math.min(GOD_MAX-1,Math.floor(+o.bal||0))), ow=(Array.isArray(o.owned)?o.owned:[]).filter(x=>ids.has(x)), eq={};
   if(o.equip&&typeof o.equip==="object") for(const k of Object.keys(DEFAULTS)){ const v=o.equip[k]; if(typeof v==="string"&&ids.has(v)) eq[k]=v; }
   if(Array.isArray(o.paid)) S.set("shardPaid",[...new Set(S.get("shardPaid",[]).concat(o.paid.filter(x=>typeof x==="string")))]);
-  if(S.get("godBackup",null)){ S.set("godBackup",{bal:nb,owned:ow,equip:eq}); return; }
-  bal=nb; S.set("shards",bal); S.set("shardOwned",ow); S.set("shardEquip",eq); apply(); refresh(); }
+  const bringsBook=ow.some(x=>/^cov-/.test(x))||nb>0||ow.length>0; /* any saved progress means a fan from before: they have a book */
+  if(S.get("godBackup",null)){ const g0=S.get("godBackup",null); S.set("godBackup",Object.assign({},g0,{bal:nb,owned:ow,equip:eq,book:g0.book==="new"&&bringsBook?"have":g0.book||"old"})); return; }
+  bal=nb; S.set("shards",bal); S.set("shardOwned",ow); S.set("shardEquip",eq);
+  if(needsBook()&&bringsBook) grantLegacy(); else if(book()!=="new"&&!ow.some(x=>/^cov-/.test(x))) grantLegacy(); /* a book on this phone never goes away */
+  apply(); refresh(); }
 /* Skull Arcade payouts: capped per call (arcade.js also caps 15 a round, 50 a day) */
 function award(n,why){ n=Math.max(0,Math.min(50,n|0)); if(n) bump(n,why||"Skull Arcade"); }
-window.SHARDS={ award, affordable, tryOn, god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, titleStyle, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
+window.SHARDS={ award, affordable, tryOn, god, godFill, godUnlock, godReplay, needsBook, startWalk, quickBook, grantLegacy, walkStep:()=>walkOn()?1:0, starter:()=>Object.assign({},STARTER_BOOK), earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, titleStyle, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
+if(book()==="old") grantLegacy(); /* a fan from before: keep their book, once */
 apply(); renderShop();
 })();
