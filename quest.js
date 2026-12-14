@@ -41,7 +41,10 @@ async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()
 /* ---------- helpers ---------- */
 const cards = () => (Q.cards||[]);
 const cardById = id => cards().find(c=>c.id===id);
-const claimOf = id => (state.claims||[]).find(c=>c.card===id);
+/* God mode can hide collected cards on this device so they can be scanned again (the server keeps the real claim, so no extra Stardust) */
+window.__nqGodHide = S.get("godHide",[]);
+const claimOf = id => (window.__nqGodHide||[]).includes(id) ? undefined : (state.claims||[]).find(c=>c.card===id);
+function godUnhide(id){ const h=(window.__nqGodHide||[]).filter(x=>x!==id); window.__nqGodHide=h; S.set("godHide",h); }
 const owned = () => (state.claims||[]).length;
 const showOf = c => (BANDX.shows||[]).find(s=>s.date===c.show);
 function fmtDay(d){ try{ return new Date(d+(d.length===10?"T12:00:00":"")).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}); }catch(e){ return d; } }
@@ -1240,7 +1243,7 @@ async function claim(card, opt={}){
   let loc=null; if(isShowNight(card)) loc=await getLocation();
   try{
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
-    if(r.status==="new"||r.status==="already"){ saveState(r); celebrate(card,opt.rect,r); return true; }
+    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); return true; }
     if(r.status==="badword"){ snd.bonk(); return "That's not the secret word for this card."; }
     snd.bonk(); toast(r.status==="nocard" ? "That card isn't active yet." : "This card can't be claimed right now."); return false;
   }catch(e){ snd.bonk(); toast(e.message); return false; }
@@ -1899,7 +1902,10 @@ addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.
       const c=document.getElementById("qcover"); if(c){ c.classList.remove("open","flipopen","flipping","unlatch","charge"); }
       const b=c&&c.closest(".qbook"); if(b) b.classList.remove("charge","slam","spill","prep"); }
     was=on; }).observe(v,{attributes:true,attributeFilter:["class"]}); })();
-window.QUEST={ render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
+function godReset(){ window.__nqGodHide=(state.claims||[]).map(c=>c.card); S.set("godHide",window.__nqGodHide); S.set("opened",false); S.set("page",0); sel=null; coverOpen=false;
+  try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} return window.__nqGodHide.length; }
+function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
+window.QUEST={ godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });

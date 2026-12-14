@@ -234,6 +234,14 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
-window.SHARDS={ earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
+/* ---------- God mode (secret: tap the header logo 5 times) ---------- */
+const GOD_MAX=999999;
+function god(on){
+  if(on){ if(!S.get("godBackup",null)) S.set("godBackup",{bal,owned:owned(),equip:S.get("shardEquip",{})}); bal=GOD_MAX; S.set("shards",bal); }
+  else { const b=S.get("godBackup",null); if(b){ bal=b.bal||0; S.set("shards",bal); S.set("shardOwned",b.owned||[]); S.set("shardEquip",b.equip||{}); } S.set("godBackup",null); }
+  apply(); refresh(); }
+function godFill(){ bal=GOD_MAX; S.set("shards",bal); refresh(); }
+function godUnlock(){ S.set("shardOwned",ITEMS.map(i=>i.id)); refresh(); }
+window.SHARDS={ god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
 apply(); renderShop();
 })();
