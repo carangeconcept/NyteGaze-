@@ -910,6 +910,8 @@ const css = `
   background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%);transition:opacity .25s}
 .qcover.unlatch .flapbed{opacity:1}
 .qcover .flap{transform-origin:100% 50%!important;filter:none!important;box-shadow:none!important}
+/* only the strap itself flips: trim the flap box to the strap's rounded shape (same spot on every cover) */
+.qcover .flap{clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%)}
 .qcover.unlatch .flap{animation:qflapoff .62s cubic-bezier(.3,.0,.35,1) forwards!important;transition:none!important}
 @keyframes qflapoff{0%{transform:perspective(600px) rotateY(0) translateX(0);opacity:1}
   22%{transform:perspective(600px) rotateY(18deg) translateX(-4%) scale(1.04);opacity:1}
