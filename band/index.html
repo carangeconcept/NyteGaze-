@@ -134,6 +134,18 @@ button.pill{cursor:pointer}
 .total{margin-top:10px;font-size:13px}
 
 .foot{margin-top:22px;text-align:center;font-size:12px;color:var(--dim);display:grid;gap:10px;justify-items:center}
+.askbg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,5,14,.6);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
+.askbg.on{opacity:1}
+.ask{width:min(360px,100%);text-align:center;transform:scale(.94);transition:transform .18s}
+.askbg.on .ask{transform:scale(1)}
+.ask h3{font-size:24px;margin:2px 0 8px}
+.ask p{margin:0 0 14px;overflow-wrap:anywhere}
+.askf{display:block;text-align:left;margin:0 0 10px;font-size:13px}
+.askf span{display:block;margin-bottom:4px;opacity:.8}
+.askf input{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid var(--line);background:rgba(0,0,0,.35);color:inherit;outline:none;font:inherit}
+.askf input:focus{border-color:var(--gold)}
+.askb{display:flex;gap:10px;margin-top:6px}.askb .btn{flex:1}
+.btn.danger{background:linear-gradient(180deg,#ff8a9a,#e2566c);box-shadow:0 4px 0 #9c3445,0 8px 20px rgba(226,86,108,.25);color:#1d1430}
 .toast{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;transition:.25s;
   background:#1d1430;border:1.5px solid var(--gold2);color:var(--gold);padding:9px 16px;border-radius:999px;font-family:var(--ui);font-size:13px;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}

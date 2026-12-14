@@ -39,6 +39,36 @@
     return o;
   }
   var toastT;
+
+  // ---------- in-app "Are you sure?" sheet (instead of the browser's "nytegaze.com says") ----------
+  // ask({title, text, yes, no, fields:[{name,label,value}]}) -> Promise of false, or true / {fieldValues}
+  function ask(o) {
+    return new Promise(function (done) {
+      var bg = document.createElement("div"); bg.className = "askbg";
+      var f = (o.fields || []).map(function (x) {
+        return '<label class="askf"><span>' + esc(x.label) + '</span><input name="' + esc(x.name) + '" value="' + esc(x.value || "") + '" autocomplete="off"></label>';
+      }).join("");
+      bg.innerHTML = '<form class="ask panel" role="dialog" aria-modal="true">' +
+        '<h3 class="gothic">' + esc(o.title || "Are you sure?") + '</h3>' +
+        (o.text ? '<p class="muted">' + esc(o.text) + '</p>' : '') + f +
+        '<div class="askb"><button type="button" class="btn ghost" data-no>' + esc(o.no || "No") + '</button>' +
+        '<button type="submit" class="btn' + (o.danger ? ' danger' : '') + '">' + esc(o.yes || "Yes") + '</button></div></form>';
+      document.body.appendChild(bg);
+      requestAnimationFrame(function () { bg.classList.add("on"); });
+      var form = bg.querySelector("form");
+      function close(v) { bg.classList.remove("on"); document.removeEventListener("keydown", key); setTimeout(function () { bg.remove(); }, 180); done(v); }
+      function key(e) { if (e.key === "Escape") close(false); }
+      document.addEventListener("keydown", key);
+      bg.addEventListener("click", function (e) { if (e.target === bg || e.target.hasAttribute("data-no")) close(false); });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (!o.fields) return close(true);
+        var v = {}; o.fields.forEach(function (x) { v[x.name] = form.elements[x.name].value; }); close(v);
+      });
+      var first = form.querySelector("input") || form.querySelector("[type=submit]"); if (first) first.focus();
+    });
+  }
+
   function toast(t) {
     var el = $("toast"); el.textContent = t; el.classList.add("on");
     clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, 1600);
@@ -430,10 +460,15 @@
     if (act === "inc" || act === "dec" || act === "medit") {
       var m = S.merch[+b.closest("[data-merch]").getAttribute("data-merch")];
       if (act === "medit") {
-        var n = prompt("Item name", m.name); if (n == null) return;
-        var p = prompt("Price", m.price); if (p == null) return;
-        var nt = prompt("Note (optional)", m.note || ""); if (nt == null) nt = m.note;
-        m.name = n.trim() || m.name; m.price = p.trim() || m.price; m.note = nt.trim();
+        var mi = +b.closest("[data-merch]").getAttribute("data-merch");
+        ask({ title: "Edit item", yes: "Save", no: "Cancel", fields: [
+          { name: "n", label: "Item name", value: m.name }, { name: "p", label: "Price", value: m.price },
+          { name: "nt", label: "Note (optional)", value: m.note || "" }] }).then(function (v) {
+          if (!v) return; takeDeferred(); var mm = S.merch[mi]; if (!mm) return;
+          mm.name = v.n.trim() || mm.name; mm.price = v.p.trim() || mm.price; mm.note = v.nt.trim();
+          save(); renderPane(); toast(savedMsg());
+        });
+        return;
       } else {
         var s = m.sizes[+b.getAttribute("data-s")];
         s[1] = Math.max(0, s[1] + (act === "inc" ? 1 : -1));
@@ -446,7 +481,13 @@
       var st = f.opts.status, k = st.indexOf(f.x.status);
       f.x.status = st[(k + 1) % st.length]; save(); renderPane();
     } else if (act === "del") {
-      if (confirm("Delete \"" + f.x.text + "\"?")) { f.arr.splice(f.i, 1); save(); renderPane(); toast("Deleted"); }
+      var gone = f.x, listKey = b.closest("[data-list]").getAttribute("data-list");
+      ask({ title: "Are you sure?", text: "Delete \u201c" + gone.text + "\u201d?", yes: "Yes, delete", no: "No", danger: true }).then(function (ok) {
+        if (!ok) return; takeDeferred();
+        var arr = LISTS[listKey] && LISTS[listKey].get();
+        var i = arr ? arr.findIndex(function (y) { return y.id === gone.id; }) : -1;
+        if (i >= 0) { arr.splice(i, 1); save(); renderPane(); toast("Deleted"); }
+      });
     } else if (act === "edit") openEditor(f);
     else if (act === "cancel") renderPane();
   });
@@ -476,8 +517,9 @@
   });
 
   $("b-reset").addEventListener("click", function () {
-    if (!confirm("Put this device back to the starting list? Your local edits will be lost.")) return;
-    S = seed(); save(); render(); toast("Reset");
+    ask({ title: "Are you sure?", text: "Put this device back to the starting list? Your local edits will be lost.", yes: "Yes, reset", no: "No", danger: true }).then(function (ok) {
+      if (!ok) return; S = seed(); save(); render(); toast("Reset");
+    });
   });
 
   // ---------- auth ----------
