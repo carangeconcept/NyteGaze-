@@ -1,5 +1,5 @@
 -- NYTEGAZE fan app: OPTIONAL "Save my progress" (Google sign-in).
--- Needs a person's approval before it is run in the Supabase SQL editor. Safe to run more than once.
+-- Approved and run 2026-12-14. Safe to run again.
 --
 -- What it adds:
 --   fan_accounts            one row per signed-in fan (auth.users), linking the Google account to a quest key
