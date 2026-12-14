@@ -425,9 +425,9 @@ const css = `
 /* Quest Book panels as die-cut stickers (frames in img/frames) */
 .qhud,.qtrack,.qstat{border-style:solid!important;border-color:transparent!important;border-image-repeat:round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 .qhud:before{display:none!important}
-.qhud{border-width:26px!important;border-image-source:url(img/frames/qhud.webp)!important;border-image-slice:66 fill!important;padding:2px 4px!important;margin-left:-6px;margin-right:-6px}
-.qtrack{border-width:24px!important;border-image-source:url(img/frames/qtrack.webp)!important;border-image-slice:64 fill!important;padding:4px 0 0!important;margin-left:-6px;margin-right:-6px}
-.qstat{border-width:16px!important;border-image-slice:44 fill!important;padding:2px 0 4px!important}
+.qhud{border-width:18px!important;border-image-source:url(img/frames/qhud.webp)!important;border-image-slice:66 fill!important;padding:2px 4px!important;margin-left:-6px;margin-right:-6px}
+.qtrack{border-width:17px!important;border-image-source:url(img/frames/qtrack.webp)!important;border-image-slice:64 fill!important;padding:4px 0 0!important;margin-left:-6px;margin-right:-6px}
+.qstat{border-width:11px!important;border-image-slice:44 fill!important;padding:2px 0 4px!important}
 .qstat:nth-child(1){border-image-source:url(img/frames/st1.webp)!important}.qstat:nth-child(2){border-image-source:url(img/frames/st2.webp)!important}
 .qstat:nth-child(3){border-image-source:url(img/frames/st3.webp)!important}.qstat:nth-child(4){border-image-source:url(img/frames/st4.webp)!important}
 .qstats{gap:4px!important;margin-left:-4px;margin-right:-4px}

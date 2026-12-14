@@ -6,7 +6,9 @@ def noise(rng,shape,scale):
     return cv2.resize(n,(shape[1],shape[0]),interpolation=cv2.INTER_CUBIC)
 def hexrgb(h): h=h.lstrip('#'); return np.array([int(h[i:i+2],16) for i in (0,2,4)],np.float32)
 def make(name,border,deco,edge,seed,W=520,H=360,bw=34,rad=46):
-    rng=np.random.default_rng(seed); SS=2; w,h=W*SS,H*SS; B=bw*SS; R=rad*SS
+    rng=np.random.default_rng(seed); SS=2;
+    border='#%02x%02x%02x'%tuple(int(v*0.64+n*0.36) for v,n in zip(hexrgb(border),(46,40,96)))  # toned down
+    w,h=W*SS,H*SS; B=bw*SS; R=rad*SS
     bc=hexrgb(border); g=bc.mean(); bc=np.clip(bc*0.82+g*0.12+np.array([12,6,-4]),0,255)
     ink=np.array([34,22,40],np.float32); paper=np.array([236,226,203],np.float32)
     # outer shape: rounded rect with edge style along perimeter
@@ -44,9 +46,9 @@ def make(name,border,deco,edge,seed,W=520,H=360,bw=34,rad=46):
     grain=noise(rng,(h,w),3)*0.5+rng.random((h,w)).astype(np.float32)*0.5; col*=(0.88+0.16*grain)[...,None]
     shade=np.clip((xx/w+yy/h)*0.6,0,1); cell=7*SS; gx=(xx%cell)-cell/2; gy=(yy%cell)-cell/2
     dots=(np.hypot(gx,gy)<cell*0.5*np.sqrt(shade)*0.9).astype(np.float32); col*=(1-0.26*dots[...,None])
-    wear=noise(rng,(h,w),90)*0.7+noise(rng,(h,w),18)*0.3; worn=(wear>0.80).astype(np.float32)
+    wear=noise(rng,(h,w),90)*0.7+noise(rng,(h,w),18)*0.3; worn=(wear>0.86).astype(np.float32)
     scr=np.zeros((h,w),np.uint8)
-    for _ in range(26):
+    for _ in range(12):
         x0=rng.uniform(0,w); y0=rng.uniform(0,h); L_=rng.uniform(20,90)*SS; a=rng.uniform(0,6.28)
         cv2.line(scr,(int(x0),int(y0)),(int(x0+L_*math.cos(a)),int(y0+L_*math.sin(a))),255,int(rng.uniform(2,4)))
     worn=np.maximum(worn,scr/255.0)*(1-I); worn=cv2.GaussianBlur(worn,(0,0),1.2)
