@@ -497,7 +497,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
       <div class="card">
         <p class="muted" style="margin-bottom:10px">Be first to hear about new songs, shows and merch drops.</p>
         <form id="mailForm"><input class="field" type="email" id="mailIn" placeholder="you@email.com" required><button class="btn full">Join the night crew</button></form>
-        <div class="preview-note">Preview: emails aren't sent anywhere yet.</div>
+        <div class="preview-note">We only email about NYTEGAZE news. Your email stays private.</div>
       </div>
       <h2 class="hs"><img class="hstk" src="img/icons/phone.webp" alt="" decoding="async">Get the app</h2>
       <div class="card"><p class="mono" id="appStatus" style="color:var(--cyan);font-size:13px;margin-bottom:8px"></p><p class="muted">Save NYTEGAZE to your home screen so it opens like a regular app.</p>
@@ -1480,7 +1480,13 @@ $("#moreList").innerHTML=[
 ].map(([id,ic,t,s])=>`<div class="card tap member" data-go="${id}" style="cursor:pointer"><div style="width:40px;height:40px;flex:none">${ic}</div><div style="flex:1"><b>${t}</b><div class="muted">${s}</div></div><svg viewBox="0 0 24 24" width="20" fill="none" stroke="#a7a3c9" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>`).join("")
   +`<h2>Links</h2><div class="socials">${socialTiles(BAND.socials)}</div>`;
 $("#bookingEmail").innerHTML=`<a href="mailto:${esc(BAND.bookingEmail)}?subject=${encodeURIComponent("Booking NYTEGAZE")}" style="color:inherit">${esc(BAND.bookingEmail)}</a>`;
-$("#mailForm").onsubmit=e=>{ e.preventDefault(); SFX.win(); confetti(30); toast("Welcome to the night crew ✦"); $("#mailIn").value=""; };
+$("#mailForm").onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector("button"), em=$("#mailIn").value.trim(); if(!em) return; btn.disabled=true;
+  try{ const r=await fetch("https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/mail_join",{method:"POST",headers:{apikey:"sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id","Content-Type":"application/json"},body:JSON.stringify({p_email:em})});
+    let j=null; try{ j=await r.json(); }catch(_){}
+    if(!r.ok) throw new Error((j&&j.message)||"Couldn't join right now. Try again in a bit.");
+    store.set("mailJoined",true); SFX.win(); confetti(30); toast(j&&j.status==="already"?"You're already on the list ✦":"Welcome to the night crew ✦"); $("#mailIn").value=""; }
+  catch(err){ toast(err.message); }
+  btn.disabled=false; };
 
 /* ================= sheet ================= */
 function openSheet(html){ $("#sheet").innerHTML='<div class="grab"></div>'+html; $("#sheetBg").classList.add("show"); }
@@ -1546,7 +1552,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-26";
+const APP_BUILD="2026.12.13-27";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
