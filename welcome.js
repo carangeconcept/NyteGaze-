@@ -131,12 +131,19 @@ const css=`
 #nqw .wbook{position:relative;width:min(52vw,210px);aspect-ratio:2/3;margin:6px 0 2px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(140,110,255,.35))}
 #nqw .wbook img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #nqw .wbook{--p:0}
-#nqw .wbook .o{opacity:calc(var(--p)*2.2);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
-#nqw .wbook .c{transform-origin:left center;transform:perspective(700px) rotateY(calc(var(--p)*-105deg));opacity:calc(1 - var(--p)*.6)}
+#nqw .wbook .o{opacity:calc(var(--o)*2.5);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
+/* two beats, both driven by --p (0 closed, 1 open): the clasp flap swings off (first 30%), then the cover opens */
+#nqw .wbook{--f:clamp(0,calc(var(--p)/.3),1);--o:clamp(0,calc((var(--p) - .3)/.7),1)}
+#nqw .wbook .c{position:absolute;inset:0;background-size:100% 100%;transform-origin:left center;transform:perspective(800px) rotateY(calc(var(--o)*-108deg));opacity:clamp(0,calc(1 - (var(--o) - .75)*4),1)}
+#nqw .wbook .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;
+  clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);transform:perspective(500px) rotateY(calc(var(--f)*-80deg)) translateX(calc(var(--f)*20%));opacity:calc(1 - var(--f)*.9)}
+#nqw .wbook .flapbed{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:1;border-radius:14px 0 0 14px;opacity:var(--f);
+  background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)}
+#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;z-index:3;pointer-events:none;opacity:calc(1 - var(--f));
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(217,184,255,.55) 35%,transparent 70%);mix-blend-mode:screen;animation:qflapglow2 1.8s ease-in-out infinite}
+@keyframes qflapglow2{50%{transform:scale(1.3)}}
 #nqw .wpg.on .wbook:not(.drag):not(.opened){animation:nqwwiggle 2.6s ease-in-out .4s infinite}
 @keyframes nqwwiggle{0%,100%{transform:rotate(0) translateY(0)}12%{transform:rotate(-3deg) translateY(-3px)}24%{transform:rotate(2.5deg) translateY(-5px)}36%{transform:rotate(-1.5deg) translateY(-3px)}48%{transform:rotate(0) translateY(0)}}
-#nqw .wbook.opened .c{transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .7s}
-#nqw .wbook.opened .o{transition:opacity .7s}
 #nqw .wbook:after{content:"";position:absolute;inset:-10%;border-radius:30%;background:radial-gradient(closest-side,rgba(255,214,120,.35),transparent);z-index:-1;animation:nqwhalo 2.6s ease-in-out infinite}
 @keyframes nqwhalo{50%{opacity:.4;transform:scale(1.08)}}
 /* swipe to open: drag the book knob from right to left */
@@ -145,17 +152,17 @@ const css=`
 #nqw .wbot.col .wlook{min-height:38px;font-size:14px}
 #nqw .wswipe{position:relative;flex:1;height:60px;border-radius:30px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
   background:linear-gradient(180deg,#fff0b8,#f5cd6a 55%,#c9962f);border:2px solid #fff4cc;box-shadow:inset 0 0 0 2px rgba(150,100,20,.45),0 5px 0 #6b4a12,0 0 28px -4px rgba(255,210,110,.9)}
-#nqw .wswipe .fill{position:absolute;top:0;bottom:0;right:0;width:calc(56px + var(--s,0) * (100% - 56px));background:linear-gradient(270deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-radius:30px}
-#nqw .wswipe .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 64px 0 14px;font:400 20px 'Metal Mania',cursive;color:#3a1d6e;letter-spacing:.03em;opacity:calc(1 - var(--s,0)*1.6);white-space:nowrap}
-#nqw .wswipe .lbl i{font-style:normal;display:inline-block;margin-right:8px;animation:nqwhint 1.2s ease-in-out infinite;color:#7a4f10}
-@keyframes nqwhint{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(-6px);opacity:1}}
-#nqw .wswipe .knob{position:absolute;top:3px;right:3px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transform:translateX(calc(var(--s,0) * -1 * (var(--w,300px) - 56px)));
+#nqw .wswipe .fill{position:absolute;top:0;bottom:0;left:0;width:calc(56px + var(--s,0) * (100% - 56px));background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-radius:30px}
+#nqw .wswipe .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px 0 64px;font:400 20px 'Metal Mania',cursive;color:#3a1d6e;letter-spacing:.03em;opacity:calc(1 - var(--s,0)*1.6);white-space:nowrap}
+#nqw .wswipe .lbl i{font-style:normal;display:inline-block;margin-left:8px;animation:nqwhint 1.2s ease-in-out infinite;color:#7a4f10}
+@keyframes nqwhint{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(6px);opacity:1}}
+#nqw .wswipe .knob{position:absolute;top:3px;left:3px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transform:translateX(calc(var(--s,0) * (var(--w,300px) - 56px)));
   background:radial-gradient(circle at 40% 30%,#4a2a9c,#1d0f4f);border:2px solid #fff4cc;box-shadow:0 3px 8px rgba(80,40,0,.5),0 0 16px rgba(255,214,120,.9)}
 #nqw .wswipe .knob img{width:34px;height:34px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 #nqw .wswipe>*{pointer-events:none}
 #nqw .wswipe:not(.drag) .knob,#nqw .wswipe:not(.drag) .fill{transition:transform .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
 #nqw .wswipe:not(.drag):not(.done) .knob{animation:nqwknob 1.6s ease-in-out 1s infinite}
-@keyframes nqwknob{0%,70%,100%{margin-right:0}35%{margin-right:14px}}
+@keyframes nqwknob{0%,70%,100%{margin-left:0}35%{margin-left:14px}}
 #nqw .wswipe:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#nqw .wpg.on .wbook,#nqw .wswipe .knob,#nqw .wswipe .lbl i{animation:none!important}}
 @keyframes nqwshut{to{opacity:0;transform:perspective(600px) rotateY(-70deg);transform-origin:left center}}
@@ -233,7 +240,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><img class="c" src="${K}cover-luna.webp" alt="Your Quest Book"></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
@@ -245,7 +252,7 @@ function draw(){ if(!el) return;
   el.querySelectorAll(".wdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
   const last=i===N-1, b=el.querySelector(".wbot");
   b.classList.toggle("col",last);
-  b.innerHTML = last ? `<div class="wswipe" role="button" tabindex="0" aria-label="Start my Book: swipe left, or tap, to open your book"><span class="fill"></span><span class="lbl"><i>‹‹</i>Swipe to open your Book</span><span class="knob"><img src="${I("u-book")}" alt="" draggable="false"></span></div><button type="button" class="wlook" data-w="look">Not now, let me look around</button>`
+  b.innerHTML = last ? `<div class="wswipe" role="button" tabindex="0" aria-label="Start my Book: swipe right, or tap, to open your book"><span class="fill"></span><span class="lbl">Swipe to open your Book<i>››</i></span><span class="knob"><img src="${I("u-book")}" alt="" draggable="false"></span></div><button type="button" class="wlook" data-w="look">Not now, let me look around</button>`
     : `${i?`<button type="button" class="wback" data-w="back" aria-label="Back"><img src="${I("u-back")}" alt=""></button>`:""}<button type="button" class="wgo" data-w="next"><span>${i?"Next":"Let's go"}</span><i class="arr"></i></button>`;
   el.querySelector(".wskip").style.visibility = last ? "hidden" : "visible";
   if(last) bindSwipe();
@@ -257,13 +264,18 @@ function bindSwipe(){ const sw=el&&el.querySelector(".wswipe"), bk=el&&el.queryS
   let x0=null, p=0, moved=false, busy=false;
   const set=v=>{ p=Math.max(0,Math.min(1,v)); sw.style.setProperty("--s",p); if(bk) bk.style.setProperty("--p",p); };
   const width=()=>{ const w=sw.getBoundingClientRect().width; sw.style.setProperty("--w",w+"px"); return w; };
-  const openIt=()=>{ if(busy) return; busy=true; sw.classList.remove("drag"); sw.classList.add("done"); if(bk){ bk.classList.remove("drag"); bk.classList.add("opened"); }
-    width(); set(1); try{ SFX.win(); }catch(_){ tap(); } try{ navigator.vibrate&&navigator.vibrate([15,30,25]); }catch(_){}
-    setTimeout(()=>finish("start"),900); };
+  /* play the rest of the opening: the flap swings off, then the cover (eased from wherever the finger left it) */
+  const openIt=()=>{ if(busy) return; busy=true; sw.classList.add("drag","done"); if(bk){ bk.classList.add("drag","opened"); } width();
+    const p0=p, T=Math.max(500,1300*(1-p0)), t0=performance.now(); let clicked=false;
+    try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
+    const tick=now=>{ const k=Math.min(1,(now-t0)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; set(p0+(1-p0)*e);
+      if(!clicked&&p>=.3){ clicked=true; try{ SFX.tap(); }catch(_){} }
+      if(k<1) requestAnimationFrame(tick); else { try{ SFX.win(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate([15,30,25]); }catch(_){} setTimeout(()=>finish("start"),450); } };
+    requestAnimationFrame(tick); };
   width();
   sw.addEventListener("dragstart",e=>e.preventDefault());
   sw.addEventListener("pointerdown",e=>{ if(busy) return; e.preventDefault(); x0=e.clientX; moved=false; sw.setPointerCapture(e.pointerId); sw.classList.add("drag"); if(bk) bk.classList.add("drag"); });
-  sw.addEventListener("pointermove",e=>{ if(x0==null||busy) return; const d=x0-e.clientX; if(Math.abs(d)>6) moved=true; set(d/(width()-56)); });
+  sw.addEventListener("pointermove",e=>{ if(x0==null||busy) return; const d=e.clientX-x0; if(Math.abs(d)>6) moved=true; set(d/(width()-56)); });
   const up=()=>{ if(x0==null||busy) return; x0=null; if(!moved){ openIt(); return; } if(p>.5) openIt(); else { sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); } };
   sw.addEventListener("pointerup",up); sw.addEventListener("pointercancel",()=>{ x0=null; if(!busy){ sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); } });
   sw.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIt(); } }); }
