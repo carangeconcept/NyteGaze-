@@ -238,10 +238,10 @@ function setPanel(html){ G.panel.innerHTML=html; G.panel.hidden=!html; }
 function showTitle(){ G.state="title"; const best=LS.get(K_BEST,0)||0, won=wonToday();
   setPanel(`<div class="card"><h2>Skull Arcade</h2><div class="sub">Catch the Moonshards</div>
     <ul class="how">
-      <li><img src="img/icons/m-shard.webp" alt=""><span>Moonshard <b>+10</b></span></li>
-      <li><img src="img/icons/f-sparkle.webp" alt=""><span>Star <b>+5</b></span></li>
-      <li><img src="img/icons/gem.webp" alt=""><span>Gem <b>+25</b></span></li>
-      <li><img src="img/icons/f-guitar.webp" alt=""><span>Band gear <b>+20</b></span></li>
+      <li><img src="img/icons/m-shard.webp" alt=""><span>Moonshard <b>+10 pts</b></span></li>
+      <li><img src="img/icons/f-sparkle.webp" alt=""><span>Star <b>+5 pts</b></span></li>
+      <li><img src="img/icons/gem.webp" alt=""><span>Gem <b>+25 pts</b></span></li>
+      <li><img src="img/icons/f-guitar.webp" alt=""><span>Band gear <b>+20 pts</b></span></li>
       <li><img src="img/icons/f-moon.webp" alt=""><span>Moon <b>slow-mo</b></span></li>
       <li class="bad"><canvas class="skc" width="52" height="52"></canvas><span>Skull <b>dodge!</b></span></li>
     </ul>
