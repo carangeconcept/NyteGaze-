@@ -1,5 +1,6 @@
-/* NYTEGAZE earn FX: currency pouches in the HUD, Moonshards flying into their
-   pouch, Stardust crystals shattering into theirs, and slow satisfying count-ups.
+/* NYTEGAZE earn FX: Moonshards fly into the HUD's own Moonshard sticker, Stardust
+   crystals shatter into golden dust that streams into the Stardust sticker, the
+   original icon pops/glows/sparkles on each arrival, with sound and slow count-ups.
    Self-contained: watches the HUD numbers, never edits quest.js / shards.js.
    API: NQFX.gain(cur,amount,fromEl|{x,y})  cur = "shards" | "stardust"
         NQFX.test()  plays both for QA (visual only, balances untouched). */
@@ -18,20 +19,6 @@ const MAXP=90; // global particle cap
 const css=`
 #nqfxLayer{position:fixed;inset:0;pointer-events:none;z-index:125;contain:strict}
 #nqfxLayer canvas{position:absolute;inset:0;width:100%;height:100%}
-.nqfx-pouch{position:relative;display:inline-block;flex:none;width:24px;height:26px;margin:-5px 0 -3px -2px;transform-origin:50% 92%;will-change:transform}
-.nqfx-pouch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55))}
-.nqfx-pouch .pk{position:absolute;left:50%;top:-4px;width:13px;height:13px;margin-left:-6.5px;transform:rotate(-12deg);filter:drop-shadow(0 0 3px rgba(255,255,255,.35))}
-.nqfx-pouch .gl{position:absolute;left:50%;top:55%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;opacity:0;transform:scale(.4);pointer-events:none}
-.nqfx-pouch.sd .gl{background:radial-gradient(circle,rgba(255,226,138,.85),rgba(255,190,80,.25) 45%,transparent 70%)}
-.nqfx-pouch.ms .gl{background:radial-gradient(circle,rgba(200,160,255,.9),rgba(120,200,255,.25) 45%,transparent 70%)}
-.nqfx-pouch .str{transform-box:fill-box;transform-origin:20% 30%}
-.nqfx-pouch.gulp{animation:nqfxGulp .42s cubic-bezier(.3,1.5,.5,1)}
-.nqfx-pouch.gulp .str{animation:nqfxWig .5s ease-out}
-.nqfx-pouch.gulp .gl{animation:nqfxGlow .55s ease-out}
-.nqfx-pouch.full .gl{opacity:.55;transform:scale(1);transition:opacity .3s,transform .3s}
-@keyframes nqfxGulp{0%{transform:scale(1,1)}22%{transform:scale(1.28,.76)}48%{transform:scale(.86,1.2) translateY(-2px)}72%{transform:scale(1.07,.94)}100%{transform:scale(1,1)}}
-@keyframes nqfxWig{0%{transform:rotate(0)}25%{transform:rotate(-18deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
-@keyframes nqfxGlow{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.35)}}
 .nqfx-num{display:inline-block;transform-origin:50% 60%;transition:transform .28s cubic-bezier(.3,1.6,.5,1),color .3s,text-shadow .3s;font-variant-numeric:tabular-nums}
 .nqfx-num.on{transform:scale(1.24);color:#fff4c8!important;text-shadow:0 0 10px rgba(255,214,110,.95),0 0 2px #fff}
 .nqfx-num.tk{animation:nqfxTick .16s ease-out}
@@ -42,44 +29,34 @@ const css=`
  -webkit-text-stroke:.6px rgba(20,8,50,.9);paint-order:stroke fill}
 .nqfx-plus.sd{color:#ffe28a;text-shadow:0 0 8px rgba(255,190,80,.95),0 1px 0 #6a3d00}
 .nqfx-plus.ms{color:#e8d4ff;text-shadow:0 0 8px rgba(185,140,255,.95),0 1px 0 #2a1070}
-@media (prefers-reduced-motion: reduce){.nqfx-pouch.gulp,.nqfx-pouch.gulp .str,.nqfx-pouch.gulp .gl,.nqfx-num.tk,.nqfx-num.settle{animation:none!important}.nqfx-num.on{transform:none}}
+@media (prefers-reduced-motion: reduce){.nqfx-num.tk,.nqfx-num.settle{animation:none!important}.nqfx-num.on{transform:none}}
 `;
 function addCSS(){ if(document.getElementById("nqfxCss")) return; const s=document.createElement("style"); s.id="nqfxCss"; s.textContent=css; document.head.appendChild(s); }
 
-/* ---------- pouch art (die-cut sticker style, inline SVG) ---------- */
-const SACK="M9.5 11.5C3.5 15 2.8 29.5 16 30.5C29.2 29.5 28.5 15 22.5 11.5Z";
-const NECK="M9.8 12.2L7.6 5.6Q10.4 7.4 12.6 5.2Q14.4 7.3 16 4.8Q17.6 7.3 19.4 5.2Q21.6 7.4 24.4 5.6L22.2 12.2Z";
-function pouchSVG(kind){ const id="nqp"+kind+Math.random().toString(36).slice(2,6);
-  const ms=kind==="ms";
-  const g=ms?["#b48cff","#6a3fe0","#2b1478"]:["#2f4aa8","#16246a","#070d33"];
-  const n=ms?["#9a72ff","#4a26b0"]:["#25398c","#0e1850"];
-  const emb=ms
-    ? `<path d="M17.8 16.2a5.6 5.6 0 1 0 2.4 8.9a4.4 4.4 0 1 1-2.4-8.9z" fill="#ffe28a"/><path d="M22.6 14.6l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z" fill="#fff6cf"/>`
-    : `<path d="M16 15.2l1.5 3.6 3.9.3-3 2.5.95 3.8L16 23.3l-3.35 2.1.95-3.8-3-2.5 3.9-.3z" fill="#ffe28a" stroke="#c98a1e" stroke-width=".5"/><circle cx="9.8" cy="19" r=".8" fill="#fff6cf"/><circle cx="22.6" cy="25" r=".7" fill="#fff6cf"/><circle cx="21.6" cy="16.6" r=".55" fill="#ffe28a"/>`;
-  return `<svg viewBox="0 0 32 34" aria-hidden="true"><defs>
-  <radialGradient id="${id}b" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="${g[0]}"/><stop offset=".55" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></radialGradient>
-  <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n[0]}"/><stop offset="1" stop-color="${n[1]}"/></linearGradient></defs>
-  <g fill="#fff" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"><path d="${SACK}"/><path d="${NECK}"/></g>
-  <path d="${SACK}" fill="url(#${id}b)" stroke="${ms?"#1c0c52":"#050a26"}" stroke-width=".7"/>
-  <path d="M10.5 15.5Q7 21 9 26.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.3" stroke-linecap="round"/>
-  ${emb}
-  <path d="${NECK}" fill="url(#${id}n)" stroke="${ms?"#1c0c52":"#050a26"}" stroke-width=".7" stroke-linejoin="round"/>
-  <path d="M11 11.5L10 7.5M16 11.6V7M21 11.5L22 7.5" stroke="rgba(0,0,0,.25)" stroke-width=".7"/>
-  <path d="M8.8 12.3Q16 14.9 23.2 12.3" fill="none" stroke="#7a4e00" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M8.8 12.3Q16 14.9 23.2 12.3" fill="none" stroke="#ffe28a" stroke-width="1.5" stroke-linecap="round"/>
-  <g class="str"><path d="M22.6 12.8q3.4 1.4 4 4.6M22.6 12.8q1.2 3 -0.2 6.2" fill="none" stroke="#7a4e00" stroke-width="2.1" stroke-linecap="round"/>
-  <path d="M22.6 12.8q3.4 1.4 4 4.6M22.6 12.8q1.2 3 -0.2 6.2" fill="none" stroke="#ffe28a" stroke-width="1.2" stroke-linecap="round"/>
-  <circle cx="26.6" cy="17.6" r="1.3" fill="#ffd04a" stroke="#7a4e00" stroke-width=".5"/><circle cx="22.4" cy="19.2" r="1.1" fill="#ffd04a" stroke="#7a4e00" stroke-width=".5"/></g>
-  </svg>`; }
+/* ---------- sound: fx-earn is the one place that plays the gain sound while it runs ---------- */
+const BS=()=>window.__nqBookSfx;
+function sndOn(){ const B=BS(); return !!(B&&B.ok()); }
+function snd(name,vol){ try{ const B=BS(); if(!B||!B.ok()) return;
+    const c=typeof ac==="function"?ac():null, out=(typeof master!=="undefined"&&master)||(c&&c.destination);
+    if(vol==null||vol>=.9||!c||!out||!B.buf[name]){ B.play(name); return; }
+    const s=c.createBufferSource(), g=c.createGain(); g.gain.value=vol; s.buffer=B.buf[name]; s.connect(g); g.connect(out); s.start(); }catch(_){} }
+let lastTick=0;
+function tick(k){ const t=now(); if(t-lastTick<85||!sndOn()||typeof ac!=="function") return; lastTick=t;
+  try{ const c=ac(), out=(typeof master!=="undefined"&&master)||c.destination, o=c.createOscillator(), g=c.createGain(), a=c.currentTime;
+    o.type="triangle"; o.frequency.value=(k==="sd"?2600:2100)+rnd(0,260);
+    g.gain.setValueAtTime(.0001,a); g.gain.exponentialRampToValueAtTime(.03,a+.004); g.gain.exponentialRampToValueAtTime(.0001,a+.045);
+    o.connect(g); g.connect(out); o.start(a); o.stop(a+.06); }catch(_){} }
+/* shards.js marks a quiet credit (badge back-pay on load) so it gets no sound */
+const quietNow=()=>window.__nqQuietGain&&Date.now()-window.__nqQuietGain<800;
 
 /* ---------- currencies ---------- */
 const C={
-  stardust:{k:"sd", keys:["stardust","sd"], ids:["#qbBal"], label:"Stardust", icon:"img/icons/gem.webp",
+  stardust:{k:"sd", keys:["stardust","sd"], ids:["#qbBal"], label:"Stardust", rgb:"255,214,110",
     truth:()=>{ try{ const s=window.QUEST&&QUEST.state&&QUEST.state(); return s&&s.balance!=null?Number(s.balance)||0:null; }catch(_){ return null; } }},
-  shards:{k:"ms", keys:["shards","ms","moonshards"], ids:["#qbShards"], label:"Moonshards", icon:"img/icons/m-shard.webp",
+  shards:{k:"ms", keys:["shards","ms","moonshards"], ids:["#qbShards"], label:"Moonshards", rgb:"190,140,255",
     truth:()=>{ try{ return window.SHARDS&&SHARDS.balance?Number(SHARDS.balance())||0:null; }catch(_){ return null; } }}
 };
-for(const k in C) Object.assign(C[k],{name:k, el:null, chip:null, pouch:null, mo:null, real:null, virt:0, shown:null, lastW:null,
+for(const k in C) Object.assign(C[k],{name:k, el:null, chip:null, icon:null, lastPop:0, popA:null, silent:false, sndFirst:0, sndLast:0, mo:null, real:null, virt:0, shown:null, lastW:null,
   cnt:null, hint:null, lastGainT:0, pendingT:0, pendingFrom:null, pendingAmt:0, settleT:0});
 
 function findChip(c){
@@ -97,25 +74,23 @@ function write(c,v){ if(!c.el) return; const s=fmt(v); if(c.el.textContent===s){
 function hook(c){
   const chip=findChip(c), el=findNum(c,chip);
   if(!el) return;
-  if(el===c.el&&el.isConnected){ if(chip){ c.chip=chip; if(!c.pouch||!c.pouch.isConnected) addPouch(c,chip); } return; }
+  if(el===c.el&&el.isConnected){ if(chip){ c.chip=chip; findIcon(c,chip); } return; }
   if(c.mo) c.mo.disconnect();
   c.el=el; c.chip=chip; el.classList.add("nqfx-num");
   const v=val(c,el.textContent);
   if(c.real==null){ c.real=v; c.shown=v; c.lastW=el.textContent; }
   else { write(c,c.shown); onExternal(c); }
   c.mo=new MutationObserver(()=>onMut(c)); c.mo.observe(el,{childList:true,characterData:true,subtree:true});
-  if(chip) addPouch(c,chip);
+  if(chip) findIcon(c,chip);
 }
 function val(c,txt){ const t=c.truth(); if(t!=null) return t; return parse(txt); }
 
-function addPouch(c,chip){
-  if(chip.querySelector(".nqfx-pouch")){ c.pouch=chip.querySelector(".nqfx-pouch"); return; }
-  const icon=chip.querySelector("img.si,img"); const p=document.createElement("span");
-  p.className="nqfx-pouch "+c.k; p.innerHTML=`<span class="gl"></span>${pouchSVG(c.k)}<img class="pk" src="${c.icon}" alt="" decoding="async">`;
-  if(icon&&icon.parentElement&&chip.contains(icon)){ icon.style.display="none"; icon.parentElement.insertBefore(p,icon); }
-  else if(c.el&&c.el.parentElement) c.el.parentElement.insertBefore(p,c.el);
-  else chip.prepend(p);
-  c.pouch=p; }
+/* the chip's own sticker icon, exactly as quest.js rendered it: we only animate it, never swap it */
+function findIcon(c,chip){
+  chip.querySelectorAll(".nqfx-pouch").forEach(n=>n.remove()); // leftovers from the old pouch build
+  const ic=chip.querySelector("img.si")||chip.querySelector("img");
+  if(ic&&ic.style.display==="none") ic.style.display="";
+  c.icon=ic||null; }
 
 /* external write to the number element: work out whether it's a gain, loss, or no-op */
 function onMut(c){ if(!c.el) return; const txt=c.el.textContent; if(txt===c.lastW) return; onExternal(c,txt); }
@@ -124,7 +99,7 @@ function onExternal(c,txt){
   if(v==null||c.real==null){ if(v!=null){ c.real=v; c.shown=v; } return; }
   if(v>c.real){ const d=v-c.real; c.real=v;
     if(Date.now()-LOAD_T<2500){ c.shown=c.real+c.virt; write(c,c.shown); return; } // page-load sync: no show
-    c.lastGainT=now(); startGain(c,d,c.hint&&now()-c.hint.t<1800?c.hint.from:null); c.hint=null; }
+    c.lastGainT=now(); c.silent=!!quietNow(); startGain(c,d,c.hint&&now()-c.hint.t<1800?c.hint.from:null); c.hint=null; }
   else if(v<c.real){ c.real=v; countTo(c,c.real+c.virt,Math.min(450,250+Math.abs(c.shown-v)*2),0,false); }
   write(c,c.shown); }
 
@@ -150,53 +125,66 @@ function originOf(from){
   if(from&&typeof from.x==="number") return {x:from.x,y:from.y};
   if(lastPtr&&now()-lastPtr.t<2500) return {x:lastPtr.x,y:lastPtr.y};
   return {x:innerWidth/2,y:innerHeight-90}; }
-function target(c){ const el=c.pouch||c.chip||c.el; if(!el||!el.isConnected) return null;
+function target(c){ const el=(c.icon&&c.icon.isConnected&&c.icon)||c.chip||c.el; if(!el||!el.isConnected) return null;
   const r=el.getBoundingClientRect(); if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth) return null;
-  const x=r.left+r.width/2, y=r.top+r.height*(c.pouch?.42:.5);
+  const x=r.left+r.width/2, y=r.top+r.height*.5;
   const hit=document.elementFromPoint(clamp(x,0,innerWidth-1),clamp(y,0,innerHeight-1));
   if(hit&&!(c.chip||el).contains(hit)&&!hit.closest("#qhudbar")) return null; // covered by a modal/scanner
   return {x,y}; }
 
 /* ---------- gains ---------- */
 function startGain(c,amt,from){
-  if(RM.matches||document.hidden){ countTo(c,c.real+c.virt,500,0,true); plus(c,amt); return; }
+  if(RM.matches||document.hidden){ countTo(c,c.real+c.virt,500,0,true,true); plus(c,amt); gainSound(c,true); react(c,true); return; }
   const T=target(c);
-  if(!T){ // HUD covered/off-screen: hold the old number and play when it shows up (max 30s)
-    c.pendingAmt+=amt; if(!c.pendingT){ c.pendingT=now(); c.pendingFrom=from; waitVisible(c); } return; }
-  play(c,amt,from,T); }
+  if(!T){ // HUD covered/off-screen: hold the old number and play when it shows up (max 30s); you still hear it now
+    gainSound(c,true); c.pendingAmt+=amt; if(!c.pendingT){ c.pendingT=now(); c.pendingFrom=from; c.pendingHeard=true; waitVisible(c); } return; }
+  play(c,amt,from,T,false); }
+/* one clear "it landed" sound: coin for Moonshards, a softer coin chime under the sparkle for Stardust */
+function gainSound(c,now_){ if(c.silent) return; if(c.k==="ms") snd("coin"); else { if(now_) snd("sparkle",.8); snd("coin",.55); } }
 function waitVisible(c){ const tick=()=>{ if(!c.pendingT) return; const T=document.hidden?null:target(c);
-    if(T){ const a=c.pendingAmt; c.pendingT=0; c.pendingAmt=0; play(c,a,c.pendingFrom||{x:innerWidth/2,y:innerHeight-90},T); return; }
+    if(T){ const a=c.pendingAmt; c.pendingT=0; c.pendingAmt=0; play(c,a,c.pendingFrom||{x:innerWidth/2,y:innerHeight-90},T,true); return; }
     if(now()-c.pendingT>30000){ c.pendingT=0; c.pendingAmt=0; countTo(c,c.real+c.virt,400,0,false); return; }
     setTimeout(tick,250); }; setTimeout(tick,250); }
 
-function play(c,amt,from,T){ ensureLayer(); const O=originOf(from);
-  const arr = c.k==="ms" ? spawnShards(c,amt,O,T) : spawnStardust(c,amt,O,T);
+/* heard: the sound already played (the HUD was covered when it was earned) */
+function play(c,amt,from,T,heard){ ensureLayer(); const O=originOf(from);
+  const run={c,amt,quiet:c.silent||!!heard,n:0,total:0,first:0};
+  const arr = c.k==="ms" ? spawnShards(c,amt,O,T,run) : spawnStardust(c,amt,O,T,run);
   const dur=clamp(600+700*Math.log10(Math.max(1,amt)),600,2500);
-  countTo(c,c.real+c.virt,Math.max(dur,arr.last-arr.first+250),arr.first,true);
+  countTo(c,c.real+c.virt,Math.max(dur,arr.last-arr.first+250),arr.first,true,run.quiet);
   setTimeout(()=>plus(c,amt),arr.first);
   loop(); }
 
 /* count-up state machine (driven by the same rAF loop) */
-function countTo(c,to,dur,delay,fancy){ const t=now()+(delay||0);
-  c.cnt={from:c.shown==null?to:c.shown, to, t0:t, dur:Math.max(120,dur), fancy, lastInt:Math.round(c.shown||0)};
+function countTo(c,to,dur,delay,fancy,quiet){ const t=now()+(delay||0);
+  c.cnt={from:c.shown==null?to:c.shown, to, t0:t, dur:Math.max(120,dur), fancy, quiet:!!quiet||!fancy, lastInt:Math.round(c.shown||0)};
   if(c.shown==null) c.shown=to; loop(); }
 function stepCount(c,t){ const k=c.cnt; if(!k) return false; if(t<k.t0) return true;
   if(k.from===k.to&&!k.fancy){ c.cnt=null; return false; }
   const u=clamp((t-k.t0)/k.dur,0,1), e=k.fancy?1-Math.pow(1-u,2.1):u;
-  if(k.fancy&&c.el&&!c.el.classList.contains("on")){ c.el.classList.remove("settle"); c.el.classList.add("on"); c.pouch&&c.pouch.classList.add("full"); }
+  if(k.fancy&&c.el&&!c.el.classList.contains("on")){ c.el.classList.remove("settle"); c.el.classList.add("on"); }
   c.shown=k.from+(k.to-k.from)*e; const iv=k.to>=k.from?Math.floor(c.shown+1e-9):Math.ceil(c.shown-1e-9);
   if(iv!==k.lastInt){ k.lastInt=iv; write(c,iv);
-    if(k.fancy&&Math.abs(k.to-k.from)<=40&&c.el){ c.el.classList.remove("tk"); void c.el.offsetWidth; c.el.classList.add("tk"); } }
+    if(k.fancy&&Math.abs(k.to-k.from)<=40&&c.el){ c.el.classList.remove("tk"); void c.el.offsetWidth; c.el.classList.add("tk"); }
+    if(k.fancy&&!k.quiet&&u<1) tick(c.k); } // a very soft, throttled tick while it counts
   if(u>=1){ c.shown=k.to; write(c,k.to); c.cnt=null;
-    if(k.fancy&&c.el){ c.el.classList.remove("on","tk"); void c.el.offsetWidth; c.el.classList.add("settle"); c.pouch&&c.pouch.classList.remove("full");
+    if(k.fancy&&c.el){ c.el.classList.remove("on","tk"); void c.el.offsetWidth; c.el.classList.add("settle");
       const el=c.el; setTimeout(()=>el.classList.remove("settle"),600); }
     if(c.virt&&!c.virtTimer) c.virtTimer=setTimeout(()=>{ c.virtTimer=0; c.virt=0; countTo(c,c.real,450,0,false); },2600);
     return false; }
   return true; }
 
-let lastGulp={sd:0,ms:0};
-function gulp(c){ const t=now(); if(t-lastGulp[c.k]<120||!c.pouch) return; lastGulp[c.k]=t;
-  const p=c.pouch; p.classList.remove("gulp"); void p.offsetWidth; p.classList.add("gulp"); }
+/* the original sticker icon reacts: a quick pop 1 -> 1.18 -> 1 with a glow in the currency's color */
+function react(c,soft){ const ic=c.icon; if(!ic||!ic.isConnected||!ic.animate) return; const t=now(); if(t-c.lastPop<110) return; c.lastPop=t;
+  if(RM.matches&&!soft) return;
+  const base="drop-shadow(0 2px 4px rgba(0,0,0,.5))";
+  try{ c.popA&&c.popA.cancel();
+    c.popA=ic.animate(RM.matches
+      ?[{filter:`${base} drop-shadow(0 0 0px rgba(${c.rgb},0)) brightness(1)`},{filter:`${base} drop-shadow(0 0 7px rgba(${c.rgb},.95)) brightness(1.3)`,offset:.3},{filter:`${base} drop-shadow(0 0 0px rgba(${c.rgb},0)) brightness(1)`}]
+      :[{transform:"scale(1)",filter:`${base} drop-shadow(0 0 0px rgba(${c.rgb},0)) brightness(1)`},
+        {transform:"scale(1.18)",filter:`${base} drop-shadow(0 0 7px rgba(${c.rgb},.95)) brightness(1.35)`,offset:.32},
+        {transform:"scale(1)",filter:`${base} drop-shadow(0 0 0px rgba(${c.rgb},0)) brightness(1)`}],
+      {duration:RM.matches?600:320,easing:"cubic-bezier(.3,1.3,.5,1)"}); }catch(_){} }
 
 function plus(c,amt){ const el=c.chip||c.el; if(!el||!el.isConnected) return; ensureLayer();
   const r=el.getBoundingClientRect(); if(!r.width) return;
@@ -205,20 +193,20 @@ function plus(c,amt){ const el=c.chip||c.el; if(!el||!el.isConnected) return; en
   const w=d.offsetWidth; const x=clamp(r.left+r.width/2-w/2,4,innerWidth-w-4), y=Math.max(r.bottom,br.bottom)+4;
   labels.push({d,x,y,t0:now(),dur:RM.matches?900:1700}); loop(); }
 
-/* ---- Moonshards: crystalline crescents arcing into the pouch ---- */
+/* ---- Moonshards: small shard sprites arcing into the Moonshard sticker ---- */
 function room(n){ return Math.max(0,Math.min(n,MAXP-P.length)); }
-function spawnShards(c,amt,O,T){ const n=room(Math.min(12,Math.max(3,Math.round(1.5+Math.sqrt(amt)*1.8)))); const t=now();
+function spawnShards(c,amt,O,T,run){ const n=room(Math.min(12,Math.max(3,Math.round(1.5+Math.sqrt(amt)*1.8)))); const t=now();
   let first=1e9,last=0;
   for(let i=0;i<n;i++){ const st=t+i*85+rnd(0,30), dur=rnd(760,980), side=Math.random()<.5?-1:1;
     const P1={x:O.x+side*rnd(50,140),y:O.y-rnd(60,190)}, P2={x:T.x+side*rnd(20,90),y:T.y+rnd(90,180)};
-    P.push({type:"shard",c,st,dur,O,P1,P2,T,rot:rnd(0,6.28),spin:rnd(4,9)*(Math.random()<.5?-1:1),sz:rnd(20,27),cyan:Math.random()<.35,trail:[],done:false});
+    P.push({type:"shard",c,run,st,dur,O,P1,P2,T,rot:rnd(0,6.28),spin:rnd(4,9)*(Math.random()<.5?-1:1),sz:rnd(20,27),cyan:Math.random()<.35,trail:[],done:false});
     first=Math.min(first,st+dur-t); last=Math.max(last,st+dur-t); }
   // a small puff at the origin
-  FX.push({type:"puff",x:O.x,y:O.y,t0:t,dur:420,col:"v"});
+  FX.push({type:"puff",x:O.x,y:O.y,t0:t,dur:420,col:"v"}); run.total=n;
   return {first:n?first:0,last:n?last:0}; }
 
 /* ---- Stardust: a star crystal that shatters into golden dust ---- */
-function spawnStardust(c,amt,O,T){ const t=now(), n=room(Math.min(40,Math.round(14+Math.sqrt(amt)*2.6)));
+function spawnStardust(c,amt,O,T,run){ const t=now(), n=room(Math.min(40,Math.round(14+Math.sqrt(amt)*2.6)));
   const sx=clamp(O.x,40,innerWidth-40), sy=clamp(O.y-30,60,innerHeight-60);
   const shat=t+420; FX.push({type:"star",x:sx,y:sy,t0:t,shat,sz:clamp(26+Math.sqrt(amt)*1.2,28,44)});
   FX.push({type:"ring",x:sx,y:sy,t0:shat,dur:560});
@@ -226,14 +214,14 @@ function spawnStardust(c,amt,O,T){ const t=now(), n=room(Math.min(40,Math.round(
   let first=1e9,last=0;
   for(let i=0;i<n;i++){ const a=rnd(0,6.283), sp=rnd(180,520), frag=i%3!==2;
     const home=shat+rnd(330,460)+i*(520/Math.max(1,n)), hd=rnd(620,820);
-    P.push({type:"dust",c,frag,x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,st:shat,home,hd,T,rot:rnd(0,6.28),spin:rnd(-10,10),
+    P.push({type:"dust",c,run,frag,x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,st:shat,home,hd,T,rot:rnd(0,6.28),spin:rnd(-10,10),
       sz:frag?rnd(3.5,7.5):rnd(1.2,2.4),col:["#fff6cf","#ffe28a","#ffc94a","#ffffff","#ffd86b"][i%5],tw:rnd(0,6.28),dir:Math.random()<.5?-1:1,hx:0,hy:0,trail:[],done:false});
     first=Math.min(first,home+hd-t); last=Math.max(last,home+hd-t); }
-  if(n) setTimeout(()=>{ try{ window.__nqBookSfx&&__nqBookSfx.play("sparkle"); }catch(_){} },shat-t);
+  run.total=n; if(n&&!run.quiet) setTimeout(()=>snd("sparkle"),shat-t); // the crystal shatters
   return {first:n?first:0,last:n?last:0}; }
 
 const bez=(a,b,c2,d,u)=>{ const m=1-u; return m*m*m*a+3*m*m*u*b+3*m*u*u*c2+u*u*u*d; };
-function liveT(p){ const T=target(p.c); if(T){ p.T=T; } return p.T; } // follow the pouch if the bar moves
+function liveT(p){ const T=target(p.c); if(T){ p.T=T; } return p.T; } // follow the icon if the bar moves
 let tframe=0;
 
 function loop(){ if(running) return; running=true; requestAnimationFrame(frame); }
@@ -263,6 +251,13 @@ function drawFX(t){ const g=ctx;
     if(f.type==="ring"){ const e=1-Math.pow(1-u,3); g.strokeStyle=`rgba(255,226,138,${1-u})`; g.lineWidth=4*(1-u)+.5;
       g.beginPath(); g.arc(f.x,f.y,10+90*e,0,6.283); g.stroke(); g.strokeStyle=`rgba(255,255,255,${(1-u)*.8})`; g.lineWidth=1.5*(1-u)+.3; g.beginPath(); g.arc(f.x,f.y,6+60*e,0,6.283); g.stroke(); }
     else if(f.type==="flash"){ g.globalCompositeOperation="lighter"; g.globalAlpha=1-u; const s=40+50*u; g.drawImage(GW,f.x-s,f.y-s,s*2,s*2); g.drawImage(GG,f.x-s*1.4,f.y-s*1.4,s*2.8,s*2.8); g.globalAlpha=1; g.globalCompositeOperation="source-over"; }
+    else if(f.type==="hit"){ const e=1-Math.pow(1-u,2.4); // glow ring + flash around the icon
+      g.globalCompositeOperation="lighter"; g.globalAlpha=(1-u)*.85; const s=10+14*e; g.drawImage(f.col==="sd"?GG:GV,f.x-s,f.y-s,s*2,s*2); g.globalAlpha=1; g.globalCompositeOperation="source-over";
+      g.strokeStyle=`rgba(${f.rgb},${(1-u)*.95})`; g.lineWidth=2.4*(1-u)+.4; g.beginPath(); g.arc(f.x,f.y,9+13*e,0,6.283); g.stroke(); }
+    else if(f.type==="spark"){ const e=1-Math.pow(1-u,2), x=f.x+f.dx*e, y=f.y+f.dy*e+6*u*u, r=f.r*(1-u*.6);
+      g.globalCompositeOperation="lighter"; g.globalAlpha=1-u; g.drawImage(f.col==="sd"?GG:GV,x-r*3,y-r*3,r*6,r*6);
+      g.strokeStyle="#fff"; g.lineWidth=.8; g.beginPath(); g.moveTo(x-r*2,y); g.lineTo(x+r*2,y); g.moveTo(x,y-r*2); g.lineTo(x,y+r*2); g.stroke();
+      g.globalAlpha=1; g.globalCompositeOperation="source-over"; }
     else if(f.type==="puff"){ g.globalCompositeOperation="lighter"; g.globalAlpha=(1-u)*.7; const s=(f.s0||14)+((f.s1||40)-(f.s0||14))*u; g.drawImage(f.col==="sd"?GG:GV,f.x-s,f.y-s,s*2,s*2); g.globalAlpha=1; g.globalCompositeOperation="source-over"; } } }
 function easeBack(u){ const s=1.9; u-=1; return u*u*((s+1)*u+s)+1; }
 function starPath(g,x,y,R,r,n,rot){ g.beginPath(); for(let i=0;i<n*2;i++){ const a=rot+i*Math.PI/n, rr=i%2?r:R; i?g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):g.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } g.closePath(); }
@@ -271,7 +266,7 @@ function drawParticles(t){ const g=ctx;
   for(let i=P.length-1;i>=0;i--){ const p=P[i];
     if(p.type==="shard"){ if(t<p.st) continue; const u=clamp((t-p.st)/p.dur,0,1);
       if(tframe%4===0) liveT(p);
-      const e=.45*u+.55*u*u; // launch, swoop, then accelerate into the pouch
+      const e=.45*u+.55*u*u; // launch, swoop, then accelerate into the icon
       const x=bez(p.O.x,p.P1.x,p.P2.x,p.T.x,clamp(e,0,1)), y=bez(p.O.y,p.P1.y,p.P2.y,p.T.y,clamp(e,0,1));
       p.trail.push(x,y); if(p.trail.length>16) p.trail.splice(0,2);
       const s=p.sz*(u<.12?u/.12*1.15:u>.78?Math.max(.22,1-(u-.78)/.22*.8):1), a=p.rot+p.spin*u;
@@ -284,7 +279,7 @@ function drawParticles(t){ const g=ctx;
       if(shardImg.complete&&shardImg.naturalWidth) g.drawImage(shardImg,-s/2,-s/2,s,s);
       else { g.beginPath(); g.arc(0,0,s/2,0,6.283); g.arc(s*.18,-s*.12,s*.4,0,6.283,true); g.fillStyle="#c9a6ff"; g.fill(); }
       g.restore();
-      if(u>=1){ P.splice(i,1); arrive(p.c,p.T); } continue; }
+      if(u>=1){ P.splice(i,1); arrive(p); } continue; }
     if(p.type==="dust"){ if(t<p.st) continue; const dt=Math.min(.033,(t-(p.lt||p.st))/1000); p.lt=t;
       let x,y,s=p.sz,al=1;
       if(t<p.home){ p.vx*=Math.exp(-4.2*dt); p.vy*=Math.exp(-4.2*dt); p.vy+=40*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; x=p.x; y=p.y; p.rot+=p.spin*dt; }
@@ -292,7 +287,7 @@ function drawParticles(t){ const g=ctx;
         if(tframe%4===0) liveT(p);
         const u=clamp((t-p.home)/p.hd,0,1), r=p.r0*(1-Math.pow(u,1.7)), a=p.a0+p.dir*p.sw*(1-Math.pow(1-u,2));
         x=p.T.x+Math.cos(a)*r; y=p.T.y+Math.sin(a)*r; s=p.sz*(u>.75?1-(u-.75)/.25*.7:1); p.rot+=p.spin*2*dt;
-        if(u>=1){ P.splice(i,1); arrive(p.c,p.T); continue; } }
+        if(u>=1){ P.splice(i,1); arrive(p); continue; } }
       const tw=.55+.45*Math.sin(t/55+p.tw);
       p.trail.push(x,y); if(p.trail.length>(p.frag?8:10)) p.trail.splice(0,2);
       g.globalCompositeOperation="lighter";
@@ -303,7 +298,16 @@ function drawParticles(t){ const g=ctx;
       else { g.fillStyle=p.col; g.globalAlpha=tw; g.beginPath(); g.arc(x,y,s,0,6.283); g.fill(); g.globalAlpha=1;
         if(tw>.9){ g.strokeStyle="rgba(255,255,255,.8)"; g.lineWidth=.7; g.beginPath(); g.moveTo(x-s*3,y); g.lineTo(x+s*3,y); g.moveTo(x,y-s*3); g.lineTo(x,y+s*3); g.stroke(); } } } } }
 
-function arrive(c,T){ gulp(c); if(ctx&&FX.length<60) FX.push({type:"puff",x:T.x,y:T.y,t0:now(),dur:240,col:c.k,s0:6,s1:16}); }
+/* a particle reached the icon: the icon itself pops and glows, a few sparkles burst off it, and you hear it land */
+let lastHit={sd:0,ms:0};
+function arrive(p){ const c=p.c, run=p.run, T=liveT(p)||p.T, t=now(); react(c);
+  if(run){ run.n++;
+    if(!run.quiet){ if(run.n===1){ run.first=t; gainSound(c,false); }
+      else if(run.n===run.total&&run.total>2&&t-run.first>380) snd("coin",c.k==="ms"?.55:.35); } }
+  if(!ctx||t-lastHit[c.k]<130||FX.length>70) return; lastHit[c.k]=t;
+  FX.push({type:"hit",x:T.x,y:T.y,t0:t,dur:420,col:c.k,rgb:c.rgb});
+  const k=run&&run.n===1?5:3;
+  for(let i=0;i<k;i++){ const a=rnd(0,6.283), d=rnd(14,26); FX.push({type:"spark",x:T.x,y:T.y,dx:Math.cos(a)*d,dy:Math.sin(a)*d-4,t0:t,dur:rnd(380,520),r:rnd(1.6,2.6),col:c.k}); } }
 
 /* ---------- public API ---------- */
 function norm(cur){ cur=String(cur||"").toLowerCase(); return /star|sd|dust/.test(cur)?"stardust":/shard|ms|moon/.test(cur)?"shards":null; }
@@ -314,15 +318,16 @@ function gain(cur,amount,from){ const k=norm(cur); if(!k) return; const c=C[k]; 
   const h={from,amt:amount,t:now()}; c.hint=h;
   setTimeout(()=>{ if(c.hint!==h) return; c.hint=null; // consumed by a real balance change
     // no real balance change arrived: play it visually (settles back if the balance never catches up)
-    c.virt+=amount; c.lastGainT=now(); if(c.real==null){ c.real=0; c.shown=0; } startGain(c,amount,from); },600); }
+    c.virt+=amount; c.lastGainT=now(); c.silent=false; if(c.real==null){ c.real=0; c.shown=0; } startGain(c,amount,from); },600); }
 function test(){ gain("shards",5,{x:innerWidth*.3,y:innerHeight*.72}); setTimeout(()=>gain("stardust",100,{x:innerWidth*.62,y:innerHeight*.6}),1100); }
-window.NQFX={ gain, test, _state:C };
+window.NQFX={ gain, test, sound:true, _state:C };
 
 /* ---------- boot: hook now, and again whenever the HUD is (re)built ---------- */
 function hookAll(){ for(const k in C) hook(C[k]); }
 function boot(){ addCSS(); hookAll();
+  const ld=()=>{ const B=BS(); if(B&&B.load){ B.load("coin"); B.load("sparkle"); } else setTimeout(ld,500); }; ld();
   let barMO=null, barEl=null;
   const watchBar=()=>{ const b=document.querySelector("#qhudbar"); if(b&&b!==barEl){ barEl=b; barMO&&barMO.disconnect(); barMO=new MutationObserver(()=>hookAll()); barMO.observe(b,{childList:true}); } };
-  watchBar(); setInterval(()=>{ watchBar(); for(const k in C){ const c=C[k]; if(!c.el||!c.el.isConnected||!c.pouch||!c.pouch.isConnected) hook(c); } },1000); }
+  watchBar(); setInterval(()=>{ watchBar(); for(const k in C){ const c=C[k]; if(!c.el||!c.el.isConnected||!c.icon||!c.icon.isConnected) hook(c); } },1000); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();

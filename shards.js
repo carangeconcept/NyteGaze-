@@ -54,8 +54,9 @@ const DAILY_CAP={play:20, wall:1, vote:3, wish:10};
 let bal=S.get("shards",0);
 /* coin sound when Moonshards are credited by a user action (never on page load), max once per 1.5s */
 const T0=Date.now(); let lastCoin=0, badgeSyncs=0;
-function coin(){ const t=Date.now(); if(t-T0<3000||t-lastCoin<1500) return; lastCoin=t; try{ window.__nqBookSfx&&window.__nqBookSfx.play("coin"); }catch(_){} }
-function bump(n,why,silent,quiet){ if(n<=0) return; bal+=n; S.set("shards",bal); if(!quiet) coin();
+/* when the earn FX (fx-earn.js) is loaded it plays the coin as the shards land, so it is the only sound */
+function coin(){ if(window.NQFX&&window.NQFX.sound) return; const t=Date.now(); if(t-T0<3000||t-lastCoin<1500) return; lastCoin=t; try{ window.__nqBookSfx&&window.__nqBookSfx.play("coin"); }catch(_){} }
+function bump(n,why,silent,quiet){ if(n<=0) return; bal+=n; S.set("shards",bal); if(!quiet) coin(); else window.__nqQuietGain=Date.now();
   const log=S.get("shardLog",[]); log.unshift({n,why,at:Date.now()}); S.set("shardLog",log.slice(0,40));
   if(!silent) note(`+${n} Moonshard${n>1?"s":""}${why?" · "+why:""}`);
   refresh(); }
