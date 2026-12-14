@@ -458,9 +458,9 @@ const css = `
   background-image:radial-gradient(rgba(52,22,42,.18) 1px,transparent 1.4px);background-size:5px 5px}
 .qrule b{font-weight:900}.qrule b.sd{color:#4a1f8a}.qrule .sdl{font-weight:800;letter-spacing:.04em;margin-left:-3px}
 .qrule .si{width:24px;height:24px;margin:-6px 0}
-.qtrail{position:relative;height:128px;margin:2px 0 6px}
+.qtrail{position:relative;height:160px;margin:2px 0 18px}
 .qtrail .path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.qtrail .path polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.qtrail .path path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .qtrail .path .all{stroke:rgba(255,226,138,.35);stroke-width:3;stroke-dasharray:2 7}
 .qtrail .path .done{stroke:#ffe28a;stroke-width:3.5;filter:drop-shadow(0 0 4px rgba(255,226,138,.8))}
 .tn{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer}
@@ -473,7 +473,7 @@ const css = `
 .tn.next img{filter:brightness(.95) drop-shadow(0 0 9px var(--lc));animation:qglowpulse 1.8s ease-in-out infinite}.tn.next .n{color:#ffe28a}
 .tn.ms.next img{filter:brightness(.95) drop-shadow(0 0 9px rgba(255,226,138,.85))}
 .tn .lb{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#ffe28a;text-shadow:0 1px 2px #000}
-.tn.hi .lb{top:-14px}.tn.lo .lb{top:48px}
+.tn.lo .lb{top:48px}
 @media (prefers-reduced-motion: reduce){.tn.next img{animation:none}}
 @keyframes qglowpulse{50%{filter:brightness(1.1) drop-shadow(0 0 14px var(--lc))}}
 @media (prefers-reduced-motion: reduce){.qstat .si,.qq2.done .bd img,.qbadgebig.on img,.qshelf img.on,.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
@@ -796,17 +796,21 @@ function hudHTML(){ const have=owned(), earned=state.earned||have*PER_CARD, bal=
   <div class="qstats"><div class="qstat sd" data-jump="qvault">${SI("gem")}<b>${fmtN(bal)}</b><span>Stardust</span></div><div class="qstat cd" data-jump="qdeckrow">${SI("card")}<b>${have}</b><span>Cards</span></div><div class="qstat qs" data-jump="qlog">${SI("scroll")}<b>${qd}/${qs.length}</b><span>Quests</span></div><div class="qstat vc" data-jump="qvault">${SI("chest")}<b>${ready}</b><span>Rewards</span></div></div>`; }
 function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
   const max=10, short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
-  const Y=k=>k%2?72:30;                       // zigzag: odd slots low, even slots high (viewBox height 100)
-  const pts=[...Array(max)].map((_,k)=>`${(k+.5)*10},${Y(k)}`);
-  const donePts=pts.slice(0,Math.max(1,Math.min(have,max)));
+  // a winding journey: each level has its own height; reward levels sit in the valleys so their labels stay clear
+  const YS=[52,26,78,40,80,34,58,22,48,80], Y=k=>YS[k];
+  const P=[...Array(max)].map((_,k)=>[(k+.5)*10,Y(k)]);
+  const curve=arr=>{ if(arr.length<2) return ""; let d=`M${arr[0][0]},${arr[0][1]}`;
+    for(let i=0;i<arr.length-1;i++){ const p0=arr[i-1]||arr[i], p1=arr[i], p2=arr[i+1], p3=arr[i+2]||p2;
+      d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`; } return d; };
+  const allD=curve(P), doneD=curve(P.slice(0,Math.max(1,Math.min(have,max))));
   return `<div class="qtrack"><div class="hd"><b>Level rewards</b></div>
     <div class="qrule">${SI("card")}<span><b>1 card</b> = <b>1 level</b> = <b class="sd">${PER_CARD}</b></span>${SI("gem")}<span class="sdl">stardust</span></div>
     <div class="qtrail">
-      <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" class="all"/>${have>1?`<polyline points="${donePts.join(" ")}" class="done"/>`:""}</svg>
+      <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${allD}" class="all"/>${have>1?`<path d="${doneD}" class="done"/>`:""}</svg>
       ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
         const pos=`left:${(k+.5)*10}%;top:${Y(k)}%;--lc:${LV_COL[L]}`;
-        return it?`<div class="tn ms ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
-                 :`<div class="tn lv ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span class="n">${L}</span></div>`; }).join("")}
+        return it?`<div class="tn ms ${st} lo" style="${pos}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
+                 :`<div class="tn lv ${st}" style="${pos}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span class="n">${L}</span></div>`; }).join("")}
     </div></div>`; }
 let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
