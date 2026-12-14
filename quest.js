@@ -1814,7 +1814,8 @@ async function claim(card, opt={}){
   let loc=null; if(isShowNight(card)) loc=await getLocation();
   try{
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
-    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); if(r.status==="new"&&!myName()&&!S.get("nameAsked",false)) setTimeout(()=>{ if(!document.querySelector(".qmodal")) openNameModal({first:true}); },4200); return true; }
+    if(r&&r.status==="already"&&(window.__nqGodHide||[]).includes(card.id)) r.status="new"; /* tester replay: show the full first-time celebration (no extra Stardust: the server already has it) */
+    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); if(r.status==="new"&&!myName()&&!S.get("nameAsked",false)) whenQuiet(()=>{ if(!myName()&&!S.get("nameAsked",false)) openNameModal({first:true}); },1800); return true; }
     if(r.status==="badword"){ snd.bonk(); return "That's not the secret word for this card."; }
     snd.bonk(); toast(r.status==="nocard" ? "That card isn't active yet." : "This card can't be claimed right now."); return false;
   }catch(e){ snd.bonk(); toast(e.message); return false; }
@@ -2124,6 +2125,9 @@ function openKeyModal(){ snd.open();
   m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".nm").onclick=()=>{ m.remove(); openNameModal(); }; m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); }; paintSave();
   m.querySelector(".go").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); }; }
 
+/* one window at a time: extra prompts wait until the card drop, popups, banners, scanner and the open book are all gone */
+function screenBusy(){ return !!pendingDrop || !!document.querySelector(".qdrop,.qmodal,.qlvlup,.qinsp,#qscanner.on,.nqh.on,#musAsk.show"); }
+function whenQuiet(fn,gap){ gap=gap||1200; let q=0; const t=setInterval(()=>{ if(document.hidden||screenBusy()){ q=0; return; } q+=300; if(q>=gap){ clearInterval(t); try{ fn(); }catch(_){} } },300); }
 /* ---------- fan name (optional): "What should the band call you?" Only the band sees it (Band Room fan table). ---------- */
 const NAME_WHY={length:"Use 2 to 24 characters.",letters:"Use some letters.",link:"No links, please.",contact:"No emails or phone numbers, please.",spam:"That one looks like a typo. Try again?",words:"Let's keep it friendly. Try another name."};
 const myName=()=>S.get("name","");

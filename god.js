@@ -72,6 +72,7 @@ function panel(){
     <div class="gacts">
       <button data-g="fill">Refill Moonshards<small>Back to 999,999</small></button>
       <button data-g="unlock">Unlock every cosmetic<small>All covers, skins, sleeves, titles and flair</small></button>
+      <button data-g="replay">Replay as a new fan<small>Empties the book and brings back the splash and first-time steps on this phone. Still a tester, never counted.</small></button>
       <button data-g="reset">Reset again<small>Clear your cards and progress again to re-test</small></button>
       <button data-g="off" class="off">Turn God mode off<small>Puts your real cards, progress, Moonshards and items back</small></button>
     </div><div class="gdone" aria-live="polite"></div>
@@ -82,6 +83,9 @@ function panel(){
     if(g==="fill"){ try{ SHARDS.godFill(); }catch(_){} sync(); sfx("coin"); done("Moonshards refilled ✦"); }
     if(g==="unlock"){ try{ SHARDS.godUnlock(); }catch(_){} sfx("sparkle"); done("Everything unlocked. Equip it in the Moonshard Shop ✦"); }
     if(g==="reset"){ let n=0; try{ n=QUEST.godReset(); }catch(_){} sync(); sfx("close"); done(n?`Book emptied. Scan your ${n===1?"card":n+" cards"} again ✦`:"Your book is already empty."); }
+    if(g==="replay"){ try{ QUEST.godReset(); }catch(_){}
+      ["qstarted","journey","musAsked","nameAsked","qseen","opened","drew","keysaved","page","owl","installDismissed","coverSeen"].forEach(k=>{ try{ localStorage.removeItem("nq_"+k); localStorage.removeItem("nyte_"+k); sessionStorage.removeItem("nq_"+k); }catch(_){} });
+      sfx("close"); done("Starting over as a brand-new fan…"); setTimeout(()=>{ location.href=location.pathname+"#home"; location.reload(); },700); }
     if(g==="off") turnOff();
   });
 }
