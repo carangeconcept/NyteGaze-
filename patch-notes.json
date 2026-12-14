@@ -1,0 +1,54 @@
+{
+  "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
+  "updates": [
+    {
+      "date": "2026-12-14",
+      "title": "Your Book, reimagined",
+      "items": [
+        "The Book is home base: your cards live inside, and a Quests bookmark opens your quest log.",
+        "Your first card now activates your quest and shows the journey ahead: sticker, $5 off, free shirt.",
+        "A new reward path in the top panel shows how close you are to free merch, from any page.",
+        "Reward codes now show big and bright, ready for the merch table.",
+        "Your XP bar is now a sound wave that fills with notes and jams along to the music."
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "title": "Save your progress",
+      "items": [
+        "Optional Google sign-in backs up your cards, Stardust and Moonshards so a new phone gets everything back.",
+        "See how many fans are online right now."
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "title": "Skull Arcade",
+      "items": [
+        "Play Catch the Moonshards in Quests and win up to 50 Moonshards a day."
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "title": "NYTEGAZE.COM",
+      "items": [
+        "The app has a new home: nytegaze.com.",
+        "Opening the book got a new animation: the strap flips open, and back shut when you close it."
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "title": "The Quest Book launches",
+      "items": [
+        "Collect a card at every NYTEGAZE show and scan it into your Quest Book.",
+        "Every card is 100 Stardust toward real merch. Moonshards unlock covers, skins and more."
+      ]
+    },
+    {
+      "date": "2026-11-15",
+      "title": "The NYTEGAZE app is born",
+      "items": [
+        "Shows with flyer countdowns, past-show photos, the band, music and merch, all in one app you can add to your home screen."
+      ]
+    }
+  ]
+}
