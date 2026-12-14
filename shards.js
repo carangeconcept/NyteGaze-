@@ -169,12 +169,10 @@ function earnRows(){ return WAYS.map(w=>{
       prog=`<span class="ep${full?" full":""}"><span class="epb"><i style="width:${u/c*100}%"></i></span>${full?"Done today ✓":`${u}/${c} today`}</span>`; }
     else if(w.k==="badge"){ const n=S.get("shardPaid",[]).length; prog=`<span class="ep"><span class="ept">${n} badge${n===1?"":"s"} paid so far</span></span>`; }
     return `<li class="ew"><img src="img/icons/${w.ic}.webp" alt=""><div class="et"><b>${esc(w.t)}</b><small>${esc(w.cap)}</small>${prog}</div><span class="er"><strong>${w.r}<img src="${ICON}" alt=""></strong><i>${esc(w.per)}</i></span></li>`; }).join(""); }
-function earnPanel(){ const open=S.get("earnOpen2",false);
-  return `<div class="shearn${open?" open":""}" id="shearn">
-    <button class="sehead" id="seToggle" aria-expanded="${open}"><span>How to earn Moonshards</span><i>${open?"Hide":"Show"}</i></button>
-    <ul class="selist"${open?"":" hidden"}>${earnRows()}</ul></div>`; }
+// "How to earn" lives in the one Help guide (the ? by the sound button)
+function earnPanel(){ return `<div id="shearn"><button class="shhelp" id="seToggle" type="button"><span class="q">?</span>How to earn Moonshards</button></div>`; }
 function earnHTML(){ return `<ul class="selist">${earnRows()}</ul>`; }
-function showEarn(){ S.set("earnOpen2",true);
+function showEarn(){ if(window.NQHELP){ NQHELP.open("moonshards"); return; } S.set("earnOpen2",true);
   if(typeof openStore==="function"){ openStore("shards","#shearn"); return; }
   const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
@@ -193,7 +191,7 @@ function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
     ${earnPanel()}
     <div class="lead shnote">Moonshards buy looks for your app and Quest Book. They can't buy real merch.</div>`;
   const nr=el.querySelector(".shrow"); if(nr){ if(sx!=null) nr.scrollLeft=sx; else { const on=nr.querySelector(".shitem.on"); if(on&&on.offsetLeft>nr.clientWidth*.6) nr.scrollLeft=on.offsetLeft-12; } }
-  const openEarn=()=>{ S.set("earnOpen2",!S.get("earnOpen2",false)); sfx(); renderShop(); };
+  const openEarn=()=>{ sfx(); if(window.NQHELP) NQHELP.open("moonshards"); else { S.set("earnOpen2",!S.get("earnOpen2",false)); renderShop(); } };
   $("#seToggle").onclick=openEarn;
   $("#shBalBtn").onclick=()=>{ if(!S.get("earnOpen2",false)) openEarn(); const e2=$("#shearn"); if(e2) e2.scrollIntoView({behavior:"smooth",block:"center"}); };
   el.querySelectorAll(".shtabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; S.set("shopTab",tab); sfx(); renderShop(); });
@@ -313,6 +311,9 @@ button.shitem:active{transform:scale(.97)}
 .shtag.own{background:none;color:#d9b8ff;border-color:rgba(217,184,255,.5)}
 #qshop .shtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #qshop .shtabs button{min-height:46px;padding:4px 4px;font-size:12.5px;line-height:1.15;text-align:center;letter-spacing:.02em}
+.shhelp{display:flex;align-items:center;gap:8px;min-height:44px;margin:16px auto 8px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,226,138,.4);background:rgba(12,8,38,.55);color:#ffe28a;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.shhelp .q{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#ffe28a;color:#1a1030;font-weight:900;font-size:13px}
+#shearn{text-align:center}#shearn .shhelp{display:inline-flex}
 .shearn{margin:18px 0 10px}.shearn .sehead{min-height:44px;padding:4px 2px}
 .shearn:not(.open){padding:6px 12px}
 .shnote{font-size:12px;margin-top:8px}
