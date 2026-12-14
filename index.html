@@ -1738,6 +1738,19 @@ function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("g
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
   else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
+/* every open or return to the app starts fresh: splash first, then Home */
+function replaySplash(){ const sp=$("#splash"); if(!sp) return;
+  try{ if(window.QUEST&&QUEST.closeScanner) QUEST.closeScanner(true); }catch(e){}
+  document.querySelectorAll(".qmodal,.godwrap").forEach(m=>m.remove());
+  const lb=$("#lb"); if(lb) lb.classList.remove("show"); const sb=$("#sheetBg"); if(sb) sb.classList.remove("show");
+  go("home",true); window.scrollTo(0,0);
+  if(!sp.querySelector("img")){ const im=document.createElement("img"); im.src="img/logo.webp"; im.alt=""; sp.prepend(im); }
+  $("#logo").classList.add("await"); sp.classList.remove("gone","flying");
+  clearTimeout(replaySplash.t); replaySplash.t=setTimeout(hideSplash,2600); }
+(()=>{ let hiddenAt=0;
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden){ hiddenAt=Date.now(); return; }
+    if(hiddenAt&&Date.now()-hiddenAt>30000) replaySplash(); hiddenAt=0; });
+  addEventListener("pageshow",e=>{ if(e.persisted) replaySplash(); }); })();
 function syncHeaderLogo(){ $("#logo").classList.remove("hide"); } // the header logo is the persistent brand mark: always shown
 (()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
 $("#main").addEventListener("scroll",syncHeaderLogo);
@@ -1799,7 +1812,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-72";
+const APP_BUILD="2026.12.13-73";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1837,7 +1850,7 @@ if(window.ResizeObserver) new ResizeObserver(placeAboveNav).observe(document.que
 /* ================= boot ================= */
 renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAll("[data-count]").forEach(el=>{ const ms=+el.dataset.count-now(); if(ms<=0){ renderShows(); return; } el.innerHTML=countHTML(ms); }); if($("#v-giveaways")&&$("#v-giveaways").classList.contains("on")){ const c=$("#gCount"); if(c){ const ms=Math.max(0,new Date(BAND.giveaway.ends)-now()); c.innerHTML=[[Math.floor(ms/864e5),"DAYS"],[Math.floor(ms/36e5)%24,"HRS"],[Math.floor(ms/6e4)%60,"MIN"],[Math.floor(ms/1e3)%60,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join(""); } } },1000);
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); updatePlayer();
-go(location.hash.slice(1)||"home",true); syncHeaderLogo();
+{ const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
 </script>
 <script src="shards.js?v=12" defer></script>
 <script src="god.js?v=1" defer></script>
