@@ -487,7 +487,9 @@ nav button.qcen::after{display:none}
 nav .ndot{position:absolute;top:2px;left:calc(50% + 8px);width:12px;height:12px;border-radius:50%;background:#ffe28a;border:2px solid #1a1030;box-shadow:0 0 10px #ffd36e;animation:ndot 1.8s ease-in-out infinite}
 nav .ndot[hidden]{display:none}
 @keyframes ndot{50%{transform:scale(1.25)}}
-html[data-view="quest"] main{padding-bottom:calc(var(--navtop,86px) + 116px)!important}
+html[data-view="quest"] main{padding-bottom:calc(var(--navtop,86px) + 24px)!important}
+/* the floating Scan/Stamp bar is gone: no reserved gap under the book (the ribbon still hangs below it) */
+html[data-view="quest"] #qsegbody>.qbook{margin-bottom:44px!important}
 @media (prefers-reduced-motion: reduce){nav .ndot{animation:none}}
 /* ---- Home ---- */
 .heroacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
@@ -1851,7 +1853,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-106";
+const APP_BUILD="2026.12.14-107";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
