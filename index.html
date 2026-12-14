@@ -1128,8 +1128,8 @@ document.addEventListener("pointerdown",e=>{ if(!wish||!wishEl.classList.contain
 
 /* ================= navigation ================= */
 // Bottom nav: Home · Shows · (QUESTS, raised center button) · Media · Store
-const NAV=[{id:"home",label:"Home"},{id:"shows",label:"Shows"},{id:"quest",label:"Quests",center:1},{id:"media",label:"Media",ic:"music"},{id:"store",label:"Store",ic:"hanger"}];
-$("#nav").innerHTML=NAV.map(n=>n.center?`<button data-go="quest" class="qcen" aria-label="Quests"><span class="orb"><img src="img/icons/u-book.webp" alt=""></span>${n.label}</button>`
+const NAV=[{id:"home",label:"Home"},{id:"shows",label:"Shows"},{id:"quest",label:"Book",center:1},{id:"media",label:"Media",ic:"music"},{id:"store",label:"Store",ic:"hanger"}];
+$("#nav").innerHTML=NAV.map(n=>n.center?`<button data-go="quest" class="qcen" aria-label="Your Quest Book"><span class="orb"><img src="img/icons/u-book.webp" alt=""></span>${n.label}</button>`
   :`<button data-go="${n.id}">${STK(n.ic||n.id,"nstk")}${n.label}${n.id==="store"?'<i class="ndot" aria-label="Reward ready" hidden></i>':""}</button>`).join("");
 const VALID=["home","shows","media","band","store","updates","quest","staff"];
 const MAIN_TABS=["home","shows","quest","media","store"];
@@ -1822,7 +1822,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-96";
+const APP_BUILD="2026.12.14-97";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1866,7 +1866,7 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 <script src="arcade.js?v=2" defer></script>
 <script src="live.js?v=4" defer></script>
 <script src="god.js?v=5" defer></script>
-<script src="quest.js?v=62" defer></script>
+<script src="quest.js?v=63" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
 </html>

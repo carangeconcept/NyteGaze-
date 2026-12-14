@@ -1034,18 +1034,43 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 
 /* ===== rewards always in reach ===== */
 #qrewstrip{margin:2px 0 10px}
+.qjny{position:relative;text-align:center}
+.qjburst{position:absolute;left:50%;top:-30px;width:220px;height:220px;margin-left:-110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,226,138,.45),rgba(185,140,255,.18) 45%,transparent 70%);animation:qjb 1.4s ease-out both}
+@keyframes qjb{from{transform:scale(.2);opacity:0}40%{opacity:1}to{transform:scale(1);opacity:.55}}
+.qjkick{position:relative;display:inline-block;padding:4px 12px;border-radius:99px;background:linear-gradient(180deg,#fff0b8,#ffd56a);color:#1a1030;font-weight:900;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;animation:qjpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.qjny h3{position:relative;margin:8px 0 4px;font-family:'Metal Mania',cursive;font-weight:400;font-size:28px;color:#ffe28a;text-shadow:0 0 16px rgba(255,226,138,.5);animation:qjpop .6s .1s cubic-bezier(.3,1.6,.5,1) both}
+.qjny p{position:relative;font-size:13.5px;margin:0 0 12px}
+@keyframes qjpop{from{transform:scale(.6);opacity:0}}
+.qjpath{position:relative;list-style:none;margin:0 0 14px;padding:0 0 0 4px;text-align:left}
+.qjpath::before{content:"";position:absolute;left:25px;top:22px;bottom:22px;width:2px;background:linear-gradient(#ffe28a,rgba(185,140,255,.35))}
+.qjpath li{position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;opacity:0;animation:qjin .45s var(--d) ease-out forwards}
+@keyframes qjin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.qjdot{position:relative;z-index:1;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1b1542;border:1.5px solid rgba(255,226,138,.45)}
+.qjdot img{width:36px;height:36px;filter:grayscale(.5) brightness(.8)}
+.qjpath li.me .qjdot{border-color:#ffe28a;box-shadow:0 0 16px rgba(255,226,138,.7)}.qjpath li.me .qjdot img{filter:none}
+.qjtx b{display:block;font-size:14.5px;color:#fff}.qjtx small{display:block;font-size:12px;color:#d6ccf5}
+.qjpath li.me .qjtx b{color:#ffe28a}
+.qjpath em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#1a1030;background:#ffe28a;padding:3px 8px;border-radius:99px}
+@media (prefers-reduced-motion: reduce){.qjburst,.qjkick,.qjny h3,.qjpath li{animation:none;opacity:1}}
+
 /* switch inside the top panel */
-#qhudbar .qtabs.mini{flex:1 0 100%;width:auto;min-width:calc(100% + 4px);max-width:none;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) 32px!important;gap:0;margin:6px -2px 0;padding:3px;border-radius:12px;background:rgba(4,3,20,.55);border:1px solid rgba(255,226,138,.2)}
+#qhudbar .qtabs.mini{--kw:52px;--tw:calc((100% - 6px - var(--kw))/4);flex:1 0 100%;width:auto;min-width:calc(100% + 4px);max-width:none;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--kw) minmax(0,1fr) minmax(0,1fr)!important;overflow:visible;gap:0;margin:6px -2px 0;padding:3px;border-radius:12px;background:rgba(4,3,20,.55);border:1px solid rgba(255,226,138,.2)}
 #qhudbar .qtabs.mini .qtab{flex-direction:row;justify-content:center;gap:4px;padding:5px 2px;border-radius:9px;min-height:32px}
 #qhudbar .qtabs.mini .qtab .si,#qhudbar .qtabs.mini .qtab img.si{width:18px;height:18px}
 #qhudbar .qtabs.mini .qtab span{font-size:11px;font-weight:800}
 #qhudbar .qtabs.mini .qtab b{display:none}
 #qhudbar .qtabs.mini .qtab{min-width:0}#qhudbar .qtabs.mini .qtab span{white-space:nowrap}
-#qhudbar .qtabs.mini .qtabglide{top:3px;bottom:3px;left:3px;width:calc((100% - 38px)/4);border-radius:9px;box-shadow:0 2px 0 #8a5a12}
-#qhudbar .qtabs.mini[data-on="log"] .qtabglide{transform:translateX(200%)}#qhudbar .qtabs.mini[data-on="rewards"] .qtabglide{transform:translateX(300%)}
+#qhudbar .qtabs.mini .qtabglide{top:3px;bottom:3px;left:3px;width:var(--tw);border-radius:9px;box-shadow:0 2px 0 #8a5a12;transform:none!important;transition:left .32s cubic-bezier(.3,1.3,.5,1)}
+#qhudbar .qtabs.mini[data-on="log"] .qtabglide{left:calc(3px + 2*var(--tw) + var(--kw))}#qhudbar .qtabs.mini[data-on="rewards"] .qtabglide{left:calc(3px + 3*var(--tw) + var(--kw))}
 html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtabglide{opacity:0}
 html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtab.on{color:#cfc6f2}
-#qhudbar .qtabs.mini .qkey{padding:0;min-height:0;display:grid;place-items:center}#qhudbar .qtabs.mini .qkey svg{width:17px;height:17px;fill:none;stroke:#ffe28a;stroke-width:1.6;stroke-linejoin:round;opacity:.9}
+#qhudbar .qtabs.mini .qkey{position:relative;z-index:2;align-self:center;justify-self:center;flex-direction:column;gap:0;width:50px;height:50px;min-height:0;margin:-9px 0;padding:0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3a2c86,#140f40 70%);border:2px solid #ffe28a;box-shadow:0 3px 0 #8a5a12,0 0 14px rgba(255,226,138,.45);color:#ffe28a;animation:qkeyglow 3s ease-in-out infinite}
+#qhudbar .qtabs.mini .qkey img{width:26px;height:26px}
+#qhudbar .qtabs.mini .qkey span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:-2px;color:#ffe28a}
+#qhudbar .qtabs.mini .qkey:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a12}
+@keyframes qkeyglow{50%{box-shadow:0 3px 0 #8a5a12,0 0 22px rgba(255,226,138,.75)}}
+@media (prefers-reduced-motion: reduce){#qhudbar .qtabs.mini .qkey{animation:none}}
 html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
 @media (max-width:370px){#qhudbar .qtabs.mini .qtab span{font-size:10px}#qhudbar .qtabs.mini .qtab .si{width:15px;height:15px}}
 /* how-it-works guide on the book */
@@ -1444,11 +1469,23 @@ function startDrop(card, slot, r, fromRect){
     setTimeout(()=>snd.sparkle(),120); sparkle(to.left+to.width/2,to.top+to.height/2,80,1.1); select(card.id,true);
     if(r&&r.status==="new"){ floatText(`+${r.gained||PER_CARD} ✦`, to.left+to.width/2, to.top+10);
       const lv=owned(), it=shopItems().find(x=>unlockLv(x)===lv);
-      setTimeout(()=>levelUp(lv, it?`${it.name} unlocked in the Merch Vault!`:`You're now a ${titleFor(lv)}`), 900); } }
+      if(lv===1&&!S.get("journey",false)) setTimeout(journeyStart,900);
+      else setTimeout(()=>levelUp(lv, it?`${it.name} unlocked in the Merch Vault!`:`You're now a ${titleFor(lv)}`), 900); } }
   const bail=()=>{ if(done) return; done=true; ov.remove(); pendingDrop=null; slot.classList.remove("await","hot"); removeEventListener("hashchange",bail); };
   addEventListener("hashchange",bail);
 }
 
+
+/* first card ever: the quest "activates" and shows the journey ahead */
+function journeyStart(){ S.set("journey",true); if(!bookSfx.play("sparkle")) snd.sparkle(); try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(_){}
+  const short={sticker:"Die-cut sticker",discount5:"$5 off merch",shirt:"Free shirt"}, pic={sticker:"regular",discount5:"devoted",shirt:"nytecrew"};
+  const stops=[{L:1,t:"Your first card",s:"Quest activated",img:"img/icons/lv-1.webp",me:1}].concat(shopItems().slice().sort((a,b)=>a.cost-b.cost).map(it=>({L:unlockLv(it),t:short[it.id]||it.name,s:`${unlockLv(it)} cards · ${fmtN(it.cost)} Stardust`,img:`img/badges/${pic[it.id]||"treasure"}.webp`})));
+  const m=modal(`<div class="qjny"><div class="qjburst"></div><div class="qjkick">Quest activated</div><h3>Your journey begins</h3>
+    <p>Fill your NYTEGAZE Quest Book. Every show has a new card: scan it for <b>+${PER_CARD} Stardust</b> and real merch along the way.</p>
+    <ol class="qjpath">${stops.map((x,i)=>`<li class="${x.me?"me":""}" style="--d:${.35+i*.32}s"><span class="qjdot"><img src="${x.img}" alt=""></span><span class="qjtx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.me?'<em>You are here</em>':""}</li>`).join("")}</ol>
+    <div class="row2"><button class="no">See rewards</button><button class="go">Let's go ✦</button></div></div>`);
+  m.querySelector(".go").onclick=()=>{ m.remove(); snd.tick(); };
+  m.querySelector(".no").onclick=()=>{ m.remove(); openVault(); }; }
 /* ---------- inspect a card: lift it out, tilt for holo, tap to flip ---------- */
 function openInspect(c){ if(!c) return; document.querySelectorAll(".qinsp:not(.qfs):not(.qfv)").forEach(x=>x.remove());
   const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-","");
@@ -1568,7 +1605,7 @@ function render(seg){
     <div id="qrewstrip"></div><div id="qsegbody"></div>`; refreshHud();
   bindSegs(); renderSeg(); }
 function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i><button class="qtab qkey" data-key="1" type="button" aria-label="Your quest key and settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg></button>`; }
+  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab qkey" data-key="1" type="button" aria-label="Your quest key and settings"><img src="img/icons/lock.webp" alt=""><span>Key</span></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i>`; }
 const qStarted=()=>S.get("qstarted",false)||owned()>0;
 function startQuest(){ if(S.get("qstarted",false)) return; S.set("qstarted",true); snd.open();
   const ov=$("#qintroov"), v=$("#v-quest"); if(ov){ ov.classList.add("gone"); setTimeout(()=>{ ov.remove(); if(qSeg==="cards") renderSeg(); },420); }
@@ -2175,7 +2212,7 @@ addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.
 function godReset(){ const real=S.get("state",{claims:[],vouchers:[]}); window.__nqGodHide=(real.claims||[]).map(c=>c.card); S.set("godHide",window.__nqGodHide); state=godView(real); S.set("opened",false); S.set("page",0); sel=null; coverOpen=false;
   try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} return window.__nqGodHide.length; }
 function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); state=godView(S.get("state",{claims:[],vouchers:[]})); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
-window.QUEST={ godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
+window.QUEST={ journey:journeyStart, godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome); cloudBoot();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });
