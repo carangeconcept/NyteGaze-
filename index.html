@@ -1387,7 +1387,7 @@ document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]");
   <h1 class="big" style="margin:0">${esc(it.name)}</h1><div class="mono" style="color:${it.color};font-size:20px;margin:4px 0 8px">${esc(it.price)}</div>
   ${it.note?`<p class="muted" style="margin-bottom:6px">${esc(it.note)}</p>`:""}${it.perk?`<p style="color:#ffe28a;font-size:13px;font-weight:700">✦ ${esc(it.perk)}</p>`:""}
   ${sizes?`<div class="muted" style="font-size:12px;margin:14px 0 6px;letter-spacing:.12em">${esc((it.optLabel||"Sizes").toUpperCase())} IN STOCK</div><div class="row" id="mSizes" style="margin:0 0 14px;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<span class="btn ghost" style="padding:8px 12px;cursor:default">${esc(z.n)}${z.price?` · ${esc(z.price)}`:""}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</span>`:`<span class="btn ghost" style="padding:8px 12px;opacity:.35;cursor:default">${esc(z.n)}${/coming soon/i.test(z.n)?"":" · sold out"}</span>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
-  <div id="mBuy">${online?`<button class="btn full" id="mCheckout">Buy now · $5 shipping</button><p class="muted" style="font-size:12px;text-align:center;margin-top:8px">Secure checkout by Square. ${sizes?`Pick your ${it.optLabel?"design":"size"} there. `:""}Ships by USPS to the US.</p>`
+  <div id="mBuy">${online?`<button class="btn full" id="mCheckout">Buy now</button><p class="muted" style="font-size:12px;text-align:center;margin-top:8px">Secure checkout by Square. ${sizes?`Pick your ${it.optLabel?"design":"size"} there. `:""}Choose at checkout: USPS shipping ($5) or <b style="color:#ffe28a">free local pickup / hand delivery</b> in the Fresno/Visalia area. We'll text you to set it up.</p>`
      :`<div class="card" style="text-align:center;padding:14px"><b>Get it at our next show</b><p class="muted" style="font-size:13px;margin-top:4px">Online checkout through Square is being set up. Find us at the merch table.</p></div>`}</div>`);
   const co=document.querySelector("#mCheckout"); if(co) co.onclick=()=>{ SFX.win(); window.open(it.checkout,"_blank","noopener"); }; });
 
@@ -1507,7 +1507,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-14";
+const APP_BUILD="2026.12.13-15";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
