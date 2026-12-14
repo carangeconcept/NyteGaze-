@@ -371,12 +371,14 @@ function loop(ts){ if(!G||!G.open) return; G.raf=requestAnimationFrame(loop); if
 function entryHTML(){ const won=wonToday();
   return `<span class="ai"><img src="img/icons/f-controller.webp" alt=""></span><span class="at"><b>Skull Arcade</b><small>${shardImg}${won>=DAY_CAP?"Today's Moonshards won. Play for the high score":`Catch Moonshards · ${won}/${DAY_CAP} won today`}</small></span><span class="ap">PLAY</span>`; }
 function refreshEntry(){ const b=$("#arcEntry"); if(b) b.innerHTML=entryHTML(); }
-function inject(){ const v=$("#v-quest"); if(!v) return; const top=v.querySelector(":scope > .qhubtop"); if(!top) return;
-  let b=$("#arcEntry"); if(b&&b.parentNode===v&&b.previousElementSibling===top) return;
+// lives at the top of the Quests list (not on the book page)
+function inject(){ const v=$("#v-quest"); if(!v) return; const slot=v.querySelector("#qarcslot"); let b=$("#arcEntry");
+  if(!slot){ if(b&&b.isConnected) b.remove(); return; }
+  if(b&&b.parentNode===slot) return;
   if(!b){ b=document.createElement("button"); b.id="arcEntry"; b.type="button"; b.setAttribute("aria-label","Play Skull Arcade"); b.innerHTML=entryHTML(); b.onclick=()=>{ try{ typeof SFX!=="undefined"&&SFX.tap&&SFX.tap(); }catch(_){} open(); }; }
-  top.after(b); }
+  slot.appendChild(b); }
 function boot(){ addCSS(); const v=$("#v-quest");
-  if(v){ inject(); new MutationObserver(()=>inject()).observe(v,{childList:true}); }
+  if(v){ inject(); new MutationObserver(()=>inject()).observe(v,{childList:true,subtree:true}); }
   // anything won before payouts existed (or before a crash) is paid out once shards.js can take it
   setTimeout(()=>{ if(LS.get(K_OWED,0)>0&&canPay()) payOwed(null); },2500); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
