@@ -758,12 +758,79 @@ const css = `
 #qreveal .cap{position:absolute;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom,0px));text-align:center;padding:0 20px}
 #qreveal .cap b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;color:#ffe28a;text-shadow:0 0 14px rgba(255,190,90,.6)}
 #qreveal .cap span{color:var(--dim);font-size:13px;letter-spacing:.14em}
-.qdetail .art{cursor:pointer;perspective:600px;background:none;box-shadow:none;overflow:visible}
-.qdetail .art .fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.4,1)}
-.qdetail .art.flipped .fl{transform:rotateY(180deg)}
-.qdetail .art .fl>div{position:absolute;inset:0;border-radius:8px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(255,226,138,.5),0 0 16px -4px rgba(255,190,255,.6)}
-.qdetail .art .fl>div+div{transform:rotateY(180deg)}
-.qdetail .art .hint{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:9px;letter-spacing:.18em;color:var(--dim)}
+/* card detail: trading-card stat sheet (card left, stat block right, flavor text + lineup below) */
+.qtcg{margin:16px -6px 0;padding:8px 6px 10px!important;text-align:left;animation:qrise .45s ease-out}
+.qtcg .top{display:grid;grid-template-columns:46% 1fr;gap:12px;align-items:start}
+.qtcg .cw{position:relative;perspective:800px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qtcg .tilt{position:relative;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .25s ease-out}
+.qtcg .fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.4,1)}
+.qtcg .cw.flipped .fl{transform:rotateY(180deg)}
+.qtcg .fl>div{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07061c;
+  box-shadow:0 0 0 1.5px #f3d27a,0 0 0 3.5px rgba(70,40,8,.9),0 0 0 4.5px rgba(255,226,138,.45),0 14px 26px -10px #000,0 0 26px -6px rgba(255,200,120,.55)}
+.qtcg .fl>.bk{transform:rotateY(180deg)}
+.qtcg .fl img{width:100%;height:100%;object-fit:cover;display:block}
+.qtcg .fr .holo{position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 45%,rgba(124,196,255,.24) 50%,rgba(255,127,214,.24) 55%,transparent 65%);transform:translateX(-60%);animation:qholo 4.2s ease-in-out infinite;mix-blend-mode:screen}
+.qtcg .fr .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--px,50%) var(--py,30%),rgba(255,255,255,.42),transparent 45%);mix-blend-mode:overlay;opacity:0;transition:opacity .3s}
+.qtcg .cw.tilting .glare{opacity:1}
+.qtcg .fr .foil{position:absolute;inset:0;pointer-events:none;background-size:200% 200%;background-position:var(--px,50%) var(--py,50%);opacity:0}
+.qtcg[data-sleeve="holo"] .fr .foil{background-image:url(img/book/foil-holo.webp);mix-blend-mode:color-dodge;opacity:.36}
+.qtcg[data-sleeve="foil"] .fr .foil{background-image:url(img/book/foil-gold.webp);mix-blend-mode:soft-light;opacity:.55}
+.qtcg[data-sleeve="glitch"] .fr .foil{background-image:url(img/book/foil-glitch.webp);mix-blend-mode:screen;opacity:.5}
+.qtcg .slv{position:absolute;inset:-5px;border-radius:13px;pointer-events:none;z-index:2;border:1.5px solid rgba(255,255,255,.26);background:linear-gradient(118deg,rgba(255,255,255,.14) 0 9%,transparent 20%)}
+.qtcg[data-sleeve="foil"] .slv{border-color:rgba(255,215,120,.85);box-shadow:0 0 12px -2px rgba(255,210,110,.7)}
+.qtcg[data-sleeve="holo"] .slv{border-color:#fff;box-shadow:0 0 12px -2px rgba(185,220,255,.8)}
+.qtcg[data-sleeve="glitch"] .slv{border-color:#3dffb0;box-shadow:3px 0 0 rgba(255,61,242,.5),-3px 0 0 rgba(61,255,176,.5)}
+.qtcg .cw.flipped .slv{opacity:0}
+.qtcg.locked .fr img{filter:grayscale(.85) brightness(.4) contrast(1.1)}
+.qtcg .lk{position:absolute;left:50%;top:40%;width:42%;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.qtcg .rib{position:absolute;left:-6%;right:-6%;top:66%;padding:5px 0;text-align:center;font-size:10px;font-weight:900;letter-spacing:.2em;color:#2a0a24;background:linear-gradient(90deg,#ff9fe0,#ffc4ec 50%,#ff9fe0);transform:rotate(-8deg);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5);border-top:1.5px dashed rgba(42,10,36,.45);border-bottom:1.5px dashed rgba(42,10,36,.45)}
+.qtcg .hint{display:block;margin-top:9px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.22em;color:#d6ccf5;opacity:.85}
+.qtcg .hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qtcg .rar{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.18em;padding:3px 9px;border-radius:99px;color:#3a2206;background:linear-gradient(120deg,#fff3c4,#e6b84a 38%,#fff1b8 52%,#c48f2a 78%,#ffe28a);box-shadow:0 2px 0 #5a3a0c,inset 0 0 0 1px rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.qtcg .num{font-size:11px;font-weight:800;letter-spacing:.12em;color:#ffe28a;opacity:.9}
+.qtcg h4{font-family:'Metal Mania',cursive;font-weight:400;font-size:27px;line-height:.98;margin:7px 0 9px;color:#fff;text-shadow:0 0 12px rgba(255,190,90,.45),0 2px 0 rgba(0,0,0,.6)}
+.qtcg .rows{display:flex;flex-direction:column;gap:6px}
+.qtcg .r{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;border-radius:10px;border:1.5px dashed rgba(255,226,138,.3);background:rgba(255,255,255,.025);min-width:0}
+.qtcg .r>img{width:30px;height:30px;flex:none}
+.qtcg .r>div{min-width:0}
+.qtcg .r small{display:block;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#b9b0e0;line-height:1.2}
+.qtcg .r b{display:block;font-size:13.5px;font-weight:700;color:#fff;line-height:1.25;overflow-wrap:anywhere}
+.qtcg .r b i{font-style:normal;font-weight:500;color:#d6ccf5;font-size:12px}
+.qtcg .r.gold b{color:#ffe28a}
+.qtcg .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.qtcg .st{grid-column:1/-1;border-style:solid;padding:6px 10px 6px 6px}
+.qtcg .st.got{border-color:rgba(255,226,138,.7);background:linear-gradient(90deg,rgba(255,226,138,.16),rgba(255,226,138,.03));box-shadow:0 0 16px -6px rgba(255,210,110,.8)}
+.qtcg .st.got b{color:#ffe28a}
+.qtcg .st.no{border-color:rgba(255,159,224,.55);border-style:dashed;background:rgba(255,159,224,.06)}
+.qtcg .st.no b{color:#ffc4ec}
+.qtcg .st .go{margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 6px;border-radius:99px;font-weight:800;font-size:12.5px;color:#1a1030;background:#ffe28a;box-shadow:0 2px 0 #5a3a0c}
+.qtcg .st .go img{width:22px;height:22px}
+.qtcg .flav{position:relative;margin:14px 2px 0;padding:11px 12px 10px;border-top:1px solid rgba(255,226,138,.55);border-bottom:1px solid rgba(255,226,138,.55);background:linear-gradient(180deg,rgba(255,226,138,.07),rgba(255,226,138,0) 70%);font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;line-height:1.5;color:#e9e2ff;text-align:center}
+.qtcg .flav::before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:#ffe28a;box-shadow:0 0 8px rgba(255,210,110,.8)}
+.qtcg .lu{margin-top:12px}
+.qtcg .lu>small{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#b9b0e0;margin:0 0 6px 2px}
+.qtcg .lu>small img{width:22px;height:22px}
+.qtcg .chips{display:flex;flex-wrap:wrap;gap:6px}
+.qtcg .chips span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;border:1.5px dashed rgba(255,226,138,.3);background:rgba(255,255,255,.035)}
+.qtcg .chips span img{width:24px;height:24px}
+.qtcg .chips span.us{color:#3a2206;border:none;background:linear-gradient(120deg,#fff3c4,#e6b84a 45%,#ffe28a);box-shadow:0 2px 0 #5a3a0c;font-weight:900;letter-spacing:.04em}
+.qtcg .qinspbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
+.qtcg .qinspbtn img{width:26px;height:26px;margin:-6px 0}
+@media (max-width:374px){.qtcg .top{gap:9px}.qtcg h4{font-size:23px}.qtcg .r{gap:6px;padding:4px 6px 4px 4px}.qtcg .r>img{width:26px;height:26px}.qtcg .r b{font-size:12.5px}.qtcg .rar{font-size:9px;padding:3px 7px}}
+@media (max-width:330px){.qtcg .top{grid-template-columns:1fr}.qtcg .cw{width:62%;margin:0 auto}}
+@media (prefers-reduced-motion: reduce){.qtcg .fr .holo{animation:none;opacity:0}}
+/* painted covers already carry the logo: only a small count tag + tap hint */
+.qbook .qcover.painted .t,.qbook .qcover.painted .s{display:none!important}
+.qbook .qcover.painted .cnt{margin:0;padding:3px 10px;border-radius:99px;font-size:9px;letter-spacing:.24em;color:#ffe28a;opacity:1;background:rgba(5,4,15,.72);border:1px solid rgba(255,226,138,.5)}
+.qbook .qcover.painted .tapit{margin-top:8px;font-size:10.5px;letter-spacing:.32em;color:#fff;text-shadow:0 1px 4px #000,0 0 10px rgba(185,140,255,.8)}
+/* Quests tab: book sized to fit above the dock; dock slims down and steps aside while the open book is in view */
+.qbook{max-width:min(430px,var(--qbw,430px))!important}
+#qdock{transition:transform .2s ease,opacity .2s ease}
+#qdock.qhide{transform:translate(-50%,28px);opacity:0;pointer-events:none}
+#qdock .qscan,#qdock .qdstamp{min-height:46px!important;height:46px}
+#qdock .qscan{font-size:18px!important}
+#qdock .qscan .si,#qdock .qdstamp .si{width:28px!important;height:28px!important;margin:-6px 0 -6px -4px!important}
+@media (prefers-reduced-motion: reduce){#qdock{transition:opacity .2s}#qdock.qhide{transform:translateX(-50%)}}
 /* scanner */
 #qscanner{position:fixed;inset:0;z-index:110;background:#000;display:none}
 #qscanner.on{display:block}
@@ -1316,7 +1383,32 @@ function openKeyModal(){ snd.open();
 function startScan(){ if(typeof SFX!=="undefined") SFX.open(); if(typeof openScan==="function") openScan(); else openScanner(); }
 function ensureDock(){ if($("#qdock")) return; const d=document.createElement("div"); d.id="qdock";
   d.innerHTML=`<button class="qscan" id="qdScan">${SI("scan")}Scan a card</button><button class="qdstamp" id="qdStamp">${SI("stamp")}Get stamped</button>`;
-  document.body.appendChild(d); $("#qdScan").onclick=startScan; $("#qdStamp").onclick=openStampCode; }
+  document.body.appendChild(d); $("#qdScan").onclick=startScan; $("#qdStamp").onclick=openStampCode; bookFit(); }
+/* Quests tab: size the book to fit between the HUD and the dock, and keep the dock off the open book */
+const bookFit=(()=>{ let on=false, force=false, lastY=0, sc=null;
+  const scroller=()=>{ const b=document.querySelector(".qbook"); let e=b&&b.parentElement; while(e&&e!==document.body){ const o=getComputedStyle(e).overflowY; if((o==="auto"||o==="scroll")&&e.scrollHeight>e.clientHeight) return e; e=e.parentElement; } return document.scrollingElement; };
+  const dockTop=()=>{ const d=$("#qdock"); if(!d||!d.offsetHeight) return innerHeight-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navtop"))||86)+40);
+    return innerHeight-(parseFloat(getComputedStyle(d).bottom)||0)-d.offsetHeight; };
+  const fit=()=>{ if(document.documentElement.dataset.view!=="quest") return; const s=scroller(), top=s&&s!==document.scrollingElement?Math.max(0,s.getBoundingClientRect().top):0;
+    const w=Math.floor((dockTop()-top-20)*5/7.95); if(w>200) document.documentElement.style.setProperty("--qbw",w+"px"); };
+  const tick=()=>{ const d=$("#qdock"); if(!d) return; const bk=document.querySelector(".qbook"), cv=$("#qcover"); let hide=false;
+    if(document.documentElement.dataset.view==="quest"){
+      if(bk&&cv&&cv.classList.contains("open")&&!force){ const r=bk.getBoundingClientRect(), vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); hide=vis>Math.min(r.height,innerHeight)*.3; }
+      if(document.querySelector(".qinsp,#qreveal")) hide=true; }
+    d.classList.toggle("qhide",hide); };
+  const onScroll=()=>{ const y=sc?sc.scrollTop:0; if(y<lastY-8){ force=true; } else if(y>lastY+8){ force=false; } if(Math.abs(y-lastY)>8) lastY=y; tick(); };
+  const bindScroll=()=>{ const s=scroller(), t=s===document.scrollingElement?window:s; if(s===sc) return; if(sc) (sc===document.scrollingElement?window:sc).removeEventListener("scroll",onScroll); sc=s; lastY=s.scrollTop; t.addEventListener("scroll",onScroll,{passive:true}); };
+  // tapping the closed cover brings the whole book into view as it opens
+  const focusBook=()=>{ const bk=document.querySelector(".qbook"), s=scroller(); if(!bk||!s) return; const top=s===document.scrollingElement?0:s.getBoundingClientRect().top;
+    const dy=bk.getBoundingClientRect().top-top-10; if(Math.abs(dy)>4) s.scrollTo({top:s.scrollTop+dy,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
+  return ()=>{ fit(); bindScroll(); tick(); if(on) return; on=true;
+    addEventListener("resize",()=>{ fit(); tick(); }); addEventListener("hashchange",()=>setTimeout(()=>{ fit(); bindScroll(); tick(); },60));
+    document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#qcover,#qprev,#qnext,#qclose,.qslot");
+      if(!t) return; if(t.id==="qcover"&&!t.classList.contains("open")){ focusBook(); force=false; } if(t.id==="qprev"||t.id==="qnext"||t.classList.contains("qslot")) force=false;
+      [60,700,1700].forEach(ms=>setTimeout(()=>{ bindScroll(); tick(); },ms)); },true);
+    setInterval(()=>{ if(document.documentElement.dataset.view==="quest"&&!document.hidden){ bindScroll(); tick(); } },600);
+    const nv=document.querySelector("nav"); if(window.ResizeObserver&&nv) new ResizeObserver(()=>fit()).observe(nv);
+    setTimeout(fit,400); setTimeout(fit,1600); }; })();
 function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
   const max=10, short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
   const Y=k=>k%2?72:30;                       // zigzag: odd slots low, even slots high (viewBox height 100)
@@ -1399,17 +1491,49 @@ function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const
     catch(e){ m.querySelector("#qbe").textContent=e.message; snd.bonk(); }
     m.querySelector(".go").disabled=false; }; }
 function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(sel); if(!c){ d.innerHTML=""; return; }
-  const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id);
-  const lineup = s&&s.lineup ? s.lineup.map(b=>b.name+(b.desc?` (${b.desc})`:"")).join(" · ") : "";
-  d.innerHTML=`<div class="qdetail">
-    <div class="art" id="qart"><div class="fl"><div>${got?`<img src="${esc(c.art)}" alt="">`:`<img src="${BACK}" alt="" style="filter:brightness(.6)">`}</div><div><img src="${BACK}" alt=""></div></div><span class="hint">TAP TO FLIP</span></div>
-    <div><span class="rar">${esc((c.rarity||"Show card").toUpperCase())}</span><h4>${esc(c.title)}</h4>
-      <div class="meta">${s?esc(s.venue+" · "+(s.city||"")):""}<br>${esc(fmtDay(c.show))}${got?`<br><span style="color:#ffe28a">✦ Collected ${esc(fmtDay((got.at||"").slice(0,10)))}</span>`:`<br><span style="color:#ff9fe0">Not collected yet</span>`}</div></div>
-    ${got?`<button class="qinspbtn" id="qinspBtn">✦ Inspect card</button>`:""}
-    <div class="lore">${esc(c.lore||(got?"A night burned into the Quest Book. Tilt it and the stars move.":"This card is still out there in the dark. Be at the show, find it at the merch table, and seal it in your book."))}</div>
-    <div class="stats"><span>🃏 Card #${String(i+1).padStart(2,"0")}</span>${s&&s.presenter?`<span>🎟️ ${esc(s.presenter)}</span>`:""}${c.edition?`<span>✨ ${esc(c.edition)}</span>`:""}${lineup?`<span style="flex-basis:100%">🎸 ${esc(lineup)}</span>`:""}</div>
+  const got=claimOf(c.id), s=showOf(c), i=slotIndexFor(c.id), n=String(i+1).padStart(2,"0");
+  const sl=(window.SHARDS&&SHARDS.equipped("sleeve")||"slv-clear").replace("slv-","");
+  const IC=k=>`<img src="img/icons/${k}.webp" alt="" decoding="async">`;
+  const row=(ic,lab,val,cls="")=>`<div class="r ${cls}">${IC(ic)}<div><small>${lab}</small><b>${val}</b></div></div>`;
+  const tm=s&&s.time?(()=>{ const [h,m]=s.time.split(":").map(Number); return `${(h%12)||12}:${String(m||0).padStart(2,"0")} ${h<12?"AM":"PM"}`; })():"";
+  const lore=c.lore||(got?"A night burned into the Quest Book. Tilt it and the stars move.":"This card is still out there in the dark. Be at the show, find it at the merch table, and seal it in your book.");
+  d.innerHTML=`<div class="qtcg stkp sp-auto sp-g3 ${got?"owned":"locked"}" data-sleeve="${esc(got?sl:"clear")}">
+    <div class="top">
+      <div class="cw" id="qart" role="button" tabindex="0" aria-label="Flip the ${esc(c.title)} card">
+        <div class="tilt"><div class="fl">
+          <div class="fr"><img src="${esc(c.art)}" alt="${esc(c.title)} card">${got?`<i class="foil"></i><i class="holo"></i><i class="glare"></i>`:`<img class="lk" src="img/icons/lock.webp" alt=""><span class="rib">NOT COLLECTED</span>`}</div>
+          <div class="bk"><img src="${BACK}" alt=""></div>
+        </div>${got?`<i class="slv"></i>`:""}</div>
+        <span class="hint">TAP TO FLIP</span></div>
+      <div class="side">
+        <div class="hd"><span class="rar">${esc((c.rarity||"Show card").toUpperCase())}</span><span class="num">No. ${n}</span></div>
+        <h4>${esc(c.title)}</h4>
+        <div class="rows">
+          ${row("u-calendar","Date",esc(fmtDay(c.show)))}
+          ${s?row("f-pin","Venue",`${esc(s.venue)}${s.city?`<br><i>${esc(s.city)}</i>`:""}`):""}
+          ${row("gem","Value",`+${PER_CARD} Stardust`,"gold")}
+        </div></div>
+    </div>
+    <div class="grid">
+      ${got?`<div class="r st got">${IC("crest")}<div><small>Status</small><b>Collected ✓</b><b><i>on ${esc(fmtDay((got.at||c.show).slice(0,10)))}</i></b></div></div>`
+           :`<div class="r st no">${IC("lock")}<div><small>Status</small><b>Not collected yet</b><b><i>Scan it at the show</i></b></div><button class="go" id="qdScanCta">${IC("scan")}Scan</button></div>`}
+      ${c.edition?row("f-sparkle","Edition",esc(c.edition)):""}
+      ${s&&s.presenter?row("f-mic","Presented by",esc(s.presenter)):""}
+      ${row("card","Rarity",esc(c.rarity||"Show card"))}
+      ${tm?row("f-hourglass","Doors",esc(tm)):""}
+    </div>
+    <div class="flav">${esc(lore)}</div>
+    ${s&&s.lineup&&s.lineup.length?`<div class="lu"><small>${IC("band")}LINEUP</small><div class="chips">${s.lineup.map(b=>b.us?`<span class="us">${IC("band")}NYTEGAZE</span>`:`<span>${IC("f-guitar")}${esc(b.name)}</span>`).join("")}</div></div>`:""}
+    ${got?`<button class="qinspbtn" id="qinspBtn">${IC("f-sparkle")}Inspect card</button>`:""}
   </div>`;
-  $("#qart").onclick=()=>{ $("#qart").classList.toggle("flipped"); snd.flip(); }; const ib=$("#qinspBtn"); if(ib) ib.onclick=()=>openInspect(c); }
+  const cw=$("#qart"), tl=cw.querySelector(".tilt");
+  const flip=()=>{ cw.classList.toggle("flipped"); snd.flip(); };
+  cw.onclick=flip; cw.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(); } };
+  cw.onpointermove=e=>{ if(e.pointerType==="touch") return; const r=cw.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    tl.style.transform=`rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*16}deg)`; cw.style.setProperty("--px",x*100+"%"); cw.style.setProperty("--py",y*100+"%"); cw.classList.add("tilting"); };
+  cw.onpointerleave=()=>{ tl.style.transform=""; cw.classList.remove("tilting"); };
+  const sc=$("#qdScanCta"); if(sc) sc.onclick=e=>{ e.stopPropagation(); startScan(); };
+  const ib=$("#qinspBtn"); if(ib) ib.onclick=()=>openInspect(c); }
 function drawCard(){
   const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=$("#qdeck");
   if(!owned.length){ snd.bonk(); dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
@@ -1470,7 +1594,8 @@ function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) retur
   if(vid==="staff"){ bar.hidden=true; return; }
   const bal=state.balance||0, n=nextUnlock(), have=n.have;
   if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quests");
-    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="stardust"><div class="cv">${SI("gem")}<span id="qbBal" data-cur-num></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="shards"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards" data-cur-num></span></div><small>Moonshards<br><i>cosmetics</i></small></div><div class="pl" id="qbProg"></div>`;
+    bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="stardust" role="button" tabindex="0" aria-label="Stardust: what it is and how to earn it"><div class="cv">${SI("gem")}<span id="qbBal" data-cur-num></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="shards" role="button" tabindex="0" aria-label="Moonshards: what they are and how to earn them"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards" data-cur-num></span></div><small>Moonshards<br><i>cosmetics</i></small></div><div class="pl" id="qbProg"></div>`;
+    bar.onkeydown=e=>{ const c=e.target.closest&&e.target.closest(".cur"); if(c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); c.click(); } };
     bar.onclick=e=>{ const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go(vid==="quest"?"quest/rewards":"quest"); }; }
   bar.hidden=false;
   $("#qbLv").textContent=have; { const li=$("#qbLvImg"); if(li&&!li.src.endsWith(lvImg(have))) li.src=lvImg(have); } $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
