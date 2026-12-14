@@ -242,6 +242,15 @@ function god(on){
   apply(); refresh(); }
 function godFill(){ bal=GOD_MAX; S.set("shards",bal); refresh(); }
 function godUnlock(){ S.set("shardOwned",ITEMS.map(i=>i.id)); refresh(); }
-window.SHARDS={ god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
+/* ---------- optional cloud backup ("Save my progress" in quest.js): plain data in, plain data out. God mode values never leave the phone. ---------- */
+function snapshot(){ const g=S.get("godBackup",null); const b=g?{bal:g.bal||0,owned:g.owned||[],equip:g.equip||{}}:{bal,owned:owned(),equip:S.get("shardEquip",{})};
+  return {v:1,bal:Math.max(0,Math.min(GOD_MAX-1,b.bal|0)),owned:[...new Set(b.owned||[])],equip:b.equip||{},paid:S.get("shardPaid",[])}; }
+function restore(o){ if(!o||typeof o!=="object") return; const ids=new Set(ITEMS.map(i=>i.id));
+  const nb=Math.max(0,Math.min(GOD_MAX-1,Math.floor(+o.bal||0))), ow=(Array.isArray(o.owned)?o.owned:[]).filter(x=>ids.has(x)), eq={};
+  if(o.equip&&typeof o.equip==="object") for(const k of Object.keys(DEFAULTS)){ const v=o.equip[k]; if(typeof v==="string"&&ids.has(v)) eq[k]=v; }
+  if(Array.isArray(o.paid)) S.set("shardPaid",[...new Set(S.get("shardPaid",[]).concat(o.paid.filter(x=>typeof x==="string")))]);
+  if(S.get("godBackup",null)){ S.set("godBackup",{bal:nb,owned:ow,equip:eq}); return; }
+  bal=nb; S.set("shards",bal); S.set("shardOwned",ow); S.set("shardEquip",eq); apply(); refresh(); }
+window.SHARDS={ god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
 apply(); renderShop();
 })();

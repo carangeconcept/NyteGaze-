@@ -41,6 +41,8 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
+  // Live data and sign-in (Supabase) always go straight to the network and are never saved.
+  if (/\.supabase\.co$/.test(url.hostname)) return;
   // Our own files (flyers, icons, manifest): network first, saved copy offline.
   // Update checks (./?vcheck=...) always go to the network and are never saved.
   if (url.origin === location.origin && url.searchParams.has("vcheck")) return;

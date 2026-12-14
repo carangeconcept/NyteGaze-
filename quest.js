@@ -884,6 +884,17 @@ const css = `
 .qmodal .voucher code{display:block;font-family:'JetBrains Mono',monospace;font-size:24px;color:#fff;letter-spacing:.08em;margin-top:6px}
 .qmodal .qi.big{width:56px;height:56px;filter:drop-shadow(0 0 14px rgba(255,200,90,.7))}
 .qmodal .err{color:#ff9fb8;min-height:18px;font-size:13px;margin-top:8px}
+/* optional "Save my progress" (Google) */
+.qsavewrap{margin-top:14px}
+.qsave{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;background:linear-gradient(160deg,rgba(23,20,90,.85),rgba(10,9,44,.9));border:1px solid rgba(255,226,138,.32);color:var(--text);font:inherit;cursor:pointer}
+.qsave img{width:40px;height:40px;flex:none;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,200,90,.45))}
+.qsave span{flex:1;min-width:0}.qsave b{display:block;font-size:15px;color:#ffe28a}.qsave small{display:block;font-size:12px;color:var(--dim);line-height:1.35;margin-top:2px}
+.qsave i{font-style:normal;color:#ffe28a;font-size:20px;font-weight:800}
+.qsave.on{cursor:default;border-color:rgba(125,255,140,.35)}.qsave.on b{color:#9dffb0}
+.qsave .qsout{flex:none;background:none;border:0;color:var(--dim);font:inherit;font-size:12.5px;text-decoration:underline;padding:6px 2px;cursor:pointer}
+.qmodal .qsmsg{color:#ffe28a;min-height:18px;font-size:13.5px;margin-top:8px}
+.qmodal .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}
+.qmodal .gbtn .gg{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.qmodal .gbtn .gg svg{width:15px;height:15px}
 /* home entry */
 .qhome{display:flex;align-items:center;gap:14px;cursor:pointer;border-color:rgba(255,226,138,.35);box-shadow:0 0 26px -12px rgba(255,200,110,.7)}
 .qhome .ic{width:54px;height:66px;border-radius:6px 10px 10px 6px;flex:none;background:linear-gradient(150deg,#2a1d7a,#0b0930);box-shadow:inset 0 0 0 1.5px rgba(255,226,138,.6),inset 6px 0 8px -4px #000,0 0 14px -2px rgba(139,98,255,.8);display:grid;place-items:center;font-size:24px}
@@ -1490,8 +1501,8 @@ function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]
 function openKeyModal(){ snd.open();
   const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/lock.webp" alt=""></div><h3>Your quest key</h3><p>Screenshot it! It brings your Quest Book back on a new phone.</p>
     <div class="qkeycode">${esc(prettyKey(fanKey()))}</div>
-    <button class="btn full go" style="margin-top:12px">Copy key</button><button class="btn ghost full alt" style="margin-top:8px">Use a different key</button><button class="btn ghost full no" style="margin-top:8px">Close</button>`);
-  m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); };
+    <button class="btn full go" style="margin-top:12px">Copy key</button><button class="btn ghost full alt" style="margin-top:8px">Use a different key</button><button class="btn ghost full no" style="margin-top:8px">Close</button><div class="qsavewrap"></div>`);
+  m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); }; paintSave();
   m.querySelector(".go").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); }; }
 /* pinned dock above the nav on the Quests tab */
 function startScan(){ if(typeof SFX!=="undefined") SFX.open(); if(typeof openScan==="function") openScan(); else openScanner(); }
@@ -1553,8 +1564,8 @@ function renderLog(){ const el=$("#qlog"); if(!el) return; const qs=questList(),
     <div class="qgrp">${SI("stamp")}<span><b>Merch-table quests</b><small>Do it at a show, tap <b>Get stamped</b> below and show the band your code. +${STAMP_PTS} ✦ each.</small></span></div>
     <div class="qq2list">${stamp.map(row).join("")}</div>
     <div class="qgrp">${SI("badge")}<span><b>Badges</b><small>These unlock on their own as you play.</small></span></div>
-    <div class="qq2list">${auto.map(row).join("")}</div>`;
-  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>openBadge(qs.find(q=>q.id===b.dataset.q))); }
+    <div class="qq2list">${auto.map(row).join("")}</div><div class="qsavewrap"></div>`;
+  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>openBadge(qs.find(q=>q.id===b.dataset.q))); paintSave(); }
 function openBadge(q){ if(!q) return; q.done?snd.sparkle():snd.tick();
   const m=modal(`<div class="qbadgebig ${q.done?"on":""}"><img src="${BADGE(q.b)}" alt=""></div><h3>${esc(q.t)}</h3><p style="font-size:13px">${esc(q.d)}</p>
     <p style="font-size:13px;color:#ffe28a;font-weight:700">${q.done?"✓ Badge earned":esc(q.r)}${q.g>1&&!q.done?` · ${q.p}/${q.g}`:""}</p>
@@ -1683,6 +1694,78 @@ async function restoreKey(){
     try{ const old=fanKey(); const r=old===k?await rpc("quest_state",{p_fan:k}):await rpc("quest_merge",{p_from:old,p_to:k}); S.set("key",k); saveState(r); m.remove(); render(); toast("Quest Book restored ✦"); snd.slot(); }
     catch(e){ m.querySelector("#qke").textContent=e.message; } };
 }
+
+/* ---------- OPTIONAL "Save my progress": Google sign-in through Supabase Auth.
+   Fans never have to sign in. supabase-js is only loaded after a fan taps the button (or already chose to save).
+   The account is linked to this phone's quest key by the fan_link function (tools/sql/fan-accounts.sql);
+   the quest key only ever travels in a POST body, never in a URL or a log. ---------- */
+const SB_URL="https://esvvokfsfawespsetiea.supabase.co";
+const SB_CDN="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+const SAVE_MSG={soon:"Saving with Google is almost ready, check back soon.",setup:"Cloud saving is being set up. Your progress is still safe on this phone.",net:"Couldn't reach the save server. Check your connection and try again."};
+let sbc=null, sbLoading=null, cloud=S.get("cloud",null), linking=false, lastLink=0;
+function loadSB(){ if(sbc) return Promise.resolve(sbc); if(sbLoading) return sbLoading;
+  sbLoading=new Promise((ok,no)=>{ const mk=()=>{ try{ sbc=window.supabase.createClient(SB_URL,KEY,{auth:{storageKey:"nytegaze-fan-auth",flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); ok(sbc); }catch(e){ sbLoading=null; no(e); } };
+    if(window.supabase&&window.supabase.createClient) return mk();
+    const sc=document.createElement("script"); sc.src=SB_CDN; sc.async=true; sc.onload=mk; sc.onerror=()=>{ sbLoading=null; sc.remove(); no(new Error("offline")); }; document.head.appendChild(sc); });
+  return sbLoading; }
+function setCloud(v){ cloud=v; S.set("cloud",v); paintSave(); }
+const G_SVG=`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+function saveHTML(){
+  if(cloud&&cloud.on) return `<div class="qsave on"><img src="img/icons/crest.webp" alt=""><span><b>Saved to your Google account ✓</b><small>Cards, Stardust, Moonshards and cosmetics are backed up.</small></span><button class="qsout" data-cloud="out">Sign out</button></div>`;
+  if(cloud&&cloud.setup) return `<div class="qsave on"><img src="img/icons/crest.webp" alt=""><span><b>Signed in with Google</b><small>Cloud saving is being set up. Your progress is safe on this phone.</small></span><button class="qsout" data-cloud="out">Sign out</button></div>`;
+  return `<button class="qsave" data-cloud="in"><img src="img/icons/lock.webp" alt=""><span><b>Save my progress</b><small>Optional · keep your Quest Book if you change phones</small></span><i>›</i></button>`; }
+function paintSave(){ document.querySelectorAll(".qsavewrap").forEach(w=>{ w.innerHTML=saveHTML();
+  w.querySelectorAll("[data-cloud=in]").forEach(b=>b.onclick=()=>{ snd.tick(); const km=b.closest(".qmodal"); if(km) km.remove(); openSaveModal(); });
+  w.querySelectorAll("[data-cloud=out]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); snd.tick(); cloudSignOut(); }); }); }
+async function googleReady(){ const r=await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:KEY},cache:"no-store"});
+  if(!r.ok) throw new Error("settings"); const j=await r.json(); return !!(j&&j.external&&j.external.google); }
+function openSaveModal(){ snd.open();
+  const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/crest.webp" alt=""></div><h3>Save my progress</h3>
+    <p>Totally optional. Sign in with Google and your cards, Stardust, Moonshards and cosmetics follow you to a new phone.</p>
+    <p style="font-size:12.5px">You never need an account to play. Your quest key still works too.</p>
+    <div class="qsmsg" role="status" aria-live="polite"></div>
+    <button class="btn full go gbtn" style="margin-top:8px"><span class="gg">${G_SVG}</span><span class="gl">Continue with Google</span></button><button class="btn ghost full no" style="margin-top:8px">Not now</button>`);
+  m.classList.add("qsavem"); m.querySelector(".no").onclick=()=>m.remove();
+  const g=m.querySelector(".go"), gl=g.querySelector(".gl"), msg=m.querySelector(".qsmsg");
+  g.onclick=async()=>{ if(g.disabled) return; g.disabled=true; gl.textContent="Opening Google…"; msg.textContent="";
+    const t=await startGoogle(); if(t){ msg.textContent=t; g.disabled=false; gl.textContent="Continue with Google"; } }; }
+/* returns a friendly message if we can't go to Google; on success the page leaves for Google */
+async function startGoogle(){
+  let ready; try{ ready=await googleReady(); }catch(e){ return SAVE_MSG.net; }
+  if(!ready) return SAVE_MSG.soon;
+  const prev=cloud;
+  try{ const c=await loadSB(); S.set("cloud","pending");
+    const {error}=await c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/?source=app#quest"}});
+    if(error) throw error; return null; }
+  catch(e){ S.set("cloud",prev); return /provider|not enabled|unsupported/i.test((e&&e.message)||"")?SAVE_MSG.soon:SAVE_MSG.net; } }
+async function cloudLink(manual){ if(linking) return; linking=true; lastLink=Date.now();
+  try{ const c=await loadSB(); const {data}=await c.auth.getSession(); const ses=data&&data.session;
+    if(!ses){ if(cloud) setCloud(null); if(manual) toast("Not signed in. Nothing changed."); return; }
+    const snap=window.SHARDS&&SHARDS.snapshot?SHARDS.snapshot():null;
+    const {data:r,error,status}=await c.rpc("fan_link",{p_fan:fanKey(),p_shards:snap});
+    if(error){ if(status===404||error.code==="PGRST202"||error.code==="42883"){ setCloud({setup:true}); if(manual) toast(SAVE_MSG.setup); return; } throw error; }
+    const ak=cleanKey(r&&r.quest_key); if(ak.length>=16&&ak!==fanKey()) S.set("key",ak);  // new phone: adopt the account's quest key
+    if(r&&r.shards&&window.SHARDS&&SHARDS.restore) SHARDS.restore(r.shards);
+    setCloud({on:true});
+    await refresh(); try{ renderHome(); }catch(_){} try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} paintSave();
+    if(manual){ toast("Saved to your Google account ✓"); try{ snd.slot(); }catch(_){} } }
+  catch(e){ if(manual) toast(SAVE_MSG.net); }
+  finally{ linking=false; } }
+async function cloudSignOut(){ try{ const c=await loadSB(); await c.auth.signOut({scope:"local"}); }catch(e){}
+  try{ localStorage.removeItem("nytegaze-fan-auth"); localStorage.removeItem("nytegaze-fan-auth-code-verifier"); }catch(e){}
+  setCloud(null); toast("Signed out. Your progress stays on this phone."); }
+function cloudBoot(){ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  const back=q.has("code")||q.has("error")||q.has("error_description");
+  const clean=()=>{ try{ ["code","error","error_code","error_description","state"].forEach(k=>q.delete(k)); const qs=q.toString(); history.replaceState(history.state,"",location.pathname+(qs?"?"+qs:"")+location.hash); }catch(_){} };
+  if(back&&cloud==="pending"){
+    if(!q.has("code")){ const d=q.get("error_description")||""; clean(); setCloud(null); toast(/provider|not enabled|unsupported/i.test(d)?SAVE_MSG.soon:"Google sign-in was cancelled. Nothing changed."); return; }
+    // finish the Google sign-in (code exchange), take the one-time code out of the address bar, then link
+    loadSB().then(c=>c.auth.getSession()).catch(()=>{}).then(()=>{ clean(); return cloudLink(true); })
+      .finally(()=>{ if(cloud==="pending") setCloud(null); try{ if(typeof go==="function") go("quest"); }catch(_){} });
+    return; }
+  if(cloud==="pending") setCloud(null);
+  if(cloud&&(cloud.on||cloud.setup)) setTimeout(()=>cloudLink(false),2500);
+  document.addEventListener("visibilitychange",()=>{ if(cloud&&(cloud.on||cloud.setup)&&Date.now()-lastLink>30000) cloudLink(false); }); }
 
 /* ---------- crest, persistent HUD bar, home card ---------- */
 let crestN=0;
@@ -1927,6 +2010,6 @@ function godReset(){ const real=S.get("state",{claims:[],vouchers:[]}); window._
 function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); state=godView(S.get("state",{claims:[],vouchers:[]})); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
 window.QUEST={ godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
-refresh().then(renderHome);
+refresh().then(renderHome); cloudBoot();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });
 })();
