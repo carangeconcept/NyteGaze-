@@ -82,7 +82,8 @@
   // ---------- seed content ----------
   var IDEA_STATUS = ["New", "Talk about it", "Doing", "Done", "Parked"];
   var ACCT_STATUS = ["Band", "Personal: move", "Check", "Forwards"];
-  function seed() {
+  function seed() { var d = seedV1(); upgrade(d); return d; }
+  function seedV1() {
     return {
       v: 1,
       now: [
@@ -138,10 +139,108 @@
     };
   }
 
+
+  // ---------- Master Plan upgrade (mp:1) ----------
+  // Merges the full NYTEGAZE Master Plan (Google Doc, Dec 2026) into a saved copy, without undoing band edits:
+  // only adds items that aren't there, fills in empty notes, and adds the new "The App" list.
+  var FEAT_STATUS = ["Live", "Testing", "Planned", "Idea"];
+  function upgrade(d) {
+    if (!d || d.v !== 1 || d.mp >= 1) return false;
+    function find(list, text) {
+      var t = text.toLowerCase();
+      for (var i = 0; i < list.length; i++) if (String(list[i].text).toLowerCase() === t) return list[i];
+      return null;
+    }
+    function note(list, text, n, extra) { var x = find(list, text); if (x) { if (!x.note) x.note = n; if (extra) for (var k in extra) if (!x[k]) x[k] = extra[k]; } return x; }
+    function add(list, text, who, extra) { if (find(list, text)) return; list.push(it(text, who, extra)); }
+    function area(id) { for (var i = 0; i < d.areas.length; i++) if (d.areas[i].id === id) return d.areas[i].items; return null; }
+
+    note(d.now, "Print the merch-booth QR sign", "So fans can grab the app at the next show. Letter and 11x17 versions are ready.");
+    note(d.now, "Member questionnaires", "Josh, Naya and Augie fill in their pages.");
+    note(d.now, "Drummer info: name, bio, photo", "For the app.");
+    note(d.now, "Next show's card design", "Ready for slot 2.");
+    note(d.now, "Move accounts to the band email", "See Accounts.");
+
+    var A = area("app");
+    if (A) {
+      add(A, "Connect nytegaze.com to the app", "Dana", { done: true, note: "Live since Dec 13. The old link forwards here." });
+      note(A, "Real social links", "TikTok, Facebook, Spotify, YouTube. Or hide the ones we don't use.");
+      note(A, "Pick 4 fan poll options", "", { who: "Band" });
+      add(A, "Lock God mode before a wide launch", "", { done: true, note: "Now needs 5 logo taps plus a secret keyword. Barefoot only unlocks the card." });
+      add(A, "Keep the free database awake", "", { done: true, note: "An automatic daily visit keeps it from pausing." });
+      var sk = note(A, "Skull Arcade mini game", "Live in Quests. Pays out Moonshards, up to 50 a day."); if (sk) sk.done = true;
+      var sp = note(A, "Optional \"Save my progress\" sign-in for fans", "Fans can sign in with Google to back up their cards. Never required."); if (sp) sp.done = true;
+      add(A, "Band Room with band logins", "", { done: true, note: "You're in it: nytegaze.com/band, sign in with your @nytegaze.com Google account." });
+    }
+    var M = area("merch");
+    if (M) {
+      add(M, "Print the merch-booth QR code sign", "Dana", { note: "Points to nytegaze.com. Letter and 11x17 versions are ready." });
+      note(M, "Next show's collector card", "Goes in slot 2 of the Quest Book.");
+      note(M, "Restock Lilac shirt L and 2XL", "Both sold out in Square.");
+    }
+    var C = area("content");
+    if (C) {
+      note(C, "Member questionnaires", "Fills in each member's page in the app.");
+      note(C, "Drummer info", "Name, bio and a photo.");
+      note(C, "Kitty's photo credit link", "For the photo credits in Shows.");
+      note(C, "Listen to compressed songs", "Beat It and Night Menu were shrunk to load faster.", { who: "Band" });
+    }
+    var B = area("biz");
+    if (B) {
+      note(B, "Move accounts to nytegaze.ca@gmail.com", "In progress.");
+      note(B, "Decide App Store and Google Play", "Apple $99/yr, Google $25 once.", { who: "Band" });
+      for (var i = B.length - 1; i >= 0; i--) if (B[i].text === "Apple $99/yr, Google $25 once" && !B[i].done && !B[i].who) B.splice(i, 1);
+      add(B, "Set up band@nytegaze.com email forwarding", "", { done: true, note: "band@, dana@, augie@, naya@ and josh@ all forward to the band Gmail." });
+    }
+
+    var bw = find(d.ideas, "Band website with logins"); if (bw && bw.status === "Doing") bw.status = "Done";
+    note(d.ideas, "Weekly Update videos", "At the top of the app.");
+
+    var MT = d.meeting.items;
+    note(MT, "App Store / Google Play", "Do we list the app?");
+    add(MT, "Pick the 4 fan poll options", "");
+
+    d.merch.forEach(function (m) {
+      if (m.id === "shirt") { if (!m.note) m.note = "Comes with a free collector card."; if (!m.link) m.link = "https://square.link/u/wO5Ka4Ge"; }
+      if (m.id === "card") { m.note = m.note && m.note !== "New design every show. 4-pack $20." ? m.note : "Pop Goes Punk: 27 left · 4-Pack: 5 left. New design every show."; if (!m.link) m.link = "https://square.link/u/2Rflm4ac"; }
+    });
+    if (!d.merch.some(function (m) { return m.id === "giveaway"; }))
+      d.merch.push({ id: "giveaway", name: "Giveaway: Signed Drumhead Bundle", price: "Free",
+        note: "Drumhead signed by the band, plus a tee and a card. 1 bundle. Ends Dec 20.", sizes: null });
+
+    var AC = d.accounts;
+    note(AC, "Band email: nytegaze.ca@gmail.com", "Gmail · Free");
+    note(AC, "nytegaze.com on Cloudflare", "Signed in as nytegaze.ca@gmail.com · about $10.50/yr");
+    note(AC, "GitHub Pages hosting", "App hosting · personal account · Free");
+    note(AC, "Supabase database", "Fan cards, sign-ins and this Band Room · personal account · Free");
+    note(AC, "Square", "Payments and stock · card fees");
+    note(AC, "Google Drive photos", "Show photos · personal account · Free");
+    add(AC, "Google sign-in (Google Cloud project \"nytegaze\")", "", { status: "Band", note: "Owned by dana@nytegaze.com · Free" });
+    add(AC, "This Master Plan: Band Room on nytegaze.com", "", { status: "Band", note: "Free. The old Google Doc is retired." });
+
+    if (!d.features) d.features = [
+      it("Splash + Home", "", { status: "Live", note: "Logo splash every time it opens, then news, the band and the music player." }),
+      it("Shows", "", { status: "Live", note: "Flyers for upcoming shows, photos and videos from past ones, every photographer credited." }),
+      it("Quest Book", "", { status: "Live", note: "Fans scan the card from each show into a collector's book. Cards go in show order." }),
+      it("Stardust", "", { status: "Live", note: "Real-merch currency: 100 per card collected." }),
+      it("Moonshards + shop", "", { status: "Live", note: "Cosmetic currency for book covers, app skins, sleeves, titles and flair." }),
+      it("Skull Arcade", "", { status: "Live", note: "Mini game in Quests that pays out Moonshards, up to 50 a day." }),
+      it("Media", "", { status: "Live", note: "Our songs and videos, with an autoplay switch." }),
+      it("Store", "", { status: "Live", note: "Merch with Square checkout. Stock syncs from Square every night." }),
+      it("Fan counter", "", { status: "Live", note: "Shows how many fans are online now and in total. Testing doesn't count." }),
+      it("Save my progress", "", { status: "Live", note: "Optional Google sign-in so fans can move their cards to a new phone." }),
+      it("God mode", "", { status: "Testing", note: "Tap the logo 5 times and enter the secret keyword to test the app from scratch." }),
+      it("Band Room", "", { status: "Live", note: "This page. Band logins and the shared Master Plan." }),
+      it("App stores", "", { status: "Idea", note: "Listing the app on the App Store and Google Play." })
+    ];
+    d.mp = 1;
+    return true;
+  }
+
   // ---------- local storage ----------
   var S;
   function load() {
-    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var d = JSON.parse(raw); if (d && d.v === 1) return d; } } catch (e) {}
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var d = JSON.parse(raw); if (d && d.v === 1) { upgrade(d); return d; } } } catch (e) {}
     return seed();
   }
   function cacheLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -223,7 +322,9 @@
   }
 
   function useRow(row, rerender) {
+    var upgraded = upgrade(row.data);
     S = row.data; cacheLocal();
+    if (upgraded) setTimeout(save, 0); // share the upgraded plan with the band
     cloud.remoteAt = tms(row.updated_at); cloud.remoteBy = row.updated_by || "";
     cloud.deferred = null;
     if (rerender && !$("v-dash").hidden) renderPane();
@@ -331,7 +432,8 @@
   // opts: {who:bool, status:[...]|null, check:bool, addPh:string}
   function pillClass(s) {
     return ({ "Doing": "ok", "Band": "ok", "Done": "ok", "Talk about it": "gold", "Check": "gold",
-      "Personal: move": "warn", "New": "new", "Parked": "", "Forwards": "" })[s] || "";
+      "Personal: move": "warn", "New": "new", "Parked": "", "Forwards": "",
+      "Live": "ok", "Testing": "gold", "Planned": "new", "Idea": "" })[s] || "";
   }
 
   // ---------- "Who" picker: tap colour-coded member chips instead of typing ----------
@@ -372,6 +474,7 @@
       h += '<li class="item' + (opts.check && x.done ? " done" : "") + '" data-id="' + x.id + '">';
       if (opts.check) h += '<button class="chk" data-act="toggle" aria-label="' + (x.done ? "Mark not done" : "Mark done") + '" aria-pressed="' + !!x.done + '"></button>';
       h += '<div class="body"><div class="txt">' + esc(x.text) + "</div>";
+      if (x.note) h += '<div class="note">' + esc(x.note) + "</div>";
       var meta = "";
       if (opts.who && x.who) meta += whoPills(x.who);
       if (opts.status) meta += '<button class="pill ' + pillClass(x.status) + '" data-act="cycle" title="Tap to change">' + esc(x.status || opts.status[0]) + "</button>";
@@ -392,6 +495,7 @@
   // ---------- tabs ----------
   var TABS = [
     { id: "plan", label: "Game Plan", icon: "scroll" },
+    { id: "app", label: "The App", icon: "phone" },
     { id: "ideas", label: "Ideas", icon: "quill" },
     { id: "meeting", label: "Next Band Meeting", icon: "u-calendar" },
     { id: "merch", label: "Merch", icon: "hanger" },
@@ -399,7 +503,7 @@
   ];
   var current = "plan";
   try { var saved = sessionStorage.getItem("nytegaze-band-tab"); if (saved) current = saved; } catch (e) {}
-  if (/^#(plan|ideas|meeting|merch|accounts)$/.test(location.hash)) current = location.hash.slice(1);
+  if (/^#(plan|app|ideas|meeting|merch|accounts)$/.test(location.hash)) current = location.hash.slice(1);
 
   function icon(n) { return '<img src="../img/icons/' + n + '.webp" alt="" width="40" height="40">'; }
   function head(n, t, tag) { return '<div class="card-h">' + icon(n) + "<" + (tag || "h2") + ' class="' + (tag === "h3" ? "" : "gothic") + '">' + esc(t) + "</" + (tag || "h2") + "></div>"; }
@@ -414,12 +518,17 @@
     LISTS = {};
     var h = "";
     if (current === "plan") {
+      h += '<div class="mphead"><h2 class="gothic">Master Plan</h2><p class="muted">The whole band\u2019s game plan, in one place. Everyone can edit. Tick things off when they\u2019re done, tap your name when you take something on, and put big decisions under Next Band Meeting.</p></div>';
       h += '<div class="panel">' + head("shows", "Right now") + reg("now", function () { return S.now; }, { who: true, check: true, addPh: "Add a to-do" }) + "</div>";
       h += '<div class="grid2">';
       S.areas.forEach(function (a, i) {
         h += '<div class="panel">' + head(a.icon, a.name, "h3") + reg("area:" + i, function () { return S.areas[i].items; }, { who: true, check: true, addPh: "Add to " + a.name }) + "</div>";
       });
       h += "</div>";
+    } else if (current === "app") {
+      if (!S.features) S.features = [];
+      h += '<div class="panel">' + head("phone", "The App") + '<p class="muted" style="font-size:13px;margin:-4px 0 10px">nytegaze.com: what\u2019s live and what\u2019s next. Tap a status to change it.</p>' +
+        reg("features", function () { return S.features; }, { status: FEAT_STATUS, addPh: "Add a feature" }) + "</div>";
     } else if (current === "ideas") {
       h += '<div class="panel">' + head("quill", "Ideas") + '<p class="muted" style="font-size:13px;margin:-4px 0 10px">Tap a status to change it.</p>' +
         reg("ideas", function () { return S.ideas; }, { status: IDEA_STATUS, addPh: "Drop an idea" }) + "</div>";
@@ -443,7 +552,8 @@
           });
           h += '</div><p class="total muted">' + tot + " in stock" + (out.length ? ' · <span style="color:var(--bad)">out: ' + esc(out.join(", ")) + "</span>" : "") + "</p>";
         }
-        h += '<div style="margin-top:10px"><button class="btn ghost small" data-act="medit">Edit name / price</button></div></div>';
+        h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="medit">Edit name / price</button>' +
+          (m.link ? '<a class="btn ghost small" href="' + esc(m.link) + '" target="_blank" rel="noopener">Checkout link</a>' : "") + "</div></div>";
       });
       h += "</div>";
       var mi = -1; S.areas.forEach(function (a, i) { if (a.id === "merch") mi = i; });
@@ -470,6 +580,7 @@
 
   function openEditor(f) {
     var x = f.x, o = f.opts, h = '<form class="edit" data-editing><input name="t" value="' + esc(x.text) + '" aria-label="Text" required><div class="row">';
+    h += '<input name="n" value="' + esc(x.note || "") + '" placeholder="Notes (optional)" aria-label="Notes">';
     if (o.who) h += whoPicker(x.who);
     if (o.status) h += '<select name="s" aria-label="Status">' + o.status.map(function (s) { return "<option" + (s === x.status ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select>";
     h += '<button class="btn small" type="submit">Save</button><button class="btn ghost small" type="button" data-act="cancel">Cancel</button></div></form>';
@@ -533,7 +644,7 @@
     if (form.hasAttribute("data-editing")) {
       var f = findItem(form); if (!f) return;
       var t = form.t.value.trim(); if (!t) return;
-      f.x.text = t; if (form.w) f.x.who = form.w.value.trim(); if (form.s) f.x.status = form.s.value;
+      f.x.text = t; if (form.w) f.x.who = form.w.value.trim(); if (form.s) f.x.status = form.s.value; if (form.n) f.x.note = form.n.value.trim();
       save(); renderPane(); toast(savedMsg()); return;
     }
     var key = form.getAttribute("data-add"); var L = LISTS[key]; if (!L) return;
@@ -545,7 +656,7 @@
   });
 
   window.addEventListener("hashchange", function () {
-    var m = /^#(plan|ideas|meeting|merch|accounts)$/.exec(location.hash);
+    var m = /^#(plan|app|ideas|meeting|merch|accounts)$/.exec(location.hash);
     if (m && m[1] !== current && !$("v-dash").hidden) { current = m[1]; render(); }
   });
 
