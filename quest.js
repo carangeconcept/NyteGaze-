@@ -781,9 +781,10 @@ const css = `
 .qtcg[data-sleeve="holo"] .slv{border-color:#fff;box-shadow:0 0 12px -2px rgba(185,220,255,.8)}
 .qtcg[data-sleeve="glitch"] .slv{border-color:#3dffb0;box-shadow:3px 0 0 rgba(255,61,242,.5),-3px 0 0 rgba(61,255,176,.5)}
 .qtcg .cw.flipped .slv{opacity:0}
-.qtcg.locked .fr img{filter:grayscale(.85) brightness(.4) contrast(1.1)}
-.qtcg .lk{position:absolute;left:50%;top:40%;width:42%;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
-.qtcg .rib{position:absolute;left:-6%;right:-6%;top:66%;padding:5px 0;text-align:center;font-size:10px;font-weight:900;letter-spacing:.2em;color:#2a0a24;background:linear-gradient(90deg,#ff9fe0,#ffc4ec 50%,#ff9fe0);transform:rotate(-8deg);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5);border-top:1.5px dashed rgba(42,10,36,.45);border-bottom:1.5px dashed rgba(42,10,36,.45)}
+.qtcg.locked .fr img:not(.lk){filter:grayscale(.7) brightness(.62) contrast(1.15)}
+.qtcg.locked .fr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,0) 20%,rgba(5,4,20,.55) 75%)}
+.qtcg .fl img.lk{position:absolute;z-index:1;left:50%;top:40%;width:42%;height:auto;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.qtcg .rib{position:absolute;z-index:1;left:-6%;right:-6%;top:66%;padding:5px 0;text-align:center;font-size:10px;font-weight:900;letter-spacing:.2em;color:#2a0a24;background:linear-gradient(90deg,#ff9fe0,#ffc4ec 50%,#ff9fe0);transform:rotate(-8deg);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5);border-top:1.5px dashed rgba(42,10,36,.45);border-bottom:1.5px dashed rgba(42,10,36,.45)}
 .qtcg .hint{display:block;margin-top:9px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.22em;color:#d6ccf5;opacity:.85}
 .qtcg .hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .qtcg .rar{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.18em;padding:3px 9px;border-radius:99px;color:#3a2206;background:linear-gradient(120deg,#fff3c4,#e6b84a 38%,#fff1b8 52%,#c48f2a 78%,#ffe28a);box-shadow:0 2px 0 #5a3a0c,inset 0 0 0 1px rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(255,255,255,.45)}
@@ -829,6 +830,7 @@ const css = `
 #qdock.qhide{transform:translate(-50%,28px);opacity:0;pointer-events:none}
 #qdock .qscan,#qdock .qdstamp{min-height:46px!important;height:46px}
 #qdock .qscan{font-size:18px!important}
+#qdock .qdstamp{font-size:13.5px!important;padding:0 8px!important;white-space:nowrap}
 #qdock .qscan .si,#qdock .qdstamp .si{width:28px!important;height:28px!important;margin:-6px 0 -6px -4px!important}
 @media (prefers-reduced-motion: reduce){#qdock{transition:opacity .2s}#qdock.qhide{transform:translateX(-50%)}}
 /* scanner */
@@ -1395,7 +1397,7 @@ const bookFit=(()=>{ let on=false, force=false, lastY=0, sc=null;
     const w=Math.floor((dockTop()-top-20)*5/7.95); if(w>200) document.documentElement.style.setProperty("--qbw",w+"px"); };
   const tick=()=>{ const d=$("#qdock"); if(!d) return; const bk=document.querySelector(".qbook"), cv=$("#qcover"); let hide=false;
     if(document.documentElement.dataset.view==="quest"){
-      if(bk&&cv&&cv.classList.contains("open")&&!force){ const r=bk.getBoundingClientRect(), vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); hide=vis>Math.min(r.height,innerHeight)*.3; }
+      if(bk&&cv&&coverOpen&&!force){ const r=bk.getBoundingClientRect(), vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); hide=vis>Math.min(r.height,innerHeight)*.3&&Math.max(r.bottom,($("#qclose")||bk).getBoundingClientRect().bottom)>dockTop()-8; }
       if(document.querySelector(".qinsp,#qreveal")) hide=true; }
     d.classList.toggle("qhide",hide); };
   const onScroll=()=>{ const y=sc?sc.scrollTop:0; if(y<lastY-8){ force=true; } else if(y>lastY+8){ force=false; } if(Math.abs(y-lastY)>8) lastY=y; tick(); };
@@ -1406,7 +1408,7 @@ const bookFit=(()=>{ let on=false, force=false, lastY=0, sc=null;
   return ()=>{ fit(); bindScroll(); tick(); if(on) return; on=true;
     addEventListener("resize",()=>{ fit(); tick(); }); addEventListener("hashchange",()=>setTimeout(()=>{ fit(); bindScroll(); tick(); },60));
     document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#qcover,#qprev,#qnext,#qclose,.qslot");
-      if(!t) return; if(t.id==="qcover"&&!t.classList.contains("open")){ focusBook(); force=false; } if(t.id==="qprev"||t.id==="qnext"||t.classList.contains("qslot")) force=false;
+      if(!t) return; if(t.id==="qcover"&&!t.classList.contains("open")){ focusBook(); force=false; } if(t.id==="qclose") setTimeout(focusBook,80); if(t.id==="qprev"||t.id==="qnext"||t.classList.contains("qslot")) force=false;
       [60,700,1700].forEach(ms=>setTimeout(()=>{ bindScroll(); tick(); },ms)); },true);
     setInterval(()=>{ if(document.documentElement.dataset.view==="quest"&&!document.hidden){ bindScroll(); tick(); } },600);
     const nv=document.querySelector("nav"); if(window.ResizeObserver&&nv) new ResizeObserver(()=>fit()).observe(nv);
