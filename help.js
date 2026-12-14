@@ -99,10 +99,10 @@ async function loadNotes(){ const box=$("#nqhNotes"); if(!box) return;
   }catch(_){ box.textContent="Can't load updates right now. Try again when you're online."; } }
 function open(which){ addCSS(); tap(); if(el) close();
   const o=document.createElement("div"); o.className="nqh"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Help");
-  o.innerHTML=`<div class="nqh-box"><div class="nqh-hd"><h3>Need help?</h3><button class="nqh-set" type="button" data-key="1" aria-label="Settings and your quest key"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg>Settings</button><button class="nqh-x" type="button" aria-label="Close help">×</button></div>${SECTIONS.map(x=>sectionHTML(x,x.id===which)).join("")}</div>`;
+  o.innerHTML=`<div class="nqh-box"><div class="nqh-hd"><h3>Need help?</h3><button class="nqh-set" type="button" data-key="1" aria-label="Settings and your quest key"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg>Settings</button><button class="nqh-x" type="button" aria-label="Close help">×</button></div><button class="nqh-go nqh-tour" type="button" data-tour="1">New here? Take the welcome tour ›</button>${SECTIONS.map(x=>sectionHTML(x,x.id===which)).join("")}</div>`;
   document.body.appendChild(o); el=o; requestAnimationFrame(()=>o.classList.add("on"));
   o.addEventListener("click",e=>{ if(e.target===o) close(); });
-  o.querySelector(".nqh-x").onclick=close; bindBody(o.querySelector(".nqh-hd")); document.addEventListener("keydown",onKey);
+  o.querySelector(".nqh-x").onclick=close; { const tb=o.querySelector("[data-tour]"); if(tb) tb.onclick=()=>{ tap(); close(); setTimeout(()=>{ try{ NQWELCOME.open(); }catch(_){} },250); }; } bindBody(o.querySelector(".nqh-hd")); document.addEventListener("keydown",onKey);
   o.querySelectorAll(".nqh-sec").forEach(sec=>{ sec.querySelector(".nqh-h").onclick=()=>{ tap(); toggle(sec); }; if(sec.classList.contains("open")) bindBody(sec); });
   if(which){ const sec=o.querySelector(`[data-sec="${which}"]`); if(sec){ if(which==="new") loadNotes(); setTimeout(()=>{ sec.scrollIntoView({block:"start",behavior:"smooth"}); sec.classList.add("lit"); },260); } } }
 

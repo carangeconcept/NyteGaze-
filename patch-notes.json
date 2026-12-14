@@ -3,6 +3,15 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "A proper welcome",
+      "items": [
+        "New here? A quick welcome tour now shows how the Quest Book, Stardust (free merch) and Moonshards (looks) work, plus quests and badges.",
+        "Want to see it again? Tap the ? at the top and choose the welcome tour.",
+        "Fixed: the tap that opens the app could accidentally start the Weekly Update video."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Tell us your name",
       "items": [
         "Add a name or nickname so the band knows who's collecting. Tap your level crest in the top panel (or Settings) to set or change it.",

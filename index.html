@@ -1877,6 +1877,8 @@ function flyLogo(sp){ const lg=$("#logo"), im=sp.querySelector("img"), dst=lg&&l
     lg.animate&&lg.animate([{transform:"scale(1.14)",filter:"brightness(1.7) drop-shadow(0 0 12px rgba(140,150,255,.9))"},{transform:"scale(1)",filter:"none"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"});
     im.remove(); ghosts.forEach(g=>g.remove()); };
   im.animate(frames,{duration:D,easing:E,fill:"forwards"}).onfinish=end; setTimeout(end,D+400); }
+/* the tap that closes the splash must never land on what's underneath (e.g. the Weekly Update video) */
+function tapShield(){ const d=document.createElement("div"); d.style.cssText="position:fixed;inset:0;z-index:9989;background:transparent"; document.body.appendChild(d); setTimeout(()=>d.remove(),900); }
 /* first visit: ask once whether to play music while browsing; the answer becomes the AUTO setting (store "autoplay") */
 function askMusic(){ if(store.get("autoplay",null)!==null||$("#musAsk")) return;
   const w=document.createElement("div"); w.id="musAsk"; w.setAttribute("role","dialog"); w.setAttribute("aria-label","Music");
@@ -1884,7 +1886,11 @@ function askMusic(){ if(store.get("autoplay",null)!==null||$("#musAsk")) return;
   document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("show"));
   const done=on=>{ autoplay=on; store.set("autoplay",on); drawAutoplay(); w.classList.remove("show"); setTimeout(()=>w.remove(),500); if(on){ try{ ac(); SFX.tap(); }catch(e){} startBgm(); } };
   $("#musYes").onclick=()=>done(true); $("#musNo").onclick=()=>done(false); }
-function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp); if(store.get("autoplay",null)===null) setTimeout(askMusic,700);
+function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp); tapShield();
+  /* brand-new fans get the welcome tour first, then the music question */
+  const ask=()=>{ if(store.get("autoplay",null)===null) setTimeout(askMusic,300); };
+  let wel=false; try{ wel=!!(window.NQWELCOME&&NQWELCOME.maybe(ask)); }catch(e){}
+  if(!wel&&store.get("autoplay",null)===null) setTimeout(askMusic,700);
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
   else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#musAsk,#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
@@ -1962,7 +1968,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-123";
+const APP_BUILD="2026.12.14-124";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -2005,8 +2011,9 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 <script src="shards.js?v=18" defer></script>
 <script src="arcade.js?v=3" defer></script>
 <script src="live.js?v=7" defer></script>
-<script src="help.js?v=2" defer></script>
-<script src="god.js?v=7" defer></script>
+<script src="help.js?v=3" defer></script>
+<script src="welcome.js?v=4" defer></script>
+<script src="god.js?v=8" defer></script>
 <script src="quest.js?v=78" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
