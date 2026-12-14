@@ -500,6 +500,7 @@ details.howto summary::-webkit-details-marker{display:none}
 .seg button.on{background:var(--gb-fill);color:#ffeab8}
 #updBar{background:var(--gb-fill)!important;border:2px solid var(--gb-rim)!important;color:#ffeab8!important;box-shadow:var(--gb-sh)!important;font-weight:700}
 .ig .igfollow{background:rgba(22,12,58,.6);color:#ffe28a;border:1.5px solid rgba(255,226,138,.6);box-shadow:0 2px 0 #0b0624}
+.livestats{margin:18px auto 4px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
 </style>
 </head>
 <body>
@@ -576,6 +577,7 @@ details.howto summary::-webkit-details-marker{display:none}
       <h2>Booking</h2>
       <div class="card"><p class="muted">Want NYTEGAZE at your venue or event?</p><p class="mono" style="margin-top:6px;color:var(--cyan)" id="bookingEmail"></p></div>
       <div class="muted" style="text-align:center;margin:18px 0 0;font-size:12px">✦ psst… tap the stars in the sky ✦</div>
+          <div class="livestats" id="liveStats" hidden><i class="ldot" aria-hidden="true"></i><b id="lsOnline">1</b> online now<span id="lsTotalWrap" hidden> · <b id="lsTotal">0</b> fans</span></div>
     </section>
 
     <!-- SHOWS -->
@@ -1812,7 +1814,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-77";
+const APP_BUILD="2026.12.14-78";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1853,6 +1855,7 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 { const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
 </script>
 <script src="shards.js?v=12" defer></script>
+<script src="live.js?v=1" defer></script>
 <script src="god.js?v=4" defer></script>
 <script src="quest.js?v=48" defer></script>
 <script src="fx-earn.js?v=4" defer></script>

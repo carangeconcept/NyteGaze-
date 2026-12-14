@@ -1,10 +1,10 @@
 // NYTEGAZE offline support.
 // The app always checks GitHub for a newer page first, so updates show up the next time it opens.
 // Bump VERSION when you change images or icons so phones pick up the new files.
-const VERSION = "nytegaze-v6";
+const VERSION = "nytegaze-v7";
 const CORE = ["./", "index.html", "manifest.webmanifest", "img/logo.webp", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png", "img/favicon.png",
   // the Quest Book, Moonshards and earn effects, so a first visit still works offline
-  "quest.js", "shards.js", "fx-earn.js", "god.js",
+  "quest.js", "shards.js", "fx-earn.js", "god.js", "live.js",
   // sticker frames, nav / header / HUD icons and the default book cover + pages (~2.2 MB)
   "img/badges/treasure.webp", "img/book/cover-luna-open.webp", "img/book/cover-luna.webp", "img/book/page-title.webp", "img/book/page.webp", "img/frames/chips.webp",
   "img/frames/g0.webp", "img/frames/g1.webp", "img/frames/g2.webp", "img/frames/g3.webp", "img/frames/g4.webp", "img/frames/g5.webp",
