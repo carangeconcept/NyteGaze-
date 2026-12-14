@@ -36,8 +36,8 @@ async function presence(){
   document.addEventListener("visibilitychange",()=>{ try{ if(isTester()) return; if(document.hidden) ch.untrack(); else ch.track({at:Date.now()}); }catch(_){} });
 }
 /* sits inside the progress card (#qhudbar) as a tiny second footer line; the card is built once, so re-mount only if it moved */
-/* a small label tab sitting on the top edge of the progress card: takes no space, keeps the music bar wide */
-function mount(){ const bar=$("#qhudbar"), el=$("#liveStats"); if(bar&&el&&el.parentNode!==bar){ el.classList.remove("inhud","inhdr"); el.classList.add("ontab"); bar.appendChild(el); } }
+/* tucked under the header logo inside the logo's own box: takes no extra space, keeps the music bar wide */
+function mount(){ const lg=$("#logo"), el=$("#liveStats"); if(lg&&el&&el.parentNode!==lg){ el.classList.remove("inhud","inhdr","ontab"); el.classList.add("inlogo"); lg.classList.add("hasls"); lg.appendChild(el); } }
 function start(){ mount(); setInterval(mount,2000); setTimeout(()=>{ presence(); total(); },1500); }
 if(document.readyState==="complete") start(); else addEventListener("load",start);
 })();
