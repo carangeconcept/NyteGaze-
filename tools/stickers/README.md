@@ -28,3 +28,7 @@ keeper 40/#d9b26f, shark 102/#4fb3ff, treasure 14/#ffa347.
 App icons: home 84/#4dffe0, shows 168/#ff4fa8, music 12/#ff8a3d, band 31/#ffd84a, more 135/#a98bff,
 video 0/#ff4a4a, gift 150/#ff7ae6, hanger 62/#7dff6a, gem 100/#6fd0ff, card 48/#c6ff4a, scroll 18/#ffb066,
 crest 128/#8f7bff, scan 92/#38f0e8, quill 158/#ff6ec7, signal 112/#5aa8ff, mail 5/#ff6b6b, phone 70/#5dffa3, lock 34/#ffe066.
+Member fact icons (img/icons/f-*.webp, POP=True): pin 172/#ff5c8a, hourglass 26/#ffc94d, bolt 45/#f5ff5c, drums 8/#ff7a45,
+guitar 120/#6f86ff, moon 140/#c08bff, sparkle 160/#ff8ff0, repeat 82/#4fffc8, vinyl 104/#4ac6ff, controller 90/#39e6d6,
+chili 2/#ff4545, owl 125/#8a7dff, flame 16/#ff9b3d, cape 155/#ff5fd2, foot 20/#ffb38a, mic 145/#d6b3ff, bass 58/#8cff5a, keys 98/#59c8ff.
+Fact questions without a sticker yet still fall back to an emoji. Make stickers for them (same rule) when a member answers one.

@@ -135,6 +135,9 @@ h1.big{font-family:'Metal Mania',cursive;font-weight:400;font-size:40px;line-hei
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .facts div{position:relative;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 10px 11px;font-size:13.5px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
 .facts .fico{display:inline-grid;place-items:center;width:30px;height:30px;margin-bottom:6px;border-radius:10px;font-size:17px;line-height:1;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.facts .fico.has{width:46px;height:46px;margin:-4px 0 4px -4px;background:none;box-shadow:none}
+.facts .fstk{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transition:transform .25s}
+.facts div:active .fstk{transform:rotate(-8deg) scale(.92)}
 .facts small{display:block;color:var(--dim);font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px}
 
 /* socials */
@@ -1309,6 +1312,15 @@ $("#bandBio").textContent=BAND.bio;
 $("#members").innerHTML=BAND.members.map(m=>`<div class="card tap member" data-go="member-${m.id}" style="cursor:pointer">${avatarHtml(m)}<div style="flex:1"><b style="font-size:18px">${esc(m.name)}</b><div style="color:${m.color};font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 8px ${m.color}">${esc(m.role)}</div></div><svg viewBox="0 0 24 24" width="20" fill="none" stroke="#a7a3c9" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>`).join("");
 /* emoji for a member's fact tile, picked from its label (and sometimes its answer) */
 function instEmoji(t){ t=(t||"").toLowerCase(); return /drum/.test(t)?"🥁":/piano|keys|keyboard|synth/.test(t)?"🎹":/vocal|sing|voice|mic/.test(t)?"🎤":/bass|guitar/.test(t)?"🎸":/violin/.test(t)?"🎻":/sax/.test(t)?"🎷":/trumpet|horn/.test(t)?"🎺":"🎶"; }
+/* sticker for a fact tile (falls back to the emoji when there's no sticker for it yet) */
+function instSticker(t){ t=(t||"").toLowerCase(); return /drum/.test(t)?"drums":/piano|keys|keyboard|synth/.test(t)?"keys":/vocal|sing|voice|mic/.test(t)?"mic":/bass/.test(t)?"bass":/guitar/.test(t)?"guitar":null; }
+function factSticker(k,v,m){ const l=(k||"").toLowerCase(), a=(v||"").toLowerCase();
+  const map=[[/hometown|from|born/,"pin"],[/first instrument/,()=>instSticker(a)],[/gear|instrument|main instrument|axe/,()=>instSticker(m.role)],
+    [/playing for|years/,"hourglass"],[/influence/,"bolt"],[/nytegaze song/,"moon"],[/started it|made you want/,"sparkle"],[/on repeat/,"repeat"],
+    [/cover/,"vinyl"],[/video game|game/,"controller"],[/snack|food|eat/,"chili"],[/night owl|early bird/,()=>/early|bird|morning/.test(a)&&!/owl/.test(a)?null:"owl"],
+    [/ritual|superstition/,"flame"],[/superpower/,"cape"],[/ask me/,()=>/barefoot|shoe|feet/.test(a)?"foot":null]];
+  for(const [re,e] of map) if(re.test(l)) return typeof e==="function"?e():e; return null; }
+function factIcon(k,v,m){ const n=factSticker(k,v,m); return n?`<img class="fstk" src="img/icons/f-${n}.webp" alt="" loading="lazy" decoding="async">`:factEmoji(k,v,m); }
 function factEmoji(k,v,m){ const l=(k||"").toLowerCase(), a=(v||"").toLowerCase();
   const map=[[/hometown|from|born/,"📍"],[/first instrument/,()=>instEmoji(a)],[/gear|instrument|main instrument|axe/,()=>instEmoji(m.role)],
     [/playing for|years/,"⏳"],[/influence/,"⚡"],[/nytegaze song/,"🌙"],[/started it|made you want/,"✨"],[/on repeat/,"🔁"],[/guilty/,"🙈"],
@@ -1328,7 +1340,7 @@ function renderMember(id){
       ${(ig=>ig?`<a class="ighandle tap" href="${esc(ig.url)}" target="_blank" rel="noopener" aria-label="${esc(m.name)} on Instagram"><span class="igglyph"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="#fff" stroke="none"/></svg></span>@${esc(ig.url.replace(/\/+$/,"").split("/").pop())}</a>`:"")((m.socials||[]).find(x=>x.name==="Instagram"))}
       ${m.quote?`<blockquote class="mquote" style="--mc:${m.color}">“${esc(m.quote)}”</blockquote>`:""}
       <p class="muted" style="margin-top:14px;text-align:left;line-height:1.55">${esc(m.bio)}</p>
-      ${Object.keys(m.facts||{}).length?`<div class="facts">${Object.entries(m.facts).map(([k,v])=>`<div><span class="fico" aria-hidden="true">${factEmoji(k,v,m)}</span><small>${esc(k)}</small>${esc(v)}</div>`).join("")}</div>`:""}
+      ${Object.keys(m.facts||{}).length?`<div class="facts">${Object.entries(m.facts).map(([k,v])=>`<div><span class="fico${factSticker(k,v,m)?" has":""}" aria-hidden="true">${factIcon(k,v,m)}</span><small>${esc(k)}</small>${esc(v)}</div>`).join("")}</div>`:""}
     </div>
     ${m.video?`<div class="card wu tap" id="meetVid" role="button" aria-label="Play Meet ${esc(m.name)}" style="margin-bottom:12px"><div class="thumb">${(t=>t?`<img src="${esc(t)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:"")(m.videoThumb||parseMedia(m.video).thumb)}<div class="label"><span class="pill">Meet ${esc(m.name)}</span></div><div class="bigplay">${PLAY}</div></div></div>`:""}
     <button class="btn full" id="soundOff" style="background:linear-gradient(90deg,${m.color},var(--violet));margin-bottom:12px">♪ Hear their sound</button>
@@ -1546,7 +1558,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD = "2026.12.13-22";
+const APP_BUILD = "2026.12.13-23";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
