@@ -190,6 +190,19 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--
   display:flex;justify-content:space-around;padding:8px;border-radius:26px;background:rgba(8,10,40,.8);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:18px;font-size:10px;letter-spacing:.08em;color:var(--dim);position:relative}
 nav svg{width:26px;height:26px;opacity:.55;transition:.25s}
+.nstk{width:30px;height:30px;opacity:.85;filter:saturate(.8) brightness(.92);transition:.25s}
+nav button.on .nstk{opacity:1;filter:drop-shadow(0 0 6px rgba(140,120,255,.8));transform:translateY(-3px) scale(1.18) rotate(-4deg)}
+.stk{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:transform .2s}
+.tap:active .stk,.member:active .stk{transform:scale(.9) rotate(-6deg)}
+.quick .stk{width:44px;height:44px}
+.member .stk{width:48px;height:48px;margin:-4px}
+h2.hs::before{display:none}
+.hstk{width:26px;height:26px;margin:-6px 0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.tstk{width:22px;height:22px;vertical-align:middle;margin:-4px 2px 0 0}
+.gstk{object-fit:contain}
+.gwtier .gwi:has(.tk){background:none;border:none;width:48px;height:48px}
+.gwtier .tk{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.gwtier:not(.done) .tk{filter:grayscale(.6) brightness(.7)}
 nav button.on{color:#fff}
 nav button.on svg{opacity:1;transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 4px #6a7bff) drop-shadow(0 0 10px #8b62ff)}
 nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8px;background:#cfd8ff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #6a7bff)}
@@ -343,10 +356,10 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
       </div>
       <div id="homeQuest"></div>
       <div class="quick">
-        <button class="tap" data-go="music"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8.5 4.5 L21.5 1 L20.2 4 L20.2 15.6 C20.2 18.6 16.8 19.8 14.9 18.8 C13.4 18 14.3 14.8 17.6 14.5 L18 14.5 L18 7.3 L10.7 9.2 L10.7 18.9 C10.7 21.9 7.3 23.1 5.4 22.1 C3.9 21.3 4.8 18.1 8.1 17.8 L8.5 17.8 Z"/></svg>Listen</button>
-        <button class="tap" data-go="band"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M12.00 1.20 L14.29 9.64 L23.03 9.22 L15.71 14.01 L18.82 22.18 L12.00 16.70 L5.18 22.18 L8.29 14.01 L0.97 9.22 L9.71 9.64Z"/></svg>Band</button>
-        <button class="tap" data-go="giveaways"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M2.5 9 L21.5 9 L21.5 12.5 L20 12.5 L20 23 L4 23 L4 12.5 L2.5 12.5 Z M12 9 C10 4 4.5 1.5 5.5 5.5 C6.2 8 10 8.6 12 9 Z M12 9 C14 4 19.5 1.5 18.5 5.5 C17.8 8 14 8.6 12 9 Z M11 12.5 L13 12.5 L13 23 L11 23 Z"/></svg>Win</button>
-        <button class="tap" data-go="merch"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8 2 Q12 5.5 16 2 L23 6.2 L20.5 12 L18 11 L18.5 23 L12 20.5 L5.5 23 L6 11 L3.5 12 L1 6.2 Z M12.00 9.50 L12.59 11.91 L15.00 12.50 L12.59 13.09 L12.00 15.50 L11.41 13.09 L9.00 12.50 L11.41 11.91Z"/></svg>Merch</button>
+        <button class="tap" data-go="music"><img class="stk" src="img/icons/music.webp" alt="" decoding="async">Listen</button>
+        <button class="tap" data-go="band"><img class="stk" src="img/icons/band.webp" alt="" decoding="async">Band</button>
+        <button class="tap" data-go="giveaways"><img class="stk" src="img/icons/gift.webp" alt="" decoding="async">Win</button>
+        <button class="tap" data-go="merch"><img class="stk" src="img/icons/hanger.webp" alt="" decoding="async">Merch</button>
       </div>
       <h2>Fresh</h2>
       <div class="fresh" id="fresh">
@@ -354,7 +367,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
         <div class="fcell"><div class="card tap trackcell" id="homeTrackCell" style="cursor:pointer"><div class="lbl">LATEST DROP</div><div id="homeTrack"></div><div class="muted" style="font-size:12px">Tap to play · more in Music</div></div></div>
       </div>
       <div class="fdots" id="freshDots"><i class="on"></i><i></i></div>
-      <h2>Follow the signal</h2>
+      <h2 class="hs"><img class="hstk" src="img/icons/signal.webp" alt="" decoding="async">Follow the signal</h2>
       <div class="card ig" id="igPanel"></div>
       <div class="socials round" id="bandSocials"></div>
       <h2>Fan wall</h2>
@@ -473,13 +486,13 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
     <section class="view" id="v-more">
       <h1 class="big">More</h1>
       <div id="moreList"></div>
-      <h2>Mailing list</h2>
+      <h2 class="hs"><img class="hstk" src="img/icons/mail.webp" alt="" decoding="async">Mailing list</h2>
       <div class="card">
         <p class="muted" style="margin-bottom:10px">Be first to hear about new songs, shows and merch drops.</p>
         <form id="mailForm"><input class="field" type="email" id="mailIn" placeholder="you@email.com" required><button class="btn full">Join the night crew</button></form>
         <div class="preview-note">Preview: emails aren't sent anywhere yet.</div>
       </div>
-      <h2>Get the app</h2>
+      <h2 class="hs"><img class="hstk" src="img/icons/phone.webp" alt="" decoding="async">Get the app</h2>
       <div class="card"><p class="mono" id="appStatus" style="color:var(--cyan);font-size:13px;margin-bottom:8px"></p><p class="muted">Save NYTEGAZE to your home screen so it opens like a regular app.</p>
         <p class="muted" style="margin-top:8px"><b style="color:var(--text)">iPhone:</b> open this page in Safari, tap Share, then <i>Add to Home Screen</i>.</p>
         <p class="muted" style="margin-top:6px"><b style="color:var(--text)">Android:</b> tap the Install pop-up, or the ⋮ menu, then <i>Install app</i> or <i>Add to Home screen</i>.</p>
@@ -487,7 +500,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
         <button class="btn ghost full" id="copyLink" style="margin-top:10px">Copy app link</button></div>
       <h2>Booking</h2>
       <div class="card"><p class="muted">Want NYTEGAZE at your venue or event?</p><p class="mono" style="margin-top:6px;color:var(--cyan)" id="bookingEmail"></p></div>
-      <button class="tap" data-go="staff" style="display:block;margin:26px auto 6px;padding:10px 16px;border-radius:12px;border:1px dashed var(--line);color:var(--dim);font-size:13px">🔒 Merch table (band only)</button>
+      <button class="tap" data-go="staff" style="display:block;margin:26px auto 6px;padding:10px 16px;border-radius:12px;border:1px dashed var(--line);color:var(--dim);font-size:13px"><img class="tstk" src="img/icons/lock.webp" alt="" decoding="async"> Merch table (band only)</button>
     </section>
   </main>
 </div>
@@ -849,16 +862,8 @@ function confetti(n=40){
     d.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+200}px) scale(.3)`,opacity:0}],{duration:1100+Math.random()*600,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>d.remove();
   }
 }
-const ICO = {
-  home:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M12 .8 L13.4 5.2 L18.6 8.4 L20.5 6.5 L19.6 23 L14.2 23 L14.2 16.5 Q12 12.3 9.8 16.5 L9.8 23 L4.4 23 L3.5 6.5 L5.4 8.4 L10.6 5.2 Z M12.00 7.40 L12.44 9.16 L14.20 9.60 L12.44 10.04 L12.00 11.80 L11.56 10.04 L9.80 9.60 L11.56 9.16Z"/></svg>',
-  shows:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M1.5 5.5 L22.5 5.5 L20 9 L22.5 12 L20 15 L22.5 18.5 L1.5 18.5 L4 15 L1.5 12 L4 9 Z M12.00 7.40 L13.13 10.87 L16.60 12.00 L13.13 13.13 L12.00 16.60 L10.87 13.13 L7.40 12.00 L10.87 10.87Z"/></svg>',
-  music:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8.5 4.5 L21.5 1 L20.2 4 L20.2 15.6 C20.2 18.6 16.8 19.8 14.9 18.8 C13.4 18 14.3 14.8 17.6 14.5 L18 14.5 L18 7.3 L10.7 9.2 L10.7 18.9 C10.7 21.9 7.3 23.1 5.4 22.1 C3.9 21.3 4.8 18.1 8.1 17.8 L8.5 17.8 Z"/></svg>',
-  band:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M12.00 1.20 L14.29 9.64 L23.03 9.22 L15.71 14.01 L18.82 22.18 L12.00 16.70 L5.18 22.18 L8.29 14.01 L0.97 9.22 L9.71 9.64Z"/></svg>',
-  more:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M5.00 7.40 L5.91 11.09 L9.60 12.00 L5.91 12.91 L5.00 16.60 L4.09 12.91 L0.40 12.00 L4.09 11.09Z M12.00 5.60 L13.27 10.73 L18.40 12.00 L13.27 13.27 L12.00 18.40 L10.73 13.27 L5.60 12.00 L10.73 10.73Z M19.00 7.40 L19.91 11.09 L23.60 12.00 L19.91 12.91 L19.00 16.60 L18.09 12.91 L14.40 12.00 L18.09 11.09Z"/></svg>',
-  gift:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M2.5 9 L21.5 9 L21.5 12.5 L20 12.5 L20 23 L4 23 L4 12.5 L2.5 12.5 Z M12 9 C10 4 4.5 1.5 5.5 5.5 C6.2 8 10 8.6 12 9 Z M12 9 C14 4 19.5 1.5 18.5 5.5 C17.8 8 14 8.6 12 9 Z M11 12.5 L13 12.5 L13 23 L11 23 Z"/></svg>',
-  merch:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8 2 Q12 5.5 16 2 L23 6.2 L20.5 12 L18 11 L18.5 23 L12 20.5 L5.5 23 L6 11 L3.5 12 L1 6.2 Z M12.00 9.50 L12.59 11.91 L15.00 12.50 L12.59 13.09 L12.00 15.50 L11.41 13.09 L9.00 12.50 L11.41 11.91Z"/></svg>',
-  video:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M1.5 5 L17 5 L17 9.5 L22.5 5.5 L22.5 18.5 L17 14.5 L17 19 L1.5 19 L3.5 12 Z M9.50 8.60 L10.17 11.33 L12.90 12.00 L10.17 12.67 L9.50 15.40 L8.83 12.67 L6.10 12.00 L8.83 11.33Z"/></svg>'
-};
+const STK=(n,c="stk")=>`<img class="${c}" src="img/icons/${n}.webp" alt="" decoding="async">`;
+const ICO = { home:STK("home"), shows:STK("shows"), music:STK("music"), band:STK("band"), more:STK("more"), gift:STK("gift"), merch:STK("hanger"), video:STK("video") };
 const ICONS = {
   Instagram:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M7 1.5 L17 1.5 L22.5 7 L22.5 17 L17 22.5 L7 22.5 L1.5 17 L1.5 7 Z M12 6.6 A5.4 5.4 0 1 0 12.01 6.6 Z M12 9 A3 3 0 1 1 11.99 9 Z M17.6 4.4 L18.4 5.6 L19.6 6.4 L18.4 7.2 L17.6 8.4 L16.8 7.2 L15.6 6.4 L16.8 5.6 Z"/></svg>',
   TikTok:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M13 1 L17 1 C17.3 4.2 19.4 6.3 22.5 6.6 L22.5 10.6 C20.4 10.6 18.6 9.9 17 8.7 L17 16 C17 20.2 13.6 23 9.7 23 C5.4 23 2 19.8 2 15.8 C2 11.2 6.2 8.2 10.4 9 L10.4 13 C8.3 12.4 6 13.7 6 15.8 C6 17.8 7.7 19.2 9.6 19.2 C11.6 19.2 13 17.7 13 15.6 Z"/></svg>',
@@ -948,7 +953,7 @@ const NAV=[
   {id:"band",label:"Band",svg:'<path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M12.00 1.20 L14.29 9.64 L23.03 9.22 L15.71 14.01 L18.82 22.18 L12.00 16.70 L5.18 22.18 L8.29 14.01 L0.97 9.22 L9.71 9.64Z"/>'},
   {id:"more",label:"More",svg:'<path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M5.00 7.40 L5.91 11.09 L9.60 12.00 L5.91 12.91 L5.00 16.60 L4.09 12.91 L0.40 12.00 L4.09 11.09Z M12.00 5.60 L13.27 10.73 L18.40 12.00 L13.27 13.27 L12.00 18.40 L10.73 13.27 L5.60 12.00 L10.73 10.73Z M19.00 7.40 L19.91 11.09 L23.60 12.00 L19.91 12.91 L19.00 16.60 L18.09 12.91 L14.40 12.00 L18.09 11.09Z"/>'},
 ];
-$("#nav").innerHTML=NAV.map(n=>`<button data-go="${n.id}"><svg viewBox="0 0 24 24">${n.svg}</svg>${n.label}</button>`).join("");
+$("#nav").innerHTML=NAV.map(n=>`<button data-go="${n.id}">${STK(n.id,"nstk")}${n.label}</button>`).join("");
 const VALID=["home","shows","music","band","more","video","merch","giveaways","updates","quest","staff"];
 const MAIN_TABS=["home","shows","music","band","more"];
 let navDepth=0, curView="home";
@@ -1409,7 +1414,7 @@ async function gwCall(fn,body){ const r=await fetch(GW_API+fn,{method:"POST",hea
 async function gwRefresh(){ const k=gwFan(); if(!k) return; try{ gw=await gwCall("gw_state",{p_fan:k,p_gid:BAND.giveaway.id}); store.set("gwState",gw); renderGift(); }catch(e){} }
 function renderGift(){
   const g=BAND.giveaway, end=new Date(g.ends), ms=Math.max(0,end-now()), D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
-  const box=`<svg class="gift-box" id="giftBox" viewBox="0 0 100 100"><g transform="scale(4.1667)"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".5" fill-rule="evenodd" d="${'M2.5 9 L21.5 9 L21.5 12.5 L20 12.5 L20 23 L4 23 L4 12.5 L2.5 12.5 Z M12 9 C10 4 4.5 1.5 5.5 5.5 C6.2 8 10 8.6 12 9 Z M12 9 C14 4 19.5 1.5 18.5 5.5 C17.8 8 14 8.6 12 9 Z M11 12.5 L13 12.5 L13 23 L11 23 Z'}"/></g><path d="M30 64l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM70 52l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fff"/></svg>`;
+  const box=`<img class="gift-box gstk" id="giftBox" src="img/icons/gift.webp" alt="">`;
   const ent=gw&&gw.entered, cards=(gw&&gw.cards)||0, stamps=(gw&&gw.stamps)||0;
   $("#giftCard").innerHTML=`<span class="pill">Live giveaway</span>${box}
     <h1 class="big" style="font-size:26px">${esc(g.title)}</h1><p class="muted">${esc(g.desc)}</p>
@@ -1419,11 +1424,11 @@ function renderGift(){
   const soc=n=>(BAND.socials.find(s=>s.name===n)||{}).url;
   const tier=(icon,title,pts,body,done,extra="")=>`<div class="card gwtier ${done?"done":""}"><div class="gwi">${icon}</div><div style="flex:1;min-width:0"><div class="gwt">${title}<span class="gwp">${pts}</span></div><div class="muted" style="font-size:13px;margin-top:2px">${body}</div>${extra}</div><div class="chk">${done?"✓":""}</div></div>`;
   $("#tiers").innerHTML=
-    tier("✦","Join",`+1`,"Enter with your name and email.",!!ent)+
-    tier("📡","Follow the signal",`+2`,"Follow NYTEGAZE on Instagram, TikTok and Spotify.",!!(gw&&gw.followed),
+    tier(STK("quill","tk"),"Join",`+1`,"Enter with your name and email.",!!ent)+
+    tier(STK("signal","tk"),"Follow the signal",`+2`,"Follow NYTEGAZE on Instagram, TikTok and Spotify.",!!(gw&&gw.followed),
       ent?(gw.followed?"":`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${["Instagram","TikTok","Spotify"].filter(soc).map(n=>`<a class="btn ghost" style="padding:8px 12px" href="${esc(soc(n))}" target="_blank" rel="noopener" data-follow>${n}</a>`).join("")}<button class="btn" style="padding:8px 12px" id="gwFollowed">I followed ✦</button></div>`)
         :`<div class="muted" style="font-size:12px;margin-top:6px">Join first to unlock.</div>`)+
-    tier("🃏","Real fan",`+3 per card`,`Every collector card in your Quest Book is +3, and every quest stamped at the merch table is +1. You have <b style="color:#ffe28a">${cards}</b> card${cards===1?"":"s"}${stamps?` and <b style="color:#ffe28a">${stamps}</b> stamp${stamps===1?"":"s"}`:""} = <b style="color:#ffe28a">+${cards*3+stamps}</b>.`,cards+stamps>0,
+    tier(`<img class="tk" src="img/badges/regular.webp" alt="">`,"Real fan",`+3 per card`,`Every collector card in your Quest Book is +3, and every quest stamped at the merch table is +1. You have <b style="color:#ffe28a">${cards}</b> card${cards===1?"":"s"}${stamps?` and <b style="color:#ffe28a">${stamps}</b> stamp${stamps===1?"":"s"}`:""} = <b style="color:#ffe28a">+${cards*3+stamps}</b>.`,cards+stamps>0,
       `<button class="btn ghost" style="padding:8px 12px;margin-top:10px" data-go="quest">Open Quest Book</button>`);
   const f=$("#enterForm"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const k=gwFan(); if(!k){ toast("One sec, setting up your Quest Book…"); return; }
     const btn=f.querySelector("button"); btn.disabled=true;
@@ -1507,7 +1512,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD = "2026.12.13-18";
+const APP_BUILD = "2026.12.13-19";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1535,6 +1540,6 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="quest.js?v=10" defer></script>
+<script src="quest.js?v=11" defer></script>
 </body>
 </html>
