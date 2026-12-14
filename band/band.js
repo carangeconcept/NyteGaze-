@@ -628,9 +628,9 @@
   }
   function ring(a, i) {
     var s = stats(a.items), C = 2 * Math.PI * 52, len = (s.p / 100 * C).toFixed(1);
-    return '<div class="ring" style="--c:' + areaColor(a, i) + '"><div class="ring-g"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/>' +
+    return '<a class="ring" href="#board" data-anchor="sec-' + esc(a.id) + '" aria-label="Open ' + esc(a.name) + ' on the To-Do Board" style="--c:' + areaColor(a, i) + '"><div class="ring-g"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/>' +
       '<circle class="arc' + (s.p ? "" : " zero") + '" cx="60" cy="60" r="52" stroke-dasharray="' + len + ' 400"/></svg>' + icon(a.icon) + "</div>" +
-      '<div class="ring-t"><b>' + s.p + "%</b><span>" + esc(a.name) + "</span><small>" + s.d + " of " + s.t + " done</small></div></div>";
+      '<div class="ring-t"><b>' + s.p + "%</b><span>" + esc(a.name) + "</span><small>" + s.d + " of " + s.t + " done</small></div></a>";
   }
   function rmItem(r, lane) {
     var anchor = r.aid === "now" ? "sec-now" : "sec-" + r.aid;
