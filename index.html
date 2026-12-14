@@ -448,6 +448,15 @@ header>.row{flex:none}
 /* install banner */
 #install{position:fixed;left:50%;transform:translate(-50%,calc(-100% - 40px));top:calc(10px + var(--safe-t));width:calc(100% - 28px);max-width:452px;z-index:15;display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:20px;background:rgba(10,12,48,.95);border:1px solid #6a7bff;box-shadow:0 0 30px -6px #5c6bff;backdrop-filter:blur(16px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #install.show{transform:translate(-50%,0)}
+/* first-visit music question (askMusic) */
+#musAsk{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,calc(100% + 140px));width:calc(100% - 28px);max-width:452px;z-index:16;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(10,12,48,.96);border:1px solid #ffe28a88;box-shadow:0 0 30px -6px #9b7bff;backdrop-filter:blur(16px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#musAsk.show{transform:translate(-50%,0)}
+#musAsk>img{width:40px;height:40px;flex:none}
+#musAsk .t{flex:1 1 0;min-width:0;font-size:12.5px;line-height:1.35;color:var(--dim)}#musAsk .t b{display:block;font-size:15px;color:#f4eedc;margin-bottom:2px}
+#musAsk .r{display:flex;gap:8px;flex:1 1 100%}#musAsk .r .btn{flex:1;padding:10px 12px;font-size:14px;justify-content:center}
+/* band-only bits: shown only on tester phones (nq_tester) or after the band's logo hold */
+#logo img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html:not(.tester) .testonly, html:not(.tester) #v-store button[data-go="staff"]{display:none!important}
 html.inapp #getAppH,html.inapp #getApp,html.inapp #install{display:none!important}
 #install img{width:46px;height:46px;border-radius:12px;flex:none}
 #install .t{flex:1;font-size:13px;line-height:1.35}#install .t b{display:block;font-size:15px}
@@ -591,10 +600,10 @@ details.howto summary::-webkit-details-marker{display:none}
     <!-- SHOWS -->
     <section class="view" id="v-shows">
       <h1 class="big">Shows</h1>
-      <p class="muted" style="margin:0 4px 6px">Tap a flyer to see it full size.</p>
+      <p class="muted" style="margin:0 4px 6px">Tap an upcoming flyer to see it full size.</p>
       <div id="flyers"></div>
       <h2>Past shows</h2>
-      <p class="muted" style="margin:-4px 4px 10px">Tap a flyer for photos and videos from that night.</p>
+      <p class="muted" style="margin:-4px 4px 10px">Tap a past show to open its page: photos and videos from that night.</p>
       <div id="past"></div>
     </section>
 
@@ -656,8 +665,8 @@ details.howto summary::-webkit-details-marker{display:none}
 
     <!-- STORE: real merch (Square + Stardust vault) and the Moonshard Shop -->
     <section class="view" id="v-store">
-      <h1 class="big">Store</h1>
-      <div class="seg stkp sp-chips stabs" id="storeSeg" role="tablist"><button data-st="merch" role="tab"><img src="img/icons/hanger.webp" alt="">Merch</button><button data-st="shards" role="tab"><img src="img/icons/m-shard.webp" alt="">Moonshard Shop</button></div>
+      <h1 class="big">Shop</h1>
+      <div class="seg stkp sp-chips stabs" id="storeSeg" role="tablist"><button data-st="shards" role="tab"><img src="img/icons/m-shard.webp" alt="">Looks</button><button data-st="merch" role="tab"><img src="img/icons/hanger.webp" alt="">Merch</button></div>
       <div class="stpane" id="stMerch">
         <div class="qsec" id="sdearn"></div>
         <h2 class="hs"><img class="hstk" src="img/icons/hanger.webp" alt="" decoding="async">Official merch</h2>
@@ -1128,7 +1137,7 @@ document.addEventListener("pointerdown",e=>{ if(!wish||!wishEl.classList.contain
 
 /* ================= navigation ================= */
 // Bottom nav: Home · Shows · (QUESTS, raised center button) · Media · Store
-const NAV=[{id:"home",label:"Home"},{id:"shows",label:"Shows"},{id:"quest",label:"Book",center:1},{id:"media",label:"Media",ic:"music"},{id:"store",label:"Store",ic:"hanger"}];
+const NAV=[{id:"home",label:"Home"},{id:"shows",label:"Shows"},{id:"quest",label:"Book",center:1},{id:"media",label:"Media",ic:"music"},{id:"store",label:"Shop",ic:"hanger"}];
 $("#nav").innerHTML=NAV.map(n=>n.center?`<button data-go="quest" class="qcen" aria-label="Your Quest Book"><span class="orb"><img src="img/icons/u-book.webp" alt=""></span>${n.label}</button>`
   :`<button data-go="${n.id}">${STK(n.ic||n.id,"nstk")}${n.label}${n.id==="store"?'<i class="ndot" aria-label="Reward ready" hidden></i>':""}</button>`).join("");
 const VALID=["home","shows","media","band","store","updates","quest","staff"];
@@ -1149,7 +1158,7 @@ function go(id,silent){
   const tab={updates:"home",band:"home",staff:"store",member:"home",show:"shows"}[vid]||vid;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
   if(vid==="quest"&&window.QUEST) QUEST.render(sub||"cards"); if(vid==="staff"&&window.QUEST) QUEST.renderStaff(); if(vid==="home"&&window.QUEST) QUEST.renderHome();
-  if(vid==="store") setStoreTab(sub||"merch",true);
+  if(vid==="store") setStoreTab(sub||storeDefault(),true);
   if(window.QUEST&&QUEST.refreshBar) QUEST.refreshBar();
   $("#main").scrollTop=0; if(window.syncHeaderLogo) syncHeaderLogo();
   if(vid==="media"){ setMediaJump(sub==="videos"?"videos":"music"); if(sub==="videos") setTimeout(()=>{ const v=$("#mVideos"); if(v) v.scrollIntoView({behavior:"smooth",block:"start"}); },120); }
@@ -1169,7 +1178,9 @@ function openScan(boot){ if(!window.QUEST){ addEventListener("load",()=>openScan
 window.onScanClosed=()=>{ if(!scanOpen) return; scanOpen=false; if(location.hash==="#scan") history.back(); };
 /* ---- Store: two sections, Merch (real merch + Stardust) and the Moonshard Shop ---- */
 let storeTab="merch";
-function setStoreTab(t,quiet){ storeTab=t==="shards"?"shards":"merch";
+/* Shop opens on Looks when a cosmetic is affordable, else on the tab used last (Merch for a brand-new fan). Explicit routes win. */
+function storeDefault(){ try{ if(window.SHARDS&&SHARDS.affordable&&SHARDS.affordable()>0) return "shards"; const l=localStorage.getItem("nq_storeTab"); if(l==="shards"||l==="merch") return l; }catch(_){} return "merch"; }
+function setStoreTab(t,quiet){ storeTab=t==="shards"?"shards":"merch"; try{ localStorage.setItem("nq_storeTab",storeTab); }catch(_){}
   document.querySelectorAll("#storeSeg button").forEach(b=>{ const on=b.dataset.st===storeTab; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
   $("#stMerch").hidden=storeTab!=="merch"; $("#stShards").hidden=storeTab!=="shards";
   if(storeTab==="merch"){ if(window.QUEST&&QUEST.renderStore) QUEST.renderStore(); } else if(window.SHARDS) SHARDS.renderShop();
@@ -1338,7 +1349,6 @@ function renderShowPage(id){
   const d=fmtDate(s.date,s.time), all=(s.media||[]).map(parseMedia); showMedia=all;
   const photos=all.filter(x=>x.group==="photo").length, vids=all.filter(x=>x.group==="video").length, fid=folderId(s.driveFolder);
   $("#v-show").innerHTML=`
-    <button class="btn ghost" data-go="shows" style="margin-bottom:10px">← Shows</button>
     <div class="card glow" style="padding:10px">
       ${s.flyer?`<img class="flyer-img" src="${esc(s.flyer)}" alt="Flyer: ${esc(s.venue)}" id="showFlyer">`:genFlyer(s,0)}
       <div class="show-meta"><div><b>${esc(s.venue)}</b><small>${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})} · ${esc(s.city)}</small></div></div>
@@ -1458,7 +1468,7 @@ function nextTrack(){ pausedAt=0; play(cur+1); }
 function prevTrack(){ pausedAt=0; play(cur-1); }
 // Autoplay (store "autoplay", default on): starts the soft background music on entering the app and moves on to the next song when one ends.
 // Off: music only plays when you press play, and stops when the song ends.
-let autoplay=store.get("autoplay",true), everPlayed=false;
+let autoplay=store.get("autoplay",null), everPlayed=false; const apAsk=autoplay===null; if(apAsk) autoplay=false; // first visit: ask once (askMusic), never autostart before that
 function songEnded(){ if(!autoplay){ stopDemo(); audio.pause(); playing=false; pausedAt=0; try{ audio.currentTime=0; }catch(e){} updatePlayer(); return; }
   if(bgMode){ const i=randomBg(); if(i>=0){ lastBg=i; pausedAt=0; play(i,0,true); return; } } nextTrack(); }
 function drawAutoplay(){ const mb=$("#miniAp"); if(mb){ mb.setAttribute("aria-pressed",autoplay); mb.setAttribute("aria-label",autoplay?"Autoplay on":"Autoplay off"); } const b=$("#apBtn"); if(!b) return; b.classList.toggle("on",autoplay); b.classList.toggle("off",!autoplay); b.setAttribute("aria-checked",autoplay); $("#apSub").textContent=autoplay?"On: music starts when you open the app and keeps going to the next song":"Off: music only plays when you press play, and stops when the song ends"; }
@@ -1658,11 +1668,11 @@ const MERCH_SVG={
 const mStock=m=>m.sizes?m.sizes.reduce((t,z)=>t+z.stock,0):(m.stock??1);
 function renderMerch(){ $("#merch").innerHTML=BAND.merch.map((m,i)=>{ const st=mStock(m);
   return `<div class="merch-item tap" data-merch="${i}" style="cursor:pointer">
-  <div class="merch-img" style="background:radial-gradient(circle,${m.color}33,transparent 70%)">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:(MERCH_SVG[m.kind]||MERCH_SVG.tee)(m.color)}${st?(st<=5?`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2;color:#ffe28a">Only ${st} left</span>`:""):`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2">Sold out</span>`}</div>
+  <div class="merch-img" style="background:radial-gradient(circle,${m.color}33,transparent 70%)">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.alt='';this.src='img/logo.webp';this.style.objectFit='contain'">`:(MERCH_SVG[m.kind]||MERCH_SVG.tee)(m.color)}${st?(st<=5?`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2;color:#ffe28a">Only ${st} left</span>`:""):`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2">Sold out</span>`}</div>
   <div class="info"><b>${esc(m.name)}</b><span class="mono" style="color:${m.color}">${esc(m.price)}</span>${m.perk?`<span class="muted" style="display:block;font-size:11.5px;margin-top:2px">${esc(m.perk)}</span>`:""}</div></div>`; }).join(""); }
 document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]"); if(!m) return; const i=+m.dataset.merch, it=BAND.merch[i]; SFX.open();
   const sizes=it.sizes||null, online=!!it.checkout;
-  openSheet(`<div class="merch-img" style="border-radius:18px;background:radial-gradient(circle,${it.color}44,transparent 70%);margin-bottom:14px">${it.image?`<img src="${esc(it.image)}" alt="${esc(it.name)}" style="width:100%;display:block;border-radius:18px;cursor:zoom-in" onclick="openLB([{kind:'photo',src:'${esc(it.image)}',cap:'${esc(it.name)}'}],0)">`:(MERCH_SVG[it.kind]||MERCH_SVG.tee)(it.color)}</div>
+  openSheet(`<div class="merch-img" style="border-radius:18px;background:radial-gradient(circle,${it.color}44,transparent 70%);margin-bottom:14px">${it.image?`<img src="${esc(it.image)}" alt="${esc(it.name)}" onerror="this.onerror=null;this.alt='';this.src='img/logo.webp'" style="width:100%;display:block;border-radius:18px;cursor:zoom-in" onclick="openLB([{kind:'photo',src:'${esc(it.image)}',cap:'${esc(it.name)}'}],0)">`:(MERCH_SVG[it.kind]||MERCH_SVG.tee)(it.color)}</div>
   <h1 class="big" style="margin:0">${esc(it.name)}</h1><div class="mono" style="color:${it.color};font-size:20px;margin:4px 0 8px">${esc(it.price)}</div>
   ${it.note?`<p class="muted" style="margin-bottom:6px">${esc(it.note)}</p>`:""}${it.perk?`<p style="color:#ffe28a;font-size:13px;font-weight:700">✦ ${esc(it.perk)}</p>`:""}
   ${sizes?`<div class="muted" style="font-size:12px;margin:14px 0 6px;letter-spacing:.12em">${esc((it.optLabel||"Sizes").toUpperCase())} IN STOCK</div><div class="row" id="mSizes" style="margin:0 0 14px;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<span class="btn ghost" style="padding:8px 12px;cursor:default">${esc(z.n)}${z.price?` · ${esc(z.price)}`:""}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</span>`:`<span class="btn ghost" style="padding:8px 12px;opacity:.35;cursor:default">${esc(z.n)}${/coming soon/i.test(z.n)?"":" · sold out"}</span>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
@@ -1723,6 +1733,13 @@ function closeSheet(){ $("#sheetBg").classList.remove("show"); }
 $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
 document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-vote],[data-merch],#playBtn,#miniPlay,#miniNext,#miniAp,#apBtn,#next,#prev")) SFX.tap(); },true);
 /* header logo = the brand mark: on Home a tap plays the little star chime, elsewhere it goes Home */
+/* tester phones see band-only bits; band secret: hold the header logo 3 s to open the merch table (staff) screen */
+function markTester(){ let t=false; try{ t=localStorage.getItem("nq_tester")==="1"||sessionStorage.getItem("nyte_band")==="1"; }catch(e){} document.documentElement.classList.toggle("tester",t); }
+markTester(); addEventListener("storage",markTester); addEventListener("focus",markTester); document.addEventListener("click",markTester,true);
+{ const lg=$("#logo"); let ht=0, held=false; const stop=()=>clearTimeout(ht);
+  lg.addEventListener("pointerdown",()=>{ held=false; stop(); ht=setTimeout(()=>{ held=true; try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){} try{ sessionStorage.setItem("nyte_band","1"); }catch(e){} markTester(); go("staff"); },3000); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>lg.addEventListener(ev,stop)); lg.addEventListener("contextmenu",e=>e.preventDefault());
+  lg.addEventListener("click",e=>{ if(held){ held=false; e.stopImmediatePropagation(); } },true); }
 $("#logo").onclick=()=>{ if(!$("#v-home").classList.contains("on")){ go("home"); return; }
   SFX.star(Math.floor(Math.random()*7)); const im=$("#logo img"); im&&im.animate&&im.animate([{transform:"scale(1)"},{transform:"scale(1.08) rotate(-2deg)",filter:"brightness(1.6)"},{transform:"scale(1)"}],{duration:500}); };
 /* splash -> header: the splash logo itself flies (FLIP) into the small header logo spot while the splash fades */
@@ -1744,9 +1761,16 @@ function flyLogo(sp){ const lg=$("#logo"), im=sp.querySelector("img"), dst=lg&&l
     lg.animate&&lg.animate([{transform:"scale(1.14)",filter:"brightness(1.7) drop-shadow(0 0 12px rgba(140,150,255,.9))"},{transform:"scale(1)",filter:"none"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"});
     im.remove(); ghosts.forEach(g=>g.remove()); };
   im.animate(frames,{duration:D,easing:E,fill:"forwards"}).onfinish=end; setTimeout(end,D+400); }
-function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp);
+/* first visit: ask once whether to play music while browsing; the answer becomes the AUTO setting (store "autoplay") */
+function askMusic(){ if(store.get("autoplay",null)!==null||$("#musAsk")) return;
+  const w=document.createElement("div"); w.id="musAsk"; w.setAttribute("role","dialog"); w.setAttribute("aria-label","Music");
+  w.innerHTML=`<img src="img/icons/music.webp" alt=""><div class="t"><b>Play NYTEGAZE music while you browse?</b>You can change this any time with AUTO in the music bar.</div><div class="r"><button class="btn" id="musYes">Yes, play</button><button class="btn ghost" id="musNo">Not now</button></div>`;
+  document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("show"));
+  const done=on=>{ autoplay=on; store.set("autoplay",on); drawAutoplay(); w.classList.remove("show"); setTimeout(()=>w.remove(),500); if(on){ try{ ac(); SFX.tap(); }catch(e){} startBgm(); } };
+  $("#musYes").onclick=()=>done(true); $("#musNo").onclick=()=>done(false); }
+function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp); if(store.get("autoplay",null)===null) setTimeout(askMusic,700);
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
-  else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
+  else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#musAsk,#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
 /* every open or return to the app starts fresh: splash first, then Home */
 function replaySplash(){ const sp=$("#splash"); if(!sp) return;
@@ -1811,7 +1835,7 @@ if(!isStandalone()){
 // Android Chrome: if the app is already installed, hide the pop-up even in a normal browser tab.
 if(navigator.getInstalledRelatedApps){ navigator.getInstalledRelatedApps().then(apps=>{ if(apps&&apps.length){ store.set("installed",true); hideInstall(); } }).catch(()=>{}); }
 // Show whether this is the installed app (Get the app card at the bottom of Home)
-addEventListener("load",()=>{ const el=$("#appStatus"); if(el) el.innerHTML=(isStandalone()?"✓ You're using the installed app.":"You're in the browser right now.")+`<br><span style="color:var(--dim)">Version ${APP_BUILD}</span>`; });
+addEventListener("load",()=>{ const el=$("#appStatus"); if(el) el.innerHTML=(isStandalone()?"✓ You're using the installed app.":"You're in the browser right now.")+`<br><span class="testonly" style="color:var(--dim)">Version ${APP_BUILD}</span>`; });
 $("#installBtn").onclick=async()=>{
   if(installMode==="inapp"){ try{ await navigator.clipboard.writeText(SITE_URL); toast("Link copied. Paste it into "+(isIOS?"Safari":"Chrome")+" ✦"); }catch(e){ prompt("Copy this link and open it in "+(isIOS?"Safari":"Chrome")+":",SITE_URL); } return; }
   if(!deferredPrompt) return; deferredPrompt.prompt(); const r=await deferredPrompt.userChoice; deferredPrompt=null; hideInstall(); if(r.outcome==="accepted"){ store.set("installed",true); SFX.win(); confetti(60); } };
@@ -1822,7 +1846,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-99";
+const APP_BUILD="2026.12.14-100";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
