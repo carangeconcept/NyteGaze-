@@ -139,7 +139,7 @@ const css=`
   clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);backface-visibility:hidden;-webkit-backface-visibility:hidden;
   /* a solid leather strap swinging out on its hinge (right edge): it lifts toward you and away, darkening as it turns from the light,
      and is gone once it passes edge-on. It never fades. */
-  transform:perspective(420px) translateZ(calc(var(--f)*14px)) rotateY(calc(var(--f)*-118deg));filter:brightness(calc(1 - var(--f)*.45)) contrast(calc(1 + var(--f)*.15))}
+  transform:perspective(1100px) translateZ(calc(var(--f)*6px)) rotateY(calc(var(--f)*-118deg));filter:brightness(calc(1 - var(--f)*.45)) contrast(calc(1 + var(--f)*.15))}
 /* its shadow on the cover: grows as the strap lifts, fades as it swings away */
 #nqw .wbook .flapbed{position:absolute;right:2%;top:44%;width:30%;height:12%;z-index:1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);filter:blur(4px);
