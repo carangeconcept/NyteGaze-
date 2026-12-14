@@ -47,6 +47,8 @@ const showOf = c => (BANDX.shows||[]).find(s=>s.date===c.show);
 function fmtDay(d){ try{ return new Date(d+(d.length===10?"T12:00:00":"")).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}); }catch(e){ return d; } }
 function isShowNight(c){ const t=Date.now(); return c.opens && c.closes && t>=Date.parse(c.opens) && t<=Date.parse(c.closes); }
 function wordOpen(c){ return c.wordUntil ? Date.now()<=Date.parse(c.wordUntil) : !!c.word; }
+/* keyword check on the phone (SHA-256 of the lowercased letters/digits); a match claims the card like a scan */
+async function keyHash(w){ const t=String(w).toLowerCase().replace(/[^a-z0-9]/g,""); const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 const isOn = () => { const v=$("#v-quest"); return v && v.classList.contains("on"); };
 const storeOn = () => { const v=$("#v-store"); return v && v.classList.contains("on"); };
 
@@ -1324,6 +1326,8 @@ function modalWord(card, msg){
   const inp=m.querySelector("#qw"); setTimeout(()=>inp.focus(),60);
   m.querySelector(".no").onclick=()=>m.remove();
   const go2=async()=>{ const w=inp.value.trim(); if(!w) return; m.querySelector(".go").disabled=true;
+    let kh=""; try{ kh=await keyHash(w); }catch(_){}
+    for(const c of open){ if(claimOf(c.id)||!c.key||c.key!==kh) continue; m.remove(); const r=await claim(c); if(r===true) return; modalWord(card); return; }
     for(const c of open){ if(claimOf(c.id)) continue; const r=await claim(c,{word:w}); if(r===true){ m.remove(); return; } }
     m.querySelector(".go").disabled=false; m.querySelector("#qwe").textContent="That word didn't unlock a card. Check the spelling."; snd.bonk(); };
   m.querySelector(".go").onclick=go2; inp.onkeydown=e=>{ if(e.key==="Enter") go2(); };
