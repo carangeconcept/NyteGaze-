@@ -1,5 +1,5 @@
 -- NYTEGAZE Band Room: fan currency table (band members only).
--- Approved and run 2026-12-14. Safe to run again.
+-- Approved and run 2026-12-14 (fan names added the same day; needs fan-names.sql first). Safe to run again.
 --
 -- Adds ONE read-only function, band_fans(). It changes no data. It only answers for signed-in band emails
 -- (is_band()); anyone else gets "Band members only".
@@ -27,6 +27,7 @@ begin
       select fan_hash h from quest_claims
       union select fan_hash from quest_vouchers
       union select fan_hash from quest_stamps
+      union select fan_hash from fan_names
     ),
     acct as (
       select quest_fan(a.quest_key) h, u.email, coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name') gname,
@@ -41,7 +42,8 @@ begin
     from (
       select
         '#' || upper(substr(md5(f.h), 1, 6))                                            as fan_no,
-        coalesce(nullif(a.gname, ''), nullif(g.name, ''))                                 as name,
+        coalesce(nullif(fn.name, ''), nullif(a.gname, ''), nullif(g.name, ''))            as name,
+        fn.name                                                                           as nickname,
         coalesce(a.email, nullif(g.email, ''))                                            as email,
         (a.h is not null)                                                                 as signed_in,
         (select count(*) from quest_claims c where c.fan_hash = f.h)                      as cards,
@@ -62,6 +64,7 @@ begin
       from fans f
       left join acct a on a.h = f.h
       left join gw g on g.h = f.h
+      left join fan_names fn on fn.fan_hash = f.h
     ) r
   ), '[]'::json);
 end;

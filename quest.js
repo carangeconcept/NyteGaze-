@@ -1814,7 +1814,7 @@ async function claim(card, opt={}){
   let loc=null; if(isShowNight(card)) loc=await getLocation();
   try{
     const r=await rpc("quest_claim",{p_fan:fanKey(),p_card:card.id,p_word:opt.word||null,p_lat:loc?loc.lat:null,p_lng:loc?loc.lng:null});
-    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); return true; }
+    if(r.status==="new"||r.status==="already"){ godUnhide(card.id); saveState(r); celebrate(card,opt.rect,r); if(r.status==="new"&&!myName()&&!S.get("nameAsked",false)) setTimeout(()=>{ if(!document.querySelector(".qmodal")) openNameModal({first:true}); },4200); return true; }
     if(r.status==="badword"){ snd.bonk(); return "That's not the secret word for this card."; }
     snd.bonk(); toast(r.status==="nocard" ? "That card isn't active yet." : "This card can't be claimed right now."); return false;
   }catch(e){ snd.bonk(); toast(e.message); return false; }
@@ -2118,9 +2118,33 @@ function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]
 function openKeyModal(){ snd.open();
   const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/lock.webp" alt=""></div><h3>Your quest key</h3><p>Screenshot it! It brings your Quest Book back on a new phone.</p>
     <div class="qkeycode">${esc(prettyKey(fanKey()))}</div>
-    <button class="btn full go" style="margin-top:12px">Copy key</button><button class="btn ghost full alt" style="margin-top:8px">Use a different key</button><button class="btn ghost full no" style="margin-top:8px">Close</button><div class="qsavewrap"></div>`);
-  m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); }; paintSave();
+    <button class="btn full go" style="margin-top:12px">Copy key</button><button class="btn ghost full nm" style="margin-top:8px">${myName()?"Name: "+esc(myName())+" · change":"Add your name"}</button><button class="btn ghost full alt" style="margin-top:8px">Use a different key</button><button class="btn ghost full no" style="margin-top:8px">Close</button><div class="qsavewrap"></div>`);
+  m.querySelector(".no").onclick=()=>m.remove(); m.querySelector(".nm").onclick=()=>{ m.remove(); openNameModal(); }; m.querySelector(".alt").onclick=()=>{ m.remove(); restoreKey(); }; paintSave();
   m.querySelector(".go").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); }; }
+
+/* ---------- fan name (optional): "What should the band call you?" Only the band sees it (Band Room fan table). ---------- */
+const NAME_WHY={length:"Use 2 to 24 characters.",letters:"Use some letters.",link:"No links, please.",contact:"No emails or phone numbers, please.",spam:"That one looks like a typo. Try again?",words:"Let's keep it friendly. Try another name."};
+const myName=()=>S.get("name","");
+async function syncName(v){ const r=await rpc("quest_name",{p_fan:fanKey(),p_name:v}); if(r&&r.status==="ok"){ S.set("nameSync",null); S.set("name",r.name||""); } return r; }
+function openNameModal(o){ o=o||{}; snd.open(); S.set("nameAsked",true);
+  const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/quill.webp" alt=""></div><h3>${o.first?"What should the band call you?":"Your name"}</h3>
+    <p>Add a name or nickname so NYTEGAZE knows who's collecting. Only the band sees it. You can change it any time by tapping your level crest.</p>
+    <input id="qnm" placeholder="Name or nickname" aria-label="Your name or nickname" maxlength="24" autocomplete="nickname" autocapitalize="words" style="letter-spacing:0" value="${esc(myName())}"><div class="err" id="qnme"></div>
+    <div class="row2"><button class="no">${o.first?"Not now":"Cancel"}</button><button class="go">Save</button></div>`);
+  const inp=m.querySelector("#qnm"), er=m.querySelector("#qnme"), go2=m.querySelector(".go"); setTimeout(()=>inp.focus(),60);
+  m.querySelector(".no").onclick=()=>m.remove();
+  const save=async()=>{ const v=inp.value.trim().replace(/\s+/g," "); er.textContent="";
+    if(v&&(v.length<2||v.length>24)){ er.textContent=NAME_WHY.length; return; }
+    go2.disabled=true;
+    try{ const r=await syncName(v);
+      if(r&&r.status==="blocked"){ er.textContent=NAME_WHY[r.reason]||"Try another name."; go2.disabled=false; return; }
+      m.remove(); toast(v?`Nice to meet you, ${v} ✦`:"Name removed"); try{ refreshBar(); }catch(_){} }
+    catch(e){ /* offline (or not switched on yet): keep it on the phone and send it later */
+      S.set("name",v); S.set("nameSync",v); m.remove(); toast(v?`Saved, ${v} ✦ We'll send it to the band when you're online`:"Name removed"); } };
+  go2.onclick=save; inp.onkeydown=e=>{ if(e.key==="Enter") save(); }; }
+/* send a name saved offline; bring back the name after a quest key restore */
+setTimeout(async()=>{ try{ if(!S.get("key",null)) return; const pend=S.get("nameSync",null);
+  if(pend!==null) await syncName(pend); else if(!myName()){ const r=await rpc("quest_name",{p_fan:fanKey(),p_name:null}); if(r&&r.name) S.set("name",r.name); } }catch(_){} },4000);
 /* pinned dock above the nav on the Quests tab */
 function startScan(){ if(typeof SFX!=="undefined") SFX.open(); if(typeof openScan==="function") openScan(); else openScanner(); }
 function ensureDock(){ if($("#qdock")) return; const d=document.createElement("div"); d.id="qdock";
@@ -2601,6 +2625,7 @@ function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) retur
     bar.onkeydown=e=>{ const c=e.target.closest&&e.target.closest(".cur"); if(c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); c.click(); } };
     bar.querySelectorAll("[data-ha]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); if(x.dataset.ha==="scan") (typeof startScan==="function"?startScan():openScanner()); else openStampCode(); });
     bar.onclick=e=>{ if(e.target.closest("#qbProg")){ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); if((state.vouchers||[]).some(x=>!x.redeemed)&&typeof go==="function") go("quest/rewards"); else openVault(); return; } const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; }
+      if(e.target.closest(".lvc")){ e.stopPropagation(); openNameModal(); return; }
       if(e.target.closest(".hbst")){ e.stopPropagation(); if(e.target.closest(".hbst>span:first-child")){ openBookToQuests(); return; } }
       const v2=document.querySelector(".view.on"); if(v2&&v2.id==="v-quest") return;   /* already on the Book: the panel's empty space does nothing */
       if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go("quest"); }; }
@@ -2822,7 +2847,7 @@ addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.
 function godReset(){ const real=S.get("state",{claims:[],vouchers:[]}); window.__nqGodHide=(real.claims||[]).map(c=>c.card); S.set("godHide",window.__nqGodHide); state=godView(real); S.set("opened",false); S.set("page",0); sel=null; coverOpen=false;
   try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} return window.__nqGodHide.length; }
 function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); state=godView(S.get("state",{claims:[],vouchers:[]})); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
-window.QUEST={ _ring:(n,t)=>{ document.querySelectorAll('.qqprog').forEach(pr=>{ pr.dataset.total=t||pr.dataset.total; setRing(pr,n/(+pr.dataset.total),n); }); }, keyModal:()=>openKeyModal(), journey:journeyStart, godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
+window.QUEST={ _ring:(n,t)=>{ document.querySelectorAll('.qqprog').forEach(pr=>{ pr.dataset.total=t||pr.dataset.total; setRing(pr,n/(+pr.dataset.total),n); }); }, keyModal:()=>openKeyModal(), nameModal:o=>openNameModal(o), name:myName, journey:journeyStart, godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome); cloudBoot();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });

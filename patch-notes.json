@@ -3,6 +3,14 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "Tell us your name",
+      "items": [
+        "Add a name or nickname so the band knows who's collecting. Tap your level crest in the top panel (or Settings) to set or change it.",
+        "Only the band sees it, and it's always optional."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Vote for our next cover, for real",
       "items": [
         "The \"what should we cover next?\" poll on the Media page is now real and shared: every vote counts and you see live results.",
