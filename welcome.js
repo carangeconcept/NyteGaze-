@@ -59,6 +59,105 @@ const css=`
 #nqw .wbot button:active{transform:translateY(3px);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #0b0624}
 #nqw .wbot button.ghost{flex:0 0 34%;background:rgba(255,255,255,.04);border-color:rgba(201,184,255,.4);color:#d6ccff;box-shadow:none}
 #nqw .wbot button.gold{background:linear-gradient(180deg,#ffe9a6,#f2c866 60%,#c99a3a);color:#2a1546;text-shadow:none;border-color:#fff2c4}
+
+#nqw .wpg h2{font-size:30px}
+#nqw p.wsub{font-size:14.5px;line-height:1.42;color:#cfc9f2;max-width:320px;margin:10px 0 0}
+#nqw p.wsub b{color:#ffe28a}
+/* page 1: a fan of cards */
+#nqw .wfan{position:relative;width:min(78vw,300px);height:min(48vh,250px);margin:8px 0 6px}
+#nqw .wc{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:5/7;border-radius:10px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 2px rgba(255,226,138,.6);transform:translate(-50%,-50%);opacity:0}
+#nqw .wc img{width:100%;height:100%;object-fit:cover;display:block}
+#nqw .wc b{position:absolute;inset:0;display:grid;place-items:center;font:400 54px 'Metal Mania',cursive;color:#ffe28a;text-shadow:0 0 16px rgba(0,0,0,.9);background:rgba(10,6,30,.45)}
+#nqw .wc.l b{justify-items:start;padding-left:14%}
+#nqw .wc.r b{justify-items:end;padding-right:14%}
+#nqw .wc small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:800 10px Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9e1ff}
+#nqw .wc.m{width:50%;z-index:2}
+#nqw .wc .holo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(160,120,255,.35) 52%,transparent 65%);background-size:250% 100%;mix-blend-mode:screen}
+#nqw .wpg.on .wc.m{animation:nqwdealm .7s cubic-bezier(.2,1.3,.4,1) .15s forwards,nqwfloat 4s ease-in-out 1s infinite}
+#nqw .wpg.on .wc.m .holo{animation:nqwholo 2.6s ease-in-out .9s infinite}
+#nqw .wpg.on .wc.l{animation:nqwdeall .6s cubic-bezier(.2,1.2,.4,1) .35s forwards}
+#nqw .wpg.on .wc.r{animation:nqwdealr .6s cubic-bezier(.2,1.2,.4,1) .5s forwards}
+@keyframes nqwdealm{from{opacity:0;transform:translate(-50%,10%) scale(.6) rotate(8deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes nqwdeall{from{opacity:0;transform:translate(-50%,-50%) rotate(0)}to{opacity:.9;transform:translate(-112%,-44%) rotate(-13deg)}}
+@keyframes nqwdealr{from{opacity:0;transform:translate(-50%,-50%) rotate(0)}to{opacity:.9;transform:translate(12%,-44%) rotate(13deg)}}
+@keyframes nqwfloat{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-53%) rotate(-1.5deg)}}
+@keyframes nqwholo{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+#nqw .wsteps{display:flex;gap:6px;width:100%;max-width:360px}
+#nqw .wsteps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.2;color:#e9e4ff;padding:8px 4px;border-radius:14px;background:rgba(43,26,96,.6);border:1px solid rgba(217,178,90,.45)}
+#nqw .wsteps img{width:30px;height:30px;object-fit:contain}
+/* page 2: currencies */
+#nqw .wcurx{display:flex;gap:12px;align-items:flex-start;width:100%;max-width:370px;text-align:left;border-radius:18px;padding:12px;margin-top:10px;
+  background:linear-gradient(180deg,rgba(43,26,96,.75),rgba(20,12,52,.85));border:1.5px solid rgba(217,178,90,.55);opacity:0}
+#nqw .wpg.on .wcurx{animation:nqwup .55s cubic-bezier(.2,1.2,.4,1) .15s forwards}
+#nqw .wpg.on .wcurx.ms{animation-delay:.45s}
+@keyframes nqwup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#nqw .wico{position:relative;flex:none;width:58px;height:58px}
+#nqw .wico img{width:100%;height:100%;object-fit:contain;animation:nqwbob 3s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(120,190,255,.7))}
+#nqw .ms .wico img{filter:drop-shadow(0 0 12px rgba(200,140,255,.8))}
+#nqw .wico em{position:absolute;left:50%;top:0;transform:translateX(-50%);font:800 14px Outfit,sans-serif;font-style:normal;color:#ffe28a;opacity:0;text-shadow:0 0 8px rgba(0,0,0,.8)}
+#nqw .ms .wico em{color:#e0c4ff}
+#nqw .wpg.on .wico em{animation:nqwplus 2.4s ease-out 1s infinite}
+@keyframes nqwplus{0%{opacity:0;transform:translate(-50%,14px)}15%{opacity:1}70%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-12px)}}
+#nqw .wico i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #9fd0ff;animation:nqwtw 2s ease-in-out infinite}
+#nqw .ms .wico i{box-shadow:0 0 8px 2px #c99bff}
+#nqw .wico i:nth-of-type(1){left:-2px;top:12px}#nqw .wico i:nth-of-type(2){right:-3px;top:4px;animation-delay:.7s}#nqw .wico i:nth-of-type(3){right:6px;bottom:-2px;animation-delay:1.3s}
+@keyframes nqwtw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+#nqw .wtxt{flex:1;min-width:0}
+#nqw .wtxt>b{display:block;font:400 22px 'Metal Mania',cursive;color:#ffe28a;line-height:1}
+#nqw .ms .wtxt>b{color:#d7b8ff}
+#nqw .wtxt>span{display:block;font-size:13.5px;line-height:1.35;color:#d6d2f5;margin:3px 0 8px}
+#nqw .wtxt>span b{color:#fff}
+#nqw .wloot{display:flex;gap:6px}
+#nqw .wloot figure{flex:1;margin:0;text-align:center}
+#nqw .wloot img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1.5px solid rgba(255,226,138,.5);background:#120a33;display:block}
+#nqw .wloot img.ct{object-fit:contain;padding:4px}
+#nqw .wloot figcaption{font-size:11.5px;line-height:1.15;color:#efe9ff;margin-top:3px}
+#nqw .wloot figcaption small{color:#a9a3d6;font-size:10.5px}
+#nqw .wloot.covers img{aspect-ratio:2/3;object-fit:cover;border-color:rgba(215,184,255,.5)}
+/* page 3: badges */
+#nqw .wbadges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;max-width:340px;margin:8px 0 2px}
+#nqw .wbadges figure{width:30%;margin:0;opacity:0}
+#nqw .wbadges img{width:100%;max-width:96px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
+#nqw .wbadges figcaption{font-size:12px;line-height:1.2;color:#e9e4ff}
+#nqw .wpg.on .wbadges figure{animation:nqwpop .55s cubic-bezier(.2,1.5,.4,1) var(--d) forwards}
+@keyframes nqwpop{from{opacity:0;transform:scale(.3) rotate(-12deg)}to{opacity:1;transform:none}}
+/* page 4: the book opens */
+#nqw .wbook{position:relative;width:min(52vw,210px);aspect-ratio:2/3;margin:6px 0 2px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(140,110,255,.35))}
+#nqw .wbook img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#nqw .wbook .o{opacity:0}
+#nqw .wpg.on .wbook .c{animation:nqwshut 1s ease-in .9s forwards}
+#nqw .wpg.on .wbook .o{animation:nqwopen .8s ease-out 1.4s forwards}
+@keyframes nqwshut{to{opacity:0;transform:perspective(600px) rotateY(-70deg);transform-origin:left center}}
+@keyframes nqwopen{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (max-height:760px){#nqw .wfan{height:min(38vh,210px)}#nqw .wbadges figure{width:28%}#nqw .wbadges img{max-width:76px}#nqw .wbook{width:min(44vw,170px)}#nqw .wloot figcaption{font-size:10.5px}#nqw .wcurx{padding:9px;margin-top:8px}#nqw .wico{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){#nqw .wc,#nqw .wcurx,#nqw .wbadges figure{opacity:1!important;animation:none!important}#nqw .wc.l{transform:translate(-112%,-44%) rotate(-13deg)}#nqw .wc.r{transform:translate(12%,-44%) rotate(13deg)}}
+
+
+/* buttons: gold-trimmed leather plaques with a light sweep */
+#nqw .wbot{align-items:center;gap:10px}
+#nqw .wbot button.wgo{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;
+  font:400 23px 'Metal Mania',cursive;letter-spacing:.04em;color:#ffeab8;text-shadow:0 1px 0 #1a0b3a,0 0 12px rgba(255,200,110,.55);
+  background:radial-gradient(120% 100% at 50% 0%,rgba(200,150,255,.38),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px),linear-gradient(180deg,#4a2a9c,#2a166a 55%,#170b40);
+  border:2px solid #e8c56c;box-shadow:inset 0 0 0 2px rgba(23,11,64,.9),inset 0 0 0 3.5px rgba(255,226,138,.45),inset 0 2px 0 rgba(255,255,255,.18),0 5px 0 #0b0624,0 0 26px -6px rgba(255,205,110,.7)}
+#nqw .wbot button.wgo::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,240,200,.32) 48%,transparent 60%);transform:translateX(-120%);animation:nqwsheen 3.2s ease-in-out 1s infinite;pointer-events:none}
+@keyframes nqwsheen{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+#nqw .wbot button.wgo::after{content:"✦";position:absolute;left:12px;top:50%;transform:translateY(-50%);font:14px serif;color:rgba(255,226,138,.75);text-shadow:0 0 8px #ffe28a}
+#nqw .wbot button.wgo .arr{width:22px;height:22px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3c4,#f2c866 60%,#b8862e);box-shadow:0 0 10px rgba(255,210,120,.8);position:relative}
+#nqw .wbot button.wgo .arr::after{content:"";position:absolute;left:7px;top:6.5px;width:6px;height:6px;border:solid #3a1d6e;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}
+#nqw .wbot button.wgo:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(23,11,64,.9),inset 0 3px 10px rgba(0,0,0,.5),0 1px 0 #0b0624}
+#nqw .wbot button.wgo.gold{color:#2a1546;text-shadow:0 1px 0 rgba(255,255,255,.5);border-color:#fff4cc;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.65),transparent 55%),linear-gradient(180deg,#fff0b8,#f5cd6a 55%,#c9962f);
+  box-shadow:inset 0 0 0 2px rgba(150,100,20,.5),inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #6b4a12,0 0 30px -4px rgba(255,210,110,.9);animation:nqwglow 2.2s ease-in-out infinite}
+#nqw .wbot button.wgo.gold::after{color:#7a4f10;text-shadow:none}
+#nqw .wbot button.wgo.gold img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(80,40,0,.5))}
+@keyframes nqwglow{50%{box-shadow:inset 0 0 0 2px rgba(150,100,20,.5),inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #6b4a12,0 0 42px 2px rgba(255,210,110,1)}}
+#nqw .wbot button.wback{flex:none;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 30%,#3b2384,#170b40);border:2px solid rgba(232,197,108,.75);box-shadow:inset 0 0 0 2px rgba(23,11,64,.9),0 4px 0 #0b0624}
+#nqw .wbot button.wback img{width:34px;height:34px;object-fit:contain}
+#nqw .wbot button.wback:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0624}
+#nqw .wbot button.wlook{flex:none;width:auto;min-height:56px;padding:0 10px;background:none;border:0;box-shadow:none;font:600 15px Outfit,sans-serif;color:#cfc4ff;text-decoration:underline;text-underline-offset:4px;text-shadow:none}
+@media (prefers-reduced-motion:reduce){#nqw .wbot button.wgo::before,#nqw .wbot button.wgo.gold{animation:none}}
+
 @media (max-height:900px){#nqw .whero{width:76px;height:76px;margin:2px 0 2px}#nqw h2{font-size:29px;margin:2px 0 4px}#nqw p.wlead{font-size:15px;margin-bottom:10px}
   #nqw .wrow{padding:4px 0;font-size:14px}#nqw .wrow img{width:28px;height:28px}#nqw .wbox{padding:9px 12px;margin-bottom:8px}#nqw .wbox h4{margin-bottom:4px}#nqw .wladder div{padding:6px 3px}}
 @media (max-height:760px){#nqw .whero{width:58px;height:58px}#nqw h2{font-size:26px}#nqw p.wlead{font-size:14px;line-height:1.38;margin-bottom:8px}#nqw .wkick{margin-top:0}
@@ -69,61 +168,39 @@ const css=`
 `;
 
 function pages(){
-  const quests=["Snap with the Band","Bring a Friend","Dressed for the Gaze","Meet the Crew","Shout It Out"];
+  const C="img/cards/", B="img/badges/", K="img/book/", M="img/merch/";
+  const badges=[["firstlight","First Light"],["snap","Snap with the Band"],["friend","Bring a Friend"],["shout","Shout It Out"],["owl","Night Owl"]];
   return [
-`<img class="wlogo" src="img/logo.webp" alt="NYTEGAZE">
- <div class="wkick">Welcome to the night crew</div>
- <h2>This is your NYTEGAZE app</h2>
- <p class="wlead">Shows, music, videos, and a <b>Quest Book</b> that turns every show you come to into a collectible. Here's how it all works, in 30 seconds.</p>
- <div class="wbox"><div class="wrow"><img src="${I("u-book")}" alt=""><span><b>Collect</b> a card at every show</span></div>
- <div class="wrow"><img src="${I("gem")}" alt=""><span><b>Earn Stardust</b> for real, free merch</span></div>
- <div class="wrow"><img src="${I("m-shard")}" alt=""><span><b>Earn Moonshards</b> to make the app yours</span></div></div>
- <p class="wnote">No sign-up. Everything saves on your phone.</p>`,
+`<div class="wkick">Welcome to NYTEGAZE</div><h2>Collect a card at every show</h2>
+ <div class="wfan">
+  <div class="wc l"><img src="${C}back.jpg" alt=""><b>?</b></div>
+  <div class="wc r"><img src="${C}back.jpg" alt=""><b>?</b></div>
+  <div class="wc m"><img src="${C}2026-12-12-pop-goes-punk.jpg" alt="Pop Goes Punk card"><i class="holo"></i></div>
+ </div>
+ <div class="wsteps"><span><img src="${I("shows")}" alt="">Grab it at the merch table</span><span><img src="${I("scan")}" alt="">Scan it</span><span><img src="${I("u-book")}" alt="">It's in your Book</span></div>
+ <p class="wsub">Every show has its own holo card. The <b>?</b> ones are still to come.</p>`,
 
-`<img class="whero" src="${I("card")}" alt="">
- <div class="wkick">Step 1</div><h2>Collect the cards</h2>
- <p class="wlead">Every NYTEGAZE show has its <b>own holo card</b>, and each one is only handed out at that show. Miss the show, miss the card.</p>
- <div class="wbox"><h4>How to add a card</h4>
- <div class="wrow"><img src="${I("shows")}" alt=""><span>Get the card at the merch table<small>Free with every shirt, or grab one on its own</small></span></div>
- <div class="wrow"><img src="${I("scan")}" alt=""><span>Tap <b>Scan a card</b> and hold it in the frame<small>Got a secret word instead? Tap "Type a code"</small></span></div>
- <div class="wrow"><img src="${I("u-book")}" alt=""><span>Drag it into its sleeve in your Book</span></div></div>`,
+`<div class="wkick">Two currencies</div><h2>Earn while you play</h2>
+ <div class="wcurx sd">
+  <div class="wico"><img src="${I("gem")}" alt=""><em>+100</em><i></i><i></i><i></i></div>
+  <div class="wtxt"><b>Stardust</b><span>Real merch, free. <b>+100</b> per card, <b>+50</b> per quest.</span>
+   <div class="wloot"><figure><img src="${M}nytegaze-sticker-pack.jpg" alt=""><figcaption>Sticker<br><small>3 cards</small></figcaption></figure>
+   <figure><img src="${B}devoted.webp" alt="" class="ct"><figcaption>$5 off<br><small>5 cards</small></figcaption></figure>
+   <figure><img src="${M}nytegaze-logo-tee.jpg" alt=""><figcaption>Free shirt<br><small>10 cards</small></figcaption></figure></div></div>
+ </div>
+ <div class="wcurx ms">
+  <div class="wico"><img src="${I("m-shard")}" alt=""><em>+5</em><i></i><i></i><i></i></div>
+  <div class="wtxt"><b>Moonshards</b><span>Just for looks. Earn them by listening, voting, posting and playing.</span>
+   <div class="wloot covers"><figure><img src="${K}cover-luna.webp" alt=""></figure><figure><img src="${K}cover-blood.webp" alt=""></figure><figure><img src="${K}cover-ember.webp" alt=""></figure><figure><img src="${K}cover-frost.webp" alt=""></figure></div></div>
+ </div>`,
 
-`<img class="whero" src="${I("gem")}" alt="">
- <div class="wkick">Currency 1 · real merch</div><h2>Stardust</h2>
- <p class="wlead">Stardust is what you trade for <b>real NYTEGAZE merch</b>, free. You earn it at shows.</p>
- <div class="wbox"><h4>How you earn it</h4>
- <div class="wrow"><img src="${I("card")}" alt=""><span>Collect a show card</span><b class="amt">+100</b></div>
- <div class="wrow"><img src="${I("crest")}" alt=""><span>Get a quest stamped at the merch table</span><b class="amt">+50</b></div></div>
- <div class="wbox"><h4>What it gets you</h4><div class="wladder">
- <div><b>300</b>Die-cut sticker<br><small>3 cards</small></div><div><b>500</b>$5 off merch<br><small>5 cards</small></div><div><b>1,000</b>Free shirt<br><small>10 cards</small></div></div></div>
- <p class="wnote">Rewards land in your Merch Vault as a code. Show it at the merch table to pick it up.</p>`,
+`<div class="wkick">Side quests</div><h2>Quests &amp; badges</h2>
+ <div class="wbadges">${badges.map((x,k)=>`<figure style="--d:${.1+k*.12}s"><img src="${B}${x[0]}.webp" alt=""><figcaption>${x[1]}</figcaption></figure>`).join("")}</div>
+ <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
-`<img class="whero" src="${I("m-shard")}" alt="">
- <div class="wkick">Currency 2 · just for fun</div><h2>Moonshards</h2>
- <p class="wlead">Moonshards come from <b>using the app</b>, anywhere, any day. Spend them on looks, never real money.</p>
- <div class="wbox"><h4>How you earn them</h4>
- <div class="wrow"><img src="${I("music")}" alt=""><span>Listen to a song<small>Up to 20 a day</small></span><b class="amt ms">+1</b></div>
- <div class="wrow"><img src="${I("quill")}" alt=""><span>Post on the fan wall<small>Once a day</small></span><b class="amt ms">+10</b></div>
- <div class="wrow"><img src="${I("scroll")}" alt=""><span>Vote in a poll<small>Up to 3 a day</small></span><b class="amt ms">+5</b></div>
- <div class="wrow"><img src="${I("f-sparkle")}" alt=""><span>Catch the wishing star<small>Up to 10 a day</small></span><b class="amt ms">+5</b></div>
- <div class="wrow"><img src="${I("f-controller")}" alt=""><span>Play Skull Arcade<small>Catch Moonshards, dodge skulls</small></span><b class="amt ms">up to 50/day</b></div>
- <div class="wrow"><img src="${I("crest")}" alt=""><span>Earn a quest badge</span><b class="amt ms">+25</b></div></div>
- <div class="wbox"><h4>Spend them in the Shop</h4><div class="wtags"><span>Book covers</span><span>App skins</span><span>Card sleeves</span><span>Titles</span><span>Crest flair</span></div></div>`,
-
-`<img class="whero" src="${I("crest")}" alt="">
- <div class="wkick">Side quests</div><h2>Quests & badges</h2>
- <p class="wlead">Your Book has a <b>Quest Log</b>. Finish a quest and you earn its badge.</p>
- <div class="wbox"><h4>Do these at a show · +50 Stardust each</h4><div class="wtags">${quests.map(q=>`<span>${q}</span>`).join("")}</div>
- <p class="wnote" style="margin:8px 0 0">Tap <b>Get stamped</b> and show your code at the merch table.</p></div>
- <div class="wbox"><h4>And along the way</h4>
- <div class="wrow"><img src="${I("lv-3")}" alt=""><span>Collector badges at 1, 3, 5 and 10 cards</span></div>
- <div class="wrow"><img src="${I("f-owl")}" alt=""><span>Secret badges to find on your own</span></div></div>`,
-
-`<img class="whero" src="${I("u-book")}" alt="">
- <div class="wkick">That's it</div><h2>Start your Quest Book</h2>
- <p class="wlead">Your level goes up with every card. The top panel always shows your Stardust, Moonshards and your next reward.</p>
- <div class="wbox"><div class="wrow"><img src="${I("lock")}" alt=""><span>Your progress saves on this phone<small>Your quest key in Settings brings it back on a new phone</small></span></div>
- <div class="wrow"><img src="${I("more")}" alt=""><span>Forget something?<small>Tap the <b>?</b> at the top any time</small></span></div></div>`
+`<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
+ <div class="wbook"><img class="o" src="${K}cover-luna-open.webp" alt=""><img class="c" src="${K}cover-luna.webp" alt="Your Quest Book"></div>
+ <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
 
@@ -133,10 +210,10 @@ function draw(){ if(!el) return;
   el.querySelector(".wrail").style.transform=`translateX(${-i*100}%)`;
   el.querySelectorAll(".wdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
   const last=i===N-1, b=el.querySelector(".wbot");
-  b.innerHTML = last ? `<button type="button" class="ghost" data-w="look">Look around</button><button type="button" class="gold" data-w="start">Start my Book</button>`
-    : `${i?'<button type="button" class="ghost" data-w="back">Back</button>':""}<button type="button" data-w="next">${i?"Next":"Show me"}</button>`;
+  b.innerHTML = last ? `<button type="button" class="wlook" data-w="look">Look around</button><button type="button" class="wgo gold" data-w="start"><img src="${I("u-book")}" alt=""><span>Start my Book</span></button>`
+    : `${i?`<button type="button" class="wback" data-w="back" aria-label="Back"><img src="${I("u-back")}" alt=""></button>`:""}<button type="button" class="wgo" data-w="next"><span>${i?"Next":"Let's go"}</span><i class="arr"></i></button>`;
   el.querySelector(".wskip").style.visibility = last ? "hidden" : "visible";
-  el.querySelectorAll(".wpg").forEach((p,k)=>{ p.setAttribute("aria-hidden",k!==i); if(k===i) p.scrollTop=0; });
+  el.querySelectorAll(".wpg").forEach((p,k)=>{ p.setAttribute("aria-hidden",k!==i); p.classList.toggle("on",k===i); if(k===i) p.scrollTop=0; });
   el.scrollTop=0; el.scrollLeft=0; const r=el.querySelector(".wrail"); r.scrollLeft=0; if(r.parentNode) r.parentNode.scrollLeft=0; }
 function go(n){ const k=Math.max(0,Math.min(N-1,n)); if(k===i) return; i=k; tap(); draw(); }
 function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
