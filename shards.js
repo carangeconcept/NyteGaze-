@@ -52,7 +52,10 @@ const DEFAULTS={cover:"cov-luna",skin:"skin-galaxy",sleeve:"slv-clear",title:"tt
 const EARN={badge:25, play:1, wall:10, vote:5, wish:5};
 const DAILY_CAP={play:20, wall:1, vote:3, wish:10};
 let bal=S.get("shards",0);
-function bump(n,why,silent){ if(n<=0) return; bal+=n; S.set("shards",bal);
+/* coin sound when Moonshards are credited by a user action (never on page load), max once per 1.5s */
+const T0=Date.now(); let lastCoin=0, badgeSyncs=0;
+function coin(){ const t=Date.now(); if(t-T0<3000||t-lastCoin<1500) return; lastCoin=t; try{ window.__nqBookSfx&&window.__nqBookSfx.play("coin"); }catch(_){} }
+function bump(n,why,silent,quiet){ if(n<=0) return; bal+=n; S.set("shards",bal); if(!quiet) coin();
   const log=S.get("shardLog",[]); log.unshift({n,why,at:Date.now()}); S.set("shardLog",log.slice(0,40));
   if(!silent) note(`+${n} Moonshard${n>1?"s":""}${why?" · "+why:""}`);
   refresh(); }
@@ -61,9 +64,9 @@ function earn(kind,why){ const amt=EARN[kind]; if(!amt) return;
   const used=d.c[kind]||0; if(DAILY_CAP[kind]&&used>=DAILY_CAP[kind]) return;
   d.c[kind]=used+1; S.set("shardDay",d); bump(amt,why||{play:"song played",wall:"fan wall post",vote:"vote cast",wish:"wishing star"}[kind], kind==="play"); }
 // pay once for every badge earned (including ones earned before Moonshards existed)
-function syncBadges(list){ if(!list) return; const paid=S.get("shardPaid",[]); const fresh=list.filter(q=>q.done&&!paid.includes(q.id));
+function syncBadges(list){ if(!list) return; const first=!badgeSyncs++; const paid=S.get("shardPaid",[]); const fresh=list.filter(q=>q.done&&!paid.includes(q.id));
   if(!fresh.length) return; S.set("shardPaid",paid.concat(fresh.map(q=>q.id)));
-  bump(fresh.length*EARN.badge, fresh.length>1?`${fresh.length} badges`:`${fresh[0].t} badge`); }
+  bump(fresh.length*EARN.badge, fresh.length>1?`${fresh.length} badges`:`${fresh[0].t} badge`, false, first); }
 
 /* ---------- owning and equipping ---------- */
 const owned=()=>S.get("shardOwned",[]);
@@ -97,16 +100,42 @@ function preview(it){ const k=it.id.split("-")[1];
   if(it.type==="sleeve") return `<div class="pv pv-sleeve" data-sleeve="${k}">${k==="clear"?"":`<b style="position:absolute;inset:0;background:url(img/book/foil-${k==="foil"?"gold":k}.webp) center/cover;opacity:.9"></b>`}<img src="img/cards/back.jpg" alt="" style="position:relative"><i></i></div>`;
   if(it.type==="title") return `<div class="pv pv-title"><span>${esc(it.id==="ttl-none"?"Lv":it.name.split(" ")[0])}</span></div>`;
   return `<div class="pv pv-flair" data-flair="${k}"><img src="img/icons/lv-1.webp" alt=""></div>`; }
+/* ---------- how to earn (top of the shop + the HUD Moonshard info) ---------- */
+const WAYS=[
+  {k:"play",  ic:"music",       t:"Listen to a song",       r:"+1",  per:"per song", cap:"Up to 20 a day"},
+  {k:"wall",  ic:"quill",       t:"Post on the fan wall",   r:"+10", per:"per post", cap:"Once a day"},
+  {k:"vote",  ic:"scroll",      t:"Vote in the poll",       r:"+5",  per:"per vote", cap:"Up to 3 a day"},
+  {k:"wish",  ic:"f-sparkle",   t:"Catch the wishing star", r:"+5",  per:"per star", cap:"Up to 10 a day"},
+  {k:"badge", ic:"crest",       t:"Earn a quest badge",     r:"+25", per:"each",     cap:"Once per badge"},
+  {k:"arcade",ic:"f-controller",t:"Play the arcade",r:"",   per:"",         cap:"Play the NYTEGAZE arcade game to win Moonshards", soon:true}
+];
+function usedToday(k){ const d=S.get("shardDay",{}); return d.day===today()&&d.c?(d.c[k]||0):0; }
+function earnRows(){ return WAYS.map(w=>{
+    if(w.soon) return `<li class="ew ewsoon"><img src="img/icons/${w.ic}.webp" alt=""><div class="et"><b>${esc(w.t)}<em>SOON</em></b><small>${esc(w.cap)}</small></div><span class="er"><img class="elk" src="img/icons/lock.webp" alt="Locked"></span></li>`;
+    let prog="";
+    if(DAILY_CAP[w.k]){ const u=Math.min(usedToday(w.k),DAILY_CAP[w.k]), c=DAILY_CAP[w.k], full=u>=c;
+      prog=`<span class="ep${full?" full":""}"><span class="epb"><i style="width:${u/c*100}%"></i></span>${full?"Done today ✓":`${u}/${c} today`}</span>`; }
+    else if(w.k==="badge"){ const n=S.get("shardPaid",[]).length; prog=`<span class="ep"><span class="ept">${n} badge${n===1?"":"s"} paid so far</span></span>`; }
+    return `<li class="ew"><img src="img/icons/${w.ic}.webp" alt=""><div class="et"><b>${esc(w.t)}</b><small>${esc(w.cap)}</small>${prog}</div><span class="er"><strong>${w.r}<img src="${ICON}" alt=""></strong><i>${esc(w.per)}</i></span></li>`; }).join(""); }
+function earnPanel(){ const open=S.get("earnOpen",true);
+  return `<div class="shearn${open?" open":""}" id="shearn">
+    <div class="sebal"><img src="${ICON}" alt=""><div><b id="shopBal">${fmt(bal)}</b><span>Moonshards</span></div></div>
+    <button class="sehead" id="seToggle" aria-expanded="${open}"><span>How to earn Moonshards</span><i>${open?"Hide":"Show"}</i></button>
+    <ul class="selist"${open?"":" hidden"}>${earnRows()}</ul></div>`; }
+function earnHTML(){ return `<ul class="selist">${earnRows()}</ul>`; }
+function showEarn(){ S.set("earnOpen",true);
+  const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-quest")&&typeof go==="function") go("quest");
+  let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
 function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
   const list=ITEMS.filter(i=>i.type===tab);
   el.innerHTML=`<h3><img class="si h" src="${ICON}" alt="">Moonshard Shop</h3>
-    <div class="lead">Earn Moonshards from badges, listening, fan wall posts, votes and wishing stars. Spend them on looks for your app and Quest Book.</div>
-    <div class="shbal"><img src="${ICON}" alt=""><b id="shopBal">${fmt(bal)}</b> Moonshards</div>
+    <div class="lead">Moonshards buy looks for your app and Quest Book. They can't buy real merch.</div>
+    ${earnPanel()}
     <div class="shtabs">${TABS.map(([k,l])=>`<button data-t="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>
     <div class="shgrid">${list.map(it=>{ const own=isOwned(it), on=e[it.type]===it.id;
       return `<div class="shitem ${on?"on":""} ${own?"own":""}">${preview(it)}<b>${esc(it.name)}</b><small>${esc(it.desc)}</small>
-        ${on?`<span class="shbtn eq">Equipped</span>`:own?`<button class="shbtn" data-eq="${it.id}">Equip</button>`:`<button class="shbtn buy ${bal>=it.cost?"":"short"}" data-buy="${it.id}"><img src="${ICON}" alt="">${fmt(it.cost)}</button>`}</div>`; }).join("")}</div>
-    <div class="shhow"><b>How to earn:</b> each badge +25 · song played +1 (up to 20 a day) · fan wall post +10 · vote +5 · wishing star +5</div>`;
+        ${on?`<span class="shbtn eq">Equipped</span>`:own?`<button class="shbtn" data-eq="${it.id}">Equip</button>`:`<button class="shbtn buy ${bal>=it.cost?"":"short"}" data-buy="${it.id}"><img src="${ICON}" alt="">${fmt(it.cost)}</button>`}</div>`; }).join("")}</div>`;
+  $("#seToggle").onclick=()=>{ S.set("earnOpen",!S.get("earnOpen",true)); sfx(); renderShop(); };
   el.querySelectorAll(".shtabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; S.set("shopTab",tab); sfx(); renderShop(); });
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
   el.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{ const it=ITEMS.find(x=>x.id===b.dataset.eq); setEquip(it.type,it.id); sfx(); note(`${it.name} equipped`); renderShop(); }); }
@@ -128,7 +157,38 @@ html[data-flair="frost"] .lvc img,html[data-flair="frost"] .lvc2 img{filter:drop
 html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop-shadow(0 0 8px #7dff3c) drop-shadow(0 0 3px #d8ff8a)!important}
 /* HUD + shop */
 #qhudbar .st.msh span{color:#e3cbff}
-.shbal{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 10px}.shbal img{width:30px;height:30px;margin:-6px 0}.shbal b{font-size:20px;color:#e3cbff}
+/* how to earn panel */
+.shearn{scroll-margin-top:150px;margin:10px 0 14px;padding:12px;border-radius:14px;border:2px solid rgba(255,226,138,.55);background:linear-gradient(160deg,rgba(60,36,120,.55),rgba(14,10,44,.75));box-shadow:0 0 18px -8px rgba(255,226,138,.6)}
+.shearn.flash{animation:seflash 1.4s ease-out}@keyframes seflash{0%,40%{box-shadow:0 0 0 3px #ffe28a,0 0 30px rgba(255,226,138,.9)}}
+.sebal{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 10px;border-bottom:1.5px dashed rgba(255,226,138,.35)}
+.sebal>img{width:52px;height:52px;margin:-6px 0;filter:drop-shadow(0 0 8px rgba(185,140,255,.7))}
+.sebal b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:36px;line-height:1;color:#fff;text-shadow:0 0 12px rgba(185,140,255,.9)}
+.sebal span{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e3cbff;margin-top:2px}
+.sehead{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 6px;text-align:left}
+.sehead span{font-family:'Metal Mania',cursive;font-size:21px;line-height:1.1;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.5)}
+.sehead i{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#1a1030;background:#ffe28a;border-radius:8px;padding:4px 10px;box-shadow:0 2px 0 #6a4a10}
+.selist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.selist[hidden]{display:none}
+.ew{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:11px;border:1.5px dashed rgba(217,184,255,.38);background:rgba(10,8,34,.55);text-align:left}
+.ew>img{width:46px;height:46px;flex:none}
+.ew .et{flex:1;min-width:0}
+.ew .et b{display:block;font-size:15.5px;line-height:1.2;color:#fff}
+.ew .et small{display:block;font-size:13px;line-height:1.3;color:#d6ccf5;margin-top:1px}
+.ew .ep{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;font-weight:800;color:#e3cbff}
+.ew .epb{flex:0 0 64px;height:6px;border-radius:9px;background:rgba(255,255,255,.13);overflow:hidden}
+.ew .epb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#b98cff,#ffe28a)}
+.ew .ep.full{color:#9dffd0}.ew .ep.full .epb i{background:#9dffd0}
+.ew .ept{font-weight:700;color:#d6ccf5}
+.ew .er{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:58px}
+.ew .er strong{display:flex;align-items:center;gap:1px;font-size:22px;font-weight:900;line-height:1;color:#ffe28a;text-shadow:0 0 8px rgba(255,190,90,.5)}
+.ew .er strong img{width:26px;height:26px;margin:-4px -3px -4px 0}
+.ew .er i{font-style:normal;font-size:11.5px;font-weight:700;color:#d6ccf5;margin-top:2px;line-height:1.15}
+.ew.ewsoon{opacity:.72;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.03)}
+.ew.ewsoon>img{filter:grayscale(.6)}
+.ew.ewsoon em{display:inline-block;vertical-align:2px;margin-left:7px;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;color:#1a1030;background:#9dffd0;border-radius:6px;padding:2px 6px;transform:rotate(-3deg)}
+.ew .er .elk{width:34px;height:34px;opacity:.85}
+@media (max-width:370px){.ew{gap:8px;padding:7px 8px 7px 6px}.ew>img{width:40px;height:40px}.ew .et b{font-size:14.5px}.ew .et small{font-size:12.5px}.ew .er{min-width:50px}.ew .er strong{font-size:20px}.ew .epb{flex-basis:48px}}
+.qmodal .selist{margin:10px 0 14px;max-height:52vh;overflow:auto}
 .shtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 10px;padding:2px}
 .shtabs::-webkit-scrollbar{display:none}
 .shtabs button{flex:none;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--dim);border:1.5px dashed rgba(217,184,255,.35)}
@@ -141,7 +201,6 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 .shbtn img{width:20px;height:20px;margin:-4px 0}
 .shbtn.buy{background:#d9b8ff;color:#1a1030;border-color:#34162a;box-shadow:0 2px 0 #34162a}.shbtn.buy.short{opacity:.55}
 .shbtn.eq{background:none;color:#9dffd0;border-color:rgba(157,255,208,.5)}
-.shhow{margin-top:12px;font-size:11.5px;line-height:1.45;color:var(--dim)}.shhow b{color:#e3cbff}
 /* previews */
 .pv{height:74px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:#0b0a26}
 .pv-art{height:auto;aspect-ratio:2/3;background:#05040f}.pv-art img{width:100%;height:100%;object-fit:cover;display:block}
@@ -169,6 +228,6 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
-window.SHARDS={ earn, syncBadges, renderShop, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
+window.SHARDS={ earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS };
 apply();
 })();
