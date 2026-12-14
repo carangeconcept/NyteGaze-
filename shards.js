@@ -34,18 +34,41 @@ const ITEMS=[
   {id:"slv-foil",type:"sleeve",name:"Gold Foil",cost:120,desc:"Gilded sleeves that catch the light."},
   {id:"slv-holo",type:"sleeve",name:"Holo Rainbow",cost:250,desc:"Rainbow holo sheen on every card."},
   {id:"slv-glitch",type:"sleeve",name:"Glitch",cost:350,desc:"Corrupted VHS sleeves that flicker."},
-  {id:"ttl-none",type:"title",name:"Your level title",cost:0,desc:"Show the title for your level."},
-  {id:"ttl-pit",type:"title",name:"Pit Dweller",cost:80,desc:"Front and center, every show."},
-  {id:"ttl-moon",type:"title",name:"Moon Chaser",cost:120,desc:"Always after the next show."},
-  {id:"ttl-barefoot",type:"title",name:"Barefoot Legend",cost:150,desc:"Grounded. Comfortable. Iconic."},
-  {id:"ttl-void",type:"title",name:"Void Walker",cost:200,desc:"Seen things in the dark."},
-  {id:"ttl-owl",type:"title",name:"Night Owl Royalty",cost:250,desc:"Rules the 2 AM hours."},
+  {id:"ttl-none",type:"title",name:"Your level title",cost:0,desc:"Show the title for your level.",look:"lvl"},
+  {id:"ttl-pit",type:"title",name:"Pit Dweller",cost:80,desc:"Front and center, every show.",look:"ember",ic:"img/icons/f-flame.webp"},
+  {id:"ttl-moon",type:"title",name:"Moon Chaser",cost:120,desc:"Always after the next show.",look:"frost",ic:"img/icons/f-moon.webp"},
+  {id:"ttl-barefoot",type:"title",name:"Barefoot Legend",cost:150,desc:"Grounded. Comfortable. Iconic.",look:"foil",ic:"img/icons/f-foot.webp"},
+  {id:"ttl-void",type:"title",name:"Void Walker",cost:200,desc:"Seen things in the dark.",look:"void",ic:"img/icons/f-cape.webp"},
+  {id:"ttl-owl",type:"title",name:"Night Owl Royalty",cost:250,desc:"Rules the 2 AM hours.",look:"neon",ic:"img/badges/owl.webp"},
   {id:"fl-none",type:"flair",name:"No flair",cost:0,desc:"A plain level crest."},
   {id:"fl-ember",type:"flair",name:"Ember Crest",cost:100,desc:"Your crest burns orange."},
   {id:"fl-frost",type:"flair",name:"Frost Crest",cost:100,desc:"Your crest glows icy blue."},
   {id:"fl-venom",type:"flair",name:"Venom Crest",cost:100,desc:"Your crest drips green."}
 ];
 const TABS=[["cover","Book covers"],["skin","App skins"],["sleeve","Card sleeves"],["title","Titles"],["flair","Crest flair"]];
+/* shop rows: each look type gets its own headed, swipeable row with a sticker icon */
+const CATS=[
+  {k:"cover", name:"Book covers", ic:"img/icons/u-book.webp", sub:"Dress your Quest Book"},
+  {k:"skin",  name:"App skins",   ic:"img/icons/phone.webp",  sub:"Recolor the whole app"},
+  {k:"sleeve",name:"Card sleeves",ic:"img/icons/card.webp",   sub:"Every card in your book"},
+  {k:"title", name:"Titles",      ic:"img/icons/scroll.webp", sub:"Your name on the top panel"},
+  {k:"flair", name:"Crest flair", ic:"img/icons/crest.webp",  sub:"A glow for your level crest"}];
+/* app skins: ONE palette per skin. The real app CSS (below) and the shop's phone mock are both built
+   from this, so the preview is exactly what the skin does: theme colors, page color, sky filter. */
+const SKINS={
+  galaxy:{bg:"#04051a",sky:"none",pink:"#ff6fd8",cyan:"#7cc4ff",violet:"#8b62ff",blue:"#4257ff",
+    galaxy:"linear-gradient(120deg,#3346ff 0%,#5c8dff 28%,#b98cff 52%,#ff7fd6 66%,#6a5cff 84%,#2d3bff 100%)"},
+  blood:{bg:"#14040a",sky:"hue-rotate(130deg) saturate(1.3)",pink:"#ff4d6d",cyan:"#ff9a8a",violet:"#c22a4a",blue:"#8a1530",
+    galaxy:"linear-gradient(120deg,#5a0a1c,#c22a4a 30%,#ff6b6b 52%,#ffb38a 66%,#8a1530 84%,#4a0815)"},
+  ghost:{bg:"#070b14",sky:"saturate(.25) brightness(1.15)",pink:"#e8f4ff",cyan:"#bfe9ff",violet:"#8fb7d9",blue:"#5f87a8",
+    galaxy:"linear-gradient(120deg,#5f87a8,#bfe9ff 35%,#ffffff 52%,#cfe0ff 70%,#5f87a8)"},
+  toxic:{bg:"#03100a",sky:"hue-rotate(-120deg) saturate(1.2)",pink:"#b6ff3c",cyan:"#59ffb0",violet:"#2fbf5a",blue:"#0f7a3a",
+    galaxy:"linear-gradient(120deg,#0f7a3a,#2fbf5a 30%,#b6ff3c 52%,#e9ff8a 66%,#2fbf5a 84%,#0f5a2a)"},
+  sunset:{bg:"#120612",sky:"hue-rotate(70deg) saturate(1.3)",pink:"#ff6fae",cyan:"#ffb36b",violet:"#ff7a59",blue:"#b8456a",
+    galaxy:"linear-gradient(120deg,#6a2a6e,#ff7a59 30%,#ffb36b 52%,#ff6fae 70%,#6a2a6e)"}};
+const skinVars=p=>`--pink:${p.pink};--cyan:${p.cyan};--violet:${p.violet};--blue:${p.blue};--galaxy:${p.galaxy}`;
+function skinCSS(){ return Object.keys(SKINS).filter(k=>k!=="galaxy").map(k=>{ const p=SKINS[k], h=`html[data-skin="${k}"]`;
+  return `${h}{${skinVars(p)}}${h} #sky{filter:${p.sky}}${h} body{background:${p.bg}}${h}[data-view="quest"] #app::before{filter:${p.sky}}`; }).join("\n"); }
 const DEFAULTS={cover:"cov-luna",skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
 
 /* ---------- earning ---------- */
@@ -85,11 +108,15 @@ function shopList(type){ return ITEMS.filter(i=>(!type||i.type===type)&&(i.type!
 function affordable(){ return shopList().filter(i=>!isOwned(i)&&i.cost<=bal).length; }
 
 /* ---------- apply cosmetics ---------- */
+let liveSkin=null; /* "try it live": a skin shown for 10 seconds, never saved */
 function apply(){ const e=equip(), root=document.documentElement;
-  root.dataset.skin=e.skin.replace("skin-",""); root.dataset.flair=e.flair.replace("fl-","");
+  root.dataset.skin=liveSkin||e.skin.replace("skin-",""); root.dataset.flair=e.flair.replace("fl-","");
+  const ts=titleStyle(); if(ts) root.dataset.ttl=ts.cls; else delete root.dataset.ttl;
   document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c){ c.style.setProperty("--cov",`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`); window.__nqPrepOpenArt&&window.__nqPrepOpenArt(); } });
   if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){} }
 function title(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it?it.name:null; }
+/* the equipped title's look: {cls, icon}. html[data-ttl] styles #qbTitle (color + sticker) with no change to quest.js */
+function titleStyle(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it&&it.look?{cls:it.look,icon:it.ic||null}:null; }
 
 /* ---------- small helpers ---------- */
 function note(t){ if(typeof toast==="function") toast(t); }
@@ -107,51 +134,86 @@ function sfx(k){ try{ if(typeof SFX==="undefined") return; if(k==="buy"&&SFX.win
 function refresh(){ const b=$("#qbShards"); if(b) b.textContent=fmt(bal); const sb=$("#shopBal"); if(sb) sb.textContent=fmt(bal); if($("#qshop")) renderShop(); const pv=$("#shPv"); if(pv&&pv.dataset.id&&!pv.dataset.done) tryOn(pv.dataset.id,true); }
 
 /* ---------- shop UI (Store page, Moonshard Shop tab) ---------- */
-let tab=S.get("shopTab","skin"); if(!TABS.some(([k])=>k===tab&&k!=="cover")) tab="skin";
+const seen=()=>S.get("shopSeen",[]);
+function markSeen(id){ const s=seen(); if(!s.includes(id)){ s.push(id); S.set("shopSeen",s.slice(-200)); } }
+const isNew=it=>!isOwned(it)&&!seen().includes(it.id);
+const CARD_ART="img/cards/2026-12-12-pop-goes-punk.jpg";
+/* what the fan sees in the top panel right now, so previews show THEIR level, title and balance */
+function me(){ const t=s=>{ const el=document.querySelector(s); return el&&el.textContent.trim(); }, li=document.querySelector("#qbLvImg");
+  return {lv:t("#qbLv")||"1", lvImg:li&&li.getAttribute("src")||"img/icons/lv-1.webp", stardust:t("#qbBal")||"0",
+    title:(title()||(document.querySelector("#qbTitle")&&!document.documentElement.dataset.ttl?t("#qbTitle"):"")||"Recruit")}; }
+const TL_NAME={foil:"Gold foil",ember:"Ember",frost:"Frost",void:"Void",neon:"Neon"};
+/* the title nameplate: colored text + sticker, used on tiles, the sheet and the phone mock */
+function plate(it,big){ const m=me(), lvl=it.id==="ttl-none";
+  return `<div class="ttp${big?" big":""}" data-tl="${it.look||"lvl"}"><span class="ttpic"><img src="${esc(lvl?m.lvImg:it.ic)}" alt="">${lvl?`<b>${esc(m.lv)}</b>`:""}</span>
+    <span class="ttpt"><small>${lvl?`Level ${esc(m.lv)} title`:`${TL_NAME[it.look]||""} title`}</small><b class="ttx" data-tl="${it.look||"lvl"}">${esc(lvl?(document.documentElement.dataset.ttl?"Your level title":m.title):it.name)}</b></span></div>`; }
+/* a mini phone showing the app in a skin: header, top panel, the Quest Book and the bottom nav */
+const WAVE=[.35,.6,.9,.5,.75,1,.55,.8,.4,.7,.95,.5,.65,.3];
+function skinMock(k,big){ const p=SKINS[k]||SKINS.galaxy, m=me(), e=equip(), ts=titleStyle();
+  const tl=ts?ts.cls:"lvl", tt=title()||m.title;
+  return `<div class="skm${big?" big":""}" style="--sb:${p.bg};--sf:${p.sky};${skinVars(p)}" aria-hidden="true">
+    <i class="skm-sky"></i><i class="skm-stars"></i>
+    <div class="skm-hd"><img class="skm-logo" src="img/logo.webp" alt=""><span class="skm-mini"><img src="img/icons/music.webp" alt=""><i></i><i></i></span><img class="skm-snd" src="img/icons/u-sound.webp" alt=""></div>
+    <div class="skm-pn"><div class="skm-top"><span class="skm-cr"><img src="${esc(m.lvImg)}" alt=""><b>${esc(m.lv)}</b></span>
+      <span class="skm-md"><span class="skm-tt">${ts&&ts.icon?`<img src="${esc(ts.icon)}" alt="">`:""}<b class="ttx" data-tl="${tl}">${esc(tt)}</b></span><span class="skm-wave">${WAVE.map((h,i)=>`<i style="height:${h*100}%"${i<6?' class="on"':""}></i>`).join("")}</span></span>
+      <span class="skm-cur"><span><img src="img/icons/gem.webp" alt=""><b>${esc(m.stardust)}</b></span><span class="msh"><img src="${ICON}" alt=""><b>${fmt(bal)}</b></span></span></div>
+      <div class="skm-path"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="skm-h2">Quest Book</div>
+    <div class="skm-book"><img src="img/book/cover-${esc(e.cover.replace("cov-",""))}.webp" alt=""></div>
+    <div class="skm-nav"><img src="img/icons/home.webp" alt=""><img src="img/icons/shows.webp" alt=""><span class="skm-orb"><img src="img/icons/u-book.webp" alt=""></span><img src="img/icons/music.webp" alt=""><img src="img/icons/hanger.webp" alt=""></div></div>`; }
+/* a real card in the sleeve, layered the way the Quest Book layers it */
+function sleeveCard(k,cls,art){ return `<div class="slc${cls?" "+cls:""}" data-sleeve="${k}"><img src="${art||CARD_ART}" alt="" loading="lazy">${k==="clear"?"":`<i class="slf"></i>`}<i class="sls"></i></div>`; }
 function preview(it){ const k=it.id.split("-")[1];
   if(it.type==="cover") return `<div class="pv pv-cover pv-art"><img src="img/book/cover-${k}.webp" alt="" loading="lazy"></div>`;
-  if(it.type==="skin") return `<div class="pv pv-skin" data-skin="${k}"><i></i><i></i><i></i></div>`;
-  if(it.type==="sleeve") return `<div class="pv pv-sleeve" data-sleeve="${k}">${k==="clear"?"":`<b style="position:absolute;inset:0;background:url(img/book/foil-${k==="foil"?"gold":k}.webp) center/cover;opacity:.9"></b>`}<img src="img/cards/back.jpg" alt="" style="position:relative"><i></i></div>`;
-  if(it.type==="title") return `<div class="pv pv-title"><span>${esc(it.id==="ttl-none"?"Lv":it.name.split(" ")[0])}</span></div>`;
+  if(it.type==="skin") return `<div class="pv pv-skin2">${skinMock(k)}</div>`;
+  if(it.type==="sleeve") return `<div class="pv pv-sleeve2">${sleeveCard(k)}</div>`;
+  if(it.type==="title") return `<div class="pv pv-title2">${plate(it)}</div>`;
   return `<div class="pv pv-flair" data-flair="${k}"><img src="img/icons/lv-1.webp" alt=""></div>`; }
 /* big "try it on" previews for the sheet */
-const SKINPV={galaxy:{bg:"#04051a",g:"linear-gradient(120deg,#3346ff,#5c8dff 28%,#b98cff 52%,#ff7fd6 66%,#6a5cff 84%,#2d3bff)",c:["#3346ff","#b98cff","#ff7fd6"]},
-  blood:{bg:"#14040a",g:"linear-gradient(120deg,#5a0a1c,#c22a4a 30%,#ff6b6b 52%,#ffb38a 66%,#8a1530 84%,#4a0815)",c:["#c22a4a","#ff9a8a","#ff4d6d"]},
-  ghost:{bg:"#070b14",g:"linear-gradient(120deg,#5f87a8,#bfe9ff 35%,#ffffff 52%,#cfe0ff 70%,#5f87a8)",c:["#5f87a8","#bfe9ff","#e8f4ff"]},
-  toxic:{bg:"#03100a",g:"linear-gradient(120deg,#0f7a3a,#2fbf5a 30%,#b6ff3c 52%,#e9ff8a 66%,#2fbf5a 84%,#0f5a2a)",c:["#0f7a3a","#59ffb0","#b6ff3c"]},
-  sunset:{bg:"#120612",g:"linear-gradient(120deg,#6a2a6e,#ff7a59 30%,#ffb36b 52%,#ff6fae 70%,#6a2a6e)",c:["#b8456a","#ffb36b","#ff6fae"]}};
 function bigPreview(it){ const k=it.id.split("-")[1];
   if(it.type==="cover") return `<div class="pvbook"><div class="pvb3"><img src="img/book/cover-${k}.webp" alt="${esc(it.name)} cover"><i class="pvspine"></i><i class="pvpages"></i></div></div>`;
-  if(it.type==="skin"){ const p=SKINPV[k]||SKINPV.galaxy;
-    return `<div class="pvphone" style="--sbg:${p.bg};--sg:${p.g}"><div class="pvsky"></div><b class="pvlogo">NYTEGAZE</b><div class="pvbar"></div><div class="pvcards">${p.c.map(c=>`<i style="background:${c}"></i>`).join("")}</div><div class="pvnav">${p.c.concat(p.c[1]).map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`; }
-  if(it.type==="sleeve") return `<div class="pvbig pvsl">${preview(it)}</div>`;
-  if(it.type==="title"){ const lv=(document.querySelector("#qbLv")||{}).textContent||"1";
-    const li=document.querySelector("#qbLvImg"); return `<div class="pvplate"><img src="${li&&li.getAttribute("src")||"img/icons/lv-1.webp"}" alt=""><div><small>Level ${esc(lv)}</small><b>${esc(it.id==="ttl-none"?"Your level title":it.name)}</b><span>Shown on your Quest Book bar</span></div></div>`; }
+  if(it.type==="skin") return `<div class="pvsk">${skinMock(k,true)}</div>`;
+  if(it.type==="sleeve") return `<div class="pvsl2">${sleeveCard(k,"back","img/cards/back.jpg")}${sleeveCard(k,"front")}</div>`;
+  if(it.type==="title") return `<div class="pvttl">${plate(it,true)}<span class="pvttlh">Shown on your top panel</span></div>`;
   const lf=document.querySelector("#qbLvImg"); return `<div class="pvfl" data-flair="${k}"><img src="${lf&&lf.getAttribute("src")||"img/icons/lv-1.webp"}" alt=""></div>`; }
 const TYPE_NAME={cover:"Quest Book cover",skin:"App skin",sleeve:"Card sleeves",title:"Title",flair:"Crest flair"};
 /* tap a look: preview sheet, nothing is spent until "Buy" */
 function tryOn(id,re){ const it=ITEMS.find(x=>x.id===id); if(!it||typeof openSheet!=="function") return;
+  if(!re&&isNew(it)){ markSeen(it.id); setTimeout(renderShop,0); }
   const own=isOwned(it), on=equipped(it.type)===it.id, need=it.cost-bal;
   const act=on?`<button class="btn full shgo2" disabled>Equipped ✓</button>`
     :own?`<button class="btn full shgo2" id="shPvEq">Equip</button>`
     :need>0?`<button class="btn full shgo2 short" disabled>Need ${fmt(need)} more <img src="${ICON}" alt="Moonshards"></button>`
     :`<button class="btn full shgo2" id="shPvBuy">Buy for ${fmt(it.cost)} <img src="${ICON}" alt="Moonshards"></button>`;
-  const html=`<div class="shpv" id="shPv" data-id="${esc(it.id)}"><div class="shpvk">${TYPE_NAME[it.type]}</div>
+  const live=it.type==="skin"&&!on?`<button class="btn ghost full shlivebtn" id="shPvLive"><span class="lvdot"></span>Try it live for 10 seconds</button>`:"";
+  const html=`<div class="shpv" id="shPv" data-id="${esc(it.id)}" data-type="${it.type}"><div class="shpvk">${TYPE_NAME[it.type]}</div>
     <div class="shpvstage">${bigPreview(it)}<div class="shburst" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${(i%3)*.06}s"></i>`).join("")}</div></div>
     <h3 class="shpvn">${esc(it.name)}</h3><p class="shpvd">${esc(it.desc)}</p>
     <div class="shpvbal"><img src="${ICON}" alt="">You have <b>${fmt(bal)}</b>${own?"":` · costs <b>${fmt(it.cost)}</b>`}</div>
-    ${act}${need>0&&!own?`<button class="btn ghost full shpvearn" id="shPvEarn">How to earn Moonshards</button>`:""}
+    ${act}${live}${need>0&&!own?`<button class="btn ghost full shpvearn" id="shPvEarn">How to earn Moonshards</button>`:""}
     <button class="btn ghost full" id="shPvX">Cancel</button></div>`;
   if(re){ const sh=$("#sheet"); if(sh) sh.innerHTML='<div class="grab"></div>'+html; } else openSheet(html);
   const x=$("#shPvX"); if(x) x.onclick=()=>{ sfx(); closeSheet(); };
-  const eq=$("#shPvEq"); if(eq) eq.onclick=()=>{ setEquip(it.type,it.id); sfx(); renderShop(); done(it,false); };
-  const bu=$("#shPvBuy"); if(bu) bu.onclick=()=>{ if(buy(it.id,true)) done(it,true); };
-  const ea=$("#shPvEarn"); if(ea) ea.onclick=()=>{ closeSheet(); S.set("earnOpen2",true); renderShop(); setTimeout(()=>{ const e2=$("#shearn"); if(e2){ e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } },60); }; }
+  const eq=$("#shPvEq"); if(eq) eq.onclick=()=>{ stopLive(true); setEquip(it.type,it.id); sfx(); renderShop(); done(it,false); };
+  const bu=$("#shPvBuy"); if(bu) bu.onclick=()=>{ stopLive(true); if(buy(it.id,true)) done(it,true); };
+  const lv=$("#shPvLive"); if(lv) lv.onclick=()=>{ sfx(); closeSheet(); startLive(it); };
+  const ea=$("#shPvEarn"); if(ea) ea.onclick=()=>{ closeSheet(); if(window.NQHELP){ NQHELP.open("moonshards"); return; } S.set("earnOpen2",true); renderShop(); setTimeout(()=>{ const e2=$("#shearn"); if(e2){ e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } },60); }; }
 function done(it,bought){ const pv=$("#shPv"); if(!pv) return; pv.dataset.done="1"; pv.classList.add("won");
   try{ window.__nqBookSfx&&window.__nqBookSfx.play("sparkle"); }catch(_){} if(bought&&typeof confetti==="function") try{ confetti(50); }catch(_){}
   const a=pv.querySelector(".shgo2"); if(a){ a.disabled=false; a.id="shPvOk"; a.textContent=bought?"Unlocked & equipped ✦":"Equipped ✦"; a.classList.add("ok"); a.onclick=()=>closeSheet(); }
+  const lv=$("#shPvLive"); if(lv) lv.remove();
   const x=$("#shPvX"); if(x) x.textContent="Close";
   const b=pv.querySelector(".shpvbal"); if(b) b.innerHTML=`<img src="${ICON}" alt="">${bought?`${esc(it.name)} is yours · <b>${fmt(bal)}</b> left`:`${esc(it.name)} is on`}`; }
+/* "Try it live": the real app wears the skin for 10 seconds, then goes back unless it was bought */
+let liveT=null;
+function startLive(it){ stopLive(true); const k=it.id.replace("skin-",""); liveSkin=k; apply();
+  let n=10, bar=$("#shLive"); if(!bar){ bar=document.createElement("div"); bar.id="shLive"; bar.setAttribute("role","status"); document.body.appendChild(bar); }
+  const draw=()=>{ bar.innerHTML=`<span class="lvdot"></span><span class="lvt">Trying <b>${esc(it.name)}</b></span><span class="lvn">${n}</span><button type="button" id="shLiveBack">Back to shop</button>`;
+    $("#shLiveBack").onclick=()=>{ sfx(); stopLive(); tryOn(it.id); }; };
+  draw(); bar.classList.add("show");
+  liveT=setInterval(()=>{ if(--n<=0){ stopLive(); tryOn(it.id); } else { const c=bar.querySelector(".lvn"); if(c) c.textContent=n; } },1000); }
+function stopLive(quiet){ if(liveT){ clearInterval(liveT); liveT=null; } const b=$("#shLive"); if(b) b.classList.remove("show");
+  if(liveSkin){ liveSkin=null; apply(); if(!quiet) note("Back to your own skin"); } }
 /* ---------- how to earn (top of the shop + the HUD Moonshard info) ---------- */
 const WAYS=[
   {k:"play",  ic:"music",       t:"Listen to a song",       r:"+1",  per:"per song", cap:"Up to 20 a day"},
@@ -176,38 +238,36 @@ function showEarn(){ if(window.NQHELP){ NQHELP.open("moonshards"); return; } S.s
   if(typeof openStore==="function"){ openStore("shards","#shearn"); return; }
   const on=document.querySelector(".view.on"); if(!(on&&on.id==="v-store")&&typeof go==="function") go("store/shards");
   let n=0; const t=setInterval(()=>{ const el=$("#shearn"); if(el||++n>30){ clearInterval(t); if(el){ if(!el.classList.contains("open")) renderShop(); const e2=$("#shearn"); e2.scrollIntoView({behavior:"smooth",block:"start"}); e2.classList.remove("flash"); void e2.offsetWidth; e2.classList.add("flash"); } } },100); }
-function tile(it,e){ const own=isOwned(it), on=e[it.type]===it.id, can=!own&&it.cost<=bal;
+function tile(it,e){ const own=isOwned(it), on=e[it.type]===it.id, can=!own&&it.cost<=bal, nw=isNew(it);
   const tag=on?`<span class="shtag eq">Equipped</span>`:own?`<span class="shtag own">Owned</span>`:`<span class="shtag cost${can?" can":""}"><img src="${ICON}" alt="">${fmt(it.cost)}</span>`;
-  return `<button type="button" class="shitem${on?" on":""}${own?" own":""}${can?" can":""}" data-pv="${it.id}" aria-label="${esc(it.name)}: try it on">${preview(it)}<b>${esc(it.name)}</b>${tag}</button>`; }
+  return `<button type="button" class="shitem t-${it.type}${on?" on":""}${own?" own":""}${can?" can":""}" data-pv="${it.id}" aria-label="${esc(it.name)}${on?", equipped":own?", owned":`, ${it.cost} Moonshards`}: try it on">${nw?`<span class="shnew">New</span>`:""}${preview(it)}${it.type==="title"?`<small class="shtd">${esc(it.desc)}</small>`:`<b>${esc(it.name)}</b>`}${tag}</button>`; }
+function catHead(c,list){ const own=list.filter(isOwned).length, nw=list.filter(isNew).length;
+  return `<div class="shcat"><img class="shcic" src="${c.ic}" alt=""><div class="shct"><h4>${esc(c.name)}</h4><small>You own <b>${own}</b>${nw?` · <em>${nw} new</em>`:` of ${list.length}`}</small></div>
+    <button type="button" class="shall" data-all="${c.k}" aria-label="See all ${esc(c.name)}">See all<span>›</span></button></div>`; }
+function seeAll(k){ const c=CATS.find(x=>x.k===k); if(!c||typeof openSheet!=="function") return; const e=equip(), list=shopList(k);
+  openSheet(`<div class="shallsh"><div class="shcat"><img class="shcic" src="${c.ic}" alt=""><div class="shct"><h4>${esc(c.name)}</h4><small>${esc(c.sub)}</small></div></div>
+    <div class="shgrid g-${k}">${list.map(it=>tile(it,e)).join("")}</div><button class="btn ghost full" id="shAllX">Close</button></div>`);
+  const sh=$("#sheet"); sh.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{ sfx(); tryOn(b.dataset.pv,true); markSeen(b.dataset.pv); setTimeout(renderShop,0); });
+  $("#shAllX").onclick=()=>{ sfx(); closeSheet(); }; }
 function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
-  const row=el.querySelector(".shrow"), sx=row?row.scrollLeft:null;
-  const covers=shopList("cover"), list=shopList(tab), n=affordable();
+  const sx={}; el.querySelectorAll(".shrow[data-row]").forEach(r=>sx[r.dataset.row]=r.scrollLeft);
+  const n=affordable();
   el.innerHTML=`<div class="shtop"><h3><img class="si h" src="${ICON}" alt="">Moonshard Shop</h3><button type="button" class="shbal" id="shBalBtn" aria-label="Your Moonshards, how to earn more"><img src="${ICON}" alt=""><b id="shopBal">${fmt(bal)}</b></button></div>
     <p class="shaff${n?" yes":""}">${n?`You can afford <b>${n}</b> look${n>1?"s":""} · tap one to try it on`:`Earn Moonshards to unlock looks · tap one to try it on`}</p>
-    <div class="shsub">Quest Book covers <i>swipe ›</i></div>
-    <div class="shrow">${covers.map(it=>tile(it,e)).join("")}</div>
-    <div class="shtabs" role="tablist">${TABS.filter(([k])=>k!=="cover").map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${tab===k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>
-    <div class="shgrid">${list.map(it=>tile(it,e)).join("")}</div>
+    ${CATS.map(c=>{ const list=shopList(c.k); return `<section class="shsec s-${c.k}">${catHead(c,list)}<div class="shrow r-${c.k}" data-row="${c.k}">${list.map(it=>tile(it,e)).join("")}</div></section>`; }).join("")}
     ${earnPanel()}
     <div class="lead shnote">Moonshards buy looks for your app and Quest Book. They can't buy real merch.</div>`;
-  const nr=el.querySelector(".shrow"); if(nr){ if(sx!=null) nr.scrollLeft=sx; else { const on=nr.querySelector(".shitem.on"); if(on&&on.offsetLeft>nr.clientWidth*.6) nr.scrollLeft=on.offsetLeft-12; } }
+  el.querySelectorAll(".shrow[data-row]").forEach(r=>{ const k=r.dataset.row; if(sx[k]!=null) r.scrollLeft=sx[k]; else { const on=r.querySelector(".shitem.on"); if(on&&on.offsetLeft>r.clientWidth*.6) r.scrollLeft=on.offsetLeft-12; } });
   const openEarn=()=>{ sfx(); if(window.NQHELP) NQHELP.open("moonshards"); else { S.set("earnOpen2",!S.get("earnOpen2",false)); renderShop(); } };
   $("#seToggle").onclick=openEarn;
   $("#shBalBtn").onclick=()=>{ if(!S.get("earnOpen2",false)) openEarn(); const e2=$("#shearn"); if(e2) e2.scrollIntoView({behavior:"smooth",block:"center"}); };
-  el.querySelectorAll(".shtabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; S.set("shopTab",tab); sfx(); renderShop(); });
+  el.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{ sfx(); seeAll(b.dataset.all); });
   el.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{ sfx(); tryOn(b.dataset.pv); }); }
 
 /* ---------- styles ---------- */
 const css=`
-/* app skins: recolor the theme and the sky, stickers keep their own colors */
-html[data-skin="blood"]{--pink:#ff4d6d;--cyan:#ff9a8a;--violet:#c22a4a;--blue:#8a1530;--galaxy:linear-gradient(120deg,#5a0a1c,#c22a4a 30%,#ff6b6b 52%,#ffb38a 66%,#8a1530 84%,#4a0815)}
-html[data-skin="blood"] #sky{filter:hue-rotate(130deg) saturate(1.3)} html[data-skin="blood"] body{background:#14040a}
-html[data-skin="ghost"]{--pink:#e8f4ff;--cyan:#bfe9ff;--violet:#8fb7d9;--blue:#5f87a8;--galaxy:linear-gradient(120deg,#5f87a8,#bfe9ff 35%,#ffffff 52%,#cfe0ff 70%,#5f87a8)}
-html[data-skin="ghost"] #sky{filter:saturate(.25) brightness(1.15)} html[data-skin="ghost"] body{background:#070b14}
-html[data-skin="toxic"]{--pink:#b6ff3c;--cyan:#59ffb0;--violet:#2fbf5a;--blue:#0f7a3a;--galaxy:linear-gradient(120deg,#0f7a3a,#2fbf5a 30%,#b6ff3c 52%,#e9ff8a 66%,#2fbf5a 84%,#0f5a2a)}
-html[data-skin="toxic"] #sky{filter:hue-rotate(-120deg) saturate(1.2)} html[data-skin="toxic"] body{background:#03100a}
-html[data-skin="sunset"]{--pink:#ff6fae;--cyan:#ffb36b;--violet:#ff7a59;--blue:#b8456a;--galaxy:linear-gradient(120deg,#6a2a6e,#ff7a59 30%,#ffb36b 52%,#ff6fae 70%,#6a2a6e)}
-html[data-skin="sunset"] #sky{filter:hue-rotate(70deg) saturate(1.3)} html[data-skin="sunset"] body{background:#120612}
+/* app skins: recolor the theme and the sky, stickers keep their own colors (built from SKINS) */
+${skinCSS()}
 /* crest flair */
 html[data-flair="ember"] .lvc img,html[data-flair="ember"] .lvc2 img{filter:drop-shadow(0 0 8px #ff7a2a) drop-shadow(0 0 3px #ffb36b)!important}
 html[data-flair="frost"] .lvc img,html[data-flair="frost"] .lvc2 img{filter:drop-shadow(0 0 8px #6fd8ff) drop-shadow(0 0 3px #e0f7ff)!important}
@@ -271,19 +331,7 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 .pv-cover[data-cover="bone"] i{background:linear-gradient(150deg,#efe6d2,#b9ab8c);outline:2px solid #b07a2a;outline-offset:-5px}
 .pv-cover[data-cover="neon"] i{background:#07060f;box-shadow:0 0 0 2px #3dffb0,0 0 14px #3dffb0,inset 0 0 12px #ff3df2}
 .pv-cover[data-cover="gold"] i{background:linear-gradient(150deg,#ffe28a,#b8862a 55%,#6a4a10)}
-.pv-skin{display:flex;gap:4px}.pv-skin i{width:16px;height:46px;border-radius:5px}
-.pv-skin[data-skin="galaxy"] i:nth-child(1){background:#3346ff}.pv-skin[data-skin="galaxy"] i:nth-child(2){background:#b98cff}.pv-skin[data-skin="galaxy"] i:nth-child(3){background:#ff7fd6}
-.pv-skin[data-skin="blood"] i:nth-child(1){background:#5a0a1c}.pv-skin[data-skin="blood"] i:nth-child(2){background:#c22a4a}.pv-skin[data-skin="blood"] i:nth-child(3){background:#ffb38a}
-.pv-skin[data-skin="ghost"] i:nth-child(1){background:#5f87a8}.pv-skin[data-skin="ghost"] i:nth-child(2){background:#bfe9ff}.pv-skin[data-skin="ghost"] i:nth-child(3){background:#fff}
-.pv-skin[data-skin="toxic"] i:nth-child(1){background:#0f7a3a}.pv-skin[data-skin="toxic"] i:nth-child(2){background:#2fbf5a}.pv-skin[data-skin="toxic"] i:nth-child(3){background:#b6ff3c}
-.pv-skin[data-skin="sunset"] i:nth-child(1){background:#6a2a6e}.pv-skin[data-skin="sunset"] i:nth-child(2){background:#ff7a59}.pv-skin[data-skin="sunset"] i:nth-child(3){background:#ffb36b}
-.pv-sleeve img{width:44px;height:62px;object-fit:cover;border-radius:4px}
-.pv-sleeve i{position:absolute;left:50%;top:50%;width:52px;height:70px;transform:translate(-50%,-50%);border-radius:5px;border:1.5px solid rgba(255,255,255,.5);background:linear-gradient(120deg,rgba(255,255,255,.28),transparent 40%)}
-.pv-sleeve[data-sleeve="foil"] i{border-color:#ffd36e;background:linear-gradient(120deg,rgba(255,226,138,.5),transparent 35%,rgba(255,200,90,.3) 70%,transparent);box-shadow:0 0 10px rgba(255,210,110,.6)}
-.pv-sleeve[data-sleeve="holo"] i{border-color:#fff;background:linear-gradient(120deg,rgba(255,80,200,.35),rgba(80,200,255,.35),rgba(120,255,140,.35),rgba(255,230,90,.35))}
-.pv-sleeve[data-sleeve="glitch"] i{border-color:#3dffb0;box-shadow:3px 0 0 rgba(255,61,242,.7),-3px 0 0 rgba(61,255,176,.7);animation:shglitch 1.4s steps(2) infinite}
 @keyframes shglitch{50%{transform:translate(-48%,-50%) skewX(4deg)}}
-.pv-title span{font-family:'Metal Mania',cursive;font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.6)}
 .pv-flair img{width:52px;height:52px}
 .pv-flair[data-flair="ember"] img{filter:drop-shadow(0 0 8px #ff7a2a)}.pv-flair[data-flair="frost"] img{filter:drop-shadow(0 0 8px #6fd8ff)}.pv-flair[data-flair="venom"] img{filter:drop-shadow(0 0 8px #7dff3c)}
 `;
@@ -362,7 +410,139 @@ button.shitem:active{transform:scale(.97)}
 @keyframes shpop{40%{transform:scale(1.08)}}
 .shpv.won .pvbig{animation:none}
 `;
-const st=document.createElement("style"); st.textContent=css+css2; document.head.appendChild(st);
+const css3=`
+/* ===== shop rows: one headed, swipeable row per look type ===== */
+#qshop .shsec{margin:0 0 4px}
+.shcat{display:flex;align-items:center;gap:10px;margin:16px 0 4px}
+.shsec:first-of-type .shcat{margin-top:6px}
+.shcic{width:46px;height:46px;flex:none;transform:rotate(-7deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.shct{flex:1;min-width:0}
+.shct h4{margin:0;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;line-height:1.1;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.45)}
+.shct small{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:#d6ccf5}
+.shct small b{color:#fff}
+.shct small em{font-style:normal;display:inline-block;padding:1px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-weight:900;box-shadow:0 1.5px 0 #6a4a10}
+.shall{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 14px;border-radius:999px;border:1.5px solid rgba(255,226,138,.55);background:rgba(12,8,38,.55);color:#ffe28a;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.shall span{font-size:18px;line-height:1;margin-top:-2px}
+.shall:active{transform:scale(.96)}
+#qshop .shrow{margin-bottom:6px;align-items:stretch}
+.shrow .shitem,.shgrid .shitem{background:linear-gradient(165deg,rgba(66,40,130,.5),rgba(14,10,44,.78));border:1.5px solid rgba(217,184,255,.26);border-radius:14px;padding:9px 9px 10px}
+.shrow .shitem b{flex:1}
+.shitem.can{border-color:rgba(255,226,138,.6)}
+.shitem.on{border-color:#d9b8ff;box-shadow:0 0 0 1px #d9b8ff,0 0 16px -4px #b98cff}
+.shrow.r-skin .shitem{flex:0 0 40%;max-width:156px}
+.shrow.r-sleeve .shitem{flex:0 0 34%;max-width:136px}
+.shrow.r-title .shitem{flex:0 0 76%;max-width:290px}
+.shrow.r-flair .shitem{flex:0 0 30%;max-width:120px}
+.shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
+#qshop .shrow{padding-top:9px}
+.pv.pv-skin2,.pv.pv-sleeve2,.pv.pv-title2{height:auto;background:none;overflow:visible}
+/* see-all sheet */
+.shallsh .shcat{margin:4px 0 12px}
+.shallsh .shgrid{margin-bottom:12px}
+.shallsh .g-title{grid-template-columns:1fr}
+.shallsh .g-flair{grid-template-columns:1fr 1fr 1fr}
+.shallsh .shitem{padding-top:12px}
+/* ===== app skin: a mini phone with the app in that skin ===== */
+.pv-skin2{display:block;container-type:inline-size}
+.skm{--u:calc(100cqw / 22);position:relative;width:22em;height:39em;font-size:5.6px;font-size:var(--u);border-radius:3.2em;overflow:hidden;background:var(--sb);
+  border:.5em solid #120e2a;box-shadow:0 0 0 .22em #ffe28a,0 0 0 .5em #3a2a10,0 1.2em 2.4em rgba(0,0,0,.6),0 0 3.4em -.6em var(--violet);font-family:Archivo,sans-serif;color:#fff;text-align:left;line-height:1.1}
+.skm::before{content:"";position:absolute;left:50%;top:.7em;z-index:3;width:6em;height:1.3em;margin-left:-3em;border-radius:1em;background:#05030f}
+.skm-sky{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,26,.3) 0%,rgba(4,5,26,.5) 38%,rgba(4,5,26,.8) 70%,rgba(4,5,26,.92)),url(img/bg/quest-bg.webp) center top/cover no-repeat;filter:var(--sf)}
+.skm-stars{position:absolute;inset:0;filter:var(--sf);background:radial-gradient(.18em .18em at 18% 12%,#fff,transparent),radial-gradient(.14em .14em at 76% 8%,#7cc4ff,transparent),radial-gradient(.2em .2em at 88% 40%,#ff8ad9,transparent),radial-gradient(.14em .14em at 8% 52%,#b58cff,transparent),radial-gradient(.18em .18em at 62% 92%,#fff,transparent),radial-gradient(60% 30% at 85% 5%,rgba(70,90,255,.3),transparent),radial-gradient(55% 30% at 10% 95%,rgba(139,98,255,.25),transparent)}
+.skm-hd{position:relative;display:flex;align-items:center;gap:.7em;padding:2.6em 1.1em 0}
+.skm-logo{width:3.8em;height:4.3em;object-fit:contain;filter:drop-shadow(0 0 .5em rgba(92,123,255,.6))}
+.skm-mini{flex:1;display:flex;align-items:center;gap:.5em;height:2.8em;padding:0 .5em;border-radius:.7em;border:.2em solid #3fae95;background:rgba(10,12,40,.88)}
+.skm-mini img{width:2em;height:2em}.skm-mini i{height:.5em;border-radius:.3em;background:rgba(255,255,255,.35);flex:1}.skm-mini i+i{flex:.4;background:var(--galaxy)}
+.skm-snd{width:3.2em;height:3.2em}
+.skm-pn{position:relative;margin:1em .8em 0;padding:.3em .2em .4em;border:.8em solid transparent;border-image:url(img/frames/hudbar.webp) 56 fill / .8em stretch;background:rgba(9,8,34,.55);border-radius:.6em}
+.skm-top{display:flex;align-items:center;gap:.5em}
+.skm-cr{position:relative;flex:none;width:3.6em;height:3.6em;display:grid;place-items:center}
+.skm-cr img{position:absolute;inset:0;width:100%;height:100%}.skm-cr b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:1.5em;color:#ffe28a;text-shadow:0 0 .3em #000}
+.skm-md{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35em}
+.skm-md .ttx{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:1.6em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.skm-tt{display:flex;align-items:center;gap:.25em;min-width:0}.skm-tt img{flex:none;width:2em;height:2em;margin:-.3em 0}.skm-tt .ttx{min-width:0}
+.skm-wave{display:flex;align-items:center;gap:.14em;height:1.5em}.skm-wave i{flex:1;border-radius:.1em;background:rgba(255,255,255,.16)}.skm-wave i.on{background:linear-gradient(180deg,#ffe28a,#ff7fd6 55%,#b98cff)}
+.skm-cur{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:.15em;padding-left:.5em;border-left:.12em dashed rgba(255,226,138,.35)}.skm-cur>span{display:flex;align-items:center;gap:.15em}
+.skm-cur img{width:1.6em;height:1.6em}.skm-cur b{font-size:1.2em;font-weight:900;color:#ffe28a}.skm-cur .msh b{color:#e3cbff}
+.skm-path{position:relative;display:flex;justify-content:space-between;margin:.7em .6em .1em;padding-top:.1em}
+.skm-path::before{content:"";position:absolute;left:0;right:0;top:50%;height:.18em;margin-top:-.04em;background:rgba(255,255,255,.18)}
+.skm-path i{position:relative;width:1.1em;height:1.1em;border-radius:50%;background:#1a1440;border:.18em solid rgba(255,255,255,.35)}.skm-path i.on{background:#ffe28a;border-color:#ffe28a;box-shadow:0 0 .6em #ffe28a}
+.skm-h2{position:relative;display:flex;align-items:center;gap:.4em;margin:1.1em 1.2em .4em;font-size:.95em;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);text-shadow:0 0 .6em var(--blue)}
+.skm-h2::before{content:"";width:1.1em;height:1.1em;background:var(--galaxy);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.skm-h2::after{content:"";flex:1;height:.14em;border-radius:.1em;background:var(--galaxy);opacity:.7}
+.skm-book{position:relative;width:12.4em;margin:0 auto;aspect-ratio:2/3;border-radius:.3em .8em .8em .3em;overflow:hidden;box-shadow:inset .5em 0 0 rgba(0,0,0,.3),0 .6em 1.2em rgba(0,0,0,.6),0 0 2.6em -.2em var(--violet)}
+.skm-book img{width:100%;height:100%;object-fit:cover;display:block}
+.skm-nav{position:absolute;left:.7em;right:.7em;bottom:.9em;display:flex;align-items:center;justify-content:space-around;height:4.4em;border:.6em solid transparent;border-image:url(img/frames/nav.webp) 60 fill / .6em stretch;background:rgba(9,8,34,.9);border-radius:1.2em}
+.skm-nav>img{width:2.3em;height:2.3em;opacity:.85}
+.skm-orb{width:4.6em;height:4.6em;margin-top:-2.4em;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2a78,#140c3a);box-shadow:0 0 0 .25em #ffe28a,0 0 0 .45em #2a1a08,0 0 1.6em var(--violet)}
+.skm-orb img{width:3.6em;height:3.6em}
+.pvsk{padding:4px 0 2px}.pvsk .skm{--u:min(10px,calc((100vh - 430px) / 39));font-size:9px;font-size:var(--u)}
+/* ===== titles: each one its own nameplate (color + sticker) ===== */
+.ttp{--tb:#ffe28a;--tg:rgba(255,226,138,.55);display:flex;align-items:center;gap:9px;width:100%;min-height:58px;padding:6px 10px 6px 6px;border-radius:14px;border:2px solid var(--tb);text-align:left;
+  background:radial-gradient(120% 120% at 0% 50%,color-mix(in srgb,var(--tg) 35%,transparent),transparent 60%),linear-gradient(160deg,#2d1c62,#0d0a2e);box-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px -6px var(--tg),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ttpic{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center}
+.ttpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.ttpic b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:18px;color:#ffe28a;text-shadow:0 0 4px #000,0 0 8px #000}
+.ttpt{flex:1;min-width:0}.ttpt small{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#d9b8ff}
+.ttpt .ttx{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
+.ttp.big{width:100%;max-width:340px;padding:10px 20px 10px 10px;border-radius:18px;gap:12px}.ttp.big .ttpic{width:70px;height:70px}.ttp.big .ttpic b{font-size:26px}.ttp.big .ttpt .ttx{font-size:clamp(24px,7.4vw,30px);white-space:normal;line-height:1.05;padding-bottom:2px}.ttp.big .ttpt small{font-size:12px}
+.ttp[data-tl="foil"]{--tb:#ffd36e;--tg:rgba(255,200,80,.7)}
+.ttp[data-tl="ember"]{--tb:#ff7a2a;--tg:rgba(255,90,30,.75)}
+.ttp[data-tl="frost"]{--tb:#9fe0ff;--tg:rgba(111,216,255,.7)}
+.ttp[data-tl="void"]{--tb:#9b5cff;--tg:rgba(122,60,255,.8)}
+.ttp[data-tl="neon"]{--tb:#ff6fd8;--tg:rgba(255,79,208,.75)}
+.ttx[data-tl="lvl"]{color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.5)}
+.ttx[data-tl]:not([data-tl="lvl"]),html[data-ttl] #qbTitle{-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;background-size:220% 100%}
+.ttx[data-tl="foil"],html[data-ttl="foil"] #qbTitle{background-image:linear-gradient(100deg,#ffd45a 0%,#fff3b8 16%,#ffffff 26%,#ffd45a 40%,#e8a82e 55%,#ffe28a 70%,#fff3b8 84%,#ffd45a 100%);filter:drop-shadow(0 1px 0 #2a1604) drop-shadow(0 0 6px rgba(255,200,90,.55))}
+.ttx[data-tl="ember"],html[data-ttl="ember"] #qbTitle{background-image:linear-gradient(180deg,#fff6b0 8%,#ffc04a 38%,#ff6a1f 66%,#d4200a 92%);background-size:100% 100%!important;animation:none!important;filter:drop-shadow(0 1px 0 #3a0a00) drop-shadow(0 0 7px rgba(255,90,30,.7))}
+.ttx[data-tl="frost"],html[data-ttl="frost"] #qbTitle{background-image:linear-gradient(100deg,#bfe9ff 0%,#ffffff 20%,#8fd6ff 40%,#e6f7ff 60%,#6fb8ff 80%,#bfe9ff 100%);filter:drop-shadow(0 1px 0 #08203a) drop-shadow(0 0 7px rgba(111,216,255,.7))}
+.ttx[data-tl="void"],html[data-ttl="void"] #qbTitle{background-image:linear-gradient(180deg,#ffffff 6%,#dcc6ff 32%,#9a5cff 62%,#5a1fd0 90%);background-size:100% 100%!important;animation:none!important;filter:drop-shadow(-1px 0 0 rgba(255,61,242,.55)) drop-shadow(1px 0 0 rgba(61,200,255,.45)) drop-shadow(0 0 9px rgba(140,70,255,.95))}
+.ttx[data-tl="neon"],html[data-ttl="neon"] #qbTitle{background-image:linear-gradient(100deg,#ff5fd2 0%,#ffc2f0 20%,#ff5fd2 38%,#8fe9ff 58%,#ffb3f0 78%,#ff5fd2 100%);filter:drop-shadow(0 1px 0 #2a0020) drop-shadow(0 0 8px rgba(255,79,208,.85))}
+@keyframes ttsh{to{background-position:-220% 0}}
+.ttx[data-tl]:not([data-tl="lvl"]),html[data-ttl] #qbTitle{animation:ttsh 7s linear infinite}
+html[data-ttl] .ttrow:has(> #qbTitle)::before{content:"";flex:none;width:22px;height:22px;margin-right:-2px;background:center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+html[data-ttl="ember"] .ttrow:has(> #qbTitle)::before{background-image:url(img/icons/f-flame.webp)}
+html[data-ttl="frost"] .ttrow:has(> #qbTitle)::before{background-image:url(img/icons/f-moon.webp)}
+html[data-ttl="foil"] .ttrow:has(> #qbTitle)::before{background-image:url(img/icons/f-foot.webp)}
+html[data-ttl="void"] .ttrow:has(> #qbTitle)::before{background-image:url(img/icons/f-cape.webp)}
+html[data-ttl="neon"] .ttrow:has(> #qbTitle)::before{background-image:url(img/badges/owl.webp)}
+.pvttl{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 4px;max-width:100%}
+.pvttlh{font-size:12px;font-weight:700;color:#d6ccf5}
+.shpv[data-type="title"] .shpvn{display:none}.shpv[data-type="title"] .shpvd{margin-top:6px;font-size:15px;color:#fff}
+.shitem .shtd{flex:1;font-size:12.5px;line-height:1.3;color:#d6ccf5;margin-top:2px}
+/* ===== card sleeves: a real card in the sleeve ===== */
+.pv-sleeve2{display:grid;place-items:center;padding:8px 10px 6px;border-radius:10px;background:radial-gradient(70% 60% at 50% 45%,rgba(185,140,255,.28),transparent 70%)}
+.slc{position:relative;width:78%;aspect-ratio:5/7;transform:rotate(-4deg);border-radius:7%/5%;box-shadow:0 6px 12px rgba(0,0,0,.6)}
+.slc img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7%/5%}
+.slc .slf{position:absolute;inset:0;border-radius:7%/5%;background-size:180% 180%;background-position:20% 20%;pointer-events:none;animation:slfoil 6s ease-in-out infinite alternate}
+.slc[data-sleeve="holo"] .slf{background-image:url(img/book/foil-holo.webp);mix-blend-mode:color-dodge;opacity:.42}
+.slc[data-sleeve="foil"] .slf{background-image:url(img/book/foil-gold.webp);mix-blend-mode:soft-light;opacity:.7}
+.slc[data-sleeve="glitch"] .slf{background-image:url(img/book/foil-glitch.webp);mix-blend-mode:screen;opacity:.55}
+.slc .sls{position:absolute;inset:-5%;border-radius:9%/7%;border:2px solid rgba(255,255,255,.55);background:linear-gradient(118deg,rgba(255,255,255,.32) 0 9%,transparent 24%,transparent 62%,rgba(255,255,255,.1) 72%,transparent 80%);pointer-events:none}
+.slc[data-sleeve="foil"] .sls{border-color:rgba(255,215,120,.95);background:linear-gradient(118deg,rgba(255,226,138,.42) 0 10%,transparent 24%,transparent 60%,rgba(255,200,90,.25) 72%,transparent 82%);box-shadow:0 0 14px -2px rgba(255,210,110,.8)}
+.slc[data-sleeve="holo"] .sls{border-color:#fff;background:linear-gradient(118deg,rgba(255,80,200,.25),rgba(80,200,255,.2) 30%,rgba(120,255,140,.18) 55%,rgba(255,230,90,.25));background-size:220% 220%;box-shadow:0 0 14px -2px rgba(185,220,255,.9);animation:slholo 5s linear infinite}
+.slc[data-sleeve="glitch"] .sls{border-color:#3dffb0;box-shadow:3px 0 0 rgba(255,61,242,.6),-3px 0 0 rgba(61,255,176,.6);animation:slglitch 2.6s steps(2) infinite}
+@keyframes slfoil{to{background-position:80% 80%}}
+@keyframes slholo{to{background-position:220% 0}}
+@keyframes slglitch{0%,86%{transform:none}90%{transform:translateX(2px) skewX(3deg)}95%{transform:translateX(-2px)}}
+.pvsl2{position:relative;width:250px;height:230px}
+.pvsl2 .slc{position:absolute;width:132px;top:20px}
+.pvsl2 .slc.back{left:24px;transform:rotate(-11deg);filter:brightness(.8)}
+.pvsl2 .slc.front{right:24px;transform:rotate(6deg)}
+/* ===== live skin trial bar ===== */
+#shLive{position:fixed;top:calc(10px + var(--safe-t,0px));left:50%;z-index:40;display:flex;align-items:center;gap:8px;width:max-content;max-width:94%;min-height:52px;padding:4px 4px 4px 14px;border-radius:999px;background:linear-gradient(160deg,#2a1a5e,#0b0e36);border:2px solid #ffe28a;box-shadow:0 3px 0 #6a4a10,0 0 26px -4px rgba(255,226,138,.7);color:#fff;transform:translate(-50%,-160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#shLive.show{transform:translate(-50%,0)}
+#shLive .lvt{font-size:13px;color:#d6ccf5;white-space:nowrap}#shLive .lvt b{color:#fff}
+#shLive .lvn{min-width:26px;text-align:center;font-family:'Metal Mania',cursive;font-size:24px;line-height:1;color:#ffe28a}
+#shLive button{min-height:44px;padding:0 14px;border-radius:999px;background:#ffe28a;color:#1a1030;font:inherit;font-size:13px;font-weight:900;border:0;cursor:pointer}
+.lvdot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;animation:lvblink 1s ease-in-out infinite}
+@keyframes lvblink{50%{opacity:.35}}
+.shpv .shlivebtn{border-color:rgba(217,184,255,.6);color:#e9dcff;font-size:14px;font-weight:800}
+.shpv .shlivebtn .lvdot{margin-right:2px}
+@media (max-width:370px){.shct h4{font-size:19px}.shcic{width:40px;height:40px}.shall{padding:0 10px 0 12px}.ttpt .ttx{font-size:19px}}
+@media (prefers-reduced-motion: reduce){.ttx[data-tl],html[data-ttl] #qbTitle,.slc .slf,.slc .sls,.lvdot,.pvb3{animation:none!important}#shLive{transition:none}}
+`;
+const st=document.createElement("style"); st.textContent=css+css2+css3; document.head.appendChild(st);
 
 /* ---------- God mode (secret: tap the header logo 5 times) ---------- */
 const GOD_MAX=999999;
@@ -383,6 +563,6 @@ function restore(o){ if(!o||typeof o!=="object") return; const ids=new Set(ITEMS
   bal=nb; S.set("shards",bal); S.set("shardOwned",ow); S.set("shardEquip",eq); apply(); refresh(); }
 /* Skull Arcade payouts: capped per call (arcade.js also caps 15 a round, 50 a day) */
 function award(n,why){ n=Math.max(0,Math.min(50,n|0)); if(n) bump(n,why||"Skull Arcade"); }
-window.SHARDS={ award, affordable, tryOn, god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
+window.SHARDS={ award, affordable, tryOn, god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, titleStyle, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
 apply(); renderShop();
 })();
