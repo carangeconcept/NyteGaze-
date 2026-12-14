@@ -671,7 +671,7 @@ const css = `
 .qbook .qcover.painted{background-size:100% 100%!important;animation:qbreathe 4.5s ease-in-out infinite}
 @keyframes qbreathe{50%{filter:brightness(1.08) saturate(1.08)}}
 .qcover.open{animation:none!important}
-.qcover .flap{position:absolute;right:0;top:36%;width:22%;height:28%;z-index:2;background-image:inherit;background-size:454.5% 357%;background-position:100% 50%;transform-origin:100% 50%;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s;pointer-events:none;opacity:0}
+.qcover .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-image:inherit;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s;pointer-events:none;opacity:0}
 .qcover.painted .flap{opacity:1}
 .qcover.unlatch .flap{transform:perspective(500px) rotateY(-75deg) translateX(18%);opacity:0;transition-delay:.05s}
 .qcover .flapglow{position:absolute;right:6%;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;z-index:3;pointer-events:none;
@@ -896,7 +896,7 @@ const css = `
 .qstaff .res{margin-top:14px;padding:16px;border-radius:14px;text-align:center;font-weight:700;font-size:17px}
 /* ===== AAA opening: unlatch -> charge -> one heavy flip -> land ===== */
 .riffle{display:none!important}
-.qcover .flapbed{position:absolute;right:0;top:36%;width:22%;height:28%;z-index:1;pointer-events:none;opacity:0;border-radius:14px 0 0 14px;
+.qcover .flapbed{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:1;pointer-events:none;opacity:0;border-radius:14px 0 0 14px;
   background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%);transition:opacity .25s}
 .qcover.unlatch .flapbed{opacity:1}
 .qcover .flap{transform-origin:100% 50%!important;filter:none!important;box-shadow:none!important}
