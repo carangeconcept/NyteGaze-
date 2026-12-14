@@ -69,6 +69,9 @@ const IP={
 const ICON=(n,c="")=>`<svg class="qi ${c}" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||IP.star}</svg>`;
 const PER_CARD=100;
 const DEFAULT_SHOP=[{id:"sticker",name:"Die-cut logo sticker",cost:300,icon:"sticker",blurb:"Grab a NYTEGAZE sticker at the merch table"},{id:"discount5",name:"$5 off any merch",cost:500,icon:"tag",blurb:"Take $5 off anything at the merch table"},{id:"shirt",name:"Free NYTEGAZE shirt",cost:1000,icon:"shirt",blurb:"Any size the merch table has in stock"}];
+const SHOP_IMG=Object.assign({sticker:"https://items-images-production.s3.us-west-2.amazonaws.com/files/4fc597f2e38c27ecf6e90f2ee6458d8f08a85fc0/original.jpeg",discount5:"img/merch/logo-crescent.png",shirt:"https://items-images-production.s3.us-west-2.amazonaws.com/files/a3b65a01b6df6ee1492687c5f4f3e5cef8c3e459/original.jpeg"},Q.shopImages||{});
+const SHOP_INFO=Object.assign({sticker:"Die-cut vinyl NYTEGAZE logo sticker. Pick it up at the merch table.",discount5:"$5 off any NYTEGAZE merch at the merch table: shirts, cards, anything.",shirt:"The lilac NYTEGAZE logo tee, sizes S–3XL while they last. Pick your size at the merch table."},Q.shopInfo||{});
+const shopImg=it=>it.image||SHOP_IMG[it.id]||"";
 const shopItems=()=>(state.shop&&state.shop.length?state.shop:DEFAULT_SHOP);
 const unlockLv=it=>Math.ceil(it.cost/PER_CARD);
 const TITLES=["Recruit","Stargazer","Wanderer","Regular","Night Owl","Devoted","Pit Dweller","Moon Chaser","Star Keeper","Void Walker","Nyte Crew"];
@@ -252,6 +255,15 @@ const css = `
 .qitem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
 .qitem .ib{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,226,138,.1);border:1px solid rgba(255,226,138,.4);color:#ffe28a}
 .qitem .ib .qi{width:26px;height:26px}
+.qitem .pic{position:relative;width:64px;height:64px;border-radius:14px;flex:none;overflow:hidden;background:#0d0b30;box-shadow:0 0 0 1px color-mix(in srgb,var(--qc,#ffe28a) 55%,transparent),0 0 14px -4px var(--qc,#ffe28a);cursor:zoom-in}
+.qitem .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.qitem .pic img.contain{object-fit:contain;padding:6px}
+.qitem .pic .badge{position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(6,5,26,.85);color:var(--qc,#ffe28a);border:1px solid color-mix(in srgb,var(--qc,#ffe28a) 60%,transparent)}
+.qitem .pic .badge .qi{width:14px;height:14px}
+.qitem.locked .pic img{filter:saturate(.55) brightness(.75)}
+.qmodal .vimg{width:150px;height:150px;margin:0 auto 6px;border-radius:18px;overflow:hidden;background:#0d0b30;box-shadow:0 0 0 1px rgba(255,226,138,.5),0 0 24px -6px #ffd36e}
+.qmodal .vimg img{width:100%;height:100%;object-fit:cover}
+.qmodal .vimg img.contain{object-fit:contain;padding:10px}
 .qitem .tx{flex:1;min-width:0}
 .qitem .t{font-weight:800;color:#fff;font-size:14.5px}
 .qitem .d{font-size:12px;color:var(--dim);margin-top:2px}
@@ -565,7 +577,8 @@ function modalWord(card, msg){
   m.querySelector(".go").onclick=go2; inp.onkeydown=e=>{ if(e.key==="Enter") go2(); };
 }
 function openChest(v){
-  snd.chest(); const m=modal(`<div style="font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.8))">🎁</div>
+  const vit=shopItems().find(x=>x.id===v.item)||{}, vpic=shopImg(vit);
+  snd.chest(); const m=modal(`${vpic?`<div class="vimg"><img src="${esc(vpic)}" alt="" class="${/logo/.test(vpic)?"contain":""}"></div>`:`<div style="font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,200,90,.8))">🎁</div>`}
     <h3>${esc(v.name||"Reward")}</h3><p>Show this code at the NYTEGAZE merch table to claim it.</p>
     <div class="voucher"><small style="letter-spacing:.2em;color:#ffe28a">VOUCHER</small><code>${esc(v.code)}</code></div>
     <p style="font-size:12px">One use. The band marks it as used when you pick it up. It's saved in the Merch Vault.</p>
@@ -667,17 +680,18 @@ function renderLog(){ const el=$("#qlog"); if(!el) return; const qs=questList(),
 function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.balance||0, vs=state.vouchers||[];
   el.innerHTML=`<h3>${ICON("chest")}The Merch Vault</h3><div class="lead">Every card earns ${PER_CARD} stardust. Spend it here, then show the code at the merch table.</div>
     <div class="qbal">${ICON("gem")}<b>${fmtN(bal)}</b> stardust to spend</div>
-    <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"can":"locked"}" style="--qc:${itemColor(it)}"><div class="ib">${ICON(it.icon||"star")}</div><div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
+    <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"can":"locked"}" style="--qc:${itemColor(it)}">${shopImg(it)?`<div class="pic" data-zoom="${esc(it.id)}"><img src="${esc(shopImg(it))}" alt="${esc(it.name)}" class="${/logo/.test(shopImg(it))?"contain":""}" loading="lazy"><span class="badge">${ICON(it.icon||"star")}</span></div>`:`<div class="ib">${ICON(it.icon||"star")}</div>`}<div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(SHOP_INFO[it.id]||it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
     ${vs.length?`<div class="qvouchers"><div class="lead" style="margin:4px 0 0">Your reward codes</div>${vs.map(x=>`<div class="v ${x.redeemed?"used":""}" data-code="${esc(x.code)}"><div><code>${esc(x.code)}</code><small>${esc(x.name||"Reward")}</small></div><span class="st">${x.redeemed?"USED":"READY"}</span></div>`).join("")}</div>`:""}`;
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+  el.querySelectorAll("[data-zoom]").forEach(z=>z.onclick=()=>{ const it=shopItems().find(x=>x.id===z.dataset.zoom); if(it&&typeof openLB==="function") openLB([{kind:"photo",src:shopImg(it),cap:it.name}],0); });
   el.querySelectorAll(".v[data-code]").forEach(r=>r.onclick=()=>{ const x=vs.find(y=>y.code===r.dataset.code); if(x&&!x.redeemed) openChest(x); }); }
 function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const bal=state.balance||0;
   if(bal<it.cost){ snd.lock(); toast(`You need ${fmtN(it.cost-bal)} more stardust ✦`); return; }
-  const m=modal(`<div style="color:#ffe28a;display:grid;place-items:center">${ICON(it.icon||"star","big")}</div><h3>${esc(it.name)}</h3><p>Spend <b style="color:#ffe28a">${fmtN(it.cost)} ✦</b>? You'll get a one-time code to show at the NYTEGAZE merch table.</p><p style="font-size:12px">You'll have ${fmtN(bal-it.cost)} ✦ left.</p><div class="err" id="qbe"></div><div class="row2"><button class="no">Not yet</button><button class="go">Redeem</button></div>`);
+  const m=modal(`${shopImg(it)?`<div class="vimg"><img src="${esc(shopImg(it))}" alt="" class="${/logo/.test(shopImg(it))?"contain":""}"></div>`:`<div style="color:#ffe28a;display:grid;place-items:center">${ICON(it.icon||"star","big")}</div>`}<h3>${esc(it.name)}</h3><p style="font-size:13px">${esc(SHOP_INFO[it.id]||"")}</p><p>Spend <b style="color:#ffe28a">${fmtN(it.cost)} ✦</b>? You'll get a one-time code to show at the NYTEGAZE merch table.</p><p style="font-size:12px">You'll have ${fmtN(bal-it.cost)} ✦ left.</p><div class="err" id="qbe"></div><div class="row2"><button class="no">Not yet</button><button class="go">Redeem</button></div>`);
   m.querySelector(".no").onclick=()=>m.remove();
   m.querySelector(".go").onclick=async()=>{ m.querySelector(".go").disabled=true;
     try{ const r=await rpc("quest_spend",{p_fan:fanKey(),p_item:id});
-      if(r.status==="ok"){ saveState(r); m.remove(); render(); openChest({code:r.code,name:r.name}); return; }
+      if(r.status==="ok"){ saveState(r); m.remove(); render(); openChest({code:r.code,name:r.name,item:r.item||id}); return; }
       m.querySelector("#qbe").textContent=r.status==="broke"?"Not enough stardust yet.":"That reward isn't available right now."; snd.bonk(); }
     catch(e){ m.querySelector("#qbe").textContent=e.message; snd.bonk(); }
     m.querySelector(".go").disabled=false; }; }
