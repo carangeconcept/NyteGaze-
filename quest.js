@@ -1024,6 +1024,8 @@ html[data-view="quest"] #qdock{display:flex}
 .qnav button,.qdeckrow .draw{position:relative}
 .qnav button::before{content:"";position:absolute;inset:-5px}
 .qclose::before{content:"";position:absolute;inset:-9px -4px}
+/* Chapter headings sit on the gold moon in the page art: a dark ink outline keeps them readable */
+.qbook .qpage:not(.first)>h3{filter:drop-shadow(0 0 1px #0d0620) drop-shadow(0 0 1px #0d0620) drop-shadow(0 1px 1.5px #0d0620) drop-shadow(0 0 7px rgba(8,4,24,.95))!important}
 .qdeckrow .draw::before{content:"";position:absolute;inset:-6px -4px}
 .qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
 #sdearn{scroll-margin-top:20px}
