@@ -1905,8 +1905,8 @@ function replaySplash(){ const sp=$("#splash"); if(!sp) return;
   clearTimeout(replaySplash.t); replaySplash.t=setTimeout(hideSplash,2600); }
 (()=>{ let hiddenAt=0;
   document.addEventListener("visibilitychange",()=>{ if(document.hidden){ hiddenAt=Date.now(); return; }
-    if(hiddenAt&&Date.now()-hiddenAt>30000) replaySplash(); hiddenAt=0; });
-  addEventListener("pageshow",e=>{ if(e.persisted) replaySplash(); }); })();
+    if(hiddenAt&&Date.now()-hiddenAt>30000){ if(window.__nyteUpdateWaiting) location.reload(); else replaySplash(); } hiddenAt=0; });
+  addEventListener("pageshow",e=>{ if(e.persisted){ if(window.__nyteUpdateWaiting) location.reload(); else replaySplash(); } }); })();
 function syncHeaderLogo(){ $("#logo").classList.remove("hide"); } // the header logo is the persistent brand mark: always shown
 (()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
 $("#main").addEventListener("scroll",syncHeaderLogo);
@@ -1968,10 +1968,12 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-124";
+const APP_BUILD="2026.12.14-125";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
+  /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
+     It applies the next time they come back to the app, when the splash plays anyway. */
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; window.__nyteUpdateWaiting=true; } });
   addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
     reg.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update().catch(()=>{}); });
