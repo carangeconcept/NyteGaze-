@@ -136,10 +136,15 @@ const css=`
 #nqw .wbook{--f:clamp(0,calc(var(--p)/.3),1);--o:clamp(0,calc((var(--p) - .3)/.7),1)}
 #nqw .wbook .c{position:absolute;inset:0;background-size:100% 100%;transform-origin:left center;transform:perspective(800px) rotateY(calc(var(--o)*-108deg));opacity:clamp(0,calc(1 - (var(--o) - .75)*4),1)}
 #nqw .wbook .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;
-  clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);transform:perspective(500px) rotateY(calc(var(--f)*-80deg)) translateX(calc(var(--f)*20%));opacity:calc(1 - var(--f)*.9)}
-#nqw .wbook .flapbed{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:1;border-radius:14px 0 0 14px;opacity:var(--f);
-  background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)}
-#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;z-index:3;pointer-events:none;opacity:calc(1 - var(--f));
+  clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  /* a solid leather strap swinging out on its hinge (right edge): it lifts toward you and away, darkening as it turns from the light,
+     and is gone once it passes edge-on. It never fades. */
+  transform:perspective(420px) translateZ(calc(var(--f)*14px)) rotateY(calc(var(--f)*-118deg));filter:brightness(calc(1 - var(--f)*.45)) contrast(calc(1 + var(--f)*.15))}
+/* its shadow on the cover: grows as the strap lifts, fades as it swings away */
+#nqw .wbook .flapbed{position:absolute;right:2%;top:44%;width:30%;height:12%;z-index:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);filter:blur(4px);
+  opacity:calc(var(--f)*(1 - var(--f))*3.2);transform:translateX(calc(var(--f)*-28%)) scale(calc(1 + var(--f)*.4))}
+#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;z-index:3;pointer-events:none;opacity:clamp(0,calc(1 - var(--f)*10),1);
   background:radial-gradient(circle,rgba(255,255,255,.85),rgba(217,184,255,.55) 35%,transparent 70%);mix-blend-mode:screen;animation:qflapglow2 1.8s ease-in-out infinite}
 @keyframes qflapglow2{50%{transform:scale(1.3)}}
 #nqw .wpg.on .wbook:not(.drag):not(.opened){animation:nqwwiggle 2.6s ease-in-out .4s infinite}
@@ -240,7 +245,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
