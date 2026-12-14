@@ -66,7 +66,7 @@ const IP={
   scroll:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2z"/><path d="M6 4a2 2 0 0 0-2 2v2h2M10 9h6M10 13h6"/>',
   chest:'<path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3z"/><path d="M3 12h18M10.5 12v3h3v-3"/>'
 };
-const STKI={gem:"img/icons/gem.webp",card:"img/icons/card.webp",scroll:"img/icons/scroll.webp",chest:"img/badges/treasure.webp",scan:"img/icons/scan.webp",stamp:"img/icons/crest.webp",book:"img/icons/quill.webp"};
+const STKI={gem:"img/icons/gem.webp",card:"img/icons/card.webp",scroll:"img/icons/scroll.webp",chest:"img/badges/treasure.webp",scan:"img/icons/scan.webp",stamp:"img/icons/crest.webp",badge:"img/icons/crest.webp",book:"img/icons/quill.webp"};
 const SI=(n,c="")=>`<img class="si ${c}" src="${STKI[n]}" alt="" decoding="async">`;
 const ICON=(n,c="")=>`<svg class="qi ${c}" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||IP.star}</svg>`;
 const PER_CARD=100;
@@ -272,11 +272,17 @@ const css = `
 .qstat .si{width:34px;height:34px;margin:-4px auto 1px;display:block;animation:qbob 3.4s ease-in-out infinite}
 .qstat:nth-child(2) .si{animation-delay:-.8s}.qstat:nth-child(3) .si{animation-delay:-1.6s}.qstat:nth-child(4) .si{animation-delay:-2.4s}
 #qhudbar .st .si{width:24px;height:24px;margin:-4px 0}
+#qhudbar .st.bg span{color:#c8b8ff}
+@media (max-width:370px){#qhudbar .st{font-size:13px!important;gap:2px!important}#qhudbar .st .si{width:20px!important;height:20px!important}}
 .qsec h3 .si.h{width:34px;height:34px;margin:-8px 2px -8px 0;vertical-align:middle}
 .qbal .si{width:28px;height:28px;margin:-6px 4px -6px 0;vertical-align:middle}
 .qstampbtn .sib{background:none!important;width:46px!important;height:46px!important}.qstampbtn .sib .si{width:46px;height:46px}
 .qmodal .si.big{width:110px;height:110px}
 .qyq .scan .si{width:26px;height:26px;margin:-4px 2px -4px -4px}
+.qn.ms{background:none!important;border:none!important;box-shadow:none!important;overflow:visible}
+.qn.ms .msb{width:46px;height:46px;object-fit:contain;filter:grayscale(.75) brightness(.6) drop-shadow(0 2px 4px rgba(0,0,0,.5));transition:filter .4s,transform .3s}
+.qn.ms.next .msb{filter:grayscale(.3) brightness(.85) drop-shadow(0 0 8px rgba(255,226,138,.5));animation:qbob 2.6s ease-in-out infinite}
+.qn.ms.done .msb{filter:drop-shadow(0 0 8px rgba(255,226,138,.6));transform:scale(1.06)}
 .qshelf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,226,138,.15)}
 .qshelf img{width:100%;aspect-ratio:1;filter:grayscale(1) brightness(.35);opacity:.7;transition:transform .2s;cursor:pointer}
 .qshelf img.on{filter:none;opacity:1;animation:qpop .6s cubic-bezier(.3,1.8,.5,1) both}
@@ -729,7 +735,7 @@ function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const
   const short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
   return `<div class="qtrack"><div class="hd"><b>Level rewards</b><span>1 card = 1 level = ${PER_CARD} ✦</span></div><div class="qnodes"><div class="rail"><i style="width:${have?fill:0}%"></i></div>
     ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
-      return it?`<div class="qn ms ${st}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)">${ICON(it.icon||"star")}<span class="lb">${esc(short[it.id]||it.name)}</span></div>`
+      return it?`<div class="qn ms ${st}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img class="msb" src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
                :`<div class="qn ${st}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><span>${L}</span></div>`; }).join("")}</div></div>`; }
 let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
@@ -842,11 +848,11 @@ function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
   if(vid==="quest"||vid==="staff"){ bar.hidden=true; return; }
   const bal=state.balance||0, n=nextUnlock(), have=n.have;
   if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quest Book");
-    bar.innerHTML=`<div class="cr">${crestSVG()}<b id="qbLv"></b></div><div class="md"><div class="tt" id="qbTitle"></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd">${SI("gem")}<span id="qbBal"></span></div><div class="st cd">${SI("card")}<span id="qbCards"></span></div><span class="go">›</span>`;
+    bar.innerHTML=`<div class="cr">${crestSVG()}<b id="qbLv"></b></div><div class="md"><div class="tt" id="qbTitle"></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd">${SI("gem")}<span id="qbBal"></span></div><div class="st cd">${SI("card")}<span id="qbCards"></span></div><div class="st bg">${SI("badge")}<span id="qbBadges"></span></div><span class="go">›</span>`;
     bar.onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); go("quest"); }; }
   bar.hidden=false;
   $("#qbLv").textContent=have; $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
-  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have);
+  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const bq=questList(); $("#qbBadges").textContent=bq.filter(q=>q.done).length;
   barShown={bal,cards:have}; }
 function renderHome(){ const h=$("#homeQuest"); if(!h) return; const n=nextUnlock(), have=n.have, bal=state.balance||0;
   h.innerHTML=`<div class="card qyq"><div class="tp"><div class="cr">${crestSVG()}<b>${have}</b></div><div style="flex:1;min-width:0"><div class="lbl">YOUR QUEST</div><div class="nm">${esc(titleFor(have))}</div></div><div style="text-align:right"><div style="color:#ffe28a;font-weight:800;font-size:18px">✦ ${fmtN(bal)}</div><div class="muted" style="font-size:11px">stardust</div></div></div>
