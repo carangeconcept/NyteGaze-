@@ -365,7 +365,7 @@ function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
   paintCoach(el); }
 /* ---------- the first-book walk: one gold tip under Book covers, pointing at the starter book ----------
    Not a modal: nothing is covered. Tapping the starter opens the normal try-it-on sheet, where "Buy" gets the book.
-   "Just give me the book" does it in one tap. */
+   The fan always taps the starter and buys it themselves (no skip). */
 const walkOn=()=>needsBook()&&(S.get("bookWalk",0)|0)>0;
 const waitingCards=()=>{ try{ return window.__nqWaiting?window.__nqWaiting():[]; }catch(_){ return []; } };
 function giveGift(){ if(S.get("bookGift",false)) return; S.set("bookGift",true); bump(STARTER_BOOK.cost,"Welcome gift"); }
@@ -382,10 +382,8 @@ function paintCoach(el){ const sec=el.querySelector(".s-cover"); if(!sec||!walkO
   const it=ITEMS.find(i=>i.id===STARTER_BOOK.id), wc=waitingCards();
   const co=document.createElement("div"); co.className="shcoach"; co.setAttribute("role","note");
   co.innerHTML=`${wc.length?`<span class="cowait" aria-hidden="true"><img src="${esc(wc[0].art)}" alt="">${wc.length>1?`<i>×${wc.length}</i>`:""}</span>`:`<img class="cogift" src="${ICON}" alt="">`}
-    <p><b>${fmt(STARTER_BOOK.cost)} Moonshards, on us ✦</b>${wc.length?`Your card is waiting. `:""}Tap the <b>${esc(it.name)}</b> to get your first Quest Book.</p>
-    <button type="button" class="coskip">Just give me the book</button>`;
+    <p><b>${fmt(STARTER_BOOK.cost)} Moonshards, on us ✦</b>${wc.length?`Your card is waiting. `:""}Tap the <b>${esc(it.name)}</b> to get your first Quest Book.</p>`;
   sec.querySelector(".shcat").after(co);
-  co.querySelector(".coskip").onclick=()=>{ sfx(); quickBook(); if(typeof go==="function") go("quest/cards"); };
   if(!coachShown&&el.offsetParent){ coachShown=true; setTimeout(()=>{ sec.scrollIntoView({behavior:"smooth",block:"center"}); },120); } }
 
 /* ---------- styles ---------- */
@@ -830,7 +828,8 @@ function god(on){
       S.set("book",b.book||"old"); S.set("bookGift",!!b.gift); S.set("bookWalk",0); S.set("godBackup",null); if(book()==="old") grantLegacy(); } else S.set("godBackup",null); }
   apply(); refresh(); }
 /* tester only (God mode on, real things kept in godBackup): back to a brand-new phone with no book and 0 Moonshards */
-function godReplay(){ if(!S.get("godBackup",null)) return false; bal=0; S.set("shards",0);
+function godReplay(){ if(!S.get("godBackup",null)) S.set("godBackup",{bal,owned:owned(),equip:S.get("shardEquip",{}),book:book(),gift:S.get("bookGift",false)}); /* real things kept safe first */
+  bal=0; S.set("shards",0);
   S.set("shardOwned",owned().filter(id=>!/^cov-/.test(id))); const e=S.get("shardEquip",{}); delete e.cover; S.set("shardEquip",e);
   S.set("book","new"); S.set("bookGift",false); S.set("bookWalk",0); S.set("bookWait",[]); coachShown=false; apply(); refresh(); return true; }
 function godFill(){ bal=GOD_MAX; S.set("shards",bal); refresh(); }

@@ -221,11 +221,14 @@ function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.r
   const cb=onDone; onDone=null;
   if(how==="start"){
     try{ localStorage.setItem("nq_qstarted","true"); }catch(_){}
-    /* no book yet: straight to the Moonshard Shop for the starter book (after the music question, so nothing covers the tip) */
-    const walk=()=>{ try{ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook()){ SHARDS.startWalk(); return; } }catch(_){}
-      try{ window.go && window.go("quest"); window.QUEST && QUEST.render && QUEST.render(); window.QUEST && QUEST.refreshBar && QUEST.refreshBar(); }catch(_){} };
-    if(cb){ setTimeout(cb,350); let t=0; const iv=setInterval(()=>{ t+=200; if(t>=900&&!document.querySelector("#musAsk")||t>60000){ clearInterval(iv); walk(); } },200); }
-    else walk();
+    /* straight on: no book yet -> the Moonshard Shop for the starter book; otherwise the Book */
+    let walked=false;
+    try{ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook()){ SHARDS.startWalk(); walked=true; } }catch(e){ walked=false; }
+    if(!walked){ try{ window.go && window.go("quest"); window.QUEST && QUEST.render && QUEST.render(); window.QUEST && QUEST.refreshBar && QUEST.refreshBar(); }catch(_){} }
+    /* the music question waits until the fan has their book and nothing else is on screen */
+    if(cb){ let t=0; const iv=setInterval(()=>{ t+=500;
+      const busy=document.querySelector("#sheetBg.show,.qdrop,.qmodal,.qinsp,#nqw")||(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook());
+      if(!busy||t>120000){ clearInterval(iv); setTimeout(cb,600); } },500); }
     return; }
   if(cb) setTimeout(cb,450); }
 function onKey(e){ if(!el) return; if(e.key==="ArrowRight") go(i+1); else if(e.key==="ArrowLeft") go(i-1); else if(e.key==="Escape") finish("skip"); }
