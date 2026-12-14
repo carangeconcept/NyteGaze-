@@ -874,6 +874,9 @@ const css = `
 .qcover .flapglow::after{inset:-18%!important}
 
 .qbook[data-cover="serpent"] .qcover .flapglow{--gx:86.5%;--gy:47%}
+.qbook[data-cover="raven"] .qcover .flapglow{--gx:85.6%;--gy:47.1%}
+.qbook[data-cover="frost"] .qcover .flapglow{--gx:85.4%;--gy:47%}
+.qbook[data-cover="ember"] .qcover .flapglow{--gx:87.2%;--gy:46.8%}
 
 /* engraved title page: the art carries "The Nyte Quest" in gold foil, so the HTML title is kept only for screen readers */
 .qbook .qpage.first{background:url(img/book/page-title.webp) center top/100% 100% no-repeat,linear-gradient(160deg,#151348,#0b0a2c 55%,#07061c)!important}

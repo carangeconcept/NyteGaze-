@@ -22,9 +22,9 @@ const ITEMS=[
   {id:"cov-blood",type:"cover",name:"Blood Moon",cost:200,desc:"Oxblood leather, a coffin plate, bat-wing corners and roses."},
   {id:"cov-leviathan",type:"cover",name:"Abyss Leviathan",cost:250,desc:"A glowing sea monster wrapped around your book."},
   {id:"cov-serpent",type:"cover",name:"Serpent Crown",cost:300,desc:"An emerald serpent coiled around a silver crown."},
-  {id:"cov-raven",type:"cover",name:"Raven Cathedral",cost:350,desc:"Stained glass, ravens and blackened iron."},
-  {id:"cov-frost",type:"cover",name:"Frostbound",cost:400,desc:"Frost-crusted silver and crystal shards."},
-  {id:"cov-ember",type:"cover",name:"Ember Forge",cost:500,desc:"Charred leather split by molten gold."},
+  {id:"cov-raven",type:"cover",name:"Raven Cathedral",cost:350,desc:"Amber stained glass, black ravens and wrought-iron arches."},
+  {id:"cov-frost",type:"cover",name:"Frostbound",cost:400,desc:"A frozen crown of ice spires under the aurora."},
+  {id:"cov-ember",type:"cover",name:"Ember Forge",cost:500,desc:"Crossed forge hammers, a glowing anvil and rivers of lava."},
   {id:"skin-galaxy",type:"skin",name:"Galaxy",cost:0,desc:"The classic NYTEGAZE night sky."},
   {id:"skin-blood",type:"skin",name:"Blood Moon",cost:200,desc:"Red sky, crimson glow."},
   {id:"skin-ghost",type:"skin",name:"Ghost Light",cost:200,desc:"Pale, icy and haunted."},
@@ -71,7 +71,7 @@ function syncBadges(list){ if(!list) return; const first=!badgeSyncs++; const pa
 /* ---------- owning and equipping ---------- */
 const owned=()=>S.get("shardOwned",[]);
 const isOwned=it=>it.cost===0||owned().includes(it.id);
-const ART_COVERS=["cov-luna","cov-serpent"]; /* covers whose painted art exists in img/book */
+const ART_COVERS=["cov-luna","cov-serpent","cov-raven","cov-frost","cov-ember"]; /* covers whose painted art exists in img/book */
 const equip=()=>{ const e=Object.assign({},DEFAULTS,S.get("shardEquip",{})); if(!ART_COVERS.includes(e.cover)) e.cover="cov-luna"; return e; };
 function equipped(type){ return equip()[type]; }
 function setEquip(type,id){ const e=S.get("shardEquip",{}); e[type]=id; S.set("shardEquip",e); apply(); }
