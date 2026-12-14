@@ -70,3 +70,14 @@ rebuilt from scratch, (2) the chat is virtualized so already-sent prompts weren'
 (3) failed covers were re-requested under new names instead of being fixed once.
 Rules: one prompt at a time, sent by hand; check tools/stickers/gen-ledger.md and search the full chat first;
 ask for exactly one image; log every send in the ledger immediately; never run a background send loop.
+
+## COVER RULES (final, user mandated 2026-12-13)
+1. ONLY the NYTEGAZE logo SHAPE stays the same on every cover (stacked NYTE/GAZE, exact letterforms, same size and
+   position in a round medallion). Never redrawn.
+2. The logo's COLORS change to match each cover's theme (crimson for Blood Moon, icy blue for Frostbound, molten
+   orange for Ember, teal for Leviathan...), and must still stand out. Done by hue-remapping the logo fill in code so
+   the shape can never change.
+3. Everything else on each cover is a brand-new unique design. No moth, wings or lilies from Luna on other covers.
+4. Luna format standard on all: portrait 2:3, straight on, edge to edge, slim left spine, metal corner guards,
+   NG crescent strap clasp on the right edge (same spot), crafted collector-binder look, not glossy AI.
+5. Each cover gets a strapless twin for the opening animation.
