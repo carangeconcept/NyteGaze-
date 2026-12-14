@@ -1558,7 +1558,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD = "2026.12.13-23";
+const APP_BUILD="2026.12.13-24";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1572,7 +1572,7 @@ let updateShown=false;
 async function checkForUpdate(){
   if(updateShown||location.protocol!=="https:") return;
   try{ const t=await (await fetch("./?vcheck="+Date.now(),{cache:"no-store"})).text();
-    const v=(t.match(/APP_BUILD="([^"]+)"/)||[])[1];
+    const v=(t.match(/const APP_BUILD\s*=\s*"(\d{4}\.[\d.\-]+)"/)||[])[1];
     if(v&&v!==APP_BUILD){ updateShown=true; const b=document.createElement("button"); b.id="updBar";
       b.innerHTML="✦ New update ready · <b>Tap to refresh</b>"; b.onclick=()=>location.reload(); document.body.appendChild(b);
       requestAnimationFrame(()=>b.classList.add("show")); } }catch(e){}
