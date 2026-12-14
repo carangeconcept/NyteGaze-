@@ -108,7 +108,7 @@ const WAYS=[
   {k:"vote",  ic:"scroll",      t:"Vote in the poll",       r:"+5",  per:"per vote", cap:"Up to 3 a day"},
   {k:"wish",  ic:"f-sparkle",   t:"Catch the wishing star", r:"+5",  per:"per star", cap:"Up to 10 a day"},
   {k:"badge", ic:"crest",       t:"Earn a quest badge",     r:"+25", per:"each",     cap:"Once per badge"},
-  {k:"arcade",ic:"f-controller",t:"Play the arcade",r:"",   per:"",         cap:"Play the NYTEGAZE arcade game to win Moonshards", soon:true}
+  {k:"arcade",ic:"f-controller",t:"Play Skull Arcade",r:"+1",   per:"per 200 pts", cap:"In Quests: catch Moonshards, dodge skulls · up to 50 a day"}
 ];
 function usedToday(k){ const d=S.get("shardDay",{}); return d.day===today()&&d.c?(d.c[k]||0):0; }
 function earnRows(){ return WAYS.map(w=>{
@@ -251,6 +251,8 @@ function restore(o){ if(!o||typeof o!=="object") return; const ids=new Set(ITEMS
   if(Array.isArray(o.paid)) S.set("shardPaid",[...new Set(S.get("shardPaid",[]).concat(o.paid.filter(x=>typeof x==="string")))]);
   if(S.get("godBackup",null)){ S.set("godBackup",{bal:nb,owned:ow,equip:eq}); return; }
   bal=nb; S.set("shards",bal); S.set("shardOwned",ow); S.set("shardEquip",eq); apply(); refresh(); }
-window.SHARDS={ god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
+/* Skull Arcade payouts: capped per call (arcade.js also caps 15 a round, 50 a day) */
+function award(n,why){ n=Math.max(0,Math.min(50,n|0)); if(n) bump(n,why||"Skull Arcade"); }
+window.SHARDS={ award, god, godFill, godUnlock, earn, syncBadges, renderShop, earnHTML, showEarn, apply, title, equipped, balance:()=>bal, icon:ICON, ITEMS, snapshot, restore };
 apply(); renderShop();
 })();

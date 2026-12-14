@@ -26,7 +26,7 @@ const css=`
 .godbox .gacts button{text-align:left;padding:12px 14px;min-height:52px;font-size:15px;letter-spacing:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .godbox .gacts button small{font-weight:600;font-size:12.5px;color:#bfb6e6}
 .godbox .gacts button.off{border-color:rgba(255,120,120,.55);color:#ffd2d2}
-.godbox .gpin{width:100%;margin-top:14px;min-height:48px;border-radius:12px;border:2px solid rgba(255,226,138,.5);background:#0d0a24;color:#fff;font:700 22px/1 system-ui,sans-serif;letter-spacing:.4em;text-align:center}
+.godbox .gpin{width:100%;margin-top:14px;min-height:48px;border-radius:12px;border:2px solid rgba(255,226,138,.5);background:#0d0a24;color:#fff;font:700 20px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center}
 .godbox .gerr{min-height:18px;margin-top:8px;font-size:13px;font-weight:700;color:#ff9a9a}
 .godbox .gdone{min-height:18px;margin-top:10px;font-size:13px;font-weight:700;color:#ffe28a}
 #godBadge{position:fixed;z-index:9998;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:linear-gradient(180deg,#ffe28a,#e0a93a);color:#24150a;font:900 11px/1.4 system-ui,sans-serif;letter-spacing:.16em;border:1px solid #fff1bf;box-shadow:0 0 14px rgba(255,210,110,.6);cursor:pointer}
@@ -43,13 +43,13 @@ function badge(){ let b=document.getElementById("godBadge");
   if(isOn()){ if(!b){ b=document.createElement("button"); b.id="godBadge"; b.textContent="GOD MODE"; b.setAttribute("aria-label","Open God mode"); b.onclick=panel; document.body.appendChild(b); } }
   else if(b) b.remove(); }
 
-/* band-only: God mode asks for the staff PIN (checked as a salted hash; the PIN itself is not in the code) */
-const PIN_HASH="ff4bbcd2d9b7522fd14f962bfb85f77fa4117f74fd888edb7e691185a018559c";
-async function pinOK(p){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nytegaze-god:"+String(p).trim())); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===PIN_HASH; }catch(_){ return false; } }
+/* God mode asks for its keyword after "Yes" (checked as a salted hash; the word itself is not in the code) */
+const PIN_HASH="5bb6f8dc48b5e9db33bc31cf18111256a9da095eaa1285e523f764982ef7c001";
+async function pinOK(p){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nytegaze-god:"+String(p).trim().toLowerCase().replace(/[^a-z0-9]/g,""))); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===PIN_HASH; }catch(_){ return false; } }
 let fails=0, lockUntil=0;
 function ask(){
-  const w=sheet(`<h2>GOD MODE?</h2><p>Band only. Starts you over on this phone: your cards and progress are cleared so you can collect them again, and Moonshards are maxed out.</p>
-    <input class="gpin" type="password" inputmode="numeric" autocomplete="off" placeholder="Band PIN" aria-label="Band PIN">
+  const w=sheet(`<h2>GOD MODE?</h2><p>Type the keyword to continue. Starts you over on this phone: your cards and progress are cleared so you can collect them again, and Moonshards are maxed out.</p>
+    <input class="gpin" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Keyword" aria-label="God mode keyword">
     <div class="gerr" aria-live="polite"></div>
     <div class="gbtns"><button class="no">No</button><button class="yes">Yes</button></div>`);
   const inp=w.querySelector(".gpin"), err=w.querySelector(".gerr"); setTimeout(()=>inp.focus(),80);
@@ -57,10 +57,10 @@ function ask(){
   const go=async()=>{ if(Date.now()<lockUntil){ err.textContent="Too many tries. Wait a minute."; return; }
     if(await pinOK(inp.value)){ fails=0; close(w); turnOn(); return; }
     fails++; if(fails>=3){ fails=0; lockUntil=Date.now()+60000; }
-    err.textContent="Wrong PIN."; inp.value=""; const b=w.querySelector(".godbox"); b.animate&&b.animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); sfx("close"); };
+    err.textContent="Wrong keyword."; inp.value=""; const b=w.querySelector(".godbox"); b.animate&&b.animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); sfx("close"); };
   w.querySelector(".yes").onclick=go; inp.onkeydown=e=>{ if(e.key==="Enter") go(); };
 }
-function turnOn(){ setOn(true); try{ window.SHARDS&&SHARDS.god(true); }catch(_){} try{ window.QUEST&&QUEST.godReset(); }catch(_){} sync(); sfx("appear"); badge(); panel(); }
+function turnOn(){ setOn(true); try{ localStorage.setItem("nq_tester","1"); }catch(_){} try{ window.SHARDS&&SHARDS.god(true); }catch(_){} try{ window.QUEST&&QUEST.godReset(); }catch(_){} sync(); sfx("appear"); badge(); panel(); }
 function turnOff(){ setOn(false); try{ window.SHARDS&&SHARDS.god(false); }catch(_){} try{ window.QUEST&&QUEST.godClear(); }catch(_){} sync();
   badge(); document.querySelectorAll(".godwrap").forEach(close); sfx("close");
   const w=sheet(`<h2>GOD MODE OFF</h2><p>Everything is back to normal.</p><div class="gbtns"><button class="yes">OK</button></div>`);
@@ -86,17 +86,6 @@ function panel(){
   });
 }
 
-/* the keyword "barefoot" (typed in the scanner's code box) can also open God mode */
-function pick(card){
-  if(isOn()&&!card){ panel(); return; }
-  const w=sheet(`<h2>BAREFOOT ✦</h2><p>What do you want to unlock?</p><div class="gacts">
-      ${card?`<button data-p="card">${card.label.replace(/[<>&]/g,"")}<small>Adds it to your Quest Book</small></button>`:""}
-      <button data-p="god">${isOn()?"Open God mode":"Turn on God mode"}<small>Max Moonshards, unlock cosmetics, reset your book to test</small></button>
-    </div><div class="gbtns"><button class="close">Cancel</button></div>`);
-  w.querySelector(".close").onclick=()=>close(w);
-  const cb=w.querySelector('[data-p="card"]'); if(cb) cb.onclick=()=>{ close(w); card.run(); };
-  w.querySelector('[data-p="god"]').onclick=()=>{ close(w); if(isOn()) panel(); else ask(); };
-}
 /* 5 quick taps on the header logo */
 let taps=0, last=0;
 document.addEventListener("click",e=>{
@@ -106,5 +95,5 @@ document.addEventListener("click",e=>{
 },true);
 
 badge();
-window.NQGOD={ on:isOn, panel, pick };
+window.NQGOD={ on:isOn, panel };
 })();
