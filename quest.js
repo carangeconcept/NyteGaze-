@@ -791,7 +791,7 @@ const css = `
 .qcover .flapbed{position:absolute;right:0;top:36%;width:22%;height:28%;z-index:1;pointer-events:none;opacity:0;border-radius:14px 0 0 14px;
   background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%);transition:opacity .25s}
 .qcover.unlatch .flapbed{opacity:1}
-.qcover .flap{transform-origin:100% 50%!important;filter:drop-shadow(-6px 4px 8px rgba(0,0,0,.7))}
+.qcover .flap{transform-origin:100% 50%!important;filter:none!important;box-shadow:none!important}
 .qcover.unlatch .flap{animation:qflapoff .62s cubic-bezier(.3,.0,.35,1) forwards!important;transition:none!important}
 @keyframes qflapoff{0%{transform:perspective(600px) rotateY(0) translateX(0);opacity:1}
   22%{transform:perspective(600px) rotateY(18deg) translateX(-4%) scale(1.04);opacity:1}
@@ -845,8 +845,8 @@ const css = `
 .qbook:not(.isopen) .qbookin{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 .qbookin .edges{top:5px!important;bottom:5px!important;right:-5px!important;width:6px!important;border-radius:0 3px 3px 0!important;
   background:repeating-linear-gradient(180deg,#f7ecd0 0 1px,#cdb58a 1px 2px)!important;box-shadow:inset 1px 0 0 rgba(0,0,0,.35),2px 0 3px rgba(0,0,0,.55)!important}
-.qcover .flapbed{background:var(--covopen,none) 100% 50%/454.5% 357% no-repeat,radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)!important;border-radius:0!important}
-.qcover.hasopen .flapbed{background:var(--covopen) 100% 50%/454.5% 357% no-repeat!important}
+.qcover .flapbed{background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)!important;border-radius:0!important}
+.qcover.hasopen .flapbed{inset:0!important;right:0!important;top:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;background:var(--covopen) center/100% 100% no-repeat!important}
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
