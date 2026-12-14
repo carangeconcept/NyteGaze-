@@ -26,6 +26,8 @@ including the game-planning one. This repo is public: never put passwords, PINs,
     (Quest Book covers, app skins, card sleeves, titles, flair). `SHARDS.award(n, why)` pays out, max 50 per call.
 - `arcade.js`: "Skull Arcade" / Catch the Moonshards mini game (tile on Home). Pays Moonshards: 15 per round, 50 per day.
   **The new game should plug in the same way**: earn Moonshards through `SHARDS.award`, respect a daily cap.
+  High scores: `arcade_submit(p_fan,p_game,p_score)` / `arcade_board` (tools/sql/arcade-scores.sql), top 5 per game with the fan's name
+  (fan_names) or fan number. A new game passes its own `p_game` id. Testers never submit.
 - `god.js`: hidden tester mode (secret gesture + keyword). Turns the phone into a tester so it doesn't count as a fan.
 - `live.js`: "online now" and "total fans" counter. Testers and non-nytegaze.com hosts never count.
 - `welcome.js`: one-time welcome tour for brand-new fans after the splash (Quest Book, Stardust, Moonshards, quests), then the

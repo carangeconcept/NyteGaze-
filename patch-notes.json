@@ -3,6 +3,15 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "Skull Arcade high scores",
+      "items": [
+        "Skull Arcade now has a Top 5 high score board. Play a round and your best score goes up automatically.",
+        "The #1 player shows on the Skull Arcade tile on Home.",
+        "Want your name on the board instead of your fan number? Tap \"Set your name\" or your level crest."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Get your first Quest Book",
       "items": [
         "New fans now pick up their first Quest Book in the Moonshard Shop: we gift you the 25 Moonshards for the Luna Moth starter book, then tap Buy.",

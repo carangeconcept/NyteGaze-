@@ -26,6 +26,28 @@ const ROUND_CAP=15;          // Moonshards per round
 const DAY_CAP=50;            // Moonshards per day from the arcade
 const K_BEST="nq_arcadeBest", K_DAY="nq_arcadeDay", K_OWED="nq_arcadeOwed";
 
+/* ---------- high scores: top 5 (arcade_submit / arcade_board in Supabase). Testers never send scores. ---------- */
+const SB="https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/", SBK="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id", GAME="skull", K_BOARD="nq_arcadeBoard";
+const isTester=()=>{ try{ return localStorage.getItem("nq_tester")==="1"; }catch(_){ return false; } };
+const fanKey=()=>{ try{ return window.QUEST&&QUEST.key?QUEST.key():null; }catch(_){ return null; } };
+async function rpc(fn,body){ const r=await fetch(SB+fn,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error("board"); return r.json(); }
+let board=LS.get(K_BOARD,null);
+function keepBoard(b){ if(b&&Array.isArray(b.top)){ board=b; LS.set(K_BOARD,b); try{ window.QUEST&&QUEST.renderHome&&QUEST.renderHome(); }catch(_){} } return board; }
+async function loadBoard(){ try{ return keepBoard(await rpc("arcade_board",{p_fan:fanKey(),p_game:GAME})); }catch(_){ return board; } }
+async function sendScore(n){ if(isTester()||!n||n<=0||!fanKey()) return loadBoard();
+  try{ return keepBoard(await rpc("arcade_submit",{p_fan:fanKey(),p_game:GAME,p_score:Math.round(n)})); }catch(_){ return board; } }
+const myName=()=>{ try{ return window.QUEST&&QUEST.name?QUEST.name():""; }catch(_){ return ""; } };
+function boardHTML(b,opt){ opt=opt||{}; const medal=["#ffd76a","#dfe6f2","#e7a46a"];
+  const rows=b&&b.top&&b.top.length?b.top.map(r=>`<li class="${r.me?"me":""}"><i style="${r.rank<=3?`background:${medal[r.rank-1]};color:#2a1546`:""}">${r.rank}</i><span>${esc(r.name)}${r.me?" <em>you</em>":""}</span><b>${fmt(r.score)}</b></li>`).join("")
+    :`<li class="empty">${b?"No scores yet. Be the first!":"Top scores show up when you're online."}</li>`;
+  const mine=b&&b.me&&!b.top.some(r=>r.me)?`<li class="me out"><i>${b.me.rank}</i><span>You</span><b>${fmt(b.me.score)}</b></li>`:"";
+  const tester=isTester()?`<p class="hsnote">Tester phone: your scores aren't posted.</p>`:"";
+  const nm=!isTester()&&!myName()?`<button class="hsname" id="arcName" type="button">Set your name to show up here ›</button>`:"";
+  return `<div class="hs${opt.compact?" sm":""}"><div class="hsh"><img src="img/icons/crest.webp" alt="">Top 5 high scores</div><ol>${rows}${mine}</ol>${nm}${tester}</div>`; }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function paintBoard(b){ if(!G) return; const el=G.panel.querySelector(".hs"); if(!el) return; el.outerHTML=boardHTML(b,{compact:el.classList.contains("sm")}); bindName(); }
+function bindName(){ const n=G&&G.panel.querySelector("#arcName"); if(n) n.onclick=()=>{ try{ QUEST.nameModal(); const iv=setInterval(()=>{ if(document.querySelector(".qmodal")) return; clearInterval(iv); loadBoard().then(paintBoard); },500); }catch(_){} }; }
+
 /* ---------- Moonshard payout ----------
    shards.js has no public "add N Moonshards" call yet (earn() only knows its fixed kinds).
    Wins are counted against the daily cap at once and kept in nq_arcadeOwed until
@@ -83,6 +105,22 @@ const css=`
  background:linear-gradient(180deg,#fff0b8,#ffe28a 45%,#d9ae45);box-shadow:0 0 24px -4px rgba(255,226,138,.8),inset 0 -3px 0 rgba(120,80,10,.4)}
 #nqArcade .go:active{transform:translateY(1px)}
 #nqArcade .ghost{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:14px;cursor:pointer;background:transparent;border:1.5px solid rgba(201,184,255,.4);color:#d6ccf5;font:inherit;font-weight:600}
+#nqArcade .hs{margin:10px 0 8px;padding:8px 10px;border-radius:14px;background:rgba(10,6,30,.55);border:1.5px solid rgba(255,226,138,.45);text-align:left}
+#nqArcade .hsh{display:flex;align-items:center;gap:6px;font:800 11.5px Outfit,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffe28a;margin-bottom:4px}
+#nqArcade .hsh img{width:20px;height:20px}
+#nqArcade .hs ol{list-style:none;margin:0;padding:0}
+#nqArcade .hs li{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:14px;color:#efeaff;border-top:1px solid rgba(201,184,255,.12)}
+#nqArcade .hs li:first-child{border-top:0}
+#nqArcade .hs li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px Outfit,sans-serif;font-style:normal;background:rgba(201,184,255,.18);color:#efeaff}
+#nqArcade .hs li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nqArcade .hs li span em{font-style:normal;font-size:10.5px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:5px;padding:1px 5px;margin-left:4px}
+#nqArcade .hs li b{font-variant-numeric:tabular-nums;color:#ffe28a}
+#nqArcade .hs li.me{background:rgba(255,226,138,.12);border-radius:8px}
+#nqArcade .hs li.out{margin-top:2px;border-top:1px dashed rgba(255,226,138,.4)}
+#nqArcade .hs li.empty{justify-content:center;color:#b9b0e6;font-size:13px}
+#nqArcade .hs.sm li{padding:3px 2px;font-size:13.5px}
+#nqArcade .hsname{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:10px;border:1.5px dashed rgba(255,226,138,.6);background:rgba(255,226,138,.08);color:#ffe28a;font:800 13px Outfit,sans-serif}
+#nqArcade .hsnote{margin:6px 0 0;font-size:11.5px;color:#b9b0e6;text-align:center}
 #nqArcade .score{font-family:'Metal Mania',cursive;font-size:64px;line-height:1;color:#fff4c8;text-shadow:0 0 20px rgba(255,190,90,.7);margin:2px 0}
 #nqArcade .nb{display:inline-block;margin:2px 0 8px;padding:3px 12px;border-radius:999px;background:#ffe28a;color:#120d1d;font-weight:800;font-size:12px;letter-spacing:.1em;animation:arcNb 1.2s ease-in-out infinite alternate}
 @keyframes arcNb{to{box-shadow:0 0 18px rgba(255,226,138,.9)}}
@@ -247,7 +285,8 @@ function showTitle(){ G.state="title"; const best=LS.get(K_BEST,0)||0, won=wonTo
     </ul>
     <p class="tip">Drag anywhere to slide the crescent. Catch in a row to build your combo up to <b style="color:#ffe28a">x5</b>. ${ROUND} seconds, and it speeds up.</p>
     <div class="meta"><span>Best <b>${fmt(best)}</b></span><span>${shardImg}Today <b>${won}/${DAY_CAP}</b></span></div>
-    <button class="go" id="arcGo">Play</button></div>`);
+    ${boardHTML(board,{compact:true})}
+    <button class="go" id="arcGo">Play</button></div>`); bindName(); loadBoard().then(paintBoard);
   const sk=G.panel.querySelector(".skc"); if(sk){ const x=sk.getContext("2d"); drawSkull(x,40,26,25); }
   G.panel.querySelector("#arcGo").onclick=start; setTimeout(()=>{ const b=G&&G.panel.querySelector("#arcGo"); b&&b.focus({preventScroll:true}); },50); }
 function start(){ if(!G) return; actx(); loadSfx(); G.R=newRound(); G.state="play"; setPanel(""); G.px=G.tx=G.fx+G.fw/2; play("appear",.25); if(!G.raf){ G.last=0; loop(); } }
@@ -267,9 +306,10 @@ function finish(){ const R=G.R; R.over=true; G.state="results"; hush(); R.items=
   setPanel(`<div class="card"><div class="sub" style="margin:0">${R.left<=0?"Time!":"Round over"}</div><div class="score">${fmt(R.score)}</div>
     ${isBest?`<div class="nb">NEW BEST</div>`:`<div style="font-size:13px;color:#c9b8ff;margin-bottom:6px">Best ${fmt(Math.max(best,R.score))}</div>`}
     <div class="stats"><div><b>${R.caught}</b>caught</div><div><b>x${R.bestMult}</b>top combo</div><div><b>${R.skulls}</b>skulls hit</div></div>
-    ${win}<p class="fine">1 Moonshard per ${PTS_PER_SHARD} points, up to ${ROUND_CAP} a round and ${DAY_CAP} a day (${after}/${DAY_CAP} today). Moonshards buy cosmetics only.</p>
+    ${win}${boardHTML(board,{compact:true})}<p class="fine">1 Moonshard per ${PTS_PER_SHARD} points, up to ${ROUND_CAP} a round and ${DAY_CAP} a day (${after}/${DAY_CAP} today). Moonshards buy cosmetics only.</p>
     <button class="go" id="arcAgain">Play again</button><button class="ghost" id="arcDone">Done</button></div>`);
-  G.panel.querySelector("#arcAgain").onclick=start; G.panel.querySelector("#arcDone").onclick=close; }
+  G.panel.querySelector("#arcAgain").onclick=start; G.panel.querySelector("#arcDone").onclick=close; bindName();
+  sendScore(R.score).then(b=>{ paintBoard(b); if(b&&b.top&&b.top.some(r=>r.me&&r.score===R.score)){ const me=b.top.find(r=>r.me); const nb=G&&G.panel.querySelector(".nb,.sub"); if(nb&&me) play("sparkle",.3); } }); }
 
 /* ---------- simulation ---------- */
 function spawn(R){ const p=R.t/ROUND, skullP=(R.rm?.1:.12)+(R.rm?.1:.18)*p;
@@ -383,7 +423,7 @@ function boot(){ addCSS(); const v=$("#v-quest");
   setTimeout(()=>{ if(LS.get(K_OWED,0)>0&&canPay()) payOwed(null); },2500); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 
-const API={ open, close, isOpen:()=>!!G, best:()=>LS.get(K_BEST,0)||0, wonToday };
+const API={ open, close, isOpen:()=>!!G, best:()=>LS.get(K_BEST,0)||0, wonToday, board:()=>board, loadBoard };
 /* local test hook (localhost only): ARCADE._test.sim(seconds) plays the round with an autopilot */
 if(LOCAL) API._test={
   start(){ if(!G) open(); start(); },

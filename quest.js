@@ -2320,12 +2320,14 @@ function setRing(pr,f,n){ const a=pr.querySelector(".arc"), h=pr.querySelector("
 function ringSVG(f){ return `<svg viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="qqgold" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="172"><stop offset=".79" stop-color="#8f520c"/><stop offset=".835" stop-color="#d7962a"/><stop offset=".9" stop-color="#ffe39a"/><stop offset=".955" stop-color="#e0a03a"/><stop offset="1" stop-color="#9a5a12"/></radialGradient><radialGradient id="qqcap"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>
   <path class="arc" d="${ringArc(f)}"/><path class="arch" d="${ringArc(f)}"/><circle class="cap" r="13" cx="180" cy="${180-RING_R}" fill="url(#qqcap)" style="opacity:0"/></svg>`; }
 /* Skull Arcade lives on Home (not in the quest log): a tile with today's Moonshards and a clear Play button */
+let arcBoardAt=0;
 function renderArcadeTile(){ const home=$("#v-home"); if(!home) return; let t=$("#homeArcade");
+  if(window.ARCADE&&ARCADE.loadBoard&&Date.now()-arcBoardAt>60000){ arcBoardAt=Date.now(); ARCADE.loadBoard(); }
   if(!t){ const at=$("#freshDots"); if(!at) return; t=document.createElement("button"); t.type="button"; t.id="homeArcade"; t.className="card tap qarcade"; at.after(t);
     t.onclick=()=>{ snd.tick(); playArcade(); }; }
   const A=window.ARCADE, won=A&&A.wonToday?A.wonToday():0, best=A&&A.best?A.best():0;
   t.setAttribute("aria-label",`Skull Arcade: catch Moonshards, ${won} of 50 won today. Play`);
-  t.innerHTML=`<img class="ico" src="img/icons/f-controller.webp" alt=""><span class="tx"><b>Skull Arcade</b><small><img src="img/icons/m-shard.webp" alt="">Catch Moonshards · ${won}/50 won today</small>${best?`<em>Best ${fmtN(best)}</em>`:""}</span><span class="go">PLAY</span>`; }
+  t.innerHTML=`<img class="ico" src="img/icons/f-controller.webp" alt=""><span class="tx"><b>Skull Arcade</b><small><img src="img/icons/m-shard.webp" alt="">Catch Moonshards · ${won}/50 won today</small>${(()=>{ const bd=A&&A.board?A.board():null, top=bd&&bd.top&&bd.top[0]; return top?`<em class="hstop">👑 #1 ${esc(top.name)} · ${fmtN(top.score)}</em>`:best?`<em>Best ${fmtN(best)}</em>`:""; })()}</span><span class="go">PLAY</span>`; }
 function questPagesHTML(n0){ const B=questBook(), qs=B.qs, dn=qs.filter(q=>q.done).length, seen=qSeen();
   const cls=i=>n0+i<page?"gone":n0+i>page?"next":"";
   const row=q=>{ const w=qWhere(q); return `<button type="button" class="qqrow qqrise ${q.done?"done":"todo"} k-${q.kind}${q.done&&!seen.includes(q.id)?" qqnew":""}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}. Details">${qMedHTML(q)}${qBodyHTML(q)}</button>`; };
