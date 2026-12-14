@@ -17,11 +17,14 @@ const today=()=>new Date().toISOString().slice(0,10);
 
 /* ---------- what you can buy ---------- */
 const ITEMS=[
-  {id:"cov-midnight",type:"cover",name:"Midnight Leather",cost:0,desc:"The original violet leather Quest Book."},
-  {id:"cov-blood",type:"cover",name:"Blood Moon Leather",cost:150,desc:"Deep crimson hide with silver corners."},
-  {id:"cov-bone",type:"cover",name:"Bone & Brass",cost:250,desc:"Bleached bone panels riveted in brass."},
-  {id:"cov-neon",type:"cover",name:"Neon Grimoire",cost:400,desc:"Black spellbook with living neon runes."},
-  {id:"cov-gold",type:"cover",name:"Starforged Gold",cost:600,desc:"Hammered gold with a star-map engraving."},
+  {id:"cov-luna",type:"cover",name:"Luna Moth",cost:0,desc:"Jade and gold moth wings on midnight velvet. The original Nyte Quest cover."},
+  {id:"cov-midnight",type:"cover",name:"Midnight Grimoire",cost:150,desc:"Violet tooled leather, silver filigree and a crescent medallion."},
+  {id:"cov-blood",type:"cover",name:"Blood Moon",cost:200,desc:"Oxblood leather, a coffin plate, bat-wing corners and roses."},
+  {id:"cov-leviathan",type:"cover",name:"Abyss Leviathan",cost:250,desc:"A glowing sea monster wrapped around your book."},
+  {id:"cov-serpent",type:"cover",name:"Serpent Crown",cost:300,desc:"An emerald serpent coiled around a silver crown."},
+  {id:"cov-raven",type:"cover",name:"Raven Cathedral",cost:350,desc:"Stained glass, ravens and blackened iron."},
+  {id:"cov-frost",type:"cover",name:"Frostbound",cost:400,desc:"Frost-crusted silver and crystal shards."},
+  {id:"cov-ember",type:"cover",name:"Ember Forge",cost:500,desc:"Charred leather split by molten gold."},
   {id:"skin-galaxy",type:"skin",name:"Galaxy",cost:0,desc:"The classic NYTEGAZE night sky."},
   {id:"skin-blood",type:"skin",name:"Blood Moon",cost:200,desc:"Red sky, crimson glow."},
   {id:"skin-ghost",type:"skin",name:"Ghost Light",cost:200,desc:"Pale, icy and haunted."},
@@ -43,7 +46,7 @@ const ITEMS=[
   {id:"fl-venom",type:"flair",name:"Venom Crest",cost:100,desc:"Your crest drips green."}
 ];
 const TABS=[["cover","Book covers"],["skin","App skins"],["sleeve","Card sleeves"],["title","Titles"],["flair","Crest flair"]];
-const DEFAULTS={cover:"cov-midnight",skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
+const DEFAULTS={cover:"cov-luna",skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
 
 /* ---------- earning ---------- */
 const EARN={badge:25, play:1, wall:10, vote:5, wish:5};
@@ -76,7 +79,7 @@ function buy(id){ const it=ITEMS.find(x=>x.id===id); if(!it||isOwned(it)) return
 /* ---------- apply cosmetics ---------- */
 function apply(){ const e=equip(), root=document.documentElement;
   root.dataset.skin=e.skin.replace("skin-",""); root.dataset.flair=e.flair.replace("fl-","");
-  document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); });
+  document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c) c.style.backgroundImage=`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`; });
   if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){} }
 function title(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it?it.name:null; }
 
@@ -88,9 +91,9 @@ function refresh(){ const b=$("#qbShards"); if(b) b.textContent=fmt(bal); const 
 /* ---------- shop UI (inside the Quest Book page) ---------- */
 let tab=S.get("shopTab","cover");
 function preview(it){ const k=it.id.split("-")[1];
-  if(it.type==="cover") return `<div class="pv pv-cover" data-cover="${k}"><i></i></div>`;
+  if(it.type==="cover") return `<div class="pv pv-cover pv-art"><img src="img/book/cover-${k}.webp" alt="" loading="lazy" onerror="this.closest('.shitem')&&this.closest('.shitem').remove()"></div>`;
   if(it.type==="skin") return `<div class="pv pv-skin" data-skin="${k}"><i></i><i></i><i></i></div>`;
-  if(it.type==="sleeve") return `<div class="pv pv-sleeve" data-sleeve="${k}"><img src="img/cards/back.jpg" alt=""><i></i></div>`;
+  if(it.type==="sleeve") return `<div class="pv pv-sleeve" data-sleeve="${k}">${k==="clear"?"":`<b style="position:absolute;inset:0;background:url(img/book/foil-${k==="foil"?"gold":k}.webp) center/cover;opacity:.9"></b>`}<img src="img/cards/back.jpg" alt="" style="position:relative"><i></i></div>`;
   if(it.type==="title") return `<div class="pv pv-title"><span>${esc(it.id==="ttl-none"?"Lv":it.name.split(" ")[0])}</span></div>`;
   return `<div class="pv pv-flair" data-flair="${k}"><img src="img/icons/lv-1.webp" alt=""></div>`; }
 function renderShop(){ const el=$("#qshop"); if(!el) return; const e=equip();
@@ -140,6 +143,7 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 .shhow{margin-top:12px;font-size:11.5px;line-height:1.45;color:var(--dim)}.shhow b{color:#e3cbff}
 /* previews */
 .pv{height:74px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:#0b0a26}
+.pv-art{height:auto;aspect-ratio:2/3;background:#05040f}.pv-art img{width:100%;height:100%;object-fit:cover;display:block}
 .pv-cover i{width:48px;height:62px;border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.6)}
 .pv-cover[data-cover="midnight"] i{background:linear-gradient(150deg,#3a2a8a,#14104a)}
 .pv-cover[data-cover="blood"] i{background:linear-gradient(150deg,#8a1530,#2a0410);outline:2px solid #c9ccd6;outline-offset:-5px}

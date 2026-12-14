@@ -45,3 +45,21 @@ Every panel in the app is a die-cut sticker frame (img/frames/*.webp, made by fr
 - Special frames: player, tracks, poll, chips, mini (Music); qhud, qtrack, st1..st4 (Quest Book); nav, hudbar.
 - Rows inside a framed panel get a dashed ink outline, never a second frame.
 - Player controls (p-*.webp) and song covers (cover-0..5.webp) were made with controls.py / covers.py.
+
+## Future plans (from the band)
+- Mini game inside the app, launched from the Skull Arcade art (keep img/game/arcade.webp): the pixel skull on the
+  screen animates with a big green PLAY button. Playing the game earns Moonshards.
+- Book covers must look like real crafted objects (like Midnight Grimoire and Blood Moon): real materials, slim spine,
+  strap clasp flap, no rendered characters or glossy "AI" fantasy art.
+
+## LOGO RULE (user mandated, zero exceptions)
+The NYTEGAZE logo is NEVER redrawn, restyled, re-lettered or turned into a horizontal wordmark.
+It must be the ORIGINAL stacked logo ("NYTE" over "GAZE", galaxy fill, spiky chrome letters)
+exactly as it appears in the Luna Moth cover (img/book/cover-luna.webp, the reference).
+- Every generation: attach cover-luna.webp as the logo reference and say "copy the logo pixel-for-pixel,
+  do not redraw, re-letter or restyle it; only the theme around the medallion changes".
+- Preferred method: EDIT the Luna Moth image (keep medallion + logo + NG clasp untouched, change only the theme).
+- QA gate: before any cover ships, crop its medallion and compare it side by side with Luna's.
+  Horizontal wordmark, different letterforms, missing stack = REJECT. Never ship a failed cover.
+- Approved with correct logo: Luna Moth, Serpent Crown (pack1 version).
+- Rejected for redrawn logo: Raven Cathedral, Blood Moon v2, Abyss Leviathan v2, Frostbound, Ember Forge, later Serpent.

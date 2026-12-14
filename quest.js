@@ -131,6 +131,17 @@ const snd = {
   shuffle(){ for(let i=0;i<7;i++) setTimeout(()=>this.noise(.06,.2,4200,1800),i*70+(i>3?120:0)); },
   flip(){ this.noise(.12,.2,2600,900); if(this.ok()){ tone(660,.08,"triangle",.05,.05); tone(990,.14,"triangle",.05,.12); } },
   bonk(){ if(this.ok()){ tone(196,.14,"square",.08); tone(147,.22,"square",.07,.12); } },
+  clasp(){ if(!this.ok()) return; this.noise(.05,.25,6000,3000); tone(2400,.03,"square",.05); tone(1800,.04,"square",.05,.07); setTimeout(()=>this.noise(.08,.2,4000,1500),90); },
+  creak(){ if(!this.ok()) return; const c=ac(), o=c.createOscillator(), g=c.createGain(), f=c.createBiquadFilter(); o.type="sawtooth"; f.type="bandpass"; f.Q.value=6;
+    o.frequency.setValueAtTime(95,c.currentTime); o.frequency.linearRampToValueAtTime(62,c.currentTime+.7); f.frequency.setValueAtTime(700,c.currentTime); f.frequency.linearRampToValueAtTime(380,c.currentTime+.7);
+    g.gain.setValueAtTime(0,c.currentTime); g.gain.linearRampToValueAtTime(.09,c.currentTime+.08); g.gain.linearRampToValueAtTime(0,c.currentTime+.75);
+    const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=23; lg.gain.value=14; lfo.connect(lg).connect(o.frequency); lfo.start(); o.connect(f).connect(g).connect(master); o.start(); o.stop(c.currentTime+.8); lfo.stop(c.currentTime+.8); this.noise(.6,.06,900,300); },
+  thud(){ if(!this.ok()) return; tone(70,.35,"sine",.22,0,40); this.noise(.25,.2,500,120); },
+  whoosh(){ this.noise(.35,.16,300,2600); },
+  rustle(){ if(!this.ok()) return; for(let i=0;i<4;i++) setTimeout(()=>this.noise(.07,.14,5200-i*500,1800),i*45); this.noise(.3,.08,700,2400); },
+  crinkle(){ if(!this.ok()) return; for(let i=0;i<5;i++) setTimeout(()=>this.noise(.025,.12,7000,4000),i*28+Math.random()*20); },
+  chime(i=0){ if(this.ok()){ const n=[1047,1175,1319,1568,1760,2093]; tone(n[i%6],.35,"sine",.05); tone(n[i%6]*2,.25,"sine",.015,.02); } },
+  shimmer(){ if(!this.ok()) return; const now=Date.now(); if(now-(this._sh||0)<450) return; this._sh=now; [2093,2637,3136].forEach((f,i)=>tone(f,.25,"sine",.018,i*.05)); },
 };
 
 /* ---------- styles ---------- */
@@ -572,6 +583,54 @@ const css = `
 .qicap{text-align:center}.qicap b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:26px;color:#ffe28a}.qicap span{font-size:12px;color:var(--dim);letter-spacing:.08em}
 .qinspbtn{grid-column:1/-1;padding:10px;border-radius:10px;font-weight:800;font-size:13px;color:#1a1030;background:#ffe28a;box-shadow:0 3px 0 #34162a}
 @media (prefers-reduced-motion: reduce){.qdcard,.qbook.bl-4 .qcover::after,.qslot.await .drophere,.qbook[data-sleeve] .qslot .slv{animation:none!important}}
+/* painted covers (img/book/cover-*.webp) */
+.qbook .qcover.painted{background:#05040f center/cover no-repeat!important;justify-content:flex-end;padding:0 0 18px!important}
+.qbook .qcover.painted::before,.qbook .qcover.painted .spine,.qbook .qcover.painted .cg,.qbook .qcover.painted .clasp,.qbook .qcover.painted .emb{display:none!important}
+.qbook .qcover.painted::after{background:linear-gradient(180deg,transparent 62%,rgba(3,2,12,.82) 86%,rgba(3,2,12,.95))!important;animation:none!important}
+.qbook .qcover.painted .t{font-size:30px!important;margin-top:0!important}
+/* painted page + foil sleeves (img/book/*.webp) */
+.qbook .qpage{background:url(img/book/page.webp) center/cover no-repeat,linear-gradient(160deg,#151348,#0b0a2c 55%,#07061c)!important}
+.qbook[data-sleeve="holo"] .qslot .got::before,.qbook[data-sleeve="foil"] .qslot .got::before,.qbook[data-sleeve="glitch"] .qslot .got::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-size:180% 180%;animation:qfoil 7s ease-in-out infinite alternate}
+.qbook[data-sleeve="holo"] .qslot .got::before{background-image:url(img/book/foil-holo.webp);mix-blend-mode:color-dodge;opacity:.38}
+.qbook[data-sleeve="foil"] .qslot .got::before{background-image:url(img/book/foil-gold.webp);mix-blend-mode:soft-light;opacity:.55}
+.qbook[data-sleeve="glitch"] .qslot .got::before{background-image:url(img/book/foil-glitch.webp);mix-blend-mode:screen;opacity:.5;animation:qfoil 7s ease-in-out infinite alternate,qglitchslv 2.6s steps(2) infinite}
+@keyframes qfoil{to{background-position:100% 100%}}
+.qinsp[data-sleeve="holo"] .qicard .holo{background:url(img/book/foil-holo.webp) var(--px,50%) var(--py,50%)/200% 200%!important;opacity:.45}
+.qinsp[data-sleeve="foil"] .qicard .holo{background:url(img/book/foil-gold.webp) var(--px,50%) var(--py,50%)/200% 200%!important;mix-blend-mode:soft-light;opacity:.6}
+.qinsp[data-sleeve="glitch"] .qicard .holo{background:url(img/book/foil-glitch.webp) var(--px,50%) var(--py,50%)/200% 200%!important;mix-blend-mode:screen;opacity:.55}
+/* cinematic opening */
+.qcover.opening{animation:qshudder .42s ease-in-out}
+@keyframes qshudder{20%{transform:translateX(-3px) rotate(-.6deg)}40%{transform:translateX(3px) rotate(.6deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.qcover.opening .clasp{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform:translate(26px,-50%) rotate(8deg)}
+.qcover.burst{box-shadow:0 0 80px 20px rgba(217,184,255,.75),0 0 160px 40px rgba(139,98,255,.5)!important;filter:brightness(1.25)}
+.qcover{transition:transform 1.25s cubic-bezier(.55,.02,.18,1),opacity 1.25s,box-shadow .35s,filter .35s!important}
+.qcover.open{transform:rotateY(-172deg) translateZ(4px)!important}
+.qslot.rise{animation:qrise2 .6s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes qrise2{from{opacity:0;transform:translateY(26px) scale(.86) rotate(-3deg)}}
+.qclose{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 12px);padding:6px 14px;border-radius:9px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border:1.5px dashed rgba(255,226,138,.3);z-index:6}
+.qbook{margin-bottom:44px!important}
+@media (prefers-reduced-motion: reduce){.qslot.rise,.qcover.opening{animation:none!important}}
+/* closed book: breathing cover + glowing clasp flap, then the opening sequence */
+.qbook .qcover.painted{background-size:100% 100%!important;animation:qbreathe 4.5s ease-in-out infinite}
+@keyframes qbreathe{50%{filter:brightness(1.08) saturate(1.08)}}
+.qcover.open{animation:none!important}
+.qcover .flap{position:absolute;right:0;top:36%;width:22%;height:28%;z-index:2;background-image:inherit;background-size:454.5% 357%;background-position:100% 50%;transform-origin:100% 50%;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s;pointer-events:none;opacity:0}
+.qcover.painted .flap{opacity:1}
+.qcover.unlatch .flap{transform:perspective(500px) rotateY(-75deg) translateX(18%);opacity:0;transition-delay:.05s}
+.qcover .flapglow{position:absolute;right:6%;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;z-index:3;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(217,184,255,.55) 35%,transparent 70%);mix-blend-mode:screen;animation:qflapglow 1.8s ease-in-out infinite}
+.qcover .flapglow::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(217,184,255,.8);animation:qflapring 1.8s ease-out infinite}
+@keyframes qflapglow{50%{transform:scale(1.25);opacity:.65}}
+@keyframes qflapring{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.qcover.unlatch .flapglow{animation:none;transform:scale(2.4);opacity:0;transition:all .4s}
+.qcover .tapit{font-weight:800}
+.riffle{position:absolute;inset:0;z-index:4;pointer-events:none;perspective:1400px}
+.riffle i{position:absolute;inset:0;border-radius:10px 18px 18px 10px;transform-origin:left center;opacity:0;backface-visibility:hidden;
+  background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 12%),url(img/book/page.webp) center/cover,linear-gradient(160deg,#1a1752,#0b0a2c);box-shadow:inset 0 0 0 1px rgba(255,226,138,.25),0 0 18px rgba(0,0,0,.6)}
+.riffle.go i{animation:qriffle .55s cubic-bezier(.45,.05,.3,1) both}
+.riffle.go i:nth-child(2){animation-delay:.12s}.riffle.go i:nth-child(3){animation-delay:.24s}.riffle.go i:nth-child(4){animation-delay:.36s}.riffle.go i:nth-child(5){animation-delay:.48s}
+@keyframes qriffle{0%{opacity:1;transform:rotateY(0)}85%{opacity:1}100%{opacity:0;transform:rotateY(-178deg)}}
+@media (prefers-reduced-motion: reduce){.qbook .qcover.painted,.qcover .flapglow,.qcover .flapglow::after{animation:none!important}}
 /* level trail */
 .qrule{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px auto 8px;padding:6px 12px;width:max-content;max-width:100%;border-radius:10px;
   background:#ffe28a;color:#1a1030;font-size:13px;font-weight:700;transform:rotate(-1.2deg);box-shadow:0 3px 0 #34162a,0 0 18px -4px rgba(255,226,138,.7);
@@ -860,10 +919,10 @@ function openInspect(c){ if(!c) return; document.querySelectorAll(".qinsp").forE
   const o=document.createElement("div"); o.className="qinsp"; o.dataset.sleeve=sl;
   o.innerHTML=`<button class="qix" aria-label="Close">✕</button><div class="qistage"><div class="qicard" id="qicard"><div class="fr"><img src="${esc(c.art)}" alt=""><i class="holo"></i><i class="glare"></i><i class="slv"></i></div><div class="bk"><img src="${BACK}" alt=""></div></div></div>
     <div class="qicap"><b>${esc(c.title)}</b><span>${esc(fmtDay(c.show))} · tap to flip · tilt to shine</span></div>`;
-  document.body.appendChild(o); snd.open(); requestAnimationFrame(()=>o.classList.add("on"));
+  document.body.appendChild(o); snd.whoosh(); setTimeout(()=>snd.shimmer(),300); requestAnimationFrame(()=>o.classList.add("on"));
   const card=o.querySelector("#qicard"); let flip=false, rx=0, ry=0;
   const set=()=>{ card.style.transform=`rotateX(${rx}deg) rotateY(${ry+(flip?180:0)}deg)`; card.style.setProperty("--px",(50+ry*2.2)+"%"); card.style.setProperty("--py",(50-rx*2.2)+"%"); };
-  const mv=e=>{ const r=card.getBoundingClientRect(); ry=((e.clientX-r.left)/r.width-.5)*30; rx=-((e.clientY-r.top)/r.height-.5)*30; set(); };
+  const mv=e=>{ const r=card.getBoundingClientRect(); const ny=((e.clientX-r.left)/r.width-.5)*30, nx=-((e.clientY-r.top)/r.height-.5)*30; if(Math.abs(ny-ry)+Math.abs(nx-rx)>9) snd.shimmer(); ry=ny; rx=nx; set(); };
   o.addEventListener("pointermove",mv);
   const ori=e=>{ if(e.gamma==null) return; ry=Math.max(-25,Math.min(25,e.gamma)); rx=Math.max(-25,Math.min(25,(e.beta||45)-45)); set(); };
   try{ if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(p=>{ if(p==="granted") addEventListener("deviceorientation",ori); }).catch(()=>{}); } else addEventListener("deviceorientation",ori); }catch(_){}
@@ -904,11 +963,24 @@ function openChest(v){
 let page=S.get("page",0), sel=null, coverOpen=false;
 function slotIndexFor(id){ const i=cards().findIndex(c=>c.id===id); return i<0?0:i; }
 function pagesCount(){ return Math.max(1, Math.ceil(Math.max(GOAL, cards().length)/PER_PAGE)); }
-function openCover(silent){ const c=$("#qcover"); if(c&&!c.classList.contains("open")){ c.classList.add("open"); if(!silent) snd.open(); } coverOpen=true; S.set("opened",true); }
+function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened",true);
+  if(!c||c.classList.contains("open")||c.classList.contains("opening")) return;
+  if(silent||matchMedia("(prefers-reduced-motion: reduce)").matches){ c.classList.add("open"); cascade(true); return; }
+  const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,26,.6); }
+  c.classList.add("unlatch"); snd.clasp();                                   // 1. strap lifts off the clasp
+  setTimeout(()=>{ c.classList.add("opening"); },300);                       // 2. book shudders
+  setTimeout(()=>{ c.classList.add("burst"); const r=c.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height*.45,90,1.3); snd.open(); },650);
+  setTimeout(()=>{ snd.creak(); c.classList.add("open"); c.classList.remove("opening","burst"); },950);   // 3. cover swings open
+  setTimeout(()=>{ const rf=document.querySelector(".riffle"); if(rf){ rf.classList.remove("go"); void rf.offsetWidth; rf.classList.add("go"); }
+    [0,1,2,3,4].forEach(i=>setTimeout(()=>snd.rustle(),i*120)); },1300);       // 4. pages riffle past
+  setTimeout(()=>{ c.classList.remove("unlatch"); cascade(); },2050); }       // 5. cards rise into their sleeves
+function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; snd.whoosh(); c.classList.remove("open"); setTimeout(()=>snd.thud(),620); coverOpen=false; S.set("opened",false); }
+function cascade(quiet){ const sl=[...document.querySelectorAll(".qpage:not(.gone):not(.next) .qslot")];
+  sl.forEach((el,i)=>{ el.classList.remove("rise"); void el.offsetWidth; el.style.animationDelay=(quiet?0:.25+i*.14)+"s"; el.classList.add("rise"); if(!quiet&&claimOf(el.dataset.id)) setTimeout(()=>snd.chime(i),(250+i*140)); }); }
 function showPage(p, silent){ const n=pagesCount(); p=Math.max(0,Math.min(n-1,p)); if(p===page&&!silent){ return; } page=p; S.set("page",page);
   document.querySelectorAll(".qpage").forEach((el,i)=>{ el.classList.toggle("gone",i<page); el.classList.toggle("next",i>page); });
   const nav=$("#qpnum"); if(nav) nav.textContent=`PAGE ${page+1} / ${n}`; const pv=$("#qprev"), nx=$("#qnext"); if(pv) pv.disabled=page===0; if(nx) nx.disabled=page===n-1;
-  if(!silent) snd.page(); }
+  if(!silent){ snd.rustle(); setTimeout(()=>cascade(true),60); } }
 function select(id, scroll){ sel=id; document.querySelectorAll(".qslot").forEach(s=>s.classList.toggle("sel",s.dataset.id===id)); renderDetail(); if(scroll){ const d=$("#qdetail"); if(d) setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"nearest"}),300); } }
 const BACK = Q.back || "img/cards/back.jpg";
 function slotHTML(i){ const c=cards()[i];
@@ -933,11 +1005,11 @@ function render(){
     <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
       <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}"><div class="qbookin">
-      <div class="edges"></div><div class="ribbon"></div>
+      <div class="edges"></div><div class="ribbon"></div><div class="riffle"><i></i><i></i><i></i><i></i><i></i></div>
       ${pagesHTML}
-      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div>
-      <div class="qcover ${showCover?"":"open"}" id="qcover"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
-        <div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
+      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>
+      <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="background-image:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
+        <div class="flap"></div><span class="flapglow"></span><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
     <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
     <div id="qdetail"></div>
@@ -946,10 +1018,10 @@ function render(){
     <div class="qsec" id="qshop"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
-  $("#qcover").onclick=()=>openCover();
+  $("#qcover").onclick=()=>openCover(); $("#qclose").onclick=closeCover;
   $("#qdeckrow").onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
-  v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); if(typeof SFX!=="undefined") SFX.tap();
+  v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
   const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); $("#qvault").scrollIntoView({behavior:"smooth",block:"start"}); };
