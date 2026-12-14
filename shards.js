@@ -41,9 +41,11 @@ const ITEMS=[
   {id:"ttl-void",type:"title",name:"Void Walker",cost:200,desc:"Seen things in the dark.",look:"void",ic:"img/icons/f-cape.webp"},
   {id:"ttl-owl",type:"title",name:"Night Owl Royalty",cost:250,desc:"Rules the 2 AM hours.",look:"neon",ic:"img/badges/owl.webp"},
   {id:"fl-none",type:"flair",name:"No flair",cost:0,desc:"A plain level crest."},
-  {id:"fl-ember",type:"flair",name:"Ember Crest",cost:100,desc:"Your crest burns orange."},
-  {id:"fl-frost",type:"flair",name:"Frost Crest",cost:100,desc:"Your crest glows icy blue."},
-  {id:"fl-venom",type:"flair",name:"Venom Crest",cost:100,desc:"Your crest drips green."}
+  {id:"fl-ember",type:"flair",name:"Ember Crest",cost:100,desc:"Licking flames crown your crest and sparks rise off it."},
+  {id:"fl-frost",type:"flair",name:"Frost Crest",cost:100,desc:"A crystal ice ring turns around your crest while snow glints drift past."},
+  {id:"fl-venom",type:"flair",name:"Venom Crest",cost:100,desc:"Toxic slime boils around your crest, drips off the bottom and bubbles up."},
+  {id:"fl-void",type:"flair",name:"Void Vortex",cost:300,desc:"A swirling purple vortex opens behind your crest, with stars caught in orbit."},
+  {id:"fl-storm",type:"flair",name:"Storm Crown",cost:450,desc:"Live lightning crackles around your crest in white-hot arcs."}
 ];
 const TABS=[["cover","Book covers"],["skin","App skins"],["sleeve","Card sleeves"],["title","Titles"],["flair","Crest flair"]];
 /* shop rows: each look type gets its own headed, swipeable row with a sticker icon */
@@ -60,16 +62,72 @@ const SKINS={
     galaxy:"linear-gradient(120deg,#3346ff 0%,#5c8dff 28%,#b98cff 52%,#ff7fd6 66%,#6a5cff 84%,#2d3bff 100%)"},
   blood:{bg:"#14040a",sky:"hue-rotate(130deg) saturate(1.3)",pink:"#ff4d6d",cyan:"#ff9a8a",violet:"#c22a4a",blue:"#8a1530",
     galaxy:"linear-gradient(120deg,#5a0a1c,#c22a4a 30%,#ff6b6b 52%,#ffb38a 66%,#8a1530 84%,#4a0815)"},
-  ghost:{bg:"#070b14",sky:"saturate(.25) brightness(1.15)",pink:"#e8f4ff",cyan:"#bfe9ff",violet:"#8fb7d9",blue:"#5f87a8",
-    galaxy:"linear-gradient(120deg,#5f87a8,#bfe9ff 35%,#ffffff 52%,#cfe0ff 70%,#5f87a8)"},
+  /* Ghost Light: moonlit silver and icy mint, with fog and wisps (GHOST_CSS) and silver frames (img/frames/ghost) */
+  ghost:{bg:"#040b0e",sky:"grayscale(1) sepia(.35) hue-rotate(125deg) saturate(1.5) brightness(1.25)",pink:"#effcff",cyan:"#a8f5e2",violet:"#6fd6c4",blue:"#2a8a84",
+    galaxy:"linear-gradient(120deg,#4f9a94 0%,#a8f5e2 28%,#ffffff 50%,#cfe3ee 66%,#8fd8cc 84%,#3f8a84 100%)",
+    x:{gold:"#e6f1f4",text:"#f2fbfc",dim:"#b4cfd4",line:"rgba(168,245,226,.26)",panel:"rgba(8,26,32,.62)"}},
   toxic:{bg:"#03100a",sky:"hue-rotate(-120deg) saturate(1.2)",pink:"#b6ff3c",cyan:"#59ffb0",violet:"#2fbf5a",blue:"#0f7a3a",
     galaxy:"linear-gradient(120deg,#0f7a3a,#2fbf5a 30%,#b6ff3c 52%,#e9ff8a 66%,#2fbf5a 84%,#0f5a2a)"},
   sunset:{bg:"#120612",sky:"hue-rotate(70deg) saturate(1.3)",pink:"#ff6fae",cyan:"#ffb36b",violet:"#ff7a59",blue:"#b8456a",
     galaxy:"linear-gradient(120deg,#6a2a6e,#ff7a59 30%,#ffb36b 52%,#ff6fae 70%,#6a2a6e)"}};
-const skinVars=p=>`--pink:${p.pink};--cyan:${p.cyan};--violet:${p.violet};--blue:${p.blue};--galaxy:${p.galaxy}`;
+const skinVars=p=>`--pink:${p.pink};--cyan:${p.cyan};--violet:${p.violet};--blue:${p.blue};--galaxy:${p.galaxy}`+(p.x?Object.keys(p.x).map(k=>`;--${k}:${p.x[k]}`).join(""):"");
 function skinCSS(){ return Object.keys(SKINS).filter(k=>k!=="galaxy").map(k=>{ const p=SKINS[k], h=`html[data-skin="${k}"]`;
   return `${h}{${skinVars(p)}}${h} #sky{filter:${p.sky}}${h} body{background:${p.bg}}${h}[data-view="quest"] #app::before{filter:${p.sky}}`; }).join("\n"); }
 const DEFAULTS={cover:"cov-luna",skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
+/* Ghost Light frames: silver copies of the sticker frames (img/frames/ghost, same names) */
+const GHOST_FRAMES={".sp-g0":"g0",".sp-g1":"g1",".sp-g2":"g2",".sp-g3":"g3",".sp-g4":"g4",".sp-g5":"g5",".sp-g6":"g6",".sp-g7":"g7","nav.stkp":"nav","#qhudbar.stkp":"hudbar",
+  ".sp-player":"player",".sp-tracks":"tracks",".sp-poll":"poll",".sp-chips":"chips",".sp-mini":"mini",".qhud":"qhud",".qtrack":"qtrack",
+  ".qstat:nth-child(1)":"st1",".qstat:nth-child(2)":"st2",".qstat:nth-child(3)":"st3",".qstat:nth-child(4)":"st4"};
+
+/* ---------- crest flair: animated effects layered around the level crest ----------
+   Each flair = a back layer (behind the crest art) and a front layer (over it), built from a few
+   absolutely placed <i>s that only animate transform/opacity. Sizes use container units (cqw) so the
+   same markup works on the 38px HUD crest and the big shop preview. */
+const prnd=(i,s)=>{ const x=Math.sin(i*127.1+s*311.7)*43758.5453; return x-Math.floor(x); }; /* stable pseudo random */
+const r2=n=>Math.round(n*100)/100;
+function fxLayers(k){ const B=[],F=[], st=o=>Object.keys(o).map(a=>`--${a}:${o[a]}`).join(";");
+  const add=(arr,c,o,inner,extra)=>arr.push(`<i class="${c}" style="${st(o||{})}${extra?";"+extra:""}">${inner||""}</i>`);
+  const rim=(deg,r)=>{ const a=deg*Math.PI/180; return {x:r2(Math.sin(a)*r)+"cqw",y:r2(-Math.cos(a)*r)+"cqw"}; };
+  const star=(n,r1,r2_,seed)=>{ const p=[]; for(let j=0;j<n*2;j++){ const a=j*Math.PI/n, r=(j%2?r2_:r1)*(j%2?1:.9+prnd(j,seed)*.2); p.push(`${r2(50+Math.sin(a)*r)}% ${r2(50-Math.cos(a)*r)}%`); } return `clip-path:polygon(${p.join(",")})`; };
+  if(k==="ember"){
+    add(B,"aura");
+    for(let n=0;n<13;n++){ const th=-135+n*22.5, f=.35+.65*((1+Math.cos(th*Math.PI/180))/2);
+      add(B,"tng",Object.assign(rim(th,25),{r:r2(th*.42)+"deg",h:r2(34*f+8)+"cqw",d:r2(.42+prnd(n,1)*.38)+"s",dl:-r2(prnd(n,2))+"s"})); }
+    for(let n=0;n<7;n++){ const th=-75+n*25, f=.5+.5*((1+Math.cos(th*Math.PI/180))/2);
+      add(B,"tng hot",Object.assign(rim(th,27),{r:r2(th*.35)+"deg",h:r2(20*f+5)+"cqw",d:r2(.35+prnd(n,3)*.3)+"s",dl:-r2(prnd(n,4))+"s"})); }
+    add(B,"rim");
+    for(let n=0;n<10;n++) add(F,"spk",{x:r2((prnd(n,5)-.5)*46)+"cqw",y:r2(-14-prnd(n,6)*12)+"cqw",dx:r2((prnd(n,7)-.5)*26)+"cqw",
+      d:r2(1+prnd(n,8)*1.1)+"s",dl:-r2(prnd(n,9)*2.1)+"s",s:r2(1.8+prnd(n,10)*1.8)+"cqw"});
+  } else if(k==="frost"){
+    add(B,"aura"); add(B,"ice a","","",star(14,49,33,1)); add(B,"ice b","","",star(10,42,31,2)); add(B,"rim");
+    for(let n=0;n<6;n++){ const th=n*60+prnd(n,11)*30; add(F,"gl",Object.assign(rim(th,33+prnd(n,12)*10),{d:r2(1.6+prnd(n,13)*1.4)+"s",dl:-r2(prnd(n,14)*3)+"s",s:r2(6+prnd(n,15)*5)+"cqw"})); }
+    for(let n=0;n<9;n++) add(F,"snw",{x:r2((prnd(n,16)-.5)*84)+"cqw",dx:r2((prnd(n,17)-.5)*14)+"cqw",d:r2(3+prnd(n,18)*2.5)+"s",dl:-r2(prnd(n,19)*5)+"s",s:r2(1.4+prnd(n,20)*1.4)+"cqw",sy:r2((prnd(n,43)-.1)*80)+"cqh"});
+  } else if(k==="venom"){
+    add(B,"aura");
+    for(let n=0;n<14;n++){ const th=n*360/14, low=(1-Math.cos(th*Math.PI/180))/2; add(B,"blb",Object.assign(rim(th,28+low*3),{s:r2(11+low*8+prnd(n,21)*3)+"cqw",d:r2(.9+prnd(n,22)*.9)+"s",dl:-r2(prnd(n,23)*1.8)+"s"})); }
+    add(B,"rim");
+    [150,172,192,212].forEach((th,n)=>add(F,"drp",Object.assign(rim(th,30),{d:r2(2.2+prnd(n,24)*1.4)+"s",dl:-r2(prnd(n,25)*3)+"s"})));
+    for(let n=0;n<7;n++) add(F,"bub",{x:r2((prnd(n,26)-.5)*50)+"cqw",y:r2(-16-prnd(n,27)*10)+"cqw",dx:r2((prnd(n,28)-.5)*12)+"cqw",d:r2(1.4+prnd(n,29)*1.2)+"s",dl:-r2(prnd(n,30)*2.6)+"s",s:r2(2.6+prnd(n,31)*2.6)+"cqw"});
+  } else if(k==="void"){
+    add(B,"core"); add(B,"vx",{},Array.from({length:7},(_,n)=>`<b class="vr" style="--k:${n}"></b>`).join("")); add(B,"vx v3"); add(B,"rim");
+    [{t:-18,a:44,b:12,d:2.6},{t:22,a:40,b:14,d:3.4}].forEach((o,j)=>{ for(let n=0;n<3;n++){ const ph=-(o.d*n/3)-j*.4;
+      add(F,"orb",{t:o.t+"deg",a:o.a+"cqw",b:o.b+"cqw",h:r2(o.d/2)+"s",dl:r2(ph)+"s",dq:r2(ph-o.d/4)+"s",s:r2(4+prnd(n+j*3,32)*2.4)+"cqw"},`<i class="ox"><b class="oy"></b></i>`); } });
+  } else if(k==="storm"){
+    add(B,"aura"); add(B,"plz");
+    const P=[]; for(let g=0;g<7;g++){ const a0=g*51.4+prnd(g,33)*20;
+      for(let v=0;v<2;v++){ let d=""; const seg=7, span=38+prnd(g+v,34)*22;
+        for(let s=0;s<=seg;s++){ const a=(a0+span*s/seg)*Math.PI/180, r=37+(s%2?1:-1)*(1.5+prnd(g*9+s+v*31,35)*3.2); d+=(s?"L":"M")+r2(50+Math.sin(a)*r)+" "+r2(50-Math.cos(a)*r); }
+        const fa=(a0+span*.5)*Math.PI/180, fr=[39,44,42,48]; let fk="M"+r2(50+Math.sin(fa)*37)+" "+r2(50-Math.cos(fa)*37);
+        fr.forEach((r,q)=>{ const aa=fa+(q%2?.06:-.05)*(v?1:-1); fk+="L"+r2(50+Math.sin(aa)*r)+" "+r2(50-Math.cos(aa)*r); });
+        const dd=r2(.9+prnd(g,36+v)*1.1), dl=-r2(prnd(g,38+v)*2.5);
+        P.push(`<g class="zap v${v}" style="--d:${dd}s;--dl:${dl}s"><path class="zg" d="${d}${fk}"/><path class="zc" d="${d}${fk}"/></g>`); } }
+    F.push(`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${P.join("")}</svg>`);
+    for(let n=0;n<6;n++){ const th=prnd(n,40)*360; add(F,"zsp",Object.assign(rim(th,38),{d:r2(.7+prnd(n,41)*.9)+"s",dl:-r2(prnd(n,42)*1.6)+"s"})); }
+  }
+  return [`<span class="fx flb" data-f="${k}" aria-hidden="true">${B.join("")}</span>`,`<span class="fx flf" data-f="${k}" aria-hidden="true">${F.join("")}</span>`]; }
+/* a stand-alone crest with its flair, for shop tiles and the big preview */
+function crestFX(k,src,lv){ const L=k&&k!=="none"?fxLayers(k):["",""];
+  return `<span class="fxc" data-f="${k||"none"}">${L[0]}<img src="${esc(src)}" alt="">${lv!=null?`<b>${esc(lv)}</b>`:""}${L[1]}</span>`; }
 
 /* ---------- earning ---------- */
 const EARN={badge:25, play:1, wall:10, vote:5, wish:5};
@@ -108,12 +166,28 @@ function shopList(type){ return ITEMS.filter(i=>(!type||i.type===type)&&(i.type!
 function affordable(){ return shopList().filter(i=>!isOwned(i)&&i.cost<=bal).length; }
 
 /* ---------- apply cosmetics ---------- */
-let liveSkin=null; /* "try it live": a skin shown for 10 seconds, never saved */
+let liveSkin=null, liveFlair=null; /* "try it live": a skin or flair shown for 10 seconds, never saved */
+const curFlair=()=>liveFlair||equip().flair.replace("fl-","");
+/* put the flair layers on every level crest in the app (HUD crest .lvc, book crest .lvc2) */
+function decorate(){ const f=curFlair();
+  document.querySelectorAll(".lvc,.lvc2").forEach(el=>{ const b=el.querySelector(":scope>.flb");
+    if(b&&b.dataset.f===f) return; el.querySelectorAll(":scope>.fx").forEach(x=>x.remove()); if(f==="none") return;
+    const L=fxLayers(f); el.insertAdjacentHTML("afterbegin",L[0]); el.insertAdjacentHTML("beforeend",L[1]); }); }
+/* Ghost Light: drifting fog and wisps behind the app */
+function ghostFx(on){ let g=document.getElementById("ghostFx"); const app=document.getElementById("app");
+  if(!on){ if(g) g.remove(); return; } if(g||!app) return;
+  g=document.createElement("div"); g.id="ghostFx"; g.setAttribute("aria-hidden","true");
+  g.innerHTML=`<i class="gm"></i><i class="gf g1"></i><i class="gf g2"></i>`+[[12,26,0],[58,34,-9],[80,22,-17],[34,30,-24],[70,28,-31]].map(([x,d,dl],n)=>`<i class="gw" style="--x:${x}vw;--d:${d}s;--dl:${dl}s;--sw:${n%2?-1:1}"></i>`).join("");
+  app.insertBefore(g,app.firstChild); }
 function apply(){ const e=equip(), root=document.documentElement;
-  root.dataset.skin=liveSkin||e.skin.replace("skin-",""); root.dataset.flair=e.flair.replace("fl-","");
+  root.dataset.skin=liveSkin||e.skin.replace("skin-",""); root.dataset.flair=curFlair();
+  ghostFx(root.dataset.skin==="ghost");
   const ts=titleStyle(); if(ts) root.dataset.ttl=ts.cls; else delete root.dataset.ttl;
   document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c){ c.style.setProperty("--cov",`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`); window.__nqPrepOpenArt&&window.__nqPrepOpenArt(); } });
-  if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){} }
+  if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){}
+  decorate(); }
+/* crests can be (re)built by quest.js after apply(): add the flair when a new one shows up */
+let decoT=0; try{ new MutationObserver(()=>{ if(decoT) return; decoT=requestAnimationFrame(()=>{ decoT=0; if(curFlair()!=="none"&&[...document.querySelectorAll(".lvc,.lvc2")].some(el=>!el.querySelector(":scope>.flb"))) decorate(); }); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
 function title(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it?it.name:null; }
 /* the equipped title's look: {cls, icon}. html[data-ttl] styles #qbTitle (color + sticker) with no change to quest.js */
 function titleStyle(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it&&it.look?{cls:it.look,icon:it.ic||null}:null; }
@@ -151,8 +225,8 @@ function plate(it,big){ const m=me(), lvl=it.id==="ttl-none";
 const WAVE=[.35,.6,.9,.5,.75,1,.55,.8,.4,.7,.95,.5,.65,.3];
 function skinMock(k,big){ const p=SKINS[k]||SKINS.galaxy, m=me(), e=equip(), ts=titleStyle();
   const tl=ts?ts.cls:"lvl", tt=title()||m.title;
-  return `<div class="skm${big?" big":""}" style="--sb:${p.bg};--sf:${p.sky};${skinVars(p)}" aria-hidden="true">
-    <i class="skm-sky"></i><i class="skm-stars"></i>
+  return `<div class="skm${big?" big":""}" data-sk="${k}" style="--sb:${p.bg};--sf:${p.sky};${skinVars(p)}" aria-hidden="true">
+    <i class="skm-sky"></i><i class="skm-stars"></i>${k==="ghost"?`<i class="skm-fog"></i><i class="skm-wisp"></i><i class="skm-wisp w2"></i>`:""}
     <div class="skm-hd"><img class="skm-logo" src="img/logo.webp" alt=""><span class="skm-mini"><img src="img/icons/music.webp" alt=""><i></i><i></i></span><img class="skm-snd" src="img/icons/u-sound.webp" alt=""></div>
     <div class="skm-pn"><div class="skm-top"><span class="skm-cr"><img src="${esc(m.lvImg)}" alt=""><b>${esc(m.lv)}</b></span>
       <span class="skm-md"><span class="skm-tt">${ts&&ts.icon?`<img src="${esc(ts.icon)}" alt="">`:""}<b class="ttx" data-tl="${tl}">${esc(tt)}</b></span><span class="skm-wave">${WAVE.map((h,i)=>`<i style="height:${h*100}%"${i<6?' class="on"':""}></i>`).join("")}</span></span>
@@ -168,14 +242,14 @@ function preview(it){ const k=it.id.split("-")[1];
   if(it.type==="skin") return `<div class="pv pv-skin2">${skinMock(k)}</div>`;
   if(it.type==="sleeve") return `<div class="pv pv-sleeve2">${sleeveCard(k)}</div>`;
   if(it.type==="title") return `<div class="pv pv-title2">${plate(it)}</div>`;
-  return `<div class="pv pv-flair" data-flair="${k}"><img src="img/icons/lv-1.webp" alt=""></div>`; }
+  const m=me(); return `<div class="pv pv-flair" data-flair="${k}">${crestFX(k,m.lvImg,m.lv)}</div>`; }
 /* big "try it on" previews for the sheet */
 function bigPreview(it){ const k=it.id.split("-")[1];
   if(it.type==="cover") return `<div class="pvbook"><div class="pvb3"><img src="img/book/cover-${k}.webp" alt="${esc(it.name)} cover"><i class="pvspine"></i><i class="pvpages"></i></div></div>`;
   if(it.type==="skin") return `<div class="pvsk">${skinMock(k,true)}</div>`;
   if(it.type==="sleeve") return `<div class="pvsl2">${sleeveCard(k,"back","img/cards/back.jpg")}${sleeveCard(k,"front")}</div>`;
   if(it.type==="title") return `<div class="pvttl">${plate(it,true)}<span class="pvttlh">Shown on your top panel</span></div>`;
-  const lf=document.querySelector("#qbLvImg"); return `<div class="pvfl" data-flair="${k}"><img src="${lf&&lf.getAttribute("src")||"img/icons/lv-1.webp"}" alt=""></div>`; }
+  const m=me(); return `<div class="pvfl" data-flair="${k}"><i class="pvfl-bg"></i>${crestFX(k,m.lvImg,m.lv)}<i class="pvfl-floor"></i><span class="pvttlh">Plays around the level crest on your top panel</span></div>`; }
 const TYPE_NAME={cover:"Quest Book cover",skin:"App skin",sleeve:"Card sleeves",title:"Title",flair:"Crest flair"};
 /* tap a look: preview sheet, nothing is spent until "Buy" */
 function tryOn(id,re){ const it=ITEMS.find(x=>x.id===id); if(!it||typeof openSheet!=="function") return;
@@ -185,7 +259,7 @@ function tryOn(id,re){ const it=ITEMS.find(x=>x.id===id); if(!it||typeof openShe
     :own?`<button class="btn full shgo2" id="shPvEq">Equip</button>`
     :need>0?`<button class="btn full shgo2 short" disabled>Need ${fmt(need)} more <img src="${ICON}" alt="Moonshards"></button>`
     :`<button class="btn full shgo2" id="shPvBuy">Buy for ${fmt(it.cost)} <img src="${ICON}" alt="Moonshards"></button>`;
-  const live=it.type==="skin"&&!on?`<button class="btn ghost full shlivebtn" id="shPvLive"><span class="lvdot"></span>Try it live for 10 seconds</button>`:"";
+  const live=(it.type==="skin"||(it.type==="flair"&&it.id!=="fl-none"))&&!on?`<button class="btn ghost full shlivebtn" id="shPvLive"><span class="lvdot"></span>Try it live for 10 seconds</button>`:"";
   const html=`<div class="shpv" id="shPv" data-id="${esc(it.id)}" data-type="${it.type}"><div class="shpvk">${TYPE_NAME[it.type]}</div>
     <div class="shpvstage">${bigPreview(it)}<div class="shburst" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${(i%3)*.06}s"></i>`).join("")}</div></div>
     <h3 class="shpvn">${esc(it.name)}</h3><p class="shpvd">${esc(it.desc)}</p>
@@ -206,14 +280,15 @@ function done(it,bought){ const pv=$("#shPv"); if(!pv) return; pv.dataset.done="
   const b=pv.querySelector(".shpvbal"); if(b) b.innerHTML=`<img src="${ICON}" alt="">${bought?`${esc(it.name)} is yours · <b>${fmt(bal)}</b> left`:`${esc(it.name)} is on`}`; }
 /* "Try it live": the real app wears the skin for 10 seconds, then goes back unless it was bought */
 let liveT=null;
-function startLive(it){ stopLive(true); const k=it.id.replace("skin-",""); liveSkin=k; apply();
+function startLive(it){ stopLive(true); const k=it.id.replace(/^(skin|fl)-/,""); if(it.type==="flair") liveFlair=k; else liveSkin=k; apply();
+  if(it.type==="flair"){ const m=$("#main"); if(m) m.scrollTo({top:0,behavior:"smooth"}); }
   let n=10, bar=$("#shLive"); if(!bar){ bar=document.createElement("div"); bar.id="shLive"; bar.setAttribute("role","status"); document.body.appendChild(bar); }
   const draw=()=>{ bar.innerHTML=`<span class="lvdot"></span><span class="lvt">Trying <b>${esc(it.name)}</b></span><span class="lvn">${n}</span><button type="button" id="shLiveBack">Back to shop</button>`;
     $("#shLiveBack").onclick=()=>{ sfx(); stopLive(); tryOn(it.id); }; };
   draw(); bar.classList.add("show");
   liveT=setInterval(()=>{ if(--n<=0){ stopLive(); tryOn(it.id); } else { const c=bar.querySelector(".lvn"); if(c) c.textContent=n; } },1000); }
 function stopLive(quiet){ if(liveT){ clearInterval(liveT); liveT=null; } const b=$("#shLive"); if(b) b.classList.remove("show");
-  if(liveSkin){ liveSkin=null; apply(); if(!quiet) note("Back to your own skin"); } }
+  if(liveSkin||liveFlair){ const w=liveSkin?"skin":"crest flair"; liveSkin=null; liveFlair=null; apply(); if(!quiet) note(`Back to your own ${w}`); } }
 /* ---------- how to earn (top of the shop + the HUD Moonshard info) ---------- */
 const WAYS=[
   {k:"play",  ic:"music",       t:"Listen to a song",       r:"+1",  per:"per song", cap:"Up to 20 a day"},
@@ -269,9 +344,7 @@ const css=`
 /* app skins: recolor the theme and the sky, stickers keep their own colors (built from SKINS) */
 ${skinCSS()}
 /* crest flair */
-html[data-flair="ember"] .lvc img,html[data-flair="ember"] .lvc2 img{filter:drop-shadow(0 0 8px #ff7a2a) drop-shadow(0 0 3px #ffb36b)!important}
-html[data-flair="frost"] .lvc img,html[data-flair="frost"] .lvc2 img{filter:drop-shadow(0 0 8px #6fd8ff) drop-shadow(0 0 3px #e0f7ff)!important}
-html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop-shadow(0 0 8px #7dff3c) drop-shadow(0 0 3px #d8ff8a)!important}
+/* crest flair: see FLAIR_CSS */
 /* HUD + shop */
 #qhudbar .st.msh span{color:#e3cbff}
 /* how to earn panel */
@@ -332,8 +405,6 @@ html[data-flair="venom"] .lvc img,html[data-flair="venom"] .lvc2 img{filter:drop
 .pv-cover[data-cover="neon"] i{background:#07060f;box-shadow:0 0 0 2px #3dffb0,0 0 14px #3dffb0,inset 0 0 12px #ff3df2}
 .pv-cover[data-cover="gold"] i{background:linear-gradient(150deg,#ffe28a,#b8862a 55%,#6a4a10)}
 @keyframes shglitch{50%{transform:translate(-48%,-50%) skewX(4deg)}}
-.pv-flair img{width:52px;height:52px}
-.pv-flair[data-flair="ember"] img{filter:drop-shadow(0 0 8px #ff7a2a)}.pv-flair[data-flair="frost"] img{filter:drop-shadow(0 0 8px #6fd8ff)}.pv-flair[data-flair="venom"] img{filter:drop-shadow(0 0 8px #7dff3c)}
 `;
 const css2=`
 /* shop layout: looks first */
@@ -398,7 +469,6 @@ button.shitem:active{transform:scale(.97)}
 .pvcards{position:relative;display:flex;justify-content:center;gap:6px;margin-top:14px}.pvcards i{width:28px;height:40px;border-radius:5px;box-shadow:0 0 10px -2px currentColor}
 .pvnav{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-around;padding:6px;border-radius:12px;background:rgba(0,0,0,.45)}.pvnav i{width:12px;height:12px;border-radius:50%}
 .pvbig{transform:scale(2.2);margin:50px 0}.pvbig .pv{background:none;width:80px}
-.pvfl{padding:16px}.pvfl img{width:120px;height:120px}.pvfl[data-flair="ember"] img{filter:drop-shadow(0 0 14px #ff7a2a) drop-shadow(0 0 4px #ffb36b)}.pvfl[data-flair="frost"] img{filter:drop-shadow(0 0 14px #6fd8ff) drop-shadow(0 0 4px #e0f7ff)}.pvfl[data-flair="venom"] img{filter:drop-shadow(0 0 14px #7dff3c) drop-shadow(0 0 4px #d8ff8a)}
 .pvplate{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:16px;border:2px solid #ffe28a;background:linear-gradient(160deg,#3c2478,#140c3a);box-shadow:0 3px 0 #6a4a10;text-align:left}
 .pvplate img{width:58px;height:58px}.pvplate small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d9b8ff}
 .pvplate b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:24px;color:#ffe28a;line-height:1.1}.pvplate span{display:block;font-size:11px;color:#d6ccf5}
@@ -542,7 +612,149 @@ html[data-ttl="neon"] .ttrow:has(> #qbTitle)::before{background-image:url(img/ba
 @media (max-width:370px){.shct h4{font-size:19px}.shcic{width:40px;height:40px}.shall{padding:0 10px 0 12px}.ttpt .ttx{font-size:19px}}
 @media (prefers-reduced-motion: reduce){.ttx[data-tl],html[data-ttl] #qbTitle,.slc .slf,.slc .sls,.lvdot,.pvb3{animation:none!important}#shLive{transition:none}}
 `;
-const st=document.createElement("style"); st.textContent=css+css2+css3; document.head.appendChild(st);
+/* ===== crest flair effects (markup from fxLayers) ===== */
+const FLAIR_CSS=`
+.fx{position:absolute;inset:-40%;pointer-events:none;container-type:size;display:block}
+.flb{z-index:0}.flf{z-index:2}
+.lvc>img,.lvc2>img,.fxc>img{z-index:1}
+.lvc>b,.lvc2>b,.fxc>b{position:relative;z-index:3}
+#qhudbar .md{position:relative;z-index:4}
+.fx i,.fx svg{position:absolute;left:50%;top:50%;display:block}
+.fx svg{left:0;top:0;width:100%;height:100%;overflow:visible}
+.fx .aura,.fx .rim,.fx .ice,.fx .core,.fx .vx,.fx .plz{left:0;top:0;width:100%;height:100%;border-radius:50%}
+@keyframes fxPulse{50%{transform:scale(1.07);opacity:.78}}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+/* Ember: licking flames + rising sparks */
+[data-f="ember"] .aura{background:radial-gradient(circle closest-side,rgba(255,170,60,.95) 52%,rgba(255,100,20,.6) 64%,rgba(255,60,0,.22) 80%,transparent 98%);animation:fxPulse 1.6s ease-in-out infinite}
+.fx .tng{width:15cqw;height:var(--h);margin:calc(var(--h)*-1) 0 0 -7.5cqw;transform-origin:50% 100%;translate:var(--x) var(--y);rotate:var(--r);border-radius:50% 50% 45% 45%/80% 80% 20% 20%;
+  background:radial-gradient(55% 62% at 50% 86%,#fff3b0 0,#ffc94a 24%,#ff7a1a 50%,rgba(235,45,0,.8) 70%,rgba(200,20,0,0) 100%);animation:fxLick var(--d) ease-in-out var(--dl) infinite alternate}
+.fx .tng.hot{width:9cqw;margin-left:-4.5cqw;background:radial-gradient(50% 62% at 50% 86%,#fff 0,#fff1a0 30%,#ffb43a 62%,rgba(255,120,20,0) 100%)}
+@keyframes fxLick{0%{transform:scale(.8,.7) skewX(-7deg)}45%{transform:scale(1.05,1.08) skewX(5deg)}100%{transform:scale(.92,1.28) skewX(-3deg)}}
+[data-f="ember"] .rim{background:radial-gradient(circle closest-side,transparent 57%,rgba(255,230,140,.95) 61%,rgba(255,120,30,.55) 65%,transparent 71%)}
+.fx .spk{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;translate:var(--x) var(--y);background:radial-gradient(circle,#fff 0,#ffe08a 30%,rgba(255,120,30,.85) 55%,transparent 72%);animation:fxRise var(--d) linear var(--dl) infinite}
+@keyframes fxRise{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}70%{opacity:.9}100%{transform:translate(var(--dx),-36cqh) scale(.2);opacity:0}}
+/* Frost: crystalline ice ring + drifting snow glints */
+[data-f="frost"] .aura{background:radial-gradient(circle closest-side,rgba(200,245,255,.9) 52%,rgba(90,200,255,.5) 66%,rgba(60,150,255,.18) 82%,transparent 98%);animation:fxPulse 3s ease-in-out infinite}
+.fx .ice.a{background:conic-gradient(from 10deg,#f4fdff,#8fd8ff,#ffffff,#4aa6ea,#e2f7ff,#7cc8ff,#ffffff,#3f96dc,#d4f2ff,#9fe0ff,#f4fdff);opacity:.95;animation:fxSpin 38s linear infinite}
+.fx .ice.b{background:conic-gradient(from 40deg,#1f5f9e,#bfeaff,#3f8ed0,#ffffff,#2a74b8,#9fdcff,#1f5f9e);animation:fxSpin 26s linear infinite reverse}
+[data-f="frost"] .rim{background:radial-gradient(circle closest-side,transparent 58%,rgba(255,255,255,.95) 61%,rgba(160,225,255,.6) 64%,transparent 69%)}
+.fx .gl{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);translate:var(--x) var(--y);background:radial-gradient(circle,#fff 0,#e8f9ff 30%,#7fd0ff 60%,transparent 72%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:fxTw var(--d) ease-in-out var(--dl) infinite}
+@keyframes fxTw{0%,100%{transform:scale(0) rotate(0);opacity:0}45%{transform:scale(1) rotate(45deg);opacity:1}62%{transform:scale(.7) rotate(65deg);opacity:.8}}
+.fx .snw{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;translate:var(--x) -46cqh;background:radial-gradient(circle,#fff 0,rgba(225,247,255,.9) 45%,transparent 72%);animation:fxSnow var(--d) linear var(--dl) infinite}
+@keyframes fxSnow{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(var(--dx),46cqh)}85%{opacity:.9}100%{transform:translate(0,92cqh);opacity:0}}
+/* Venom: boiling slime ring, drips, bubbles */
+[data-f="venom"] .aura{background:radial-gradient(circle closest-side,rgba(180,255,90,.85) 52%,rgba(60,220,80,.5) 66%,rgba(30,160,60,.18) 82%,transparent 98%);animation:fxPulse 2.2s ease-in-out infinite}
+.fx .blb{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);translate:var(--x) var(--y);border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2ffb0 0,#a8ff3c 22%,#3fcf4a 55%,#127a30 85%,#0a4a1e 100%);animation:fxBoil var(--d) ease-in-out var(--dl) infinite alternate}
+@keyframes fxBoil{0%{transform:scale(.72)}100%{transform:scale(1.12)}}
+[data-f="venom"] .rim{background:radial-gradient(circle closest-side,transparent 58%,rgba(220,255,140,.8) 61%,transparent 65%)}
+.fx .drp{width:5cqw;height:9cqw;margin:-1cqw 0 0 -2.5cqw;translate:var(--x) var(--y);transform-origin:50% 0;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:radial-gradient(circle at 40% 70%,#f2ffb0 0,#a8ff3c 30%,#2fbf4a 70%,#0f6a2a 100%);animation:fxDrip var(--d) cubic-bezier(.5,0,.8,.6) var(--dl) infinite}
+@keyframes fxDrip{0%{transform:translateY(-2cqh) scale(.5,.2);opacity:1}45%{transform:translateY(0) scale(.85,1)}62%{transform:translateY(2cqh) scale(.75,1.35)}88%{transform:translateY(22cqh) scale(.7,1);opacity:1}100%{transform:translateY(28cqh) scale(.6,.9);opacity:0}}
+.fx .bub{width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);translate:var(--x) var(--y);border-radius:50%;box-shadow:inset 0 0 0 .6cqw #c8ff5a;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 12%,rgba(160,255,80,.3) 30%,rgba(40,180,60,.15) 70%);animation:fxBub var(--d) ease-out var(--dl) infinite}
+@keyframes fxBub{0%{transform:translate(0,0) scale(.3);opacity:0}15%{opacity:1}80%{transform:translate(var(--dx),-26cqh) scale(1);opacity:1}100%{transform:translate(var(--dx),-30cqh) scale(1.7);opacity:0}}
+/* Void: swirling vortex + orbiting stars */
+[data-f="void"] .core{background:radial-gradient(circle closest-side,#000 50%,rgba(40,0,80,.92) 62%,rgba(90,30,200,.5) 78%,transparent 98%)}
+.fx .vx{animation:fxSpin 3.6s linear infinite}
+.fx .vr{position:absolute;inset:0;border-radius:50%;rotate:calc(var(--k)*-21deg);opacity:calc(1 - var(--k)*.11);background:repeating-conic-gradient(from 0deg,rgba(40,0,90,0) 0deg,rgba(120,50,255,.75) 34deg,rgba(255,100,230,.9) 62deg,rgba(255,240,255,.95) 72deg,rgba(40,0,90,0) 120deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent calc(58% + var(--k)*5.6%),#000 calc(59.5% + var(--k)*5.6%),#000 calc(63.5% + var(--k)*5.6%),transparent calc(65% + var(--k)*5.6%));mask:radial-gradient(circle closest-side,transparent calc(58% + var(--k)*5.6%),#000 calc(59.5% + var(--k)*5.6%),#000 calc(63.5% + var(--k)*5.6%),transparent calc(65% + var(--k)*5.6%))}
+.fx .v3{background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.95) 8deg,transparent 46deg,transparent 180deg,rgba(255,150,240,.9) 188deg,transparent 226deg);-webkit-mask:radial-gradient(circle closest-side,transparent 60%,#000 63%,#000 68%,transparent 74%);mask:radial-gradient(circle closest-side,transparent 60%,#000 63%,#000 68%,transparent 74%);animation:fxSpin 1.3s linear infinite}
+[data-f="void"] .rim{background:radial-gradient(circle closest-side,transparent 58%,rgba(210,160,255,.85) 61%,transparent 66%);animation:fxPulse 2s ease-in-out infinite}
+.fx .orb{width:0;height:0;rotate:var(--t)}
+.fx .ox{left:0;top:0;animation:fxOx var(--h) ease-in-out var(--dl) infinite alternate}
+.fx .oy{position:absolute;display:block;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff 0,#f0d8ff 25%,rgba(200,110,255,.9) 45%,rgba(140,60,255,0) 72%);animation:fxOy var(--h) ease-in-out var(--dq) infinite alternate}
+@keyframes fxOx{from{transform:translateX(calc(var(--a)*-1))}to{transform:translateX(var(--a))}}
+@keyframes fxOy{from{transform:translateY(calc(var(--b)*-1)) scale(.45);opacity:.3}to{transform:translateY(var(--b)) scale(1.15);opacity:1}}
+/* Storm: crackling lightning arcs */
+[data-f="storm"] .aura{background:radial-gradient(circle closest-side,rgba(205,238,255,.95) 52%,rgba(90,160,255,.55) 66%,rgba(80,90,255,.2) 82%,transparent 98%);animation:fxFlick 2.3s steps(1) infinite}
+@keyframes fxFlick{0%,100%{opacity:.75}8%{opacity:1}12%{opacity:.6}40%{opacity:.85}44%{opacity:1}48%{opacity:.7}}
+.fx .plz{background:repeating-conic-gradient(rgba(220,240,255,.95) 0 3deg,transparent 3deg 11deg);-webkit-mask:radial-gradient(circle closest-side,transparent 64%,#000 66%,#000 69%,transparent 71%);mask:radial-gradient(circle closest-side,transparent 64%,#000 66%,#000 69%,transparent 71%);animation:fxSpin 3s linear infinite}
+.fx .zap{opacity:0;animation:fxZap var(--d) linear var(--dl) infinite}
+.fx .zg{fill:none;stroke:rgba(120,190,255,.75);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.fx .zc{fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+@keyframes fxZap{0%,100%{opacity:0}3%{opacity:1}6%{opacity:.3}9%{opacity:1}20%{opacity:.85}24%{opacity:.2}27%{opacity:.9}34%{opacity:0}}
+.fx .zsp{width:2.6cqw;height:2.6cqw;margin:-1.3cqw 0 0 -1.3cqw;translate:var(--x) var(--y);border-radius:50%;background:radial-gradient(circle,#fff 0,#bfe6ff 40%,transparent 70%);animation:fxPop var(--d) ease-out var(--dl) infinite}
+@keyframes fxPop{0%{transform:scale(0);opacity:1}30%{transform:scale(1.5);opacity:1}100%{transform:translateY(-4cqh) scale(.2);opacity:0}}
+/* the crest art takes a matching glow */
+html[data-flair="ember"] :is(.lvc,.lvc2)>img,.fxc[data-f="ember"]>img{filter:drop-shadow(0 0 3px rgba(255,150,50,.95))!important}
+html[data-flair="frost"] :is(.lvc,.lvc2)>img,.fxc[data-f="frost"]>img{filter:drop-shadow(0 0 3px rgba(190,240,255,.95))!important}
+html[data-flair="venom"] :is(.lvc,.lvc2)>img,.fxc[data-f="venom"]>img{filter:drop-shadow(0 0 3px rgba(160,255,80,.95))!important}
+html[data-flair="void"] :is(.lvc,.lvc2)>img,.fxc[data-f="void"]>img{filter:drop-shadow(0 0 3px rgba(200,140,255,.95))!important}
+html[data-flair="storm"] :is(.lvc,.lvc2)>img,.fxc[data-f="storm"]>img{filter:drop-shadow(0 0 3px rgba(200,235,255,1))!important}
+/* stand-alone crest (shop) */
+.fxc{position:relative;display:grid;place-items:center;width:46px;height:46px}
+.fxc>img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+.fxc>b{font-family:'Metal Mania',cursive;font-weight:400;font-size:20px;line-height:1;color:#ffe28a;text-shadow:0 1px 2px #000,0 0 8px #000}
+.pv.pv-flair{height:100px;background:radial-gradient(60% 60% at 50% 50%,rgba(70,44,150,.55),#07061c 85%)}
+.pv-flair[data-flair="ember"]{background:radial-gradient(60% 60% at 50% 55%,rgba(150,50,10,.6),#0d0509 85%)}
+.pv-flair[data-flair="frost"]{background:radial-gradient(60% 60% at 50% 55%,rgba(40,110,170,.6),#040a1a 85%)}
+.pv-flair[data-flair="venom"]{background:radial-gradient(60% 60% at 50% 55%,rgba(30,110,40,.6),#030d07 85%)}
+.pv-flair[data-flair="void"]{background:radial-gradient(60% 60% at 50% 55%,rgba(90,30,170,.6),#06020f 85%)}
+.pv-flair[data-flair="storm"]{background:radial-gradient(60% 60% at 50% 55%,rgba(40,80,190,.6),#030617 85%)}
+.pvfl{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:58px 0 0}
+.pvfl .fxc{width:118px;height:118px}.pvfl .fxc>b{font-size:46px}
+.pvfl-bg{position:absolute;left:50%;top:117px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle closest-side,rgba(110,70,220,.42),rgba(10,8,40,0))}
+.pvfl[data-flair="ember"] .pvfl-bg{background:radial-gradient(circle closest-side,rgba(255,100,20,.38),rgba(40,8,0,0))}
+.pvfl[data-flair="frost"] .pvfl-bg{background:radial-gradient(circle closest-side,rgba(90,190,255,.36),rgba(0,20,40,0))}
+.pvfl[data-flair="venom"] .pvfl-bg{background:radial-gradient(circle closest-side,rgba(110,255,60,.3),rgba(0,30,0,0))}
+.pvfl[data-flair="void"] .pvfl-bg{background:radial-gradient(circle closest-side,rgba(150,60,255,.42),rgba(20,0,40,0))}
+.pvfl[data-flair="storm"] .pvfl-bg{background:radial-gradient(circle closest-side,rgba(110,170,255,.4),rgba(0,10,40,0))}
+.pvfl-floor{position:relative;width:150px;height:16px;margin-top:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent)}
+.pvfl .pvttlh{position:relative;margin-top:2px}
+.shpv[data-type="flair"] .shpvstage{overflow:hidden;margin:0 -16px 4px;padding:0 16px}
+@media (max-height:760px){.pvfl{padding-top:46px}.pvfl .fxc{width:96px;height:96px}.pvfl .fxc>b{font-size:38px}.pvfl-bg{top:94px}.pvfl-floor{margin-top:34px}}
+@media (prefers-reduced-motion: reduce){.fx *{animation:none!important}.fx .zap.v0{opacity:1}.fx .orb{display:none}.fx .snw{transform:translateY(var(--sy,0))}.fx .spk{transform:translateY(-8cqh)}.fx .bub{transform:translateY(-14cqh)}}
+`;
+/* ===== Ghost Light skin: silver frames and trim, fog, wisps ===== */
+const GH='html[data-skin="ghost"]';
+const GHOST_CSS=Object.keys(GHOST_FRAMES).map(s=>`${GH} ${s}{border-image-source:url(img/frames/ghost/${GHOST_FRAMES[s]}.webp)!important}`).join("\n")+`
+${GH} body{background:radial-gradient(130% 70% at 75% -5%,#16363c 0%,#071519 45%,#03090c 100%) fixed #040b0e}
+#ghostFx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#ghostFx i{position:absolute;display:block}
+#ghostFx .gm{inset:0;background:radial-gradient(55% 38% at 84% 3%,rgba(225,255,248,.26),transparent 70%),radial-gradient(90% 45% at 0% 100%,rgba(110,230,205,.13),transparent 70%)}
+#ghostFx .gf{left:-60%;width:220%;height:46%;background:radial-gradient(26% 48% at 18% 55%,rgba(215,248,242,.19),transparent 70%),radial-gradient(22% 40% at 47% 40%,rgba(195,242,235,.12),transparent 70%),radial-gradient(30% 55% at 80% 60%,rgba(225,252,247,.18),transparent 70%);animation:ghFog 46s ease-in-out infinite alternate}
+#ghostFx .g1{bottom:-10%}
+#ghostFx .g2{top:24%;height:40%;opacity:.75;animation-duration:64s;animation-direction:alternate-reverse}
+@keyframes ghFog{to{transform:translateX(26%)}}
+#ghostFx .gw{left:var(--x);bottom:-36vh;width:24vw;max-width:130px;height:36vh;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(42% 20% at 50% 18%,rgba(235,255,250,.32),transparent 100%),radial-gradient(28% 62% at 50% 58%,rgba(170,245,225,.15),transparent 100%);animation:ghWisp var(--d) linear var(--dl) infinite}
+@keyframes ghWisp{0%{transform:translate(0,0) scaleX(1);opacity:0}15%{opacity:1}50%{transform:translate(calc(var(--sw)*7vw),-70vh) scaleX(.75)}85%{opacity:.8}100%{transform:translate(calc(var(--sw)*-4vw),-145vh) scaleX(1.1);opacity:0}}
+${GH}{--gb-fill:radial-gradient(120% 90% at 50% 0%,rgba(168,245,226,.28),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px),linear-gradient(180deg,#1f4f56,#12343a 55%,#0a2024);
+  --gb-rim:#cfe2e6;--gb-sh:inset 0 0 0 1.5px rgba(220,250,245,.28),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 6px rgba(0,0,0,.35),0 4px 0 #031014,0 0 20px -6px rgba(160,255,230,.55);
+  --gb-shp:inset 0 0 0 1.5px rgba(220,250,245,.22),inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #031014,0 0 12px -6px rgba(160,255,230,.5)}
+${GH} #logo img{filter:grayscale(1) sepia(.25) hue-rotate(125deg) saturate(1.6) brightness(1.4) drop-shadow(0 0 6px rgba(160,255,230,.55))}
+${GH} .mini #miniAp b{background:linear-gradient(180deg,#ffffff,#c3d9de);border-color:#2f4a52;color:#0b1a20}
+${GH} .mini #miniAp[aria-pressed="false"] b{background:rgba(6,20,24,.7);border-color:rgba(220,240,240,.45);color:rgba(230,241,244,.7)}
+${GH} :is(#nav .qcen.on,.qarcade .go){color:#eef7f9!important}
+/* gold trim becomes moonlit silver with a mint glow */
+${GH} :is(#miniT span,#helpBtn,#qbProg .qmini-hd b,#qbProg .qmn b,#homeArcade .tx b,#homeArcade .go,#qshop .shtop h3,.shct h4,.shpvn,.qpage h3,.qpage h3 span,.qreward b,#qbLv,.fxc>b,#apBtn .apt b,.shall,.shaff b,.sehead span){color:#eef7f9!important;text-shadow:0 0 10px rgba(140,255,225,.5),0 1px 2px #000!important}
+${GH} :is(#qhudbar .st.sd,#qhudbar .st.sd *,#qhudbar .qha.stamp,#qhudbar .qha.stamp *,#qhudbar .pl i,#qhudbar .pl em){color:#e2eef1!important}
+${GH} #qhudbar .qha.stamp{border-color:rgba(200,240,235,.55)!important}
+${GH} :is(#qhudbar .qha.scan,#nextSoon>i,.shtag.can,.shnew,.shct small em,.shpv .shgo2:not([disabled]):not(.ok),#shToast .sgo,#shLive button){background:linear-gradient(180deg,#ffffff,#c3d9de)!important;color:#0b1a20!important;border-color:#3c5a62!important;box-shadow:0 3px 0 #2f4a52,0 0 14px -4px rgba(160,255,230,.7)!important}
+${GH} :is(.shbal,#shToast,#shLive,#helpBtn,.shall,.shhelp){border-color:#cfe6ea!important}
+${GH} .shbal,${GH} #shToast,${GH} #shLive{background:linear-gradient(160deg,#16363c,#071519)!important;box-shadow:0 2px 0 #2f4a52,0 0 16px -4px rgba(160,255,230,.7)!important}
+${GH} .qmn.you0{background:#eef7f9!important;box-shadow:0 0 10px #a8f5e2!important}
+${GH} :is(.shrow .shitem,.shgrid .shitem){background:linear-gradient(165deg,rgba(40,90,96,.45),rgba(6,20,24,.82));border-color:rgba(168,245,226,.26)}
+${GH} .shitem.on{border-color:#a8f5e2;box-shadow:0 0 0 1px #a8f5e2,0 0 16px -4px #6fd6c4}
+${GH} .shitem.can{border-color:rgba(230,241,244,.6)}
+${GH} .shpvk{color:#a8f5e2}
+${GH} .sheet{background:radial-gradient(120% 50% at 50% 0%,rgba(110,230,205,.12),transparent 60%),#061317;border-top-color:#a8f5e2}
+.skm[data-sk="ghost"] .skm-logo{filter:grayscale(1) sepia(.25) hue-rotate(125deg) saturate(1.6) brightness(1.4) drop-shadow(0 0 .5em rgba(160,255,230,.6))}
+/* the mini phone in the shop shows the same silver + fog */
+.skm[data-sk="ghost"]{border-color:#0b1a1e;box-shadow:0 0 0 .22em #dfeef2,0 0 0 .5em #2a3c40,0 1.2em 2.4em rgba(0,0,0,.6),0 0 3.4em -.4em #8ff0dc}
+.skm[data-sk="ghost"] .skm-pn{border-image-source:url(img/frames/ghost/hudbar.webp);background:rgba(6,20,24,.55)}
+.skm[data-sk="ghost"] .skm-nav{border-image-source:url(img/frames/ghost/nav.webp);background:rgba(6,20,24,.9)}
+.skm[data-sk="ghost"] .skm-mini{border-color:#cfe6ea;background:rgba(6,20,24,.88)}
+.skm[data-sk="ghost"] .skm-orb{background:radial-gradient(circle at 50% 35%,#2a5a60,#0b1e22);box-shadow:0 0 0 .25em #e6f1f4,0 0 0 .45em #1e3034,0 0 1.6em #8ff0dc}
+.skm[data-sk="ghost"] :is(.skm-cr b,.skm-cur b,.skm-cur .msh b){color:#eef7f9;text-shadow:0 0 .4em rgba(140,255,225,.7)}
+.skm[data-sk="ghost"] .skm-cur{border-left-color:rgba(220,240,240,.4)}
+.skm[data-sk="ghost"] .skm-wave i.on{background:linear-gradient(180deg,#ffffff,#a8f5e2 55%,#4f9a94)}
+.skm[data-sk="ghost"] .skm-path i.on{background:#eef7f9;border-color:#eef7f9;box-shadow:0 0 .6em #a8f5e2}
+.skm-fog,.skm-wisp{position:absolute;pointer-events:none}
+.skm-fog{left:-40%;right:-40%;bottom:6em;height:16em;background:radial-gradient(30% 45% at 25% 55%,rgba(215,248,242,.2),transparent 70%),radial-gradient(28% 40% at 70% 45%,rgba(215,248,242,.16),transparent 70%);animation:ghFog 14s ease-in-out infinite alternate}
+.skm-wisp{left:8%;top:30%;width:6em;height:10em;border-radius:50%;background:radial-gradient(42% 22% at 50% 20%,rgba(235,255,250,.38),transparent 100%),radial-gradient(28% 60% at 50% 58%,rgba(170,245,225,.18),transparent 100%);animation:skmWisp 7s ease-in-out infinite alternate}
+.skm-wisp.w2{left:auto;right:4%;top:48%;animation-duration:9s;animation-direction:alternate-reverse}
+@keyframes skmWisp{to{transform:translate(1.5em,-4em) scaleX(.8);opacity:.5}}
+@media (prefers-reduced-motion: reduce){#ghostFx i,.skm-fog,.skm-wisp{animation:none!important}#ghostFx .gw{bottom:auto;top:calc(20vh + var(--x)*.4);opacity:.6}}
+`;
+const st=document.createElement("style"); st.textContent=css+css2+css3+FLAIR_CSS+GHOST_CSS; document.head.appendChild(st);
 
 /* ---------- God mode (secret: tap the header logo 5 times) ---------- */
 const GOD_MAX=999999;
