@@ -84,8 +84,12 @@ function panel(){
     if(g==="unlock"){ try{ SHARDS.godUnlock(); }catch(_){} sfx("sparkle"); done("Everything unlocked. Equip it in the Moonshard Shop ✦"); }
     if(g==="reset"){ let n=0; try{ n=QUEST.godReset(); }catch(_){} sync(); sfx("close"); done(n?`Book emptied. Scan your ${n===1?"card":n+" cards"} again ✦`:"Your book is already empty."); }
     if(g==="replay"){ try{ QUEST.godReset(); }catch(_){}
-      ["qstarted","journey","musAsked","nameAsked","qseen","opened","drew","keysaved","page","owl","installDismissed","coverSeen"].forEach(k=>{ try{ localStorage.removeItem("nq_"+k); localStorage.removeItem("nyte_"+k); sessionStorage.removeItem("nq_"+k); }catch(_){} });
-      sfx("close"); done("Starting over as a brand-new fan…"); setTimeout(()=>{ location.href=location.pathname+"#home"; location.reload(); },700); }
+      ["qstarted","journey","musAsked","nameAsked","qseen","opened","drew","keysaved","page","owl","installDismissed","coverSeen","autoplay"].forEach(k=>{ try{ localStorage.removeItem("nq_"+k); localStorage.removeItem("nyte_"+k); sessionStorage.removeItem("nq_"+k); }catch(_){} });
+      sfx("close"); close(w);
+      /* restart right here (no page reload: Instagram's in-app browser can ignore reloads) */
+      try{ if(typeof pause==="function") pause(); }catch(_){}
+      try{ QUEST.render(); QUEST.refreshBar(); }catch(_){}
+      if(typeof replaySplash==="function") replaySplash(); else location.reload(); }
     if(g==="off") turnOff();
   });
 }
