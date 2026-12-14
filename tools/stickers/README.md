@@ -36,3 +36,12 @@ Level number stickers (img/icons/lv-0..10.webp, made by shells.py with drawn cen
 0 120/#9aa6ff, 1 84/#5cf2d6, 2 48/#c3ff57, 3 26/#ffcc4d, 4 14/#ff9550, 5 176/#ff5f7a, 6 160/#ff79d9, 7 140/#bc8cff, 8 104/#55bfff, 9 66/#7dff8c, 10 30/#ffd94a.
 UI button icons (img/icons/u-*.webp, POP=True): book 22/#ffb84d, sound 110/#6c9cff, back 165/#ff6fae, play 135/#9c7bff,
 draw 50/#d8ff4d, camera 0/#ff5e5e, film 75/#55ffb0, news 28/#ffe38a, calendar 88/#4cf0ff.
+
+## Panels follow the same rule
+Every panel in the app is a die-cut sticker frame (img/frames/*.webp, made by frame.py, used with CSS border-image).
+- General panels are tagged automatically by tagPanels() in index.html: 8 frames g0..g7 repeating in page order
+  (g0 #b98cff studs/scallop, g1 #5cf2d6 dots/wavy, g2 #ff79d9 stitch/zig, g3 #ffcc4d rivets/wavy,
+   g4 #6c9cff ticks/scallop, g5 #ff9550 stitch/notch, g6 #c3ff57 dots/zig, g7 #ff5f7a studs/wavy).
+- Special frames: player, tracks, poll, chips, mini (Music); qhud, qtrack, st1..st4 (Quest Book); nav, hudbar.
+- Rows inside a framed panel get a dashed ink outline, never a second frame.
+- Player controls (p-*.webp) and song covers (cover-0..5.webp) were made with controls.py / covers.py.

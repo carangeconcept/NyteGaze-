@@ -422,6 +422,60 @@ const css = `
 .qyq .scan{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:var(--galaxy);background-size:200% 100%;animation:drift 6s linear infinite;box-shadow:0 0 22px -6px #b98cff,inset 0 0 0 1px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:8px}
 .qyq .scan svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
 .qyq .open{padding:0 14px;border-radius:14px;border:1px solid rgba(255,226,138,.4);color:#ffe28a;font-weight:800;font-size:13px}
+/* Quest Book panels as die-cut stickers (frames in img/frames) */
+.qhud,.qtrack,.qstat{border-style:solid!important;border-color:transparent!important;border-image-repeat:round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.qhud:before{display:none!important}
+.qhud{border-width:26px!important;border-image-source:url(img/frames/qhud.webp)!important;border-image-slice:66 fill!important;padding:2px 4px!important;margin-left:-6px;margin-right:-6px}
+.qtrack{border-width:24px!important;border-image-source:url(img/frames/qtrack.webp)!important;border-image-slice:64 fill!important;padding:4px 0 0!important;margin-left:-6px;margin-right:-6px}
+.qstat{border-width:16px!important;border-image-slice:44 fill!important;padding:2px 0 4px!important}
+.qstat:nth-child(1){border-image-source:url(img/frames/st1.webp)!important}.qstat:nth-child(2){border-image-source:url(img/frames/st2.webp)!important}
+.qstat:nth-child(3){border-image-source:url(img/frames/st3.webp)!important}.qstat:nth-child(4){border-image-source:url(img/frames/st4.webp)!important}
+.qstats{gap:4px!important;margin-left:-4px;margin-right:-4px}
+.qcrest.lvc2{position:relative;width:74px;height:74px;flex:none;display:grid;place-items:center}
+.qcrest.lvc2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(185,140,255,.55))}
+.qcrest.lvc2 b,.qcrest.lvc2 span{position:relative;z-index:1}
+.qcrest.lvc2 b{font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;line-height:1;color:#ffe28a;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.9)}
+.qcrest.lvc2 small,.qcrest.lvc2 .lvl,.qcrest.lvc2 i{display:none}
+.qhud .si.in{width:16px;height:16px;margin:-3px 3px -3px 0;vertical-align:middle}
+.qhud .nxb{width:22px;height:22px;vertical-align:middle;margin:-5px 5px -4px 0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.qhud .qxp{height:11px!important;border-radius:7px!important;background:#120e2c!important;box-shadow:inset 0 0 0 2px #34162a,0 0 0 2px rgba(230,170,60,.75)!important;overflow:hidden}
+.qhud .qxp i{border-radius:7px!important;background:repeating-linear-gradient(-45deg,#b98cff 0 6px,#d9c2ff 6px 12px)!important;box-shadow:inset 0 0 0 2px rgba(52,22,42,.45)!important}
+/* level track: equal slots, centered numbers, glow */
+.qtrack .qnodes{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));justify-items:center;align-items:center;padding:4px 0 26px}
+.qtrack .qnodes .rail{left:5%;right:5%;top:19px}
+.qtrack .qn.lvs,.qtrack .qn.ms{width:30px!important;height:30px!important;margin:0!important;display:grid;place-items:center}
+.qtrack .qn.lvs img{inset:-3px;width:36px;height:36px;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px color-mix(in srgb,var(--lc) 45%,transparent))}
+.qtrack .qn.lvs span{display:block;width:100%;text-align:center;line-height:1;margin-top:1px;font-size:15px}
+.qtrack .qn.lvs.done img{filter:drop-shadow(0 0 7px var(--lc)) drop-shadow(0 0 2px var(--lc))}
+.qtrack .qn.lvs.next img{filter:brightness(.95) drop-shadow(0 0 9px var(--lc));animation:qglowpulse 1.8s ease-in-out infinite}
+.qtrack .qn.ms .msb{width:38px!important;height:38px!important;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px rgba(255,226,138,.35))}
+.qtrack .qn.ms.done .msb{filter:drop-shadow(0 0 8px rgba(255,226,138,.8))}
+.qtrack .qn.ms.next .msb{filter:brightness(.95) drop-shadow(0 0 9px rgba(255,226,138,.8))}
+.qtrack .qn .lb{top:38px;font-size:9px}
+/* level trail */
+.qrule{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px auto 8px;padding:6px 12px;width:max-content;max-width:100%;border-radius:10px;
+  background:#ffe28a;color:#1a1030;font-size:13px;font-weight:700;transform:rotate(-1.2deg);box-shadow:0 3px 0 #34162a,0 0 18px -4px rgba(255,226,138,.7);
+  background-image:radial-gradient(rgba(52,22,42,.18) 1px,transparent 1.4px);background-size:5px 5px}
+.qrule b{font-weight:900}.qrule b.sd{color:#4a1f8a}.qrule .sdl{font-weight:800;letter-spacing:.04em;margin-left:-3px}
+.qrule .si{width:24px;height:24px;margin:-6px 0}
+.qtrail{position:relative;height:128px;margin:2px 0 6px}
+.qtrail .path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.qtrail .path polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.qtrail .path .all{stroke:rgba(255,226,138,.35);stroke-width:3;stroke-dasharray:2 7}
+.qtrail .path .done{stroke:#ffe28a;stroke-width:3.5;filter:drop-shadow(0 0 4px rgba(255,226,138,.8))}
+.tn{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer}
+.tn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px color-mix(in srgb,var(--lc) 45%,transparent));transition:filter .4s}
+.tn.ms{width:46px;height:46px}
+.tn.ms img{filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px rgba(255,226,138,.4))}
+.tn .n{position:relative;display:block;width:100%;text-align:center;line-height:1;font-family:'Metal Mania',cursive;font-size:17px;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9);margin-top:1px}
+.tn.done img{filter:drop-shadow(0 0 7px var(--lc)) drop-shadow(0 0 2px var(--lc))}.tn.done .n{color:#fff}
+.tn.ms.done img{filter:drop-shadow(0 0 9px rgba(255,226,138,.85))}
+.tn.next img{filter:brightness(.95) drop-shadow(0 0 9px var(--lc));animation:qglowpulse 1.8s ease-in-out infinite}.tn.next .n{color:#ffe28a}
+.tn.ms.next img{filter:brightness(.95) drop-shadow(0 0 9px rgba(255,226,138,.85))}
+.tn .lb{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#ffe28a;text-shadow:0 1px 2px #000}
+.tn.hi .lb{top:-14px}.tn.lo .lb{top:48px}
+@media (prefers-reduced-motion: reduce){.tn.next img{animation:none}}
+@keyframes qglowpulse{50%{filter:brightness(1.1) drop-shadow(0 0 14px var(--lc))}}
 @media (prefers-reduced-motion: reduce){.qstat .si,.qq2.done .bd img,.qbadgebig.on img,.qshelf img.on,.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
 /* card backs, flips, deck */
 .qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
@@ -720,7 +774,7 @@ function render(){
   v.querySelectorAll(".qslot .got").forEach(g=>{ g.addEventListener("pointermove",e=>{ const r=g.getBoundingClientRect(); const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5; g.style.transform=`rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`; }); g.addEventListener("pointerleave",()=>g.style.transform=""); });
   const ch=$("#qchest"); if(ch) ch.onclick=()=>{ snd.open(); $("#qvault").scrollIntoView({behavior:"smooth",block:"start"}); };
   v.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ if(typeof SFX!=="undefined") SFX.tap(); const t=$("#"+b.dataset.jump); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
-  v.querySelectorAll(".qn").forEach(n=>n.onclick=()=>{ snd.tick(); toast(n.dataset.tip); });
+  v.querySelectorAll(".qn,.tn").forEach(n=>n.onclick=()=>{ snd.tick(); toast(n.dataset.tip); });
   renderLog(); renderVault();
   $("#qscanBtn").onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
   $("#qcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(prettyKey(fanKey())); toast("Quest key copied ✦"); }catch(e){ toast("Long-press the key to copy it"); } questDone("keysaved"); };
@@ -736,17 +790,24 @@ function hudHTML(){ const have=owned(), earned=state.earned||have*PER_CARD, bal=
   const nextIt=shopItems().find(it=>unlockLv(it)===nextL);
   const pct=nextL? (have-prevL)/(nextL-prevL)*100 : 100;
   const qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<div class="qhud"><div class="qcrest"><svg viewBox="0 0 66 74"><defs><linearGradient id="qcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#ff9fe0"/><stop offset="1" stop-color="#8b62ff"/></linearGradient></defs><path d="M33 2 63 14v24c0 17-13 28-30 34C16 66 3 55 3 38V14z" fill="#140f4a" stroke="url(#qcg)" stroke-width="2.5"/><path d="M33 9 57 18v20c0 13-10 22-24 27C19 60 9 51 9 38V18z" fill="none" stroke="rgba(255,226,138,.35)"/></svg><b>${have}</b><small>LEVEL</small></div>
-    <div class="mid"><div class="nm">${esc(titleFor(have))}</div><div class="sub">Lv ${have} · ${fmtN(earned)} ✦ earned</div>
-      <div class="qxp"><i style="width:${pct}%"></i></div><div class="xpl">${nextL?`${nextL-have} more card${nextL-have>1?"s":""} to unlock <b style="color:#ffe28a">${esc(nextIt.name)}</b>`:"Every reward unlocked. Keep collecting!"}</div></div></div>
+  return `<div class="qhud"><div class="qcrest lvc2"><img src="${lvImg(have)}" alt=""><b>${have}</b><small>LEVEL</small></div>
+    <div class="mid"><div class="nm">${esc(titleFor(have))}</div><div class="sub">Lv ${have} · ${SI("gem","in")}${fmtN(earned)} earned</div>
+      <div class="qxp"><i style="width:${pct}%"></i></div><div class="xpl">${nextL?`<img class="nxb" src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[nextIt.id]||"treasure"}.webp" alt="">${nextL-have} more card${nextL-have>1?"s":""} to unlock <b style="color:#ffe28a">${esc(nextIt.name)}</b>`:"Every reward unlocked. Keep collecting!"}</div></div></div>
   <div class="qstats"><div class="qstat sd" data-jump="qvault">${SI("gem")}<b>${fmtN(bal)}</b><span>Stardust</span></div><div class="qstat cd" data-jump="qdeckrow">${SI("card")}<b>${have}</b><span>Cards</span></div><div class="qstat qs" data-jump="qlog">${SI("scroll")}<b>${qd}/${qs.length}</b><span>Quests</span></div><div class="qstat vc" data-jump="qvault">${SI("chest")}<b>${ready}</b><span>Rewards</span></div></div>`; }
 function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
-  const max=10, fill=Math.min(have,max-1)/(max-1)*100;
-  const short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
-  return `<div class="qtrack"><div class="hd"><b>Level rewards</b><span>1 card = 1 level = ${PER_CARD} ✦</span></div><div class="qnodes"><div class="rail"><i style="width:${have?fill:0}%"></i></div>
-    ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
-      return it?`<div class="qn ms ${st}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img class="msb" src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
-               :`<div class="qn lvs ${st}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span>${L}</span></div>`; }).join("")}</div></div>`; }
+  const max=10, short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
+  const Y=k=>k%2?72:30;                       // zigzag: odd slots low, even slots high (viewBox height 100)
+  const pts=[...Array(max)].map((_,k)=>`${(k+.5)*10},${Y(k)}`);
+  const donePts=pts.slice(0,Math.max(1,Math.min(have,max)));
+  return `<div class="qtrack"><div class="hd"><b>Level rewards</b></div>
+    <div class="qrule">${SI("card")}<span><b>1 card</b> = <b>1 level</b> = <b class="sd">${PER_CARD}</b></span>${SI("gem")}<span class="sdl">stardust</span></div>
+    <div class="qtrail">
+      <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" class="all"/>${have>1?`<polyline points="${donePts.join(" ")}" class="done"/>`:""}</svg>
+      ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
+        const pos=`left:${(k+.5)*10}%;top:${Y(k)}%;--lc:${LV_COL[L]}`;
+        return it?`<div class="tn ms ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
+                 :`<div class="tn lv ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span class="n">${L}</span></div>`; }).join("")}
+    </div></div>`; }
 let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
   if(q){ snd.slot(); toast(`Quest complete: ${q.t} ✦`); } if(isOn()){ renderLog(); refreshHud(); } }
@@ -845,6 +906,7 @@ async function restoreKey(){
 
 /* ---------- crest, persistent HUD bar, home card ---------- */
 let crestN=0;
+const LV_COL=["#9aa6ff","#5cf2d6","#c3ff57","#ffcc4d","#ff9550","#ff5f7a","#ff79d9","#bc8cff","#55bfff","#7dff8c","#ffd94a"];
 const lvImg=n=>`img/icons/lv-${Math.max(0,Math.min(10,n|0))}.webp`;
 function crestSVG(){ const id="qcb"+(++crestN); return `<svg viewBox="0 0 66 74"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#ff9fe0"/><stop offset="1" stop-color="#8b62ff"/></linearGradient></defs><path d="M33 2 63 14v24c0 17-13 28-30 34C16 66 3 55 3 38V14z" fill="#140f4a" stroke="url(#${id})" stroke-width="3"/></svg>`; }
 function nextUnlock(){ const have=owned(), steps=shopItems().map(unlockLv).sort((a,b)=>a-b), nextL=steps.find(L=>L>have), prevL=[0,...steps].filter(L=>L<=have).pop()||0;

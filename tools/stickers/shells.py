@@ -16,12 +16,13 @@ def center(seed,hue):
     for _ in range(260):
         a=rng.uniform(0,2*np.pi); rr=R+rng.uniform(-7,7); cv2.circle(im,(int(s/2+rr*np.cos(a)),int(s/2+rr*np.sin(a))),int(rng.uniform(1,3)),(20,40,70),-1)
     return im
-spec=["0:120:circle:dots:#9aa6ff","1:84:wavy:stitch:#5cf2d6","2:48:scallop:ticks:#c3ff57","3:26:gear:rivets:#ffcc4d","4:14:burst:dots:#ff9550",
-      "5:176:octa:stitch:#ff5f7a","6:160:wavy:studs:#ff79d9","7:140:scallop:double:#bc8cff","8:104:gear:ticks:#55bfff","9:66:burst:rivets:#7dff8c","10:30:octa:studs:#ffd94a"]
-tiles=[]
-for i,sp in enumerate(spec):
-    n,h,shape,deco,b=sp.split(':')
-    p=grunge.make(center(200+i,int(h)),int(h),200+i,shape,deco,b); p.resize((160,160),Image.LANCZOS).save(f'stick/lv-{n}.webp',quality=86); tiles.append(p)
-S=st.S//2; g=Image.new('RGB',(S*6+70,S*2+30),(10,9,32))
-for i,p in enumerate(tiles): t=p.resize((S,S)); g.paste(t,(10+(i%6)*(S+10),10+(i//6)*(S+10)),t)
-g.save('lv-preview.png'); print('ok')
+if __name__=="__main__":
+    spec=["0:120:circle:dots:#9aa6ff","1:84:wavy:stitch:#5cf2d6","2:48:scallop:ticks:#c3ff57","3:26:gear:rivets:#ffcc4d","4:14:burst:dots:#ff9550",
+          "5:176:octa:stitch:#ff5f7a","6:160:wavy:studs:#ff79d9","7:140:scallop:double:#bc8cff","8:104:gear:ticks:#55bfff","9:66:burst:rivets:#7dff8c","10:30:octa:studs:#ffd94a"]
+    tiles=[]
+    for i,sp in enumerate(spec):
+        n,h,shape,deco,b=sp.split(':')
+        p=grunge.make(center(200+i,int(h)),int(h),200+i,shape,deco,b); p.resize((160,160),Image.LANCZOS).save(f'stick/lv-{n}.webp',quality=86); tiles.append(p)
+    S=st.S//2; g=Image.new('RGB',(S*6+70,S*2+30),(10,9,32))
+    for i,p in enumerate(tiles): t=p.resize((S,S)); g.paste(t,(10+(i%6)*(S+10),10+(i//6)*(S+10)),t)
+    g.save('lv-preview.png'); print('ok')
