@@ -131,7 +131,10 @@ h1.big{font-family:'Metal Mania',cursive;font-weight:400;font-size:40px;line-hei
 /* rows inside sticker panels: dashed ink outlines instead of a second frame */
 .qq2,.qitem,.qquest,.sp-auto .v,.qstampbtn{border:1.5px dashed rgba(255,226,138,.32)!important;border-radius:10px!important;background:rgba(255,255,255,.025)!important}
 .qq2.done{border-color:rgba(157,255,208,.5)!important}
-nav.stkp{border-width:22px!important;border-image-source:url(img/frames/nav.webp)!important;border-image-slice:60 fill!important;padding:0!important}
+nav.stkp{border-width:17px!important;border-image-source:url(img/frames/nav.webp)!important;border-image-slice:60 fill!important;padding:0!important}
+nav.stkp button{padding:3px 0!important}
+.mini{bottom:calc(var(--navtop,86px) + 6px)!important}
+main{padding-bottom:calc(var(--navtop,86px) + 110px)!important}
 #qhudbar.stkp{border-width:18px!important;border-image-source:url(img/frames/hudbar.webp)!important;border-image-slice:56 fill!important;padding:0 2px!important}
 .stkp::before{display:none!important}
 .stkp{border-style:solid!important;border-color:transparent!important;border-image-repeat:round!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important}
@@ -1603,7 +1606,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-37";
+const APP_BUILD="2026.12.13-38";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1633,6 +1636,10 @@ function tagPanels(){ document.querySelectorAll('.view, .sheet, .qmodal').forEac
   v.querySelectorAll(PANEL_SEL).forEach(el=>{ if(el.closest('.qhud,.qtrack')||el.matches('.qhud,.qtrack')) return;
     if(!el.classList.contains('stkp')){ el.classList.add('stkp','sp-auto','sp-g'+(i%8)); } i++; }); }); }
 let tagQ=0; new MutationObserver(()=>{ if(tagQ) return; tagQ=requestAnimationFrame(()=>{ tagQ=0; tagPanels(); }); }).observe(document.body,{childList:true,subtree:true});
+// keep the mini player (and page bottom) just above the nav, whatever the nav's height is
+function placeAboveNav(){ const n=document.querySelector("nav"); if(!n) return; const r=n.getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty("--navtop",Math.round(innerHeight-r.top)+"px"); }
+addEventListener("resize",placeAboveNav); addEventListener("load",placeAboveNav); setTimeout(placeAboveNav,300); setTimeout(placeAboveNav,1500);
+if(window.ResizeObserver) new ResizeObserver(placeAboveNav).observe(document.querySelector("nav"));
 /* ================= boot ================= */
 renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAll("[data-count]").forEach(el=>{ const ms=+el.dataset.count-now(); if(ms<=0){ renderShows(); return; } el.innerHTML=countHTML(ms); }); if($("#v-giveaways").classList.contains("on")){ const c=$("#gCount"); if(c){ const ms=Math.max(0,new Date(BAND.giveaway.ends)-now()); c.innerHTML=[[Math.floor(ms/864e5),"DAYS"],[Math.floor(ms/36e5)%24,"HRS"],[Math.floor(ms/6e4)%60,"MIN"],[Math.floor(ms/1e3)%60,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join(""); } } },1000);
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
