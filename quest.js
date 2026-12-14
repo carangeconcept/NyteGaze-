@@ -1054,23 +1054,19 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 @media (prefers-reduced-motion: reduce){.qjburst,.qjkick,.qjny h3,.qjpath li{animation:none;opacity:1}}
 
 /* switch inside the top panel */
-#qhudbar .qtabs.mini{--kw:52px;--tw:calc((100% - 6px - var(--kw))/4);flex:1 0 100%;width:auto;min-width:calc(100% + 4px);max-width:none;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--kw) minmax(0,1fr) minmax(0,1fr)!important;overflow:visible;gap:0;margin:6px -2px 0;padding:3px;border-radius:12px;background:rgba(4,3,20,.55);border:1px solid rgba(255,226,138,.2)}
+#qhudbar .qtabs.mini{--kw:40px;--tw:calc((100% - 6px - var(--kw))/4);flex:1 0 100%;width:auto;min-width:calc(100% + 4px);max-width:none;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) var(--kw)!important;overflow:visible;gap:0;margin:6px -2px 0;padding:3px;border-radius:12px;background:rgba(4,3,20,.55);border:1px solid rgba(255,226,138,.2)}
 #qhudbar .qtabs.mini .qtab{flex-direction:row;justify-content:center;gap:4px;padding:5px 2px;border-radius:9px;min-height:32px}
 #qhudbar .qtabs.mini .qtab .si,#qhudbar .qtabs.mini .qtab img.si{width:18px;height:18px}
 #qhudbar .qtabs.mini .qtab span{font-size:11px;font-weight:800}
 #qhudbar .qtabs.mini .qtab b{display:none}
 #qhudbar .qtabs.mini .qtab{min-width:0}#qhudbar .qtabs.mini .qtab span{white-space:nowrap}
 #qhudbar .qtabs.mini .qtabglide{top:3px;bottom:3px;left:3px;width:var(--tw);border-radius:9px;box-shadow:0 2px 0 #8a5a12;transform:none!important;transition:left .32s cubic-bezier(.3,1.3,.5,1)}
-#qhudbar .qtabs.mini[data-on="log"] .qtabglide{left:calc(3px + 2*var(--tw) + var(--kw))}#qhudbar .qtabs.mini[data-on="rewards"] .qtabglide{left:calc(3px + 3*var(--tw) + var(--kw))}
+#qhudbar .qtabs.mini[data-on="log"] .qtabglide{left:calc(3px + 2*var(--tw))}#qhudbar .qtabs.mini[data-on="rewards"] .qtabglide{left:calc(3px + 3*var(--tw))}
 html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtabglide{opacity:0}
 html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtab.on{color:#cfc6f2}
-#qhudbar .qtabs.mini .qkey{position:relative;z-index:2;align-self:center;justify-self:center;flex-direction:column;gap:0;width:50px;height:50px;min-height:0;margin:-9px 0;padding:0;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#3a2c86,#140f40 70%);border:2px solid #ffe28a;box-shadow:0 3px 0 #8a5a12,0 0 14px rgba(255,226,138,.45);color:#ffe28a;animation:qkeyglow 3s ease-in-out infinite}
-#qhudbar .qtabs.mini .qkey img{width:26px;height:26px}
-#qhudbar .qtabs.mini .qkey span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:-2px;color:#ffe28a}
-#qhudbar .qtabs.mini .qkey:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a12}
-@keyframes qkeyglow{50%{box-shadow:0 3px 0 #8a5a12,0 0 22px rgba(255,226,138,.75)}}
-@media (prefers-reduced-motion: reduce){#qhudbar .qtabs.mini .qkey{animation:none}}
+#qhudbar .qtabs.mini .qkey{align-self:center;justify-self:center;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;margin:0;border-radius:50%;background:none}
+#qhudbar .qtabs.mini .qkey svg{width:24px;height:24px;fill:none;stroke:#ffe28a;stroke-width:1.5;stroke-linejoin:round;opacity:.9;transition:transform .3s}
+#qhudbar .qtabs.mini .qkey:active svg{transform:rotate(60deg)}
 html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
 @media (max-width:370px){#qhudbar .qtabs.mini .qtab span{font-size:10px}#qhudbar .qtabs.mini .qtab .si{width:15px;height:15px}}
 /* how-it-works guide on the book */
@@ -1605,7 +1601,7 @@ function render(seg){
     <div id="qrewstrip"></div><div id="qsegbody"></div>`; refreshHud();
   bindSegs(); renderSeg(); }
 function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab qkey" data-key="1" type="button" aria-label="Your quest key and settings"><img src="img/icons/lock.webp" alt=""><span>Key</span></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i>`; }
+  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i><button class="qtab qkey" data-key="1" type="button" aria-label="Settings and your quest key"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg></button>`; }
 const qStarted=()=>S.get("qstarted",false)||owned()>0;
 function startQuest(){ if(S.get("qstarted",false)) return; S.set("qstarted",true); snd.open();
   const ov=$("#qintroov"), v=$("#v-quest"); if(ov){ ov.classList.add("gone"); setTimeout(()=>{ ov.remove(); if(qSeg==="cards") renderSeg(); },420); }
