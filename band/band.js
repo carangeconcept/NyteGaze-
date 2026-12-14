@@ -568,10 +568,10 @@
   }
 
   // ---------- views ----------
-  var VIEWS = ["home", "plan-view", "board", "meeting", "ideas", "merch", "app", "accounts"];
-  var TITLES = { "home": "Home", "plan-view": "Master Plan", "board": "To-Do Board", "meeting": "Next Band Meeting", "ideas": "Ideas",
+  var VIEWS = ["home", "plan-view", "playbook", "board", "meeting", "ideas", "merch", "app", "accounts"];
+  var TITLES = { "home": "Home", "plan-view": "Master Plan", "playbook": "Playbook", "board": "To-Do Board", "meeting": "Next Band Meeting", "ideas": "Ideas",
     "merch": "Merch", "app": "The App", "accounts": "Accounts" };
-  var ALIAS = { plan: "board", todo: "board", masterplan: "plan-view", "master-plan": "plan-view", fans: "app" };
+  var ALIAS = { plan: "board", todo: "board", masterplan: "plan-view", "master-plan": "plan-view", fans: "app", shows: "playbook", "show-night": "playbook", "merch-table": "playbook" };
   function viewFromHash(h) { var k = String(h || "").replace(/^#/, ""); k = ALIAS[k] || k; return VIEWS.indexOf(k) >= 0 ? k : null; }
   var current = viewFromHash(location.hash) || "home";
   var pendingAnchor = "";
@@ -608,6 +608,8 @@
       return '<a class="door" href="#' + view + '" style="--h:' + hue + '">' + art + '<span class="door-arrow" aria-hidden="true">→</span>' +
         "<h3>" + esc(title) + '</h3><p class="door-fact">' + fact + "</p>" + (sub ? '<p class="door-sub">' + sub + "</p>" : "") + "</a>";
     }
+    h += '<a class="door door-pb" href="#playbook" style="--h:#ff9ec4"><span class="door-stk">' + icon("crest") + icon("shows") + icon("gift") + '</span><span class="door-arrow" aria-hidden="true">→</span>' +
+      '<div><h3>Playbook</h3><p class="door-fact">Stamps, rewards &amp; show night</p><p class="door-sub">How to run the app at shows, step by step</p></div></a>';
     h += '<div class="doors">';
     h += door("board", icon("scroll"), "To-Do Board", open.length ? plural(open.length, "thing") + " this week" : "All caught up", owners.length ? avatars(owners.join(",")) + " on it" : "Tick things off together", "#ffb46b");
     h += door("meeting", icon("u-calendar"), "Band Meeting", S.meeting.when ? "Next: " + esc(S.meeting.when) : "No meeting set", plural(mopen, "topic") + " to talk about", "#7fe0c8");
@@ -679,6 +681,106 @@
     h += '<div class="notes">' + ideas.map(function (x) { return '<div class="nc">' + esc(x.text) + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + '<span class="stamp">' + esc(x.status || "New") + "</span></div>"; }).join("") + "</div>";
 
     h += '<section class="endcta"><h2 class="gothic">Something changed?</h2><p class="muted">Tick things off, add to-dos and pick who’s on what on the To-Do Board. This page updates by itself.</p><a class="btn" href="#board">Edit the plan</a></section></article>';
+    return h;
+  }
+
+  // ---------- Playbook: how to run the app at shows (static, read-first) ----------
+  // Never put the staff PIN, God-mode keyword or card keywords in here: this repo is public.
+  function badge(n) { return '<img src="../img/badges/' + n + '.webp" alt="" width="64" height="64" loading="lazy">'; }
+  function steps(list) {
+    return '<ol class="pb-steps">' + list.map(function (s) { return "<li><span>" + s + "</span></li>"; }).join("") + "</ol>";
+  }
+  function pbTip(kind, title, text) {
+    return '<div class="pb-tip ' + kind + '"><b>' + title + "</b><span>" + text + "</span></div>";
+  }
+  var PB = [
+    { id: "pb-before", n: "01", ic: "shows", c: "#ffb46b", title: "Before the show", sub: "Pack these, and the night runs itself.",
+      body: function () {
+        return steps([
+          "<b>Bring the night’s collector cards.</b> One design per show. Fans get one free with every shirt, or at the merch table.",
+          "<b>Print or stand up the QR sign.</b> It points to <b>nytegaze.com</b>. Put it where fans line up.",
+          "<b>Check a phone at the merch table</b> can open the merch table screen (see 02). Do it before doors, not during the rush."
+        ]) + pbTip("gold", "Set up the card first", "Each show’s card has to be added to the app ahead of time. Ask Dana or Claude, and send them: the new card art, the show date, and a keyword for fans who lose their card.");
+      } },
+    { id: "pb-open", n: "02", ic: "phone", c: "#7ab8ff", title: "Open the merch table screen", sub: "The staff screen for stamps and rewards. Fans never see it.",
+      body: function () {
+        return steps([
+          "Open the fan app on <b>nytegaze.com</b>.",
+          "<b>Press and hold the NYTEGAZE logo</b> at the top for 3 seconds. The phone buzzes.",
+          "Pick <b>Merch table screen</b>.",
+          "Enter <b>the staff PIN</b> (Dana has it). That phone remembers it, so you only type it once."
+        ]) + pbTip("lilac", "Tester phones", "On a tester (God mode) phone there’s also a <b>Merch table</b> button at the bottom of Shop.");
+      } },
+    { id: "pb-stamp", n: "03", ic: "crest", c: "#ff9ec4", title: "Stamp a quest", sub: "“Get stamped”: things fans do at a show.",
+      body: function () {
+        var q = [["snap", "Snap with the Band"], ["friend", "Bring a Friend"], ["merch", "Dressed for the Gaze"], ["crew", "Meet the Crew"], ["shout", "Shout It Out"]];
+        return '<div class="pb-quests">' + q.map(function (x) { return '<span class="pb-q">' + badge(x[0]) + "<b>" + x[1] + "</b></span>"; }).join("") + "</div>" +
+          steps([
+            "The fan taps <b>Get stamped</b> (top panel of their book) and shows you a <b>5-letter code</b>.",
+            "On the merch table screen, type it under <b>Stamp a quest</b> and tap <b>Look up fan</b>.",
+            "You see their cards and stamps. <b>Tap the quest they did</b>, then <b>Stamp it</b>.",
+            "Done. They get <b>+50 Stardust</b> right away and a wax seal in their book."
+          ]) +
+          pbTip("gold", "Fair play", "Each quest can be stamped once per fan. Only stamp it if they really did it.");
+      } },
+    { id: "pb-reward", n: "04", ic: "gift", c: "#7fe0c8", title: "Hand out a reward", sub: "Fans spend Stardust in the Merch Vault and show you a reward code.",
+      body: function () {
+        return '<div class="pb-tiers"><div><b>300</b><span>Die-cut sticker</span></div><div><b>500</b><span>$5 off merch</span></div><div><b>1,000</b><span>Free shirt</span></div></div>' +
+          '<p class="pb-cap">Stardust prices in the Merch Vault</p>' +
+          steps([
+            "The fan opens <b>Rewards</b>. Their one-time reward code is shown big at the top.",
+            "On the merch table screen, type it in <b>Voucher code</b> and tap <b>Check voucher</b>.",
+            "If it says <b>Valid</b>: hand over the item and tap <b>Mark as used</b>.",
+            "<b>Ring it up in Square</b> as a reward / comp, so the stock count stays right."
+          ]) +
+          pbTip("bad", "Warning on screen?", "If the code shows as used or unknown, don’t hand anything over.");
+      } },
+    { id: "pb-lost", n: "05", ic: "scan", c: "#c9b8ff", title: "Lost card or camera won’t work", sub: "Nobody misses out on the night’s card.",
+      body: function () {
+        return steps([
+          "In the scanner, tap <b>Type a code instead</b>.",
+          "Type the card’s <b>keyword</b>. It unlocks the card just like a scan.",
+          "Dana shares the night’s keyword at the show. Say it out loud, don’t post it."
+        ]);
+      } },
+    { id: "pb-phone", n: "06", ic: "lock", c: "#ffd36b", title: "Fan has a new phone", sub: "Their book can come with them.",
+      body: function () {
+        return steps([
+          "<b>Quest key:</b> on the old phone it’s under <b>Help ? → Settings</b>. They enter it on the new phone and their book comes back.",
+          "<b>Or Google:</b> if they turned on <b>Save my progress</b>, they sign in with Google on the new phone."
+        ]) + pbTip("lilac", "Never forced", "Signing in is always optional for fans. Don’t make anyone log in.");
+      } },
+    { id: "pb-test", n: "07", ic: "f-bolt", c: "#ffe28a", title: "Testing without counting as a fan", sub: "For band phones and anyone trying things out.",
+      body: function () {
+        return steps([
+          "<b>Tap the NYTEGAZE logo 5 times</b> in the fan app.",
+          "Enter the God mode keyword (ask Dana).",
+          "That phone is now a tester. It never counts in “online now” or in the fan totals."
+        ]);
+      } },
+    { id: "pb-fix", n: "08", ic: "signal", c: "#ff8a9a", title: "Quick fixes", sub: "What to say when something looks off.",
+      body: function () {
+        var f = [
+          ["“No signal”", "The venue Wi-Fi or data dropped. Codes show up again once the phone is back online. Try near the door or switch Wi-Fi off."],
+          ["Wrong PIN", "Check with Dana for the staff PIN and type it again. It’s remembered once it works."],
+          ["“Already stamped”", "That fan already has this quest. Each quest is stamped once per fan, so nothing to do."],
+          ["Reward code already used", "It was handed out before. Don’t give the item again. Ask the fan to check their Rewards."]
+        ];
+        return '<dl class="pb-fix">' + f.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("") + "</dl>";
+      } }
+  ];
+  function viewPlaybook() {
+    var h = '<article class="mp pb"><header class="pb-hero"><div class="pb-stk" aria-hidden="true">' + icon("crest") + icon("shows") + icon("gift") + "</div>" +
+      '<p class="kick">NYTEGAZE · Show night</p><h1 class="gothic">Playbook</h1>' +
+      '<p class="mission">How to run the app at shows. Read it once before the gig, keep it open at the merch table.</p>' +
+      '<nav class="pb-jump" aria-label="Playbook sections">' + PB.map(function (s) {
+        return '<a href="#playbook" data-anchor="' + s.id + '" style="--c:' + s.c + '"><span>' + s.n + "</span>" + esc(s.title) + "</a>";
+      }).join("") + "</nav></header>";
+    PB.forEach(function (s) {
+      h += '<section class="pb-sec" id="' + s.id + '" style="--c:' + s.c + '"><div class="pb-card"><div class="pb-head">' + icon(s.ic) +
+        '<div><span class="sh-n">' + s.n + '</span><h2 class="gothic">' + esc(s.title) + "</h2><p class=\"muted\">" + s.sub + "</p></div></div>" + s.body() + "</div></section>";
+    });
+    h += '<section class="endcta"><h2 class="gothic">Something not covered?</h2><p class="muted">Ask Dana, or drop it on the Ideas wall so it ends up in here.</p><a class="btn" href="#ideas">Open Ideas</a></section></article>';
     return h;
   }
 
@@ -856,7 +958,7 @@
   document.addEventListener("input", function (e) { if (e.target.id === "fan-q") { fans.q = e.target.value; refreshFans(); } });
 
   // ---------- render ----------
-  var NAV = ["home", "plan-view", "board", "meeting", "ideas", "merch", "app", "accounts"];
+  var NAV = ["home", "plan-view", "playbook", "board", "meeting", "ideas", "merch", "app", "accounts"];
   function renderNav() {
     $("tabs").innerHTML = NAV.map(function (v) {
       return '<a class="tab" href="#' + v + '"' + (v === current ? ' aria-current="page"' : "") + ">" + esc(TITLES[v]) + "</a>";
@@ -866,7 +968,7 @@
   }
   function renderPane() {
     LISTS = {};
-    var V = { "home": viewHome, "plan-view": viewPlan, "board": viewBoard, "meeting": viewMeeting, "ideas": viewIdeas,
+    var V = { "home": viewHome, "plan-view": viewPlan, "playbook": viewPlaybook, "board": viewBoard, "meeting": viewMeeting, "ideas": viewIdeas,
       "merch": viewMerch, "app": viewApp, "accounts": viewAccounts }[current] || viewHome;
     $("panes").innerHTML = V();
     if (current === "home" || current === "app") loadFans(false);
