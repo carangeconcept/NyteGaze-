@@ -84,7 +84,13 @@ const css=`
 @keyframes nqwholo{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
 #nqw .wsteps{display:flex;gap:6px;width:100%;max-width:360px}
 #nqw .wsteps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.2;color:#e9e4ff;padding:8px 4px;border-radius:14px;background:rgba(43,26,96,.6);border:1px solid rgba(217,178,90,.45)}
-#nqw .wsteps img{width:30px;height:30px;object-fit:contain}
+#nqw .wsteps span{position:relative;justify-content:flex-start;padding:10px 4px 8px}
+#nqw .wsteps span>img{width:30px;height:30px;object-fit:contain}
+#nqw .wsteps span>b{font-size:12.5px;line-height:1.2;color:#fff;font-weight:700}
+#nqw .wsteps span>small{font-size:11px;line-height:1.2;color:#b9b0e6}
+#nqw .wsteps span>small.gain{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;color:#ffe28a;font-size:11.5px;white-space:nowrap}
+#nqw .wsteps span>small.gain img{width:14px;height:14px;flex:none}
+#nqw .wsteps em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px Outfit,sans-serif;font-style:normal;color:#2a1546;background:linear-gradient(180deg,#fff0b8,#f2c866);box-shadow:0 2px 0 #8a5a14}
 /* page 2: currencies */
 #nqw .wcurx{display:flex;gap:12px;align-items:flex-start;width:100%;max-width:370px;text-align:left;border-radius:18px;padding:12px;margin-top:10px;
   background:linear-gradient(180deg,rgba(43,26,96,.75),rgba(20,12,52,.85));border:1.5px solid rgba(217,178,90,.55);opacity:0}
@@ -124,9 +130,34 @@ const css=`
 /* page 4: the book opens */
 #nqw .wbook{position:relative;width:min(52vw,210px);aspect-ratio:2/3;margin:6px 0 2px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(140,110,255,.35))}
 #nqw .wbook img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#nqw .wbook .o{opacity:0}
-#nqw .wpg.on .wbook .c{animation:nqwshut 1s ease-in .9s forwards}
-#nqw .wpg.on .wbook .o{animation:nqwopen .8s ease-out 1.4s forwards}
+#nqw .wbook{--p:0}
+#nqw .wbook .o{opacity:calc(var(--p)*2.2);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
+#nqw .wbook .c{transform-origin:left center;transform:perspective(700px) rotateY(calc(var(--p)*-105deg));opacity:calc(1 - var(--p)*.6)}
+#nqw .wpg.on .wbook:not(.drag):not(.opened){animation:nqwwiggle 2.6s ease-in-out .4s infinite}
+@keyframes nqwwiggle{0%,100%{transform:rotate(0) translateY(0)}12%{transform:rotate(-3deg) translateY(-3px)}24%{transform:rotate(2.5deg) translateY(-5px)}36%{transform:rotate(-1.5deg) translateY(-3px)}48%{transform:rotate(0) translateY(0)}}
+#nqw .wbook.opened .c{transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .7s}
+#nqw .wbook.opened .o{transition:opacity .7s}
+#nqw .wbook:after{content:"";position:absolute;inset:-10%;border-radius:30%;background:radial-gradient(closest-side,rgba(255,214,120,.35),transparent);z-index:-1;animation:nqwhalo 2.6s ease-in-out infinite}
+@keyframes nqwhalo{50%{opacity:.4;transform:scale(1.08)}}
+/* swipe to open: drag the book knob from right to left */
+#nqw .wbot.col{flex-direction:column;gap:4px}
+#nqw .wbot.col .wswipe{width:100%;flex:none}
+#nqw .wbot.col .wlook{min-height:38px;font-size:14px}
+#nqw .wswipe{position:relative;flex:1;height:60px;border-radius:30px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  background:linear-gradient(180deg,#fff0b8,#f5cd6a 55%,#c9962f);border:2px solid #fff4cc;box-shadow:inset 0 0 0 2px rgba(150,100,20,.45),0 5px 0 #6b4a12,0 0 28px -4px rgba(255,210,110,.9)}
+#nqw .wswipe .fill{position:absolute;top:0;bottom:0;right:0;width:calc(56px + var(--s,0) * (100% - 56px));background:linear-gradient(270deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-radius:30px}
+#nqw .wswipe .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 64px 0 14px;font:400 20px 'Metal Mania',cursive;color:#3a1d6e;letter-spacing:.03em;opacity:calc(1 - var(--s,0)*1.6);white-space:nowrap}
+#nqw .wswipe .lbl i{font-style:normal;display:inline-block;margin-right:8px;animation:nqwhint 1.2s ease-in-out infinite;color:#7a4f10}
+@keyframes nqwhint{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(-6px);opacity:1}}
+#nqw .wswipe .knob{position:absolute;top:3px;right:3px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transform:translateX(calc(var(--s,0) * -1 * (var(--w,300px) - 56px)));
+  background:radial-gradient(circle at 40% 30%,#4a2a9c,#1d0f4f);border:2px solid #fff4cc;box-shadow:0 3px 8px rgba(80,40,0,.5),0 0 16px rgba(255,214,120,.9)}
+#nqw .wswipe .knob img{width:34px;height:34px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#nqw .wswipe>*{pointer-events:none}
+#nqw .wswipe:not(.drag) .knob,#nqw .wswipe:not(.drag) .fill{transition:transform .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+#nqw .wswipe:not(.drag):not(.done) .knob{animation:nqwknob 1.6s ease-in-out 1s infinite}
+@keyframes nqwknob{0%,70%,100%{margin-right:0}35%{margin-right:14px}}
+#nqw .wswipe:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#nqw .wpg.on .wbook,#nqw .wswipe .knob,#nqw .wswipe .lbl i{animation:none!important}}
 @keyframes nqwshut{to{opacity:0;transform:perspective(600px) rotateY(-70deg);transform-origin:left center}}
 @keyframes nqwopen{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @media (max-height:760px){#nqw .wfan{height:min(38vh,210px)}#nqw .wbadges figure{width:28%}#nqw .wbadges img{max-width:76px}#nqw .wbook{width:min(44vw,170px)}#nqw .wloot figcaption{font-size:10.5px}#nqw .wcurx{padding:9px;margin-top:8px}#nqw .wico{width:48px;height:48px}}
@@ -177,8 +208,11 @@ function pages(){
   <div class="wc r"><img src="${C}back.jpg" alt=""><b>?</b></div>
   <div class="wc m"><img src="${C}2026-12-12-pop-goes-punk.jpg" alt="Pop Goes Punk card"><i class="holo"></i></div>
  </div>
- <div class="wsteps"><span><img src="${I("shows")}" alt="">Grab it at the merch table</span><span><img src="${I("scan")}" alt="">Scan it</span><span><img src="${I("u-book")}" alt="">It's in your Book</span></div>
- <p class="wsub">Every show has its own holo card. The <b>?</b> ones are still to come.</p>`,
+ <div class="wsteps">
+  <span><em>1</em><img src="${I("shows")}" alt=""><b>Grab it at the merch table</b><small>Free with any shirt</small></span>
+  <span><em>2</em><img src="${I("scan")}" alt=""><b>Scan it</b><small class="gain"><img src="${I("gem")}" alt="">+100 Stardust</small></span>
+  <span><em>3</em><img src="${I("u-book")}" alt=""><b>Added to your Book</b><small>Your collection lives here</small></span></div>
+ <p class="wsub">Your <b>Quest Book</b> holds every card you collect, plus your quests and badges. The <b>?</b> cards are shows still to come.</p>`,
 
 `<div class="wkick">Two currencies</div><h2>Earn while you play</h2>
  <div class="wcurx sd">
@@ -199,7 +233,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}cover-luna-open.webp" alt=""><img class="c" src="${K}cover-luna.webp" alt="Your Quest Book"></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><img class="c" src="${K}cover-luna.webp" alt="Your Quest Book"></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
@@ -210,11 +244,29 @@ function draw(){ if(!el) return;
   el.querySelector(".wrail").style.transform=`translateX(${-i*100}%)`;
   el.querySelectorAll(".wdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
   const last=i===N-1, b=el.querySelector(".wbot");
-  b.innerHTML = last ? `<button type="button" class="wlook" data-w="look">Look around</button><button type="button" class="wgo gold" data-w="start"><img src="${I("u-book")}" alt=""><span>Start my Book</span></button>`
+  b.classList.toggle("col",last);
+  b.innerHTML = last ? `<div class="wswipe" role="button" tabindex="0" aria-label="Start my Book: swipe left, or tap, to open your book"><span class="fill"></span><span class="lbl"><i>‹‹</i>Swipe to open your Book</span><span class="knob"><img src="${I("u-book")}" alt="" draggable="false"></span></div><button type="button" class="wlook" data-w="look">Not now, let me look around</button>`
     : `${i?`<button type="button" class="wback" data-w="back" aria-label="Back"><img src="${I("u-back")}" alt=""></button>`:""}<button type="button" class="wgo" data-w="next"><span>${i?"Next":"Let's go"}</span><i class="arr"></i></button>`;
   el.querySelector(".wskip").style.visibility = last ? "hidden" : "visible";
+  if(last) bindSwipe();
   el.querySelectorAll(".wpg").forEach((p,k)=>{ p.setAttribute("aria-hidden",k!==i); p.classList.toggle("on",k===i); if(k===i) p.scrollTop=0; });
   el.scrollTop=0; el.scrollLeft=0; const r=el.querySelector(".wrail"); r.scrollLeft=0; if(r.parentNode) r.parentNode.scrollLeft=0; }
+/* "Start my Book": drag the book knob right to left; the cover opens with the finger. Past halfway it swings open and starts.
+   A tap (or Enter) plays the same opening by itself. */
+function bindSwipe(){ const sw=el&&el.querySelector(".wswipe"), bk=el&&el.querySelector(".wpg:last-child .wbook"); if(!sw) return;
+  let x0=null, p=0, moved=false, busy=false;
+  const set=v=>{ p=Math.max(0,Math.min(1,v)); sw.style.setProperty("--s",p); if(bk) bk.style.setProperty("--p",p); };
+  const width=()=>{ const w=sw.getBoundingClientRect().width; sw.style.setProperty("--w",w+"px"); return w; };
+  const openIt=()=>{ if(busy) return; busy=true; sw.classList.remove("drag"); sw.classList.add("done"); if(bk){ bk.classList.remove("drag"); bk.classList.add("opened"); }
+    width(); set(1); try{ SFX.win(); }catch(_){ tap(); } try{ navigator.vibrate&&navigator.vibrate([15,30,25]); }catch(_){}
+    setTimeout(()=>finish("start"),900); };
+  width();
+  sw.addEventListener("dragstart",e=>e.preventDefault());
+  sw.addEventListener("pointerdown",e=>{ if(busy) return; e.preventDefault(); x0=e.clientX; moved=false; sw.setPointerCapture(e.pointerId); sw.classList.add("drag"); if(bk) bk.classList.add("drag"); });
+  sw.addEventListener("pointermove",e=>{ if(x0==null||busy) return; const d=x0-e.clientX; if(Math.abs(d)>6) moved=true; set(d/(width()-56)); });
+  const up=()=>{ if(x0==null||busy) return; x0=null; if(!moved){ openIt(); return; } if(p>.5) openIt(); else { sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); } };
+  sw.addEventListener("pointerup",up); sw.addEventListener("pointercancel",()=>{ x0=null; if(!busy){ sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); } });
+  sw.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIt(); } }); }
 function go(n){ const k=Math.max(0,Math.min(N-1,n)); if(k===i) return; i=k; tap(); draw(); }
 function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
   document.removeEventListener("keydown",onKey);
