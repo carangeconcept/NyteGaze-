@@ -428,25 +428,30 @@
   window.addEventListener("offline", function () { if (cloud.on && !cloud.off) { cloud.offline = true; setStatus("offline"); } });
   document.addEventListener("focusout", function () { setTimeout(flushDeferred, 400); });
 
-  // ---------- list widget ----------
-  // opts: {who:bool, status:[...]|null, check:bool, addPh:string}
+  // ---------- people: member colours, photos, "Who" picker ----------
   function pillClass(s) {
     return ({ "Doing": "ok", "Band": "ok", "Done": "ok", "Talk about it": "gold", "Check": "gold",
-      "Personal: move": "warn", "New": "new", "Parked": "", "Forwards": "",
-      "Live": "ok", "Testing": "gold", "Planned": "new", "Idea": "" })[s] || "";
+      "Personal: move": "warn", "New": "new", "Parked": "plain", "Forwards": "plain",
+      "Live": "ok", "Testing": "gold", "Planned": "new", "Idea": "plain" })[s] || "plain";
   }
-
-  // ---------- "Who" picker: tap colour-coded member chips instead of typing ----------
   var MEMBERS = [
     { n: "Dana", c: "#ffb46b" }, { n: "Augie", c: "#7fe0c8" },
     { n: "Naya", c: "#c9b8ff" }, { n: "Josh", c: "#ff9ec4" }
   ];
-  function memberColor(n) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].n.toLowerCase() === n.toLowerCase()) return MEMBERS[i].c; return ""; }
+  function memberColor(n) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].n.toLowerCase() === String(n).toLowerCase()) return MEMBERS[i].c; return ""; }
   function whoList(v) { return String(v || "").split(/\s*,\s*/).filter(Boolean); }
+  // Round photo for a band member (img/members/<name>-profile.jpg), a coloured initial if the photo is missing.
+  function avatar(n) {
+    n = String(n || ""); var c = memberColor(n), k = n.toLowerCase();
+    if (c) return '<span class="av" style="--c:' + c + '" title="' + esc(n) + '"><b>' + esc(n.charAt(0).toUpperCase()) + '</b><img src="../img/members/' + esc(k) + '-profile.jpg" alt="" loading="lazy" onerror="this.remove()"></span>';
+    if (k === "band" || k === "the band") return '<span class="av band" title="The whole band"><img src="../img/brand/ng-mark-white.png" alt=""></span>';
+    return '<span class="av" title="' + esc(n) + '"><b>' + esc(n.charAt(0).toUpperCase()) + "</b></span>";
+  }
+  function avatars(v) { var l = whoList(v); return l.length ? '<span class="avs">' + l.map(function (n) { return avatar(n); }).join("") + "</span>" : ""; }
   function whoPills(v) {
     return whoList(v).map(function (n) {
-      var c = memberColor(n);
-      return c ? '<span class="pill who" style="--c:' + c + '">' + esc(n) + "</span>" : '<span class="pill gold">' + esc(n) + "</span>";
+      var c = memberColor(n) || (/^(the )?band$/i.test(n) ? "#ffe28a" : "#b3a8cf");
+      return '<span class="wp" style="--c:' + c + '">' + avatar(n) + esc(n) + "</span>";
     }).join("");
   }
   function whoPicker(v) {
@@ -454,7 +459,7 @@
     var extra = whoList(v).filter(function (n) { return !memberColor(n); }); // keep old free-text names like "Band"
     return '<div class="whopick" role="group" aria-label="Who">' + MEMBERS.map(function (m) {
       var p = on.indexOf(m.n.toLowerCase()) >= 0;
-      return '<button type="button" class="wchip" style="--c:' + m.c + '" data-who="' + m.n + '" aria-pressed="' + p + '">' + m.n + "</button>";
+      return '<button type="button" class="wchip" style="--c:' + m.c + '" data-who="' + m.n + '" aria-pressed="' + p + '">' + avatar(m.n) + m.n + "</button>";
     }).join("") + '<input type="hidden" name="w" value="' + esc(whoList(v).join(", ")) + '" data-extra="' + esc(extra.join(", ")) + '"></div>';
   }
   document.addEventListener("click", function (e) {
@@ -466,107 +471,413 @@
     box.querySelectorAll('.wchip[aria-pressed="true"]').forEach(function (b) { names.push(b.getAttribute("data-who")); });
     inp.value = names.join(", ");
   });
+  // The member chips under an "Add" box only show once you start adding something.
+  document.addEventListener("focusin", function (e) {
+    var f = e.target.closest && e.target.closest(".addrow"); if (f && e.target.name === "t") f.classList.add("open");
+  });
 
-  function listHTML(key, list, opts) {
-    var h = '<ul class="items" data-list="' + key + '">';
-    if (!list.length) h += '<li class="empty">Nothing here yet.</li>';
-    list.forEach(function (x) {
-      h += '<li class="item' + (opts.check && x.done ? " done" : "") + '" data-id="' + x.id + '">';
-      if (opts.check) h += '<button class="chk" data-act="toggle" aria-label="' + (x.done ? "Mark not done" : "Mark done") + '" aria-pressed="' + !!x.done + '"></button>';
-      h += '<div class="body"><div class="txt">' + esc(x.text) + "</div>";
-      if (x.note) h += '<div class="note">' + esc(x.note) + "</div>";
-      var meta = "";
-      if (opts.who && x.who) meta += whoPills(x.who);
-      if (opts.status) meta += '<button class="pill ' + pillClass(x.status) + '" data-act="cycle" title="Tap to change">' + esc(x.status || opts.status[0]) + "</button>";
-      if (meta) h += '<div class="meta">' + meta + "</div>";
-      h += '</div><div class="acts"><button class="ib" data-act="edit" aria-label="Edit">&#9998;</button><button class="ib" data-act="del" aria-label="Delete">&#10005;</button></div></li>';
-    });
-    h += "</ul>";
-    h += '<form class="addrow" data-add="' + key + '"><input name="t" placeholder="' + esc(opts.addPh || "Add an item") + '" aria-label="New item" autocomplete="off">';
-    h += '<button class="btn small" type="submit">Add</button>';
-    if (opts.who) h += whoPicker("");
-    h += '</form>';
+  // ---------- list widget (the editable lists) ----------
+  // opts: {who:bool, status:[...]|null, check:bool, addPh:string, cls:string, lead:fn(x)->html}
+  function itemHTML(x, opts) {
+    var h = '<li class="item' + (opts.check && x.done ? " done" : "") + '" data-id="' + esc(x.id) + '">';
+    if (opts.lead) h += opts.lead(x);
+    if (opts.check) h += '<button class="chk" data-act="toggle" aria-label="' + (x.done ? "Mark not done" : "Mark done") + '" aria-pressed="' + !!x.done + '"></button>';
+    h += '<div class="body"><div class="txt">' + esc(x.text) + "</div>";
+    if (x.note) h += '<div class="note">' + esc(x.note) + "</div>";
+    var meta = "";
+    if (opts.who && x.who) meta += whoPills(x.who);
+    if (opts.status) meta += '<button class="pill ' + pillClass(x.status || opts.status[0]) + '" data-act="cycle" title="Tap to change">' + esc(x.status || opts.status[0]) + "</button>";
+    h += '<div class="meta">' + meta + "</div>";
+    h += '</div><div class="acts"><button class="ib" data-act="edit" aria-label="Edit">&#9998;</button><button class="ib" data-act="del" aria-label="Delete">&#10005;</button></div></li>';
     return h;
   }
-
+  function addForm(key, opts) {
+    return '<form class="addrow" data-add="' + key + '"><input name="t" placeholder="' + esc(opts.addPh || "Add an item") + '" aria-label="New item" autocomplete="off">' +
+      '<button class="btn small" type="submit">Add</button>' + (opts.who ? whoPicker("") : "") + "</form>";
+  }
+  function listHTML(key, list, opts) {
+    var h = '<ul class="items ' + (opts.cls || "") + '" data-list="' + key + '">';
+    if (!list.length) h += '<li class="empty">Nothing here yet.</li>';
+    list.forEach(function (x) { h += itemHTML(x, opts); });
+    return h + "</ul>" + addForm(key, opts);
+  }
   var LISTS = {}; // key -> {get:()=>array, opts}
   function reg(key, get, opts) { LISTS[key] = { get: get, opts: opts }; return listHTML(key, get(), opts); }
 
-  // ---------- tabs ----------
-  var TABS = [
-    { id: "plan", label: "Game Plan", icon: "scroll" },
-    { id: "app", label: "The App", icon: "phone" },
-    { id: "ideas", label: "Ideas", icon: "quill" },
-    { id: "meeting", label: "Next Band Meeting", icon: "u-calendar" },
-    { id: "merch", label: "Merch", icon: "hanger" },
-    { id: "accounts", label: "Accounts", icon: "lock" }
-  ];
-  var current = "plan";
-  try { var saved = sessionStorage.getItem("nytegaze-band-tab"); if (saved) current = saved; } catch (e) {}
-  if (/^#(plan|app|ideas|meeting|merch|accounts)$/.test(location.hash)) current = location.hash.slice(1);
+  // ---------- plan maths ----------
+  var AREA_COL = { app: "#7ab8ff", merch: "#ffd36b", content: "#b9ec7c", biz: "#ff9fb0" };
+  var EXTRA_COL = ["#9fe7ff", "#ffc59f", "#d7b8ff", "#a8f0c8"];
+  function areaColor(a, i) { return a.color || AREA_COL[a.id] || EXTRA_COL[i % EXTRA_COL.length]; }
+  function stats(list) { var d = 0; list.forEach(function (x) { if (x.done) d++; }); return { d: d, t: list.length, p: list.length ? Math.round(d * 100 / list.length) : 0 }; }
+  function allStats() { var d = 0, t = 0; S.areas.forEach(function (a) { var s = stats(a.items); d += s.d; t += s.t; }); return { d: d, t: t, p: t ? Math.round(d * 100 / t) : 0 }; }
+  function words(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, "").split(/\s+/).filter(Boolean); }
+  function sameThing(a, b) {
+    var A = words(a), B = words(b); if (!A.length || !B.length) return false;
+    var sa = A.join(" "), sb2 = B.join(" ");
+    if (sa === sb2 || sa.indexOf(sb2) === 0 || sb2.indexOf(sa) === 0) return true;
+    var inter = 0; A.forEach(function (w) { if (B.indexOf(w) >= 0) inter++; });
+    var uni = A.length + B.length - inter; return uni && inter / uni >= 0.6;
+  }
+  function matchNow(text) { for (var i = 0; i < S.now.length; i++) if (sameThing(S.now[i].text, text)) return S.now[i]; return null; }
+  // Done / Now / Next lanes from every area item (+ "this week" items that aren't in an area).
+  function roadmap() {
+    var L = { done: [], now: [], next: [] }, used = {};
+    S.areas.forEach(function (a, i) {
+      var c = areaColor(a, i);
+      a.items.forEach(function (x) {
+        var n = matchNow(x.text); if (n) used[n.id] = 1;
+        var lane = x.done ? "done" : (x.who || n) ? "now" : "next";
+        L[lane].push({ x: x, area: a.name, aid: a.id, c: c, who: x.who || (n && n.who) || "" });
+      });
+    });
+    S.now.forEach(function (n) { if (!used[n.id]) L[n.done ? "done" : "now"].push({ x: n, area: "This week", aid: "now", c: "#ffe28a", who: n.who }); });
+    return L;
+  }
+  function openNow() { return S.now.filter(function (x) { return !x.done; }); }
+  function shirts() {
+    var tot = 0, out = [], has = false;
+    S.merch.forEach(function (m) { if (m.sizes) { has = true; m.sizes.forEach(function (s) { tot += s[1]; if (!s[1]) out.push(s[0]); }); } });
+    return { has: has, tot: tot, out: out };
+  }
+  function firstName() {
+    var n = NAMES[String(cloud.me || $("me-email").textContent || "").toLowerCase()] || "";
+    return /^the /.test(n) ? "NYTEGAZE" : n;
+  }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
 
-  function icon(n) { return '<img src="../img/icons/' + n + '.webp" alt="" width="40" height="40">'; }
-  function head(n, t, tag) { return '<div class="card-h">' + icon(n) + "<" + (tag || "h2") + ' class="' + (tag === "h3" ? "" : "gothic") + '">' + esc(t) + "</" + (tag || "h2") + "></div>"; }
-
-  function renderTabs() {
-    $("tabs").innerHTML = TABS.map(function (t) {
-      return '<button class="tab" role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === current) + '"><img src="../img/icons/' + t.icon + '.webp" alt="">' + esc(t.label) + "</button>";
-    }).join("");
+  // ---------- icons & pictures ----------
+  function icon(n) { return '<img src="../img/icons/' + n + '.webp" alt="" width="64" height="64">'; }
+  var FEAT_ICON = { "splash + home": "home", "shows": "shows", "quest book": "u-book", "stardust": "f-sparkle", "moonshards + shop": "m-shard",
+    "skull arcade": "f-controller", "media": "music", "store": "hanger", "fan counter": "signal", "save my progress": "lock",
+    "god mode": "f-bolt", "band room": "band", "app stores": "phone" };
+  var FEAT_SPARE = ["f-moon", "gem", "f-owl", "f-flame", "f-vinyl", "f-guitar", "f-mic", "f-keys"];
+  function featIcon(x) {
+    var k = String(x.text).toLowerCase(); if (FEAT_ICON[k]) return FEAT_ICON[k];
+    var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    return FEAT_SPARE[h % FEAT_SPARE.length];
+  }
+  function merchPic(m) {
+    if (m.id === "shirt") return { src: "../img/merch/nytegaze-logo-tee.jpg", cls: "" };
+    if (m.id === "card") return { src: "../img/cards/2026-12-12-pop-goes-punk.jpg", cls: "card" };
+    return { src: "../img/merch/logo-crescent.png", cls: "contain" };
+  }
+  function featCounts() {
+    var c = { Live: 0, Testing: 0, Planned: 0, Idea: 0 };
+    (S.features || []).forEach(function (f) { c[f.status || "Idea"] = (c[f.status || "Idea"] || 0) + 1; });
+    return c;
   }
 
+  // ---------- views ----------
+  var VIEWS = ["home", "plan-view", "board", "meeting", "ideas", "merch", "app", "accounts"];
+  var TITLES = { "home": "Home", "plan-view": "Master Plan", "board": "To-Do Board", "meeting": "Next Band Meeting", "ideas": "Ideas",
+    "merch": "Merch", "app": "The App", "accounts": "Accounts" };
+  var ALIAS = { plan: "board", todo: "board", masterplan: "plan-view", "master-plan": "plan-view", fans: "app" };
+  function viewFromHash(h) { var k = String(h || "").replace(/^#/, ""); k = ALIAS[k] || k; return VIEWS.indexOf(k) >= 0 ? k : null; }
+  var current = viewFromHash(location.hash) || "home";
+  var pendingAnchor = "";
+
+  function sh(num, title, sub, right) {
+    return '<div class="sh"><div class="sh-row"><div><span class="sh-n">' + num + '</span><h2 class="gothic">' + esc(title) + "</h2></div>" + (right || "") + "</div>" +
+      (sub ? '<p class="muted">' + sub + "</p>" : "") + "</div>";
+  }
+  function pageHead(ic, title, sub) {
+    return '<header class="ph">' + icon(ic) + '<div><h1 class="gothic">' + esc(title) + "</h1>" + (sub ? '<p class="muted">' + sub + "</p>" : "") + "</div></header>";
+  }
+
+  function viewHome() {
+    var name = firstName(), open = openNow(), all = allStats();
+    var day = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    var h = '<section class="hello"><p class="kick">NYTEGAZE · Band Room</p><h1 class="gothic">Welcome back' + (name ? ", " + esc(name) : "") + "</h1>" +
+      '<p class="muted">' + esc(day) + ". " + (open.length ? "The band has " + plural(open.length, "thing") + " on the go this week." : "Nothing urgent this week. Nice.") + "</p></section>";
+    // Master Plan: the big door
+    h += '<a class="door door-plan" href="#plan-view"><img class="art" src="../img/brand/plan-banner.png" alt="">' +
+      '<div class="door-in"><p class="kick">The band’s roadmap</p><h2 class="gothic">Master Plan</h2>' +
+      '<p class="door-fact">' + all.p + "% of the plan done · " + plural(open.length, "thing") + " this week</p><div class=\"minibars\">";
+    S.areas.forEach(function (a, i) {
+      var s = stats(a.items);
+      h += '<div class="mb" style="--c:' + areaColor(a, i) + '"><b>' + esc(a.name) + "</b> · " + s.d + "/" + s.t + '<span class="tr"><i style="width:' + s.p + '%"></i></span></div>';
+    });
+    h += '</div><span class="cta-line">Open the plan →</span></div></a>';
+
+    var owners = []; open.forEach(function (x) { whoList(x.who).forEach(function (n) { if (memberColor(n) && owners.indexOf(n) < 0) owners.push(n); }); });
+    var mopen = S.meeting.items.filter(function (x) { return !x.done; }).length;
+    var sh2 = shirts(), fc = featCounts();
+    var ideasGoing = S.ideas.filter(function (x) { return x.status === "Doing" || x.status === "Talk about it"; }).length;
+    var toMove = S.accounts.filter(function (x) { return x.status === "Personal: move" || x.status === "Check"; }).length;
+    function door(view, art, title, fact, sub, hue) {
+      return '<a class="door" href="#' + view + '" style="--h:' + hue + '">' + art + '<span class="door-arrow" aria-hidden="true">→</span>' +
+        "<h3>" + esc(title) + '</h3><p class="door-fact">' + fact + "</p>" + (sub ? '<p class="door-sub">' + sub + "</p>" : "") + "</a>";
+    }
+    h += '<div class="doors">';
+    h += door("board", icon("scroll"), "To-Do Board", open.length ? plural(open.length, "thing") + " this week" : "All caught up", owners.length ? avatars(owners.join(",")) + " on it" : "Tick things off together", "#ffb46b");
+    h += door("meeting", icon("u-calendar"), "Band Meeting", S.meeting.when ? "Next: " + esc(S.meeting.when) : "No meeting set", plural(mopen, "topic") + " to talk about", "#7fe0c8");
+    h += door("merch", '<img class="door-photo" src="../img/merch/nytegaze-logo-tee.jpg" alt="">', "Merch",
+      sh2.has ? plural(sh2.tot, "shirt") + " in stock" : plural(S.merch.length, "item"), sh2.out.length ? esc(sh2.out.join(", ")) + " sold out" : "All sizes in stock", "#ff9ec4");
+    h += door("app", icon("phone"), "The App", plural(fc.Live, "feature") + " live", '<span id="door-fans">' + fansFact() + "</span>", "#7ab8ff");
+    h += door("ideas", icon("quill"), "Ideas", plural(S.ideas.length, "idea"), ideasGoing + " in motion", "#c9b8ff");
+    h += door("accounts", icon("lock"), "Accounts", plural(S.accounts.length, "account"), toMove ? toMove + " to move or check" : "All with the band", "#ffd36b");
+    h += "</div>";
+    return h;
+  }
+
+  function weekCard(x) {
+    var l = whoList(x.who), c = memberColor(l[0] || "") || (l.length ? "#ffe28a" : "#c9b8ff");
+    return '<article class="wk' + (x.done ? " done" : "") + '" style="--c:' + c + '"><div class="wk-who">' +
+      (l.length ? avatars(x.who) + "<span>" + esc(l.join(", ")) + "</span>" : '<span class="av open">?</span><span>Up for grabs</span>') + "</div>" +
+      "<h3>" + esc(x.text) + "</h3>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "") + (x.done ? '<span class="wk-done">Done ✓</span>' : "") + "</article>";
+  }
+  function ring(a, i) {
+    var s = stats(a.items), C = 2 * Math.PI * 52, len = (s.p / 100 * C).toFixed(1);
+    return '<div class="ring" style="--c:' + areaColor(a, i) + '"><div class="ring-g"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/>' +
+      '<circle class="arc' + (s.p ? "" : " zero") + '" cx="60" cy="60" r="52" stroke-dasharray="' + len + ' 400"/></svg>' + icon(a.icon) + "</div>" +
+      '<div class="ring-t"><b>' + s.p + "%</b><span>" + esc(a.name) + "</span><small>" + s.d + " of " + s.t + " done</small></div></div>";
+  }
+  function rmItem(r, lane) {
+    var anchor = r.aid === "now" ? "sec-now" : "sec-" + r.aid;
+    if (lane === "done") return '<li><a class="rm" href="#board" data-anchor="' + esc(anchor) + '" style="--c:' + r.c + '"><span class="t">' + esc(r.x.text) + '</span><span class="dot" title="' + esc(r.area) + '"></span></a></li>';
+    return '<li><a class="rm" href="#board" data-anchor="' + esc(anchor) + '" style="--c:' + r.c + '"><div class="t">' + esc(r.x.text) + '</div><div class="rm-f"><span class="tag">' + esc(r.area) + "</span>" + avatars(r.who) + "</div></a></li>";
+  }
+  function viewPlan() {
+    var all = allStats(), L = roadmap(), fc = featCounts();
+    var h = '<article class="mp"><header class="mp-hero"><img class="art" src="../img/brand/plan-banner.png" alt="NYTEGAZE">' +
+      '<div class="mp-title"><p class="kick">NYTEGAZE · The band’s roadmap</p><h1 class="gothic">Master Plan</h1>' +
+      '<p class="mission">Grow NYTEGAZE from the merch table up: the app, the shows, the merch.</p>' +
+      '<div class="mp-ctas"><a class="btn" href="#board">Edit the plan</a><a class="link" href="#plan-view" data-anchor="mp-road">See the roadmap ↓</a></div></div></header>';
+
+    h += sh("01", "Where we’re at");
+    h += '<div class="overall"><b>' + all.p + '%</b><span class="muted">of the whole plan is done: ' + all.d + " of " + all.t + " things.</span></div>";
+    h += '<div class="bigbar" aria-hidden="true">';
+    S.areas.forEach(function (a, i) { var s = stats(a.items); if (s.d && all.t) h += '<i style="--c:' + areaColor(a, i) + ";width:" + (s.d * 100 / all.t) + '%"></i>'; });
+    h += '</div><div class="rings">' + S.areas.map(ring).join("") + "</div>";
+
+    var wk = S.now.slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    h += sh("02", "This week", "Who’s on what right now.");
+    h += wk.length ? '<div class="week">' + wk.map(weekCard).join("") + "</div>" : '<p class="muted">Nothing set for this week yet.</p>';
+
+    h += '<div id="mp-road">' + sh("03", "The road", "Everything in the plan, from done to what’s next. Tap anything to work on it.") + "</div>";
+    h += '<div class="road">';
+    [["done", "✓", "Done"], ["now", "●", "Now"], ["next", "→", "Next"]].forEach(function (z) {
+      var arr = L[z[0]];
+      h += '<section class="lane ' + z[0] + '"><div class="lane-h"><span class="mk">' + z[1] + "</span><div><h3>" + z[2] + "</h3><small>" + plural(arr.length, "thing") + "</small></div></div>" +
+        '<ul class="rm-list">' + (arr.length ? arr.map(function (r) { return rmItem(r, z[0]); }).join("") : '<li class="muted">Nothing here yet.</li>') + "</ul></section>";
+    });
+    h += "</div>";
+
+    h += sh("04", "The app", "nytegaze.com, the fan app: what fans can do today.", '<a class="link" href="#app">Open The App →</a>');
+    h += '<div class="stats"><div class="stat" style="--c:var(--ok)"><b>' + fc.Live + '</b><span>live</span></div><div class="stat"><b>' + fc.Testing + '</b><span>testing</span></div>' +
+      '<div class="stat" style="--c:var(--lilac)"><b>' + ((fc.Planned || 0) + (fc.Idea || 0)) + "</b><span>ideas &amp; planned</span></div></div>";
+    h += '<div class="fg">' + (S.features || []).map(function (f) {
+      var st = f.status || "Idea";
+      return '<div class="fi ' + st.toLowerCase() + '">' + icon(featIcon(f)) + "<b>" + esc(f.text) + '</b><span class="bdg ' + st.toLowerCase() + '">' + esc(st) + "</span></div>";
+    }).join("") + "</div>";
+
+    var topics = S.meeting.items.filter(function (x) { return !x.done; });
+    h += sh("05", "Big decisions", S.meeting.when ? "On the table for the next band meeting: " + esc(S.meeting.when) + "." : "On the table for the next band meeting.", '<a class="link" href="#meeting">Meeting →</a>');
+    h += topics.length ? '<div class="notes">' + topics.map(function (x) { return '<div class="nc">' + esc(x.text) + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + "</div>"; }).join("") + "</div>" : '<p class="muted">No open topics. Add one on the meeting page.</p>';
+    var ideas = S.ideas.filter(function (x) { return x.status !== "Done"; });
+    h += '<div style="height:34px"></div><div class="sh-row"><p class="board-h">Ideas on the wall</p><a class="link" href="#ideas">All ideas →</a></div>';
+    h += '<div class="notes">' + ideas.map(function (x) { return '<div class="nc">' + esc(x.text) + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + '<span class="stamp">' + esc(x.status || "New") + "</span></div>"; }).join("") + "</div>";
+
+    h += '<section class="endcta"><h2 class="gothic">Something changed?</h2><p class="muted">Tick things off, add to-dos and pick who’s on what on the To-Do Board. This page updates by itself.</p><a class="btn" href="#board">Edit the plan</a></section></article>';
+    return h;
+  }
+
+  function boardSec(key, id, title, ic, color, get, ph, wide) {
+    var s = stats(get());
+    return '<section class="lsec' + (wide ? " wide" : "") + '" id="' + id + '" style="--c:' + color + '"><header class="lh">' + icon(ic) +
+      "<div><h2>" + esc(title) + '</h2><span class="lh-c">' + s.d + " of " + s.t + ' done</span></div><span class="lh-bar"><i style="width:' + s.p + '%"></i></span></header>' +
+      reg(key, get, { who: true, check: true, addPh: ph }) + "</section>";
+  }
+  function viewBoard() {
+    var h = pageHead("scroll", "To-Do Board", "Where the plan gets worked on. Tick things off, tap your name when you take something on. <a class=\"link\" href=\"#plan-view\">See the Master Plan →</a>");
+    h += '<div class="board">' + boardSec("now", "sec-now", "This week", "shows", "#ffe28a", function () { return S.now; }, "+ Add a to-do for this week", true);
+    S.areas.forEach(function (a, i) {
+      h += boardSec("area:" + i, "sec-" + a.id, a.name, a.icon, areaColor(a, i), function () { return S.areas[i].items; }, "+ Add to " + a.name);
+    });
+    return h + "</div>";
+  }
+  function viewMeeting() {
+    var h = pageHead("u-calendar", "Band Meeting", "Big decisions go here so we talk them through together.");
+    h += '<section class="meet-hero">' + icon("f-hourglass") + '<div style="flex:1;min-width:0"><p class="kick">Next band meeting</p><p class="when gothic' + (S.meeting.when ? "" : " unset") + '">' + esc(S.meeting.when || "Not set yet") + "</p></div></section>";
+    h += '<form class="edit whenform" data-when><div class="row"><input name="when" placeholder="When &amp; where? e.g. Sun 7pm" value="' + esc(S.meeting.when) + '" aria-label="Meeting time and place"><button class="btn small" type="submit">Save</button></div></form>';
+    h += '<div class="lsec" style="--c:#7fe0c8"><header class="lh">' + icon("quill") + '<div><h2>Topics</h2><span class="lh-c">Tick them off once they’re decided</span></div></header>' +
+      reg("meeting", function () { return S.meeting.items; }, { who: true, check: true, addPh: "+ Add a topic" }) + "</div>";
+    return h;
+  }
+  function viewIdeas() {
+    return pageHead("quill", "Ideas", "The wall. Drop anything. Tap the stamp on a note to move it along.") + '<div style="height:20px"></div>' +
+      reg("ideas", function () { return S.ideas; }, { status: IDEA_STATUS, addPh: "+ Drop an idea", cls: "notes" });
+  }
+  function viewMerch() {
+    var h = pageHead("hanger", "Merch", "What’s on the table, what’s in stock. Tap + and − as things sell.");
+    S.merch.forEach(function (m, i) {
+      var pic = merchPic(m);
+      h += '<article class="prod" data-merch="' + i + '"><div class="prod-ph ' + pic.cls + '"><img src="' + pic.src + '" alt="" loading="lazy" onerror="this.src=\'../img/merch/logo-crescent.png\';this.parentNode.className=\'prod-ph contain\'"></div><div>' +
+        "<h2>" + esc(m.name) + '</h2><p class="price">' + esc(m.price) + "</p>" + (m.note ? '<p class="pnote">' + esc(m.note) + "</p>" : "");
+      if (m.sizes) {
+        var tot = 0, out = [];
+        h += '<div class="sizes">';
+        m.sizes.forEach(function (s, j) {
+          tot += s[1]; if (!s[1]) out.push(s[0]);
+          h += '<div class="sz' + (s[1] ? "" : " zero") + '"><div class="sz-l">' + esc(s[0]) + '</div><div class="sz-n">' + s[1] +
+            '</div><div class="step"><button data-act="dec" data-s="' + j + '" aria-label="One less ' + esc(s[0]) + '">&minus;</button><button data-act="inc" data-s="' + j + '" aria-label="One more ' + esc(s[0]) + '">+</button></div></div>';
+        });
+        h += '</div><p class="stock"><b>' + tot + " in stock</b>" + (out.length ? ' · <span class="out">sold out: ' + esc(out.join(", ")) + "</span>" : "") + "</p>";
+      }
+      h += '<div class="prod-acts"><button class="btn ghost small" data-act="medit">Edit name / price</button>' +
+        (m.link ? '<a class="btn ghost small" href="' + esc(m.link) + '" target="_blank" rel="noopener">Checkout link ↗</a>' : "") + "</div></div></article>";
+    });
+    var mi = -1; S.areas.forEach(function (a, i) { if (a.id === "merch") mi = i; });
+    if (mi >= 0) h += boardSec("area:" + mi, "sec-merch", "Merch to-dos", "gift", areaColor(S.areas[mi], mi), function () { return S.areas[mi].items; }, "+ Add a merch to-do");
+    return h;
+  }
+  function viewApp() {
+    if (!S.features) S.features = [];
+    var fc = featCounts();
+    var h = pageHead("phone", "The App", "nytegaze.com: what’s live and what’s next. Tap a status to change it.");
+    h += '<div class="stats" style="margin-top:20px"><div class="stat" style="--c:var(--ok)"><b>' + fc.Live + '</b><span>live</span></div><div class="stat"><b>' + fc.Testing +
+      '</b><span>testing</span></div><div class="stat" style="--c:var(--lilac)"><b>' + ((fc.Planned || 0) + (fc.Idea || 0)) + "</b><span>ideas &amp; planned</span></div></div>";
+    h += reg("features", function () { return S.features; }, { status: FEAT_STATUS, addPh: "+ Add a feature", cls: "feats",
+      lead: function (x) { return '<img class="fic" src="../img/icons/' + featIcon(x) + '.webp" alt="">'; } });
+    h += '<section id="fans">' + sh("FANS", "Fans & currency", "Every fan gets a random fan number. Names show only if a fan gave one (Google sign-in or a giveaway). Testing phones may show up too.",
+      '<button class="btn ghost small" type="button" data-fan="refresh">Refresh</button>') +
+      '<div class="fan-tools"><input type="search" id="fan-q" placeholder="Search fan # or name" aria-label="Search fans" autocomplete="off" value="' + esc(fans.q) + '">' +
+      '<div class="seg" role="group" aria-label="Sort fans">' + [["stardust", "Most Stardust"], ["cards", "Most cards"], ["newest", "Newest"]].map(function (s) {
+        return '<button type="button" data-fsort="' + s[0] + '" aria-pressed="' + (fans.sort === s[0]) + '">' + s[1] + "</button>";
+      }).join("") + '</div></div><div id="fans-body">' + fansBody() + "</div></section>";
+    return h;
+  }
+  var ACCT_GROUP = { "Band": ["Owned by the band", "#8fe3a8"], "Personal: move": ["On a personal account: move to the band", "#ffb36b"],
+    "Check": ["Needs a look", "#ffe28a"], "Forwards": ["Email forwarding", "#c9b8ff"] };
+  function viewAccounts() {
+    var opts = { status: ACCT_STATUS, addPh: "+ Add an account" };
+    LISTS.accounts = { get: function () { return S.accounts; }, opts: opts };
+    var h = pageHead("lock", "Accounts", "Where everything lives and who owns it. Tap a tag to change it.");
+    var order = ACCT_STATUS.slice(); S.accounts.forEach(function (x) { if (order.indexOf(x.status) < 0) order.push(x.status); });
+    order.forEach(function (st) {
+      var g = S.accounts.filter(function (x) { return (x.status || ACCT_STATUS[0]) === st; }); if (!g.length) return;
+      var lab = ACCT_GROUP[st] || [st || "Other", "#b3a8cf"];
+      h += '<section class="agroup" style="--c:' + lab[1] + '"><h3>' + esc(lab[0]) + " <small>" + g.length + '</small></h3><ul class="items" data-list="accounts">' +
+        g.map(function (x) { return itemHTML(x, opts); }).join("") + "</ul></section>";
+    });
+    if (!S.accounts.length) h += '<ul class="items" data-list="accounts"><li class="empty">Nothing here yet.</li></ul>';
+    h += '<div style="margin-top:20px">' + addForm("accounts", opts) + "</div>";
+    h += '<p class="safe">' + icon("lock") + "<span>No passwords, PINs or home addresses here, ever. This page is for who-owns-what only.</span></p>";
+    return h;
+  }
+
+  // ---------- fans & currency (band_fans() in Supabase, band only) ----------
+  var fans = { rows: null, state: "idle", at: 0, busy: false, sort: "stardust", q: "" };
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function fanFlag(r) { return num(r.word_unlocks) >= 3 || num(r.stardust_spent) > num(r.stardust_earned) || num(r.rewards) > num(r.cards); }
+  function fansFact() {
+    if (fans.state !== "ok" || !fans.rows) return "";
+    var k = fans.rows.filter(fanFlag).length;
+    return plural(fans.rows.length, "fan") + (k ? " · " + k + " to check" : "");
+  }
+  function fakeFans() {
+    var d = function (n) { return new Date(Date.now() - n * 3600e3).toISOString(); };
+    return [
+      { fan_no: "#3F9A2C", name: "Preview Fan", email: "fan1@example.com", signed_in: true, cards: 3, word_unlocks: 0, stamps: 2, stardust_earned: 300, stardust_spent: 100, stardust_left: 200, rewards: 1, redeemed: 1, moonshards: 140, first_seen: d(400), last_active: d(50) },
+      { fan_no: "#A1B2C3", name: null, email: null, signed_in: false, cards: 2, word_unlocks: 0, stamps: 1, stardust_earned: 200, stardust_spent: 0, stardust_left: 200, rewards: 0, redeemed: 0, moonshards: null, first_seen: d(90), last_active: d(5) },
+      { fan_no: "#77E0D1", name: "Giveaway Entrant", email: "fan3@example.com", signed_in: false, cards: 1, word_unlocks: 0, stamps: 0, stardust_earned: 100, stardust_spent: 0, stardust_left: 100, rewards: 0, redeemed: 0, moonshards: null, first_seen: d(30), last_active: d(30) },
+      { fan_no: "#C0FFEE", name: null, email: null, signed_in: false, cards: 4, word_unlocks: 4, stamps: 0, stardust_earned: 400, stardust_spent: 0, stardust_left: 400, rewards: 0, redeemed: 0, moonshards: null, first_seen: d(20), last_active: d(1) },
+      { fan_no: "#5EED42", name: null, email: "fan5@example.com", signed_in: true, cards: 1, word_unlocks: 0, stamps: 1, stardust_earned: 100, stardust_spent: 200, stardust_left: -100, rewards: 2, redeemed: 0, moonshards: 35, first_seen: d(200), last_active: d(120) },
+      { fan_no: "#0DD5EE", name: null, email: null, signed_in: false, cards: 0, word_unlocks: 0, stamps: 1, stardust_earned: 0, stardust_spent: 0, stardust_left: 0, rewards: 0, redeemed: 0, moonshards: null, first_seen: d(3), last_active: d(3) }
+    ];
+  }
+  function fanMissing(e) {
+    var code = String((e && e.code) || ""), msg = String((e && (e.message || e.hint)) || "");
+    return code === "PGRST202" || code === "42883" || code === "42501" || (e && (e.status === 404 || e.status === 401 || e.status === 403)) ||
+      /could not find the function|does not exist|band members only|permission denied/i.test(msg);
+  }
+  function loadFans(force) {
+    if (previewMode || !sb) {
+      if (previewMode && !fans.rows) { fans.rows = fakeFans(); fans.state = "ok"; fans.at = Date.now(); }
+      if (!previewMode) fans.state = "off";
+      refreshFans(); return;
+    }
+    if (fans.busy || (!force && fans.at && Date.now() - fans.at < 30000)) return;
+    fans.busy = true; if (!fans.rows) { fans.state = "loading"; refreshFans(); }
+    sb.rpc("band_fans").then(function (r) {
+      fans.busy = false; fans.at = Date.now();
+      if (r.error) fans.state = fanMissing(r.error) ? "off" : (fans.rows ? "ok" : "err");
+      else { fans.rows = Array.isArray(r.data) ? r.data : []; fans.state = "ok"; }
+      refreshFans();
+    }, function () { fans.busy = false; fans.at = Date.now(); fans.state = fans.rows ? "ok" : "err"; refreshFans(); });
+  }
+  function refreshFans() {
+    var b = $("fans-body"); if (b) b.innerHTML = fansBody();
+    var d = $("door-fans"); if (d) d.textContent = fansFact();
+  }
+  function fanWhen(iso) { var t = tms(iso); return t ? ago(t) : "—"; }
+  function fanWho(r) {
+    var nm = r.name || r.email || "";
+    return '<span class="fno">' + esc(r.fan_no || "#??????") + "</span>" + (r.signed_in ? '<span class="gbadge">G Google</span>' : "") +
+      '<div class="fname">' + (nm ? "<b>" + esc(nm) + "</b>" + (r.name && r.email ? " · " + esc(r.email) : "") : "Anonymous fan") + "</div>";
+  }
+  function fansBody() {
+    if (fans.state === "off") return '<p class="fan-msg">Fan table switches on soon.</p>';
+    if (fans.state === "err") return '<p class="fan-msg">Couldn’t load the fans just now. Tap Refresh to try again.</p>';
+    if (!fans.rows) return '<p class="fan-msg">Loading fans…</p>';
+    var q = fans.q.trim().toLowerCase().replace(/^#/, "");
+    var rows = fans.rows.filter(function (r) {
+      return !q || [r.fan_no, r.name, r.email].some(function (v) { return String(v || "").toLowerCase().replace(/^#/, "").indexOf(q) >= 0; });
+    });
+    var key = { stardust: function (r) { return num(r.stardust_earned); }, cards: function (r) { return num(r.cards); }, newest: function (r) { return tms(r.first_seen); } }[fans.sort];
+    rows.sort(function (a, b) { return key(b) - key(a); });
+    var flagged = fans.rows.filter(fanFlag).length, signed = fans.rows.filter(function (r) { return r.signed_in; }).length, sd = 0;
+    fans.rows.forEach(function (r) { sd += num(r.stardust_earned); });
+    var h = '<div class="stats"><div class="stat"><b>' + fans.rows.length + '</b><span>fans</span></div><div class="stat" style="--c:#a9cdff"><b>' + signed +
+      '</b><span>signed in</span></div><div class="stat"><b>' + sd.toLocaleString("en-US") + '</b><span>Stardust earned</span></div>' +
+      (flagged ? '<div class="stat" style="--c:var(--warn)"><b>' + flagged + "</b><span>to check</span></div>" : "") + "</div>";
+    if (!rows.length) return h + '<p class="fan-msg">' + (fans.rows.length ? "No fans match that search." : "No fans yet.") + "</p>";
+    function moon(r) { return r.moonshards == null ? '<span class="muted">on phone</span>' : num(r.moonshards).toLocaleString("en-US"); }
+    function chk(r) { return fanFlag(r) ? '<span class="chkpill" title="Word unlocks 3+, more Stardust spent than earned, or more rewards than cards">⚠ Check</span>' : ""; }
+    h += '<div class="fan-wide"><table class="ftab"><thead><tr><th>Fan</th><th class="num">Cards</th><th class="num">Stardust left / earned</th><th class="num">Rewards</th><th class="num">Moonshards</th><th>Last active</th><th></th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += "<tr><td>" + fanWho(r) + '</td><td class="num">' + num(r.cards) + '</td><td class="num sd"><b>' + num(r.stardust_left).toLocaleString("en-US") + "</b> <small>/ " + num(r.stardust_earned).toLocaleString("en-US") +
+        '</small></td><td class="num">' + num(r.redeemed) + "/" + num(r.rewards) + ' <small class="muted">used</small></td><td class="num">' + moon(r) + "</td><td>" + fanWhen(r.last_active) + "</td><td>" + chk(r) + "</td></tr>";
+    });
+    h += '</tbody></table></div><div class="fcards">';
+    rows.forEach(function (r) {
+      h += '<div class="fc' + (fanFlag(r) ? " flag" : "") + '"><div class="fc-h"><div>' + fanWho(r) + "</div>" + chk(r) + '</div><div class="fc-g">' +
+        "<div><b>" + num(r.cards) + '</b>cards</div><div><b class="sdv">' + num(r.stardust_left).toLocaleString("en-US") + "</b>Stardust left of " + num(r.stardust_earned).toLocaleString("en-US") +
+        "</div><div><b>" + num(r.redeemed) + "/" + num(r.rewards) + "</b>rewards used</div><div><b>" + moon(r) + "</b>Moonshards</div></div>" +
+        '<p class="note" style="margin-top:10px">Last active ' + fanWhen(r.last_active) + "</p></div>";
+    });
+    return h + "</div>";
+  }
+  document.addEventListener("click", function (e) {
+    var s = e.target.closest("[data-fsort]");
+    if (s) { fans.sort = s.getAttribute("data-fsort"); document.querySelectorAll("[data-fsort]").forEach(function (b) { b.setAttribute("aria-pressed", b === s); }); refreshFans(); return; }
+    if (e.target.closest('[data-fan="refresh"]')) { if (previewMode) { fans.rows = null; } loadFans(true); toast("Refreshing fans"); }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "fan-q") { fans.q = e.target.value; refreshFans(); } });
+
+  // ---------- render ----------
+  var NAV = ["home", "plan-view", "board", "meeting", "ideas", "merch", "app", "accounts"];
+  function renderNav() {
+    $("tabs").innerHTML = NAV.map(function (v) {
+      return '<a class="tab" href="#' + v + '"' + (v === current ? ' aria-current="page"' : "") + ">" + esc(TITLES[v]) + "</a>";
+    }).join("");
+    $("bar-title").innerHTML = current === "home" ? "NYTEGAZE<small>BAND ROOM</small>" : esc(TITLES[current]) + "<small>NYTEGAZE BAND ROOM</small>";
+    document.body.setAttribute("data-view", current);
+  }
   function renderPane() {
     LISTS = {};
-    var h = "";
-    if (current === "plan") {
-      h += '<div class="mphead"><h2 class="gothic">Master Plan</h2><p class="muted">The whole band\u2019s game plan, in one place. Everyone can edit. Tick things off when they\u2019re done, tap your name when you take something on, and put big decisions under Next Band Meeting.</p></div>';
-      h += '<div class="panel">' + head("shows", "Right now") + reg("now", function () { return S.now; }, { who: true, check: true, addPh: "Add a to-do" }) + "</div>";
-      h += '<div class="grid2">';
-      S.areas.forEach(function (a, i) {
-        h += '<div class="panel">' + head(a.icon, a.name, "h3") + reg("area:" + i, function () { return S.areas[i].items; }, { who: true, check: true, addPh: "Add to " + a.name }) + "</div>";
-      });
-      h += "</div>";
-    } else if (current === "app") {
-      if (!S.features) S.features = [];
-      h += '<div class="panel">' + head("phone", "The App") + '<p class="muted" style="font-size:13px;margin:-4px 0 10px">nytegaze.com: what\u2019s live and what\u2019s next. Tap a status to change it.</p>' +
-        reg("features", function () { return S.features; }, { status: FEAT_STATUS, addPh: "Add a feature" }) + "</div>";
-    } else if (current === "ideas") {
-      h += '<div class="panel">' + head("quill", "Ideas") + '<p class="muted" style="font-size:13px;margin:-4px 0 10px">Tap a status to change it.</p>' +
-        reg("ideas", function () { return S.ideas; }, { status: IDEA_STATUS, addPh: "Drop an idea" }) + "</div>";
-    } else if (current === "meeting") {
-      h += '<div class="panel">' + head("u-calendar", "Next Band Meeting") +
-        '<form class="edit" data-when style="margin-bottom:12px"><div class="row"><input name="when" placeholder="When and where? (e.g. Sun 7pm, practice space)" value="' + esc(S.meeting.when) + '" aria-label="Meeting time and place"><button class="btn small" type="submit" style="flex:0 0 auto">Save</button></div></form>' +
-        '<h3 class="ui" style="font-size:13px;color:var(--lilac);letter-spacing:1px;margin-bottom:8px">TOPICS</h3>' +
-        reg("meeting", function () { return S.meeting.items; }, { who: true, check: true, addPh: "Add a topic" }) + "</div>";
-    } else if (current === "merch") {
-      h += '<div class="merch">';
-      S.merch.forEach(function (m, i) {
-        h += '<div class="panel product" data-merch="' + i + '">' + head(m.sizes ? "hanger" : "card", m.name, "h3") +
-          '<div class="price">' + esc(m.price) + "</div>" + (m.note ? '<p class="muted" style="margin-top:4px">' + esc(m.note) + "</p>" : "");
-        if (m.sizes) {
-          var tot = 0, out = [];
-          h += '<div class="sizes">';
-          m.sizes.forEach(function (s, j) {
-            tot += s[1]; if (!s[1]) out.push(s[0]);
-            h += '<div class="size' + (s[1] ? "" : " zero") + '"><div class="lab">' + esc(s[0]) + '</div><div class="n">' + s[1] +
-              '</div><div class="step"><button data-act="dec" data-s="' + j + '" aria-label="One less ' + esc(s[0]) + '">&minus;</button><button data-act="inc" data-s="' + j + '" aria-label="One more ' + esc(s[0]) + '">+</button></div></div>';
-          });
-          h += '</div><p class="total muted">' + tot + " in stock" + (out.length ? ' · <span style="color:var(--bad)">out: ' + esc(out.join(", ")) + "</span>" : "") + "</p>";
-        }
-        h += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="medit">Edit name / price</button>' +
-          (m.link ? '<a class="btn ghost small" href="' + esc(m.link) + '" target="_blank" rel="noopener">Checkout link</a>' : "") + "</div></div>";
-      });
-      h += "</div>";
-      var mi = -1; S.areas.forEach(function (a, i) { if (a.id === "merch") mi = i; });
-      if (mi >= 0) h += '<div class="panel" style="margin-top:14px">' + head("gift", "Merch to-dos", "h3") + reg("area:" + mi, function () { return S.areas[mi].items; }, { who: true, check: true, addPh: "Add a merch to-do" }) + "</div>";
-    } else if (current === "accounts") {
-      h += '<div class="panel">' + head("lock", "Accounts") +
-        '<p class="muted" style="font-size:13px;margin:-4px 0 10px">Where everything lives and who owns it. Tap a tag to change it. No passwords or PINs here, ever.</p>' +
-        reg("accounts", function () { return S.accounts; }, { status: ACCT_STATUS, addPh: "Add an account" }) + "</div>";
-    }
-    $("panes").innerHTML = '<div class="sec">' + h + "</div>";
+    var V = { "home": viewHome, "plan-view": viewPlan, "board": viewBoard, "meeting": viewMeeting, "ideas": viewIdeas,
+      "merch": viewMerch, "app": viewApp, "accounts": viewAccounts }[current] || viewHome;
+    $("panes").innerHTML = V();
+    if (current === "home" || current === "app") loadFans(false);
   }
-
-  function render() { renderTabs(); renderPane(); }
+  function render() { renderNav(); renderPane(); }
+  function go(v) {
+    current = v; takeDeferred(); render();
+    var a = pendingAnchor && $(pendingAnchor); pendingAnchor = "";
+    if (a && a.scrollIntoView) a.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (v === "app") loadFans(true);
+  }
 
   // ---------- events ----------
   function findItem(el) {
@@ -590,12 +901,10 @@
   }
 
   document.addEventListener("click", function (e) {
-    var tab = e.target.closest("[data-tab]");
-    if (tab) {
-      current = tab.getAttribute("data-tab");
-      try { sessionStorage.setItem("nytegaze-band-tab", current); } catch (er) {}
-      history.replaceState(null, "", location.pathname + location.search + "#" + current);
-      takeDeferred(); render(); tab = document.querySelector('[data-tab="' + current + '"]'); if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: "nearest", block: "nearest" });
+    var an = e.target.closest("[data-anchor]");
+    if (an) {
+      pendingAnchor = an.getAttribute("data-anchor");
+      if (viewFromHash(an.getAttribute("href")) === current) { e.preventDefault(); go(current); }
       return;
     }
     var b = e.target.closest("[data-act]"); if (!b || !$("v-dash").contains(b)) return;
@@ -626,7 +935,7 @@
       f.x.status = st[(k + 1) % st.length]; save(); renderPane();
     } else if (act === "del") {
       var gone = f.x, listKey = b.closest("[data-list]").getAttribute("data-list");
-      ask({ title: "Are you sure?", text: "Delete \u201c" + gone.text + "\u201d?", yes: "Yes, delete", no: "No", danger: true }).then(function (ok) {
+      ask({ title: "Are you sure?", text: "Delete “" + gone.text + "”?", yes: "Yes, delete", no: "No", danger: true }).then(function (ok) {
         if (!ok) return; takeDeferred();
         var arr = LISTS[listKey] && LISTS[listKey].get();
         var i = arr ? arr.findIndex(function (y) { return y.id === gone.id; }) : -1;
@@ -640,7 +949,7 @@
     var form = e.target; if (!$("v-dash").contains(form)) return;
     e.preventDefault();
     takeDeferred(); // a band-mate's change that arrived while typing: apply it first, then this edit on top
-    if (form.hasAttribute("data-when")) { S.meeting.when = form.when.value.trim(); save(); toast(savedMsg()); return; }
+    if (form.hasAttribute("data-when")) { S.meeting.when = form.when.value.trim(); save(); renderPane(); toast(savedMsg()); return; }
     if (form.hasAttribute("data-editing")) {
       var f = findItem(form); if (!f) return;
       var t = form.t.value.trim(); if (!t) return;
@@ -656,8 +965,8 @@
   });
 
   window.addEventListener("hashchange", function () {
-    var m = /^#(plan|app|ideas|meeting|merch|accounts)$/.exec(location.hash);
-    if (m && m[1] !== current && !$("v-dash").hidden) { current = m[1]; render(); }
+    var v = viewFromHash(location.hash);
+    if (v && !$("v-dash").hidden && (v !== current || pendingAnchor)) go(v);
   });
 
   $("b-reset").addEventListener("click", function () {
