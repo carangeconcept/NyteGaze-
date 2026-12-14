@@ -848,7 +848,9 @@ const css = `
 .qcover .flapbed{background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%)!important;border-radius:0!important}
 .qcover.hasopen .flapbed{inset:0!important;right:0!important;top:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;background:var(--covopen) center/100% 100% no-repeat!important}
 /* clasp glow sits exactly on the NG button (measured per cover art) */
-.qcover .flapglow{left:var(--gx,86.7%)!important;top:var(--gy,45.3%)!important;right:auto!important;width:50px!important;height:50px!important;margin:-25px 0 0 -25px!important}
+.qcover .flapglow{left:var(--gx,86.7%)!important;top:var(--gy,45.3%)!important;right:auto!important;width:14.5%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;translate:-50% -50%}
+.qcover .flapglow::after{inset:-18%!important}
+
 .qbook[data-cover="serpent"] .qcover .flapglow{--gx:87.3%;--gy:46.4%}
 
 `;
