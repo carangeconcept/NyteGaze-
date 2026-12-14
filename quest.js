@@ -1036,15 +1036,17 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 #qrewstrip{margin:2px 0 10px}
 /* ===== Quests screen, decluttered ===== */
 .qhubtop.slim{align-items:center;gap:8px;margin:2px 0 10px}
-.qtabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:16px;background:rgba(8,6,30,.72);border:1px solid rgba(255,226,138,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.qtabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:16px;background:rgba(8,6,30,.72);border:1px solid rgba(255,226,138,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .qtab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;border:0;border-radius:12px;background:none;color:#cfc6f2;font:inherit;cursor:pointer;transition:color .2s}
 .qtab .si{width:24px;height:24px;transition:transform .2s}
 .qtab span{font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .qtab b{font-size:10.5px;font-weight:700;opacity:.75}
 .qtab.on{color:#1a1030}.qtab.on .si{transform:scale(1.08)}.qtab.on b{opacity:.9}
 .qtab.hot:not(.on) b{color:#ffe28a;opacity:1}
-.qtabglide{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:12px;background:linear-gradient(180deg,#fff0b8,#ffd56a);box-shadow:0 2px 0 #8a5a12,0 0 14px rgba(255,226,138,.35);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
-.qtabs[data-on="log"] .qtabglide{transform:translateX(100%)}.qtabs[data-on="rewards"] .qtabglide{transform:translateX(200%)}
+.qtabglide{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:12px;background:linear-gradient(180deg,#fff0b8,#ffd56a);box-shadow:0 2px 0 #8a5a12,0 0 14px rgba(255,226,138,.35);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+.qtabs[data-on="log"] .qtabglide{transform:translateX(200%)}.qtabs[data-on="rewards"] .qtabglide{transform:translateX(300%)}
+.qdecktab.off{opacity:.55}.qdecktab:not(.off) b{color:#ffe28a;opacity:1}
+.qtab span{font-size:12px}
 .qhubtop.slim .qgear{width:46px;height:46px;flex:none}
 #v-quest.qintro > .qhubtop{display:none}
 #v-quest.qintro-out > .qhubtop{animation:qhubin .5s cubic-bezier(.3,1.3,.5,1)}
@@ -1544,13 +1546,14 @@ function render(seg){
     <div id="qrewstrip"></div><div id="qsegbody"></div>`;
   $("#qgear").onclick=openKeyModal; bindSegs(); renderSeg(); }
 function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i>`; }
+  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i>`; }
 const qStarted=()=>S.get("qstarted",false)||owned()>0;
 function startQuest(){ if(S.get("qstarted",false)) return; S.set("qstarted",true); snd.open();
   const ov=$("#qintroov"), v=$("#v-quest"); if(ov){ ov.classList.add("gone"); setTimeout(()=>ov.remove(),420); }
   if(v){ v.classList.remove("qintro"); v.classList.add("qintro-out"); setTimeout(()=>v.classList.remove("qintro-out"),700); }
   try{ bookFit(); }catch(_){} }
-function bindSegs(){ const t=$("#qsegs"); if(t) t.dataset.on=qSeg; document.querySelectorAll("#qsegs [data-seg]").forEach(b=>{ const on=b.dataset.seg===qSeg; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.onclick=()=>setSeg(b.dataset.seg); }); }
+function bindSegs(){ const t=$("#qsegs"); if(t) t.dataset.on=qSeg;
+  const dk=t&&t.querySelector("[data-deck]"); if(dk) dk.onclick=()=>{ if(owned()) drawCard(); else { snd.tick(); toast("Scan a card first, then draw it from your deck ✦"); } }; document.querySelectorAll("#qsegs [data-seg]").forEach(b=>{ const on=b.dataset.seg===qSeg; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.onclick=()=>setSeg(b.dataset.seg); }); }
 function setSeg(s){ if(!SEGS.includes(s)||s===qSeg) return; qSeg=s; snd.page(); bindSegs(); renderSeg(); const m=$("#main"); if(m) m.scrollTop=0;
   try{ if(typeof curView!=="undefined") curView="quest/"+s; history.replaceState(history.state,"","#quest/"+s); }catch(_){} }
 /* level-reward path: lives inside the top RPG panel on every page; tap it for the merch rewards */
@@ -1582,8 +1585,7 @@ function renderCards(b){ const n=pagesCount(), have=owned();
       ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
   const showCover = !coverOpen;
   const first=shopItems().slice().sort((x,y)=>x.cost-y.cost)[0];
-  b.innerHTML=(have?`<div class="qdeckrow" id="qdeckrow"><div class="qdeck" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
-      <div class="txt"><b>Your deck</b><br>${have} card${have>1?"s":""} collected. Shuffle and draw one!</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>`
+  b.innerHTML=(have?""
     :(qStarted()?"":`<div class="qintroov" id="qintroov"><div class="qiohd"><h3>${SI("card","h")}Start your Quest Book</h3><button class="qiostart" id="qiostart" type="button">Start ›</button></div>
       <ol class="qsteps"><li data-step="shows" role="button" tabindex="0"><img src="img/icons/shows.webp" alt=""><div><b>Get a card at a show</b><small>Free with every shirt, or grab one at the merch table.</small><em>${esc(nextShowLine())}</em></div><span class="qgo">›</span></li>
       <li data-step="scan" role="button" tabindex="0"><img src="img/icons/scan.webp" alt=""><div><b>Scan it</b><small>Tap here and hold the card inside the frame.</small></div><span class="qgo">›</span></li>
@@ -1803,10 +1805,11 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
   const ib=$("#qinspBtn"); if(ib) ib.onclick=()=>openInspect(c); }
 function drawCard(){
   const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=$("#qdeck");
-  if(!owned.length){ snd.bonk(); dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
-  dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); snd.shuffle(); setTimeout(()=>questDone("drew"),2500);
+  if(!owned.length){ snd.bonk(); if(dk) dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
+  const tab=document.querySelector("#qsegs [data-deck]"); if(tab) tab.animate([{transform:"rotate(0)"},{transform:"rotate(-6deg) scale(1.06)"},{transform:"rotate(6deg) scale(1.06)"},{transform:"rotate(0)"}],{duration:500,iterations:2});
+  if(dk){ dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); } snd.shuffle(); setTimeout(()=>questDone("drew"),2500);
   const c=owned[Math.floor(Math.random()*owned.length)];
-  setTimeout(()=>{ dk.classList.remove("shuffle"); reveal(c); },1050);
+  setTimeout(()=>{ if(dk) dk.classList.remove("shuffle"); reveal(c); },1050);
 }
 function reveal(c){
   const s=showOf(c), r=document.createElement("div"); r.id="qreveal";
