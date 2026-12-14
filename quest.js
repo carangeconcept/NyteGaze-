@@ -404,6 +404,14 @@ const css = `
 .qnw:active{transform:scale(.985)}.qnw img{width:38px;height:38px;flex:none}
 .qnw span{flex:1;min-width:0}.qnw b{display:block;font-size:14px}.qnw small{display:block;font-size:12px;color:#d6ccf5;line-height:1.3}
 .qnw em{flex:none;font-style:normal;font-weight:800;color:#ffe28a;font-size:14px}
+
+.qneedbox.lit{animation:qneedbox 1.6s ease-out}
+.qneedbox.lit .qnw{animation:qnwlit 1.7s ease-out both}
+.qneedbox.lit .qnw:nth-of-type(2){animation-delay:.18s}.qneedbox.lit .qnw:nth-of-type(3){animation-delay:.36s}
+@keyframes qneedbox{0%{border-color:#ffe28a;box-shadow:0 0 26px rgba(255,226,138,.45)}100%{box-shadow:none}}
+@keyframes qnwlit{0%{opacity:0;transform:translateY(6px)}18%{opacity:1;transform:none;border-color:#ffe28a;background:rgba(255,226,138,.18);box-shadow:0 0 18px rgba(255,226,138,.55)}
+  55%{border-color:#ffe28a;background:rgba(255,226,138,.12);box-shadow:0 0 14px rgba(255,226,138,.4)}100%{border-color:rgba(255,255,255,.12);background:rgba(30,22,70,.55);box-shadow:none}}
+@media (prefers-reduced-motion: reduce){.qneedbox.lit,.qneedbox.lit .qnw{animation:none}}
 @media (prefers-reduced-motion: reduce){.qneed{animation:none}}
 
 .qbal .qi{color:#ffe28a;width:22px;height:22px}
@@ -1672,7 +1680,7 @@ function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.b
       <button class="qnw" data-need="shows" type="button"><img src="img/icons/shows.webp" alt=""><span><b>Find the next show</b><small>Cards and stamps happen at NYTEGAZE shows</small></span><em>›</em></button></div>`:""}
     <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"can":"locked"}" style="--qc:${itemColor(it)}">${shopImg(it)?`<div class="pic" data-zoom="${esc(it.id)}"><img src="${esc(shopImg(it))}" alt="${esc(it.name)}" class="${/logo/.test(shopImg(it))?"contain":""}" loading="lazy"><span class="badge">${ICON(it.icon||"star")}</span></div>`:`<div class="ib">${ICON(it.icon||"star")}</div>`}<div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(SHOP_INFO[it.id]||it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
     ${vs.length?`<div class="qvouchers"><div class="lead" style="margin:4px 0 0">Your reward codes</div>${vs.map(x=>`<div class="v ${x.redeemed?"used":""}" data-code="${esc(x.code)}"><div><code>${esc(x.code)}</code><small>${esc(x.name||"Reward")}</small></div><span class="st">${x.redeemed?"USED":"READY"}</span></div>`).join("")}</div>`:""}`;
-  { const nb=el.querySelector("#qneed"), bx=el.querySelector("#qneedbox"); if(nb&&bx){ nb.onclick=()=>{ snd.tick(); bx.hidden=!bx.hidden; nb.classList.toggle("on",!bx.hidden); if(!bx.hidden) bx.scrollIntoView({block:"nearest",behavior:"smooth"}); };
+  { const nb=el.querySelector("#qneed"), bx=el.querySelector("#qneedbox"); if(nb&&bx){ nb.onclick=()=>{ snd.tick(); bx.hidden=!bx.hidden; nb.classList.toggle("on",!bx.hidden); if(!bx.hidden){ bx.scrollIntoView({block:"nearest",behavior:"smooth"}); bx.classList.remove("lit"); void bx.offsetWidth; bx.classList.add("lit"); } };
     bx.querySelectorAll("[data-need]").forEach(w=>w.onclick=()=>{ snd.tick(); const k=w.dataset.need; if(k==="scan") (typeof startScan==="function"?startScan():openScanner()); else if(k==="stamp") openStampCode(); else if(typeof go==="function") go("shows"); }); } }
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
   el.querySelectorAll("[data-zoom]").forEach(z=>z.onclick=()=>{ const it=shopItems().find(x=>x.id===z.dataset.zoom); if(it&&typeof openLB==="function") openLB([{kind:"photo",src:shopImg(it),cap:it.name}],0); });
