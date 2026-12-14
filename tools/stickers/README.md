@@ -63,3 +63,10 @@ exactly as it appears in the Luna Moth cover (img/book/cover-luna.webp, the refe
   Horizontal wordmark, different letterforms, missing stack = REJECT. Never ship a failed cover.
 - Approved with correct logo: Luna Moth, Serpent Crown (pack1 version).
 - Rejected for redrawn logo: Raven Cathedral, Blood Moon v2, Abyss Leviathan v2, Frostbound, Ember Forge, later Serpent.
+
+## NO DUPLICATE GENERATIONS (user mandated)
+Duplicates happened because (1) automatic in-page queues lost their memory whenever the browser pane closed and got
+rebuilt from scratch, (2) the chat is virtualized so already-sent prompts weren't visible and were sent again,
+(3) failed covers were re-requested under new names instead of being fixed once.
+Rules: one prompt at a time, sent by hand; check tools/stickers/gen-ledger.md and search the full chat first;
+ask for exactly one image; log every send in the ledger immediately; never run a background send loop.
