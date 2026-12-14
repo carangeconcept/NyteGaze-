@@ -34,12 +34,16 @@ async function rpc(fn, body){
   if(!r.ok) throw new Error((j&&j.message)||"Couldn't reach the quest server. Check your connection.");
   return j;
 }
-let state = S.get("state",{claims:[],vouchers:[]});
-function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); try{ refreshBar(); }catch(e){} try{ if(storeOn()) renderStore(); }catch(e){} } }
+/* God mode test view: cards in nq_godHide are left out of this phone's book and progress (the real record is kept in storage and on the server) */
+function godView(st){ const hid=S.get("godHide",[]); if(!hid.length||!st||!st.claims) return st;
+  const n=st.claims.filter(c=>hid.includes(c.card)).length;
+  return Object.assign({},st,{claims:st.claims.filter(c=>!hid.includes(c.card)),earned:Math.max(0,(st.earned??st.claims.length*100)-n*100),balance:Math.max(0,(st.balance||0)-n*100)}); }
+let state = godView(S.get("state",{claims:[],vouchers:[]}));
+function saveState(st){ if(st&&st.claims){ const full={claims:st.claims||[],vouchers:st.vouchers||[],stamps:st.stamps||state.stamps||[],code:st.code||state.code||null,earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",full); state=godView(full); try{ refreshBar(); }catch(e){} try{ if(storeOn()) renderStore(); }catch(e){} } }
 async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()})); if(isOn()) render(); }catch(e){} }
 
 /* ---------- helpers ---------- */
-const cards = () => (Q.cards||[]);
+const cards = () => (Q.cards||[]).slice().sort((a,b)=>String(a.show||"").localeCompare(String(b.show||""))); // slots run in show order: first show = slot 1
 const cardById = id => cards().find(c=>c.id===id);
 /* God mode can hide collected cards on this device so they can be scanned again (the server keeps the real claim, so no extra Stardust) */
 window.__nqGodHide = S.get("godHide",[]);
@@ -189,6 +193,12 @@ const snd = {
 
 /* ---------- styles ---------- */
 const css = `
+.qslot.nope{outline:2px solid rgba(255,90,90,.85);outline-offset:2px;filter:saturate(.6) brightness(.85)}
+.qslot.deny{animation:qdeny .45s ease}
+@keyframes qdeny{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.qslot.cue{animation:qcue 1s ease 2}
+@keyframes qcue{50%{box-shadow:0 0 0 3px #ffe28a,0 0 28px rgba(255,210,110,.9)}}
+
 #v-quest{padding-bottom:30px}
 .qhead{text-align:center;margin:4px 0 10px}
 .qhead .qt{font-family:'Metal Mania',cursive;font-size:38px;line-height:1;background:var(--galaxy);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(120,110,255,.8));animation:drift 9s linear infinite}
@@ -1276,10 +1286,18 @@ function startDrop(card, slot, r, fromRect){
   cd.addEventListener("pointermove",e=>{ if(!drag||done) return; pos={x:e.clientX-drag.ox, y:e.clientY-drag.oy};
     const t=target(), cx=pos.x+W/2, cy=pos.y+H/2, tx=t.left+t.width/2, ty=t.top+t.height/2, d=Math.hypot(cx-tx,cy-ty);
     const near=d<Math.max(t.width,t.height)*.75, k=Math.max(0,Math.min(1,1-d/320)), sc=1+(t.width/W-1)*k;
-    slot.classList.toggle("hot",near); const tilt=Math.max(-14,Math.min(14,(e.movementX||0)*1.5));
+    slot.classList.toggle("hot",near);
+    const un=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains("qslot"));
+    document.querySelectorAll(".qslot.nope").forEach(x=>{ if(x!==un) x.classList.remove("nope"); });
+    if(un&&un!==slot&&!near) un.classList.add("nope");
+    const tilt=Math.max(-14,Math.min(14,(e.movementX||0)*1.5));
     place(pos.x,pos.y,sc,tilt); cd.style.setProperty("--hx",(cx/innerWidth*100)+"%"); });
   const release=()=>{ if(!drag||done) return; drag=null; cd.classList.remove("held");
-    if(slot.classList.contains("hot")) insert(); else { pos=home(); place(pos.x,pos.y,1,-4,"transform .5s cubic-bezier(.2,1.4,.3,1)"); snd.bonk(); } };
+    const wrong=document.querySelector(".qslot.nope"); document.querySelectorAll(".qslot.nope").forEach(x=>x.classList.remove("nope"));
+    if(slot.classList.contains("hot")) insert(); else { pos=home(); place(pos.x,pos.y,1,-4,"transform .5s cubic-bezier(.2,1.4,.3,1)"); snd.bonk();
+      if(wrong){ wrong.classList.add("deny"); setTimeout(()=>wrong.classList.remove("deny"),500);
+        const h=ov.querySelector(".qdhint"); if(h) h.innerHTML=`<b>Not that one.</b> ${esc(card.title)} goes in slot ${slotIndexFor(card.id)+1} ✦`;
+        slot.classList.remove("cue"); void slot.offsetWidth; slot.classList.add("cue"); } } };
   cd.addEventListener("pointerup",release); cd.addEventListener("pointercancel",release);
   ov.querySelector("#qdauto").onclick=()=>{ if(!done) insert(); };
   function insert(){ done=true; const t=target(); ov.querySelector(".qdhint").remove(); ov.querySelector("#qdauto").remove();
@@ -1902,9 +1920,9 @@ addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.
       const c=document.getElementById("qcover"); if(c){ c.classList.remove("open","flipopen","flipping","unlatch","charge"); }
       const b=c&&c.closest(".qbook"); if(b) b.classList.remove("charge","slam","spill","prep"); }
     was=on; }).observe(v,{attributes:true,attributeFilter:["class"]}); })();
-function godReset(){ window.__nqGodHide=(state.claims||[]).map(c=>c.card); S.set("godHide",window.__nqGodHide); S.set("opened",false); S.set("page",0); sel=null; coverOpen=false;
+function godReset(){ const real=S.get("state",{claims:[],vouchers:[]}); window.__nqGodHide=(real.claims||[]).map(c=>c.card); S.set("godHide",window.__nqGodHide); state=godView(real); S.set("opened",false); S.set("page",0); sel=null; coverOpen=false;
   try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} return window.__nqGodHide.length; }
-function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
+function godClear(){ window.__nqGodHide=[]; S.set("godHide",[]); state=godView(S.get("state",{claims:[],vouchers:[]})); try{ if(isOn()) render(); }catch(_){} try{ refreshBar(); }catch(_){} }
 window.QUEST={ godReset, godClear, render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome);

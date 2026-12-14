@@ -320,7 +320,9 @@ function gain(cur,amount,from){ const k=norm(cur); if(!k) return; const c=C[k]; 
     // no real balance change arrived: play it visually (settles back if the balance never catches up)
     c.virt+=amount; c.lastGainT=now(); c.silent=false; if(c.real==null){ c.real=0; c.shown=0; } startGain(c,amount,from); },600); }
 function test(){ gain("shards",5,{x:innerWidth*.3,y:innerHeight*.72}); setTimeout(()=>gain("stardust",100,{x:innerWidth*.62,y:innerHeight*.6}),1100); }
-window.NQFX={ gain, test, sound:true, _state:C };
+/* hard set (no fly-in), used by God mode when it swaps balances */
+function hardSet(name){ const c=C[name]; if(!c) return; const v=c.truth(); if(v==null) return; c.cnt=null; c.virt=0; c.real=v; c.shown=v; write(c,v); }
+window.NQFX={ gain, test, set:hardSet, sound:true, _state:C };
 
 /* ---------- boot: hook now, and again whenever the HUD is (re)built ---------- */
 function hookAll(){ for(const k in C) hook(C[k]); }

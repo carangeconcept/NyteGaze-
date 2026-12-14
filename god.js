@@ -11,6 +11,7 @@
 const KEY="nq_god";
 const isOn=()=>{ try{ return localStorage.getItem(KEY)==="1"; }catch(_){ return false; } };
 const setOn=v=>{ try{ localStorage.setItem(KEY,v?"1":"0"); }catch(_){} };
+const sync=()=>{ try{ window.NQFX&&NQFX.set&&(NQFX.set("shards"),NQFX.set("stardust")); }catch(_){} };
 const sfx=n=>{ try{ window.__nqBookSfx&&window.__nqBookSfx.play(n); }catch(_){} };
 
 const css=`
@@ -41,33 +42,33 @@ function badge(){ let b=document.getElementById("godBadge");
   else if(b) b.remove(); }
 
 function ask(){
-  const w=sheet(`<h2>GOD MODE?</h2><p>Max out Moonshards, unlock every cosmetic and reset your Quest Book to scan cards again.</p>
+  const w=sheet(`<h2>GOD MODE?</h2><p>Starts you over on this phone: your cards and progress are cleared so you can collect them again, and Moonshards are maxed out.</p>
     <div class="gbtns"><button class="no">No</button><button class="yes">Yes</button></div>`);
   w.querySelector(".no").onclick=()=>close(w);
   w.querySelector(".yes").onclick=()=>{ close(w); turnOn(); };
 }
-function turnOn(){ setOn(true); try{ window.SHARDS&&SHARDS.god(true); }catch(_){} sfx("appear"); badge(); panel(); }
-function turnOff(){ setOn(false); try{ window.SHARDS&&SHARDS.god(false); }catch(_){} try{ window.QUEST&&QUEST.godClear(); }catch(_){}
+function turnOn(){ setOn(true); try{ window.SHARDS&&SHARDS.god(true); }catch(_){} try{ window.QUEST&&QUEST.godReset(); }catch(_){} sync(); sfx("appear"); badge(); panel(); }
+function turnOff(){ setOn(false); try{ window.SHARDS&&SHARDS.god(false); }catch(_){} try{ window.QUEST&&QUEST.godClear(); }catch(_){} sync();
   badge(); document.querySelectorAll(".godwrap").forEach(close); sfx("close");
   const w=sheet(`<h2>GOD MODE OFF</h2><p>Everything is back to normal.</p><div class="gbtns"><button class="yes">OK</button></div>`);
   w.querySelector(".yes").onclick=()=>close(w); setTimeout(()=>close(w),2200); }
 
 function panel(){
   document.querySelectorAll(".godwrap").forEach(close);
-  const w=sheet(`<h2>GOD MODE</h2><p>You have 999,999 Moonshards. Stardust stays real.</p>
+  const w=sheet(`<h2>GOD MODE</h2><p>Your book and progress are cleared on this phone, so scan your cards again to test. You have 999,999 Moonshards.</p>
     <div class="gacts">
       <button data-g="fill">Refill Moonshards<small>Back to 999,999</small></button>
       <button data-g="unlock">Unlock every cosmetic<small>All covers, skins, sleeves, titles and flair</small></button>
-      <button data-g="reset">Reset Quest Book<small>Empty your book on this phone and scan cards again</small></button>
-      <button data-g="off" class="off">Turn God mode off<small>Puts your real Moonshards and items back</small></button>
+      <button data-g="reset">Reset again<small>Clear your cards and progress again to re-test</small></button>
+      <button data-g="off" class="off">Turn God mode off<small>Puts your real cards, progress, Moonshards and items back</small></button>
     </div><div class="gdone" aria-live="polite"></div>
     <div class="gbtns"><button class="close">Close</button></div>`);
   const done=t=>{ w.querySelector(".gdone").textContent=t; };
   w.querySelector(".close").onclick=()=>close(w);
   w.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const g=b.dataset.g;
-    if(g==="fill"){ try{ SHARDS.godFill(); }catch(_){} sfx("coin"); done("Moonshards refilled ✦"); }
+    if(g==="fill"){ try{ SHARDS.godFill(); }catch(_){} sync(); sfx("coin"); done("Moonshards refilled ✦"); }
     if(g==="unlock"){ try{ SHARDS.godUnlock(); }catch(_){} sfx("sparkle"); done("Everything unlocked. Equip it in the Moonshard Shop ✦"); }
-    if(g==="reset"){ let n=0; try{ n=QUEST.godReset(); }catch(_){} sfx("close"); done(n?`Book emptied. Scan your ${n===1?"card":n+" cards"} again ✦`:"Your book is already empty."); }
+    if(g==="reset"){ let n=0; try{ n=QUEST.godReset(); }catch(_){} sync(); sfx("close"); done(n?`Book emptied. Scan your ${n===1?"card":n+" cards"} again ✦`:"Your book is already empty."); }
     if(g==="off") turnOff();
   });
 }
