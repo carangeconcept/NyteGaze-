@@ -519,8 +519,9 @@ details.howto summary::-webkit-details-marker{display:none}
 .seg button.on{background:var(--gb-fill);color:#ffeab8}
 #updBar{background:var(--gb-fill)!important;border:2px solid var(--gb-rim)!important;color:#ffeab8!important;box-shadow:var(--gb-sh)!important;font-weight:700}
 .ig .igfollow{background:rgba(22,12,58,.6);color:#ffe28a;border:1.5px solid rgba(255,226,138,.6);box-shadow:0 2px 0 #0b0624}
-.logo.hasls{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.logo.hasls>img{height:calc(100% - 19px)!important;width:auto}
+.logo.hasls{height:58px;margin-bottom:-6px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:2px 3px 3px;border-radius:12px;border:1px solid rgba(255,226,138,.4);background:linear-gradient(180deg,rgba(28,20,90,.78),rgba(8,7,32,.85));box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.logo.hasls>img{height:calc(100% - 21px)!important;width:auto;max-width:56px;object-fit:contain}
+@media (max-width:374px){.logo.hasls{height:51px;margin-bottom:-7px}}
 .logo .livestats.inlogo{display:flex;flex-direction:column;align-items:center;margin:2px 0 0!important;padding:0;opacity:1!important;font-size:8.5px;line-height:8.5px;letter-spacing:.02em;color:#d6ccf5;white-space:nowrap;text-align:center}
 .logo .livestats.inlogo[hidden]{display:none}
 .logo.hasls:has(.livestats[hidden])>img{height:100%!important}
@@ -1866,7 +1867,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-116";
+const APP_BUILD="2026.12.14-117";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
