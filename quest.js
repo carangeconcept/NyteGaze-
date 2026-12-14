@@ -1311,7 +1311,6 @@ function slotHTML(i){ const c=cards()[i];
     : `<div class="qslot" data-id="${esc(c.id)}"><div class="down"><img src="${BACK}" alt="Face-down card" loading="lazy"></div><span class="downlock">🔒</span><div class="downlbl"><b>?</b>${esc(c.title)}<br>${esc(fmtDay(c.show))}</div><i class="slv"></i></div>`; }
 /* ---------- Quests hub: segment tabs (Cards · Quests · Rewards) + quest-key gear; the HUD bar at the top carries level/progress/currencies ---------- */
 const SEGS=["cards","log","rewards"]; let qSeg="cards";
-try{ if(sessionStorage.getItem("nq_coverSeen")) coverOpen=true; }catch(_){}
 function render(seg){
   const v=$("#v-quest"); if(!v) return; if(seg&&SEGS.includes(seg)) qSeg=seg; ensureDock();
   v.innerHTML=`<div class="qhubtop"><div class="qstats qsegs" role="tablist" id="qsegs">${segTabsHTML()}</div><button class="qgear" id="qgear" aria-label="Your quest key and settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg></button></div>
@@ -1352,7 +1351,7 @@ function renderCards(b){ const n=pagesCount(), have=owned();
     </div></div>
     <div id="qdetail"></div>`;
   const v=b;
-  $("#qcover").onclick=()=>openCover(); prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
+  $("#qcover").onclick=e=>{ if(Date.now()-(window.__nqQuestShownAt||0)<600) return; /* ignore the ghost tap from switching tabs */ openCover(); }; prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
   const dr=$("#qdeckrow"); if(dr) dr.onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
@@ -1365,11 +1364,8 @@ function renderCards(b){ const n=pagesCount(), have=owned();
   bk.addEventListener("touchend",e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>45) showPage(page+(dx<0?1:-1)); sx=null; });
   if(!sel){ const first=(state.claims||[])[state.claims.length-1]; sel=first?first.card:(cards()[0]&&cards()[0].id); }
   select(sel);
-  // the cinematic cover opening plays once per session; after that the book is already open
-  if(showCover){ let seen=false; try{ seen=!!sessionStorage.getItem("nq_coverSeen"); sessionStorage.setItem("nq_coverSeen","1"); }catch(_){}
-    if(!seen){ const cv=$("#qcover"), fire=()=>setTimeout(()=>{ if(isOn()&&qSeg==="cards"&&cv.isConnected) openCover(); },350);
-      // play it when the book is actually on screen (for a new fan the 3-step intro sits above it)
-      if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fire(); } },{threshold:.55}); io.observe(cv); } else fire(); } }
+  // the book always starts closed: it only opens on a deliberate tap on the cover (no auto-open)
+  window.__nqQuestShownAt=Date.now();
 }
 function renderRewards(b){ const bal=state.balance||0, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
   b.innerHTML=`${trackHTML()}

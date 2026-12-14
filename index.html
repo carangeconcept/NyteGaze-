@@ -344,6 +344,10 @@ header>.row{flex:none}
 #splash .tapto{margin-top:26px;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--dim);animation:blink 1.6s 1.2s infinite both}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 #splash.gone{opacity:0;visibility:hidden}
+#splash.flying{transition:opacity .6s ease-in,visibility .6s}
+/* the splash logo flies into the header spot; the header logo waits (invisible) until it lands */
+.logo.await{opacity:0!important;transition:none!important}
+.logoFly{position:fixed;margin:0!important;z-index:60;transform-origin:0 0;pointer-events:none;animation:none!important;will-change:transform,filter}
 /* flyers & show pages */
 .flyer-img{display:block;width:100%;border-radius:16px;cursor:zoom-in;box-shadow:0 10px 40px -12px rgba(60,80,255,.6)}
 .show-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 4px 4px}
@@ -509,7 +513,7 @@ details.howto summary::-webkit-details-marker{display:none}
 <div id="splash"><img src="img/logo.webp" alt=""><div class="tapto">tap to enter</div></div>
 <div id="app">
   <header>
-    <div class="row" style="gap:10px;align-items:center"><button class="iconbtn tap stkb" id="backBtn" aria-label="Go back" hidden><img src="img/icons/u-back.webp" alt=""></button><div class="logo" id="logo"><img src="img/logo.webp" alt="NYTEGAZE"></div></div>
+    <div class="row" style="gap:10px;align-items:center"><button class="iconbtn tap stkb" id="backBtn" aria-label="Go back" hidden><img src="img/icons/u-back.webp" alt=""></button><div class="logo await" id="logo"><img src="img/logo.webp" alt="NYTEGAZE"></div></div>
     <div class="mini stkp sp-mini idle" id="mini">
       <div class="mopen tap" id="miniOpen" role="button" aria-label="Open the music player"><div class="art" id="miniArt"></div><div class="t" id="miniT"><span>Play NYTEGAZE</span></div></div>
       <button class="pcb" id="miniPlay" aria-label="Play"></button>
@@ -525,7 +529,6 @@ details.howto summary::-webkit-details-marker{display:none}
 
     <!-- HOME -->
     <section class="view on" id="v-home">
-      <div class="logo-wrap"><img class="hero-logo" id="heroLogo" src="img/logo.webp" alt="NYTEGAZE logo"></div>
       <div class="card glow hero" id="nextCard">
         <img class="hero-flyer" id="heroFlyer" alt="Next show flyer" hidden>
         <div class="tag" id="nextTag"><img class="pstk" src="img/icons/u-calendar.webp" alt="">Next show</div>
@@ -994,7 +997,7 @@ const BAND = {
 
 /* ================= helpers ================= */
 const $ = s => document.querySelector(s);
-const LOGO = document.getElementById('heroLogo').src;
+const LOGO = "img/logo.webp";
 const store = {
   get(k,d){ try{ const v=localStorage.getItem("nyte_"+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem("nyte_"+k, JSON.stringify(v)); }catch(e){} }
@@ -1709,13 +1712,33 @@ function openSheet(html){ $("#sheet").innerHTML='<div class="grab"></div>'+html;
 function closeSheet(){ $("#sheetBg").classList.remove("show"); }
 $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
 document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-vote],[data-merch],#playBtn,#miniPlay,#miniNext,#miniAp,#apBtn,#next,#prev")) SFX.tap(); },true);
-$("#logo").onclick=()=>go("home");
-$("#heroLogo").onclick=()=>{ SFX.star(Math.floor(Math.random()*7)); $("#heroLogo").animate([{transform:"scale(1)"},{transform:"scale(1.06) rotate(-1deg)",filter:"brightness(1.6)"},{transform:"scale(1)"}],{duration:500}); };
-function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; sp.classList.add("gone");
+/* header logo = the brand mark: on Home a tap plays the little star chime, elsewhere it goes Home */
+$("#logo").onclick=()=>{ if(!$("#v-home").classList.contains("on")){ go("home"); return; }
+  SFX.star(Math.floor(Math.random()*7)); const im=$("#logo img"); im&&im.animate&&im.animate([{transform:"scale(1)"},{transform:"scale(1.08) rotate(-2deg)",filter:"brightness(1.6)"},{transform:"scale(1)"}],{duration:500}); };
+/* splash -> header: the splash logo itself flies (FLIP) into the small header logo spot while the splash fades */
+function flyLogo(sp){ const lg=$("#logo"), im=sp.querySelector("img"), dst=lg&&lg.querySelector("img");
+  const land=()=>{ if(!lg) return; lg.classList.remove("await"); };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!im||!dst||!im.animate){ sp.classList.add("gone"); land(); return; }
+  const a=im.getBoundingClientRect(), b=dst.getBoundingClientRect();
+  if(!a.width||!b.width||b.bottom<0){ sp.classList.add("gone"); land(); return; }
+  const dx=b.left-a.left, dy=b.top-a.top, k=b.width/a.width, E="cubic-bezier(.6,0,.2,1)", D=650;
+  const place=el=>{ el.classList.add("logoFly"); el.style.left=a.left+"px"; el.style.top=a.top+"px"; el.style.width=a.width+"px"; el.style.height=a.height+"px"; document.body.appendChild(el); return el; };
+  const frames=[{transform:"translate(0,0) scale(1)",filter:"drop-shadow(0 0 0 rgba(120,140,255,0)) brightness(1)"},
+    {transform:`translate(${dx*.45}px,${dy*.38}px) scale(${1-(1-k)*.5})`,filter:"drop-shadow(0 0 22px rgba(140,150,255,.95)) brightness(1.35)",offset:.45},
+    {transform:`translate(${dx}px,${dy}px) scale(${k})`,filter:"drop-shadow(0 0 4px rgba(140,150,255,.4)) brightness(1)"}];
+  place(im); sp.classList.add("flying","gone");
+  // a faint glow trail: two ghost copies a beat behind
+  const ghosts=[.32,.16].map((o,i)=>{ const g=place(im.cloneNode()); g.style.opacity=o; g.style.zIndex=59;
+    g.animate(frames,{duration:D,delay:45*(i+1),easing:E,fill:"both"}).onfinish=()=>g.remove(); return g; });
+  let ended=false; const end=()=>{ if(ended) return; ended=true; land();
+    lg.animate&&lg.animate([{transform:"scale(1.14)",filter:"brightness(1.7) drop-shadow(0 0 12px rgba(140,150,255,.9))"},{transform:"scale(1)",filter:"none"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"});
+    im.remove(); ghosts.forEach(g=>g.remove()); };
+  im.animate(frames,{duration:D,easing:E,fill:"forwards"}).onfinish=end; setTimeout(end,D+400); }
+function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp);
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
   else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
-function syncHeaderLogo(){ $("#logo").classList.toggle("hide", $("#v-home").classList.contains("on") && $("#main").scrollTop<70); }
+function syncHeaderLogo(){ $("#logo").classList.remove("hide"); } // the header logo is the persistent brand mark: always shown
 (()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
 $("#main").addEventListener("scroll",syncHeaderLogo);
 
@@ -1776,7 +1799,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-64";
+const APP_BUILD="2026.12.13-66";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1816,8 +1839,8 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="shards.js?v=9" defer></script>
-<script src="quest.js?v=40" defer></script>
-<script src="fx-earn.js?v=1" defer></script>
+<script src="shards.js?v=10" defer></script>
+<script src="quest.js?v=41" defer></script>
+<script src="fx-earn.js?v=2" defer></script>
 </body>
 </html>
