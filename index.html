@@ -145,8 +145,7 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .qq2.done{border-color:rgba(157,255,208,.5)!important}
 nav.stkp{border-width:12px!important;border-image-source:url(img/frames/nav.webp)!important;border-image-slice:60 fill!important;padding:0!important}
 nav.stkp button{padding:3px 0!important}
-.mini{bottom:calc(var(--navtop,86px) + 6px)!important}
-main{padding-bottom:calc(var(--navtop,86px) + 110px)!important}
+main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 #qhudbar.stkp{border-width:12px!important;border-image-source:url(img/frames/hudbar.webp)!important;border-image-slice:56 fill!important;padding:0 2px!important}
 .stkp::before{display:none!important}
 .stkp{border-style:solid!important;border-color:transparent!important;border-image-repeat:round!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important}
@@ -154,7 +153,7 @@ main{padding-bottom:calc(var(--navtop,86px) + 110px)!important}
 .sp-tracks{border-width:17px!important;border-image-source:url(img/frames/tracks.webp)!important;border-image-slice:66 fill!important;padding:0!important;margin-left:-6px;margin-right:-6px}
 .sp-poll{border-width:17px!important;border-image-source:url(img/frames/poll.webp)!important;border-image-slice:66 fill!important;padding:2px!important;margin-left:-6px;margin-right:-6px}
 .sp-chips{border-width:14px!important;border-image-source:url(img/frames/chips.webp)!important;border-image-slice:62 fill!important;padding:0!important;margin-left:-4px;margin-right:-4px}
-.sp-mini{border-width:14px!important;border-image-source:url(img/frames/mini.webp)!important;border-image-slice:62 fill!important;padding:0 2px!important}
+.sp-mini{border-width:10px!important;border-image-source:url(img/frames/mini.webp)!important;border-image-slice:62 fill!important;padding:0 2px!important}
 .sp-chips button{font-weight:800;letter-spacing:.06em}
 .sp-chips button.on{background:none!important;color:#1a1030!important;position:relative;z-index:0}
 .sp-chips button.on::before{content:"";position:absolute;inset:-2px 2px;z-index:-1;border-radius:8px;background:#c3ff57;transform:rotate(-1.5deg);box-shadow:0 2px 0 #34162a,inset 0 0 0 2px rgba(52,22,42,.6);background-image:radial-gradient(rgba(52,22,42,.22) 1px,transparent 1.4px);background-size:5px 5px}
@@ -172,7 +171,7 @@ main{padding-bottom:calc(var(--navtop,86px) + 110px)!important}
 .pc{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));transition:transform .15s}
 .pcb{width:52px;height:52px;padding:0}.pcb:active .pc,.ctrls .play:active .pc{transform:scale(.88) rotate(-6deg)}
 .ctrls .play:has(.pc){width:78px!important;height:78px!important;background:none!important;box-shadow:none!important}
-#miniPlay .pc{width:42px;height:42px}
+#miniPlay .pc{width:34px;height:34px}#miniNext .pc{width:28px;height:28px}
 .art.spin{border-radius:0}
 .art{box-shadow:none}
 .art.spin::after{display:none}
@@ -297,11 +296,35 @@ h2.hs::before{display:none}
 nav button.on{color:#fff}
 nav button.on svg{opacity:1;transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 4px #6a7bff) drop-shadow(0 0 10px #8b62ff)}
 nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8px;background:#cfd8ff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #6a7bff)}
-.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + var(--safe-b));width:calc(100% - 40px);max-width:440px;z-index:4;
-  display:none;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;background:rgba(14,16,58,.9);border:1px solid #5c6bff;backdrop-filter:blur(14px)}
-.mini.show{display:flex}
-.mini .art{width:38px;height:38px;border-radius:10px}
-.mini .t{flex:1;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* header music pill: between the logo and the sound button, on every tab */
+header{gap:8px}
+header>.row{flex:none}
+.mini{flex:1 1 auto;min-width:0;max-width:250px;height:46px;margin:0 auto;display:flex;align-items:center;gap:4px;position:relative;z-index:4}
+.mini .mopen{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:100%;cursor:pointer;padding-left:2px}
+.mini .art{width:28px;height:28px;flex:none}
+.mini .t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:700;line-height:1.15;color:#f3ecff;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.mini .t span{display:inline-block;padding-right:6px}
+.mini .t small{display:block;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#ffe28a;opacity:.85}
+.mini .t.mq span{animation:mq var(--mqd,8s) linear infinite}
+@keyframes mq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--mqx,0))}}
+.mini #miniPlay,.mini #miniNext{flex:none;width:34px;height:34px;padding:0;background:none;border:none}
+.mini #miniNext{width:28px;height:28px}
+.mini.idle .art{opacity:.8;filter:grayscale(.3) drop-shadow(0 3px 6px rgba(0,0,0,.5))!important}
+.mini.idle .t span{color:#ffe28a;font-family:'Metal Mania',cursive;font-weight:400;font-size:14px;letter-spacing:.03em}
+@media (max-width:374px){.logo{height:44px}header{padding-left:12px!important;padding-right:12px!important}.iconbtn.stkb#sfxBtn,.iconbtn.stkb#sfxBtn img{width:40px;height:40px}}
+@media (max-width:339px){.mini #miniNext{display:none}}
+@media (prefers-reduced-motion: reduce){.mini .t.mq span{animation:none}}
+/* autoplay switch (Media player) */
+.aprow{display:flex;align-items:center;gap:10px;margin:12px 2px 0;padding:8px 10px;border-radius:12px;border:1.5px dashed rgba(255,226,138,.32);background:rgba(255,255,255,.025);cursor:pointer;width:calc(100% - 4px);text-align:left;color:inherit}
+.aprow img{width:30px;height:30px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:filter .3s}
+.aprow.off img{filter:grayscale(1) brightness(.6)}
+.aprow .apt{flex:1;min-width:0}
+.aprow .apt b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:17px;color:#ffe28a;letter-spacing:.03em}
+.aprow .apt small{display:block;font-size:11px;line-height:1.3;color:var(--dim)}
+.apsw{flex:none;position:relative;width:50px;height:28px;border-radius:16px;background:#1a1236;box-shadow:inset 0 0 0 2px #34162a,0 0 0 2px rgba(255,226,138,.45);transition:background .25s}
+.apsw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#8a80a8;box-shadow:0 2px 0 #34162a;transition:transform .25s,background .25s}
+.aprow.on .apsw{background:#c3ff57;background-image:radial-gradient(rgba(52,22,42,.22) 1px,transparent 1.4px);background-size:5px 5px}
+.aprow.on .apsw::after{transform:translateX(22px);background:#ffe28a}
 
 #splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#141a6a 0%,#04051a 65%);transition:opacity .7s,visibility .7s;cursor:pointer}
 #splash img{width:70%;max-width:320px;animation:zin 1.4s cubic-bezier(.2,.8,.2,1) both,pulse 4s 1.4s ease-in-out infinite}
@@ -399,6 +422,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
 /* install banner */
 #install{position:fixed;left:50%;transform:translate(-50%,calc(-100% - 40px));top:calc(10px + var(--safe-t));width:calc(100% - 28px);max-width:452px;z-index:15;display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:20px;background:rgba(10,12,48,.95);border:1px solid #6a7bff;box-shadow:0 0 30px -6px #5c6bff;backdrop-filter:blur(16px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #install.show{transform:translate(-50%,0)}
+html.inapp #getAppH,html.inapp #getApp,html.inapp #install{display:none!important}
 #install img{width:46px;height:46px;border-radius:12px;flex:none}
 #install .t{flex:1;font-size:13px;line-height:1.35}#install .t b{display:block;font-size:15px}
 #install .x{width:30px;height:30px;color:var(--dim);font-size:20px;flex:none}
@@ -426,10 +450,7 @@ nav button.qcen::after{display:none}
 nav .ndot{position:absolute;top:2px;left:calc(50% + 8px);width:12px;height:12px;border-radius:50%;background:#ffe28a;border:2px solid #1a1030;box-shadow:0 0 10px #ffd36e;animation:ndot 1.8s ease-in-out infinite}
 nav .ndot[hidden]{display:none}
 @keyframes ndot{50%{transform:scale(1.25)}}
-.mini{bottom:calc(var(--navtop,86px) + 34px)!important}
-html[data-view="quest"] .mini{bottom:calc(var(--navtop,86px) + 98px)!important;left:auto;right:max(14px,calc(50% - 226px));transform:none;width:auto;max-width:210px;padding:2px 4px 2px 2px!important;gap:6px}
-html[data-view="quest"] .mini .art{width:30px;height:30px}html[data-view="quest"] .mini .t{font-size:12px}html[data-view="quest"] #miniPlay{width:34px!important;height:34px!important}html[data-view="quest"] #miniPlay .pc{width:34px;height:34px}
-html[data-view="quest"] main{padding-bottom:calc(var(--navtop,86px) + 190px)!important}
+html[data-view="quest"] main{padding-bottom:calc(var(--navtop,86px) + 116px)!important}
 @media (prefers-reduced-motion: reduce){nav .ndot{animation:none}}
 /* ---- Home ---- */
 .heroacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
@@ -473,6 +494,11 @@ details.howto summary::-webkit-details-marker{display:none}
 <div id="app">
   <header>
     <div class="row" style="gap:10px;align-items:center"><button class="iconbtn tap stkb" id="backBtn" aria-label="Go back" hidden><img src="img/icons/u-back.webp" alt=""></button><div class="logo" id="logo"><img src="img/logo.webp" alt="NYTEGAZE"></div></div>
+    <div class="mini stkp sp-mini idle" id="mini">
+      <div class="mopen tap" id="miniOpen" role="button" aria-label="Open the music player"><div class="art" id="miniArt"></div><div class="t" id="miniT"><span>Play NYTEGAZE</span></div></div>
+      <button class="pcb" id="miniPlay" aria-label="Play"></button>
+      <button class="pcb" id="miniNext" aria-label="Next song"><img class="pc" src="img/icons/p-next.webp" alt=""></button>
+    </div>
     <div class="row">
       <button class="iconbtn tap stkb" id="sfxBtn" aria-label="Toggle sound effects"></button>
     </div>
@@ -520,7 +546,7 @@ details.howto summary::-webkit-details-marker{display:none}
         <form id="mailForm"><input class="field" type="email" id="mailIn" placeholder="you@email.com" required><button class="btn full"><img class="bi" src="img/icons/mail.webp" alt="">Join the night crew</button></form>
         <div class="preview-note">We only email about NYTEGAZE news. Your email stays private.</div>
       </div>
-      <h2 class="hs"><img class="hstk" src="img/icons/phone.webp" alt="" decoding="async">Get the app</h2>
+      <h2 class="hs" id="getAppH"><img class="hstk" src="img/icons/phone.webp" alt="" decoding="async">Get the app</h2>
       <div class="card" id="getApp"><p class="mono" id="appStatus" style="color:var(--cyan);font-size:13px;margin-bottom:8px"></p><p class="muted">Save NYTEGAZE to your home screen so it opens like a regular app.</p>
         <details class="howto"><summary>How to install</summary>
         <p class="muted" style="margin-top:8px"><b style="color:var(--text)">iPhone:</b> open this page in Safari, tap Share, then <i>Add to Home Screen</i>.</p>
@@ -566,6 +592,7 @@ details.howto summary::-webkit-details-marker{display:none}
           <button class="play tap" id="playBtn" aria-label="Play"></button>
           <button class="tap pcb" id="next" aria-label="Next"><img class="pc" src="img/icons/p-next.webp" alt=""></button>
         </div>
+        <button class="aprow" id="apBtn" role="switch" aria-checked="true"><img src="img/icons/f-repeat.webp" alt=""><span class="apt"><b>Autoplay</b><small id="apSub">Music starts when you open the app and keeps going to the next song</small></span><span class="apsw" aria-hidden="true"></span></button>
       </div>
       <div class="seg stkp sp-chips" id="musicSeg">
         <button class="on" data-f="all">All</button><button data-f="original">Originals</button><button data-f="cover">Covers</button>
@@ -616,11 +643,6 @@ details.howto summary::-webkit-details-marker{display:none}
   </main>
 </div>
 
-<div class="mini stkp sp-mini" id="mini">
-  <div class="art" id="miniArt"></div>
-  <div class="t" id="miniT"></div>
-  <button class="iconbtn pcb" id="miniPlay" style="width:42px;height:42px;background:none;border:none"></button>
-</div>
 
 <nav id="nav" class="stkp"></nav>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
@@ -1356,7 +1378,7 @@ function startDemo(idx,offset=0){
       voice(mtof(D.bass[bar]),t,step*.9,"sawtooth",.18,demoBus,600);
       if(s===0) D.chord[bar].forEach(n=>voice(mtof(n),t,step*15,"sawtooth",.05,demoBus,1800));
       if(s%3===0) voice(mtof(D.chord[bar][(s/3|0)%3]+12),t,step*2,"square",.04,demoBus,3000);
-      next++; if(seqStart+next*step-seqStart>=demoLen){ nextTrack(); return; } }
+      next++; if(seqStart+next*step-seqStart>=demoLen){ songEnded(); return; } }
   };
   tick(); seqTimer=setInterval(tick,40);
 }
@@ -1373,7 +1395,7 @@ function play(i,offset=0,background=false){
     audio.loop=!!t.loop || (background && allTracks().filter(x=>x.bg&&x.src).length<2);
     if(!audio.src.endsWith(t.src)) audio.src=t.src; audio.currentTime=offset; audio.play().catch(()=>{ if(!background) toast("Couldn't play that file"); }); }
   else startDemo(t.demo||0,offset);
-  playing=true; if(!background) completeTask("listen"); updatePlayer();
+  playing=true; everPlayed=true; if(!background) completeTask("listen"); updatePlayer();
 }
 // Soft background music: starts after the first tap (phones block sound before that)
 // Background shuffle: pick a random bg song, never the one that just played (when there's a choice).
@@ -1382,7 +1404,7 @@ function randomBg(){ const L=allTracks(), pool=L.map((t,i)=>i).filter(i=>L[i].bg
   if(!pool.length) return -1; const choices=pool.length>1?pool.filter(i=>i!==lastBg):pool;
   return choices[Math.floor(Math.random()*choices.length)]; }
 function startBgm(){
-  if(!sfxOn||playing) return; const i=randomBg(); if(i<0) return;
+  if(!sfxOn||!autoplay||playing) return; const i=randomBg(); if(i<0) return;
   if(musicGain) musicGain.gain.value=0; lastBg=i; play(i,0,true);
 }
 function pause(){ if(!playing) return; const t=allTracks()[cur]; if(isReal(t)) audio.pause(); else { pausedAt=AC.currentTime-seqStart; stopDemo(); } playing=false; updatePlayer(); }
@@ -1390,7 +1412,14 @@ let pausedAt=0;
 function toggle(){ SFX.tap(); if(playing) pause(); else { const t=allTracks()[cur]; play(cur, isReal(t)?audio.currentTime:pausedAt); } }
 function nextTrack(){ pausedAt=0; play(cur+1); }
 function prevTrack(){ pausedAt=0; play(cur-1); }
-audio.onended=()=>{ if(bgMode){ const i=randomBg(); if(i>=0){ lastBg=i; pausedAt=0; play(i,0,true); return; } } nextTrack(); };
+// Autoplay (store "autoplay", default on): starts the soft background music on entering the app and moves on to the next song when one ends.
+// Off: music only plays when you press play, and stops when the song ends.
+let autoplay=store.get("autoplay",true), everPlayed=false;
+function songEnded(){ if(!autoplay){ stopDemo(); audio.pause(); playing=false; pausedAt=0; try{ audio.currentTime=0; }catch(e){} updatePlayer(); return; }
+  if(bgMode){ const i=randomBg(); if(i>=0){ lastBg=i; pausedAt=0; play(i,0,true); return; } } nextTrack(); }
+function drawAutoplay(){ const b=$("#apBtn"); if(!b) return; b.classList.toggle("on",autoplay); b.classList.toggle("off",!autoplay); b.setAttribute("aria-checked",autoplay); $("#apSub").textContent=autoplay?"On: music starts when you open the app and keeps going to the next song":"Off: music only plays when you press play, and stops when the song ends"; }
+function setAutoplay(v){ autoplay=!!v; store.set("autoplay",autoplay); drawAutoplay(); toast(autoplay?"Autoplay on ✦":"Autoplay off"); }
+audio.onended=()=>songEnded();
 const PLAY='<img class="pc" src="img/icons/p-play.webp" alt="">', PAUSE='<img class="pc" src="img/icons/p-pause.webp" alt="">';
 function updateMediaSession(t){ try{ if(!("mediaSession" in navigator)) return;
   navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:"NYTEGAZE",album:t.sub||"",artwork:[{src:"img/icon-512.png",sizes:"512x512",type:"image/png"}]});
@@ -1400,10 +1429,17 @@ function updatePlayer(){
   const t=allTracks()[cur]; updateMediaSession(t);
   $("#npTitle").textContent=t.title; $("#npSub").textContent=t.sub; $("#npType").textContent=t.type==="cover"?"Cover":t.type==="upload"?"Your file":"Original";
   $("#npArt").style.cssText=artCss(cur); $("#npArt").classList.toggle("spin",playing);
-  $("#playBtn").innerHTML=playing?PAUSE:PLAY; $("#miniPlay").innerHTML=playing?PAUSE:PLAY;
-  $("#mini").classList.toggle("show",playing||pausedAt>0||audio.currentTime>0); $("#miniArt").style.cssText=artCss(cur); $("#miniT").textContent=t.title+" · "+(t.sub||"");
+  $("#playBtn").innerHTML=playing?PAUSE:PLAY; $("#miniPlay").innerHTML=playing?PAUSE:PLAY; $("#miniPlay").setAttribute("aria-label",playing?"Pause":"Play");
+  drawMini(t);
   renderTracks(); renderHomeTrack();
 }
+// header music pill: idle "Play NYTEGAZE" until something has played, then the current song (title marquees if it's too long)
+function drawMini(t){ const m=$("#mini"), idle=!everPlayed, tt=$("#miniT");
+  m.classList.toggle("idle",idle); m.classList.toggle("on",playing);
+  $("#miniArt").style.cssText=artCss(idle?latestIdx():cur); $("#miniArt").classList.toggle("spin",playing);
+  const txt=idle?"Play NYTEGAZE":t.title, sub=idle?"":(bgMode&&playing?"Now playing":playing?"Playing":"Paused");
+  if(tt.dataset.k!==txt+"|"+sub){ tt.dataset.k=txt+"|"+sub; tt.innerHTML=`<span>${esc(txt)}</span>${sub?`<small>${sub}</small>`:""}`;
+    tt.classList.remove("mq"); requestAnimationFrame(()=>{ const s=tt.querySelector("span"), over=s.offsetWidth-tt.clientWidth; if(over>4){ tt.style.setProperty("--mqx",-over+"px"); tt.style.setProperty("--mqd",Math.max(6,over/14+4)+"s"); tt.classList.add("mq"); } }); } }
 function renderTracks(){
   const L=allTracks();
   $("#tracks").innerHTML=list().map(t=>{const i=L.indexOf(t); return `<div class="track tap ${i===cur?"cur":""}" data-play="${i}" style="cursor:pointer">
@@ -1415,7 +1451,9 @@ function renderHomeTrack(){ const i=latestIdx(), t=allTracks()[i], on=playing&&c
   $("#homeTrack").innerHTML=`<div class="np"><div class="art ${on?"spin":""}" style="width:64px;height:64px;${artCss(i)}"></div><div style="flex:1"><b style="font-size:18px">${esc(t.title)}</b><div class="muted">${esc(t.sub)}</div></div><div class="play" style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3346ff,#7b5cff 60%,#ff6fd8)">${on?PAUSE:PLAY}</div></div>`; }
 $("#homeTrackCell").onclick=()=>{ const i=latestIdx(); if(playing&&cur===i) pause(); else { pausedAt=0; play(i);} };
 document.addEventListener("click",e=>{ const p=e.target.closest("[data-play]"); if(p){ const i=+p.dataset.play; if(i===cur&&playing) pause(); else { pausedAt=0; play(i);} } });
-$("#playBtn").onclick=toggle; $("#miniPlay").onclick=toggle; $("#next").onclick=()=>{SFX.tap();nextTrack();}; $("#prev").onclick=()=>{SFX.tap();prevTrack();};
+$("#playBtn").onclick=toggle; $("#miniPlay").onclick=()=>{ if(!everPlayed){ SFX.tap(); pausedAt=0; play(latestIdx()); } else toggle(); };
+$("#miniNext").onclick=()=>{ SFX.tap(); nextTrack(); }; $("#miniOpen").onclick=()=>{ go("media"); setMediaJump("music"); setTimeout(()=>$("#main").scrollTo({top:0,behavior:"smooth"}),60); };
+$("#apBtn").onclick=()=>{ SFX.tap(); setAutoplay(!autoplay); }; drawAutoplay(); $("#next").onclick=()=>{SFX.tap();nextTrack();}; $("#prev").onclick=()=>{SFX.tap();prevTrack();};
 $("#musicSeg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; filter=b.dataset.f; $("#musicSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); SFX.tap(); renderTracks(); };
 $("#seek").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(), f=(e.clientX-r.left)/r.width, t=allTracks()[cur];
   if(isReal(t)&&audio.duration) audio.currentTime=f*audio.duration; else if(playing) startDemo(t.demo||0,f*demoLen); else pausedAt=f*demoLen; };
@@ -1637,12 +1675,12 @@ $("#mailForm").onsubmit=async e=>{ e.preventDefault(); const btn=e.target.queryS
 function openSheet(html){ $("#sheet").innerHTML='<div class="grab"></div>'+html; $("#sheetBg").classList.add("show"); }
 function closeSheet(){ $("#sheetBg").classList.remove("show"); }
 $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
-document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-vote],[data-merch],#playBtn,#miniPlay,#next,#prev")) SFX.tap(); },true);
+document.addEventListener("click",e=>{ if(e.target.closest("button,.tap,a")&&!e.target.closest("nav,[data-go],#sfxBtn,[data-play],[data-vote],[data-merch],#playBtn,#miniPlay,#miniNext,#apBtn,#next,#prev")) SFX.tap(); },true);
 $("#logo").onclick=()=>go("home");
 $("#heroLogo").onclick=()=>{ SFX.star(Math.floor(Math.random()*7)); $("#heroLogo").animate([{transform:"scale(1)"},{transform:"scale(1.06) rotate(-1deg)",filter:"brightness(1.6)"},{transform:"scale(1)"}],{duration:500}); };
 function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; sp.classList.add("gone");
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
-  else addEventListener("pointerdown",()=>{ try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
+  else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
 function syncHeaderLogo(){ $("#logo").classList.toggle("hide", $("#v-home").classList.contains("on") && $("#main").scrollTop<70); }
 (()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
@@ -1658,7 +1696,13 @@ const fromIcon=/[?&]source=app\b/.test(location.search) && navigator.standalone!
 // so a link copied out of the app and shared with a friend doesn't hide the install pop-up for them.
 if(fromIcon){ if(!matchMedia("(display-mode: browser)").matches) store.set("installed",true);
   try{ const u=new URL(location.href); u.searchParams.delete("source"); history.replaceState(history.state,"",u.pathname+u.search+u.hash); }catch(e){} }
-const isStandalone=()=>fromIcon||store.get("installed",false)||["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(m=>matchMedia("(display-mode: "+m+")").matches)||navigator.standalone===true;
+// Running as the installed app right now (not just "installed somewhere"): app-style window, iOS home-screen app or Android TWA.
+// ?source=app alone is not proof (people open that link in a browser too).
+const twa=document.referrer.startsWith("android-app://"); if(twa) try{ sessionStorage.setItem("nyte_twa","1"); }catch(e){}
+const inAppWindow=()=>["standalone","fullscreen","minimal-ui"].some(m=>matchMedia("(display-mode: "+m+")").matches)||navigator.standalone===true||twa||(()=>{ try{ return sessionStorage.getItem("nyte_twa")==="1"; }catch(e){ return false; } })();
+// Home "Get the app" card + install pop-up are only for people in a regular browser
+function syncInApp(){ const on=inAppWindow(); document.documentElement.classList.toggle("inapp",on); if(on) hideInstall(); }
+const isStandalone=()=>fromIcon||twa||store.get("installed",false)||["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(m=>matchMedia("(display-mode: "+m+")").matches)||navigator.standalone===true;
 function hideInstall(){ $("#install").classList.remove("show"); clearTimeout(window._instT); }
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let deferredPrompt=null;
@@ -1695,10 +1739,11 @@ $("#installBtn").onclick=async()=>{
 $("#installX").onclick=()=>{ $("#install").classList.remove("show"); store.set("installDismissed",Date.now()+3*864e5); };
 $("#showQR").onclick=()=>openLB([{kind:"photo",src:"qr/nytegaze-app-qr.png",cap:"Scan to get the NYTEGAZE app"}],0);
 $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_URL); toast("Link copied ✦"); }catch(e){ prompt("Copy this link:",SITE_URL); } };
-addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
+addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); document.documentElement.classList.add("inapp"); toast("NYTEGAZE is on your home screen ✦"); });
+syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-57";
+const APP_BUILD="2026.12.13-58";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1728,7 +1773,7 @@ function tagPanels(){ document.querySelectorAll('.view, .sheet, .qmodal').forEac
   v.querySelectorAll(PANEL_SEL).forEach(el=>{ if(el.closest('.qhud,.qtrack')||el.matches('.qhud,.qtrack')) return;
     if(!el.classList.contains('stkp')){ el.classList.add('stkp','sp-auto','sp-g'+(i%8)); } i++; }); }); }
 let tagQ=0; new MutationObserver(()=>{ if(tagQ) return; tagQ=requestAnimationFrame(()=>{ tagQ=0; tagPanels(); }); }).observe(document.body,{childList:true,subtree:true});
-// keep the mini player (and page bottom) just above the nav, whatever the nav's height is
+// keep the Quests dock (and page bottom) just above the nav, whatever the nav's height is
 function placeAboveNav(){ const n=document.querySelector("nav"); if(!n) return; const r=n.getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty("--navtop",Math.round(innerHeight-r.top)+"px"); }
 addEventListener("resize",placeAboveNav); addEventListener("load",placeAboveNav); setTimeout(placeAboveNav,300); setTimeout(placeAboveNav,1500);
 if(window.ResizeObserver) new ResizeObserver(placeAboveNav).observe(document.querySelector("nav"));
