@@ -55,6 +55,7 @@ function fmtDay(d){ try{ return new Date(d+(d.length===10?"T12:00:00":"")).toLoc
 function isShowNight(c){ const t=Date.now(); return c.opens && c.closes && t>=Date.parse(c.opens) && t<=Date.parse(c.closes); }
 function wordOpen(c){ return c.wordUntil ? Date.now()<=Date.parse(c.wordUntil) : !!c.word; }
 /* keyword check on the phone (SHA-256 of the lowercased letters/digits); a match claims the card like a scan */
+const GOD_KEY="7430a3be93e8686df2aefef45982fb607272e16d72a389a8a880aee271ec3ca0"; // "barefoot" also opens God mode
 async function keyHash(w){ const t=String(w).toLowerCase().replace(/[^a-z0-9]/g,""); const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 const isOn = () => { const v=$("#v-quest"); return v && v.classList.contains("on"); };
 const storeOn = () => { const v=$("#v-store"); return v && v.classList.contains("on"); };
@@ -1348,6 +1349,7 @@ function modalWord(card, msg){
   m.querySelector(".no").onclick=()=>m.remove();
   const go2=async()=>{ const w=inp.value.trim(); if(!w) return; m.querySelector(".go").disabled=true;
     let kh=""; try{ kh=await keyHash(w); }catch(_){}
+    if(kh===GOD_KEY&&window.NQGOD){ m.remove(); const c=open.find(x=>x.key===kh&&!claimOf(x.id)); NQGOD.pick(c?{label:`Add the ${c.title} card`,run:()=>claim(c)}:null); return; }
     for(const c of open){ if(claimOf(c.id)||!c.key||c.key!==kh) continue; m.remove(); const r=await claim(c); if(r===true) return; modalWord(card); return; }
     for(const c of open){ if(claimOf(c.id)) continue; const r=await claim(c,{word:w}); if(r===true){ m.remove(); return; } }
     m.querySelector(".go").disabled=false; m.querySelector("#qwe").textContent="That word didn't unlock a card. Check the spelling."; snd.bonk(); };

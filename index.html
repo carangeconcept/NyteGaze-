@@ -1812,7 +1812,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-74";
+const APP_BUILD="2026.12.13-75";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1853,8 +1853,8 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 { const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
 </script>
 <script src="shards.js?v=12" defer></script>
-<script src="god.js?v=2" defer></script>
-<script src="quest.js?v=47" defer></script>
+<script src="god.js?v=3" defer></script>
+<script src="quest.js?v=48" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
 </html>

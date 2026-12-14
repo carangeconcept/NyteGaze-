@@ -73,6 +73,17 @@ function panel(){
   });
 }
 
+/* the keyword "barefoot" (typed in the scanner's code box) can also open God mode */
+function pick(card){
+  if(isOn()&&!card){ panel(); return; }
+  const w=sheet(`<h2>BAREFOOT ✦</h2><p>What do you want to unlock?</p><div class="gacts">
+      ${card?`<button data-p="card">${card.label.replace(/[<>&]/g,"")}<small>Adds it to your Quest Book</small></button>`:""}
+      <button data-p="god">${isOn()?"Open God mode":"Turn on God mode"}<small>Max Moonshards, unlock cosmetics, reset your book to test</small></button>
+    </div><div class="gbtns"><button class="close">Cancel</button></div>`);
+  w.querySelector(".close").onclick=()=>close(w);
+  const cb=w.querySelector('[data-p="card"]'); if(cb) cb.onclick=()=>{ close(w); card.run(); };
+  w.querySelector('[data-p="god"]').onclick=()=>{ close(w); if(isOn()) panel(); else turnOn(); };
+}
 /* 5 quick taps on the header logo */
 let taps=0, last=0;
 document.addEventListener("click",e=>{
@@ -82,5 +93,5 @@ document.addEventListener("click",e=>{
 },true);
 
 badge();
-window.NQGOD={ on:isOn, panel };
+window.NQGOD={ on:isOn, panel, pick };
 })();
