@@ -853,6 +853,13 @@ const css = `
 
 .qbook[data-cover="serpent"] .qcover .flapglow{--gx:86.5%;--gy:47%}
 
+/* engraved title page: the art carries "The Nyte Quest" in gold foil, so the HTML title is kept only for screen readers */
+.qbook .qpage.first{background:url(img/book/page-title.webp) center top/100% 100% no-repeat,linear-gradient(160deg,#151348,#0b0a2c 55%,#07061c)!important}
+.qbook .qpage.first>h3,.qbook .qpage.first>.ch{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important}
+.qbook .qpage.first{padding-top:44%!important}
+/* chapter pages: gold-foil engraved look for the HTML headings */
+.qbook .qpage:not(.first)>h3{font-family:'Metal Mania',cursive!important;font-weight:400!important;letter-spacing:.04em;background:linear-gradient(180deg,#fff3c4 0%,#f2c86a 38%,#b07a22 62%,#ffe7a3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(255,200,90,.35))}
+.qbook .qpage:not(.first)>.ch{color:#d9b46a!important;letter-spacing:.28em!important;text-transform:uppercase;font-size:10px!important;opacity:.85}
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 
@@ -1122,7 +1129,7 @@ function render(){
   const pct = have%GOAL===0 && have>0 ? 100 : (have%GOAL)/GOAL*100;
   const pagesHTML=[...Array(n)].map((_,p)=>{ const start=p*PER_PAGE; const last=p===n-1;
     const vs=(state.vouchers||[]); const unredeemed=vs.find(x=>!x.redeemed);
-    return `<div class="qpage ${p<page?"gone":p>page?"next":""}"><h3>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</h3>
+    return `<div class="qpage ${p===0?"first":""} ${p<page?"gone":p>page?"next":""}"><h3>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</h3>
       <div class="ch">${p===0?"Cards collected at NYTEGAZE shows":`Cards ${start+1}–${start+PER_PAGE}`}</div>
       <div class="qslots">${[...Array(PER_PAGE)].map((_,k)=>slotHTML(start+k)).join("")}
       ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
