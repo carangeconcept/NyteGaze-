@@ -1647,6 +1647,12 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
 }
 
 /* ---------- boot ---------- */
+/* every visit to the Quests tab starts with the book closed: leaving the tab shuts it (no animation) */
+(function(){ const v=document.getElementById("v-quest"); if(!v||!window.MutationObserver) return; let was=v.classList.contains("on");
+  new MutationObserver(()=>{ const on=v.classList.contains("on"); if(was&&!on){ coverOpen=false; try{ S.set("opened",false); }catch(_){}
+      const c=document.getElementById("qcover"); if(c){ c.classList.remove("open","flipopen","flipping","unlatch","charge"); }
+      const b=c&&c.closest(".qbook"); if(b) b.classList.remove("charge","slam","spill","prep"); }
+    was=on; }).observe(v,{attributes:true,attributeFilter:["class"]}); })();
 window.QUEST={ render, renderHome, renderStaff, renderStore, openVault, claim, openScanner, closeScanner, refreshBar, seg:()=>qSeg, setSeg, state:()=>state, key:fanKey };
 renderHome(); renderStore(); if(isOn()){ const hm=/^#quest\/(\w+)/.exec(location.hash); render(hm?hm[1]:"cards"); } else ensureDock(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome);
