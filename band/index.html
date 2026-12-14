@@ -112,11 +112,15 @@ button.pill{cursor:pointer}
 .edit input:focus,.edit select:focus{border-color:var(--gold)}
 .edit .row{display:flex;gap:6px;flex-wrap:wrap}
 .edit .row > *{flex:1 1 110px}
-.addrow{display:flex;gap:6px;margin-top:10px}
+.addrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .sec>*,.grid2>*,.merch>*{min-width:0}
 .addrow input{flex:1;min-width:0;width:0;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(242,200,102,.45);background:rgba(0,0,0,.25);outline:none}
 .addrow input:focus{border-style:solid;border-color:var(--gold)}
-.addrow .who-in{flex:0 0 84px}
+.whopick{flex:1 0 100%;display:flex;gap:6px;flex-wrap:wrap}
+.edit .row .whopick{flex:1 0 100%}
+.wchip{flex:1;min-width:64px;padding:7px 8px;border-radius:9px;border:1.5px solid var(--c);color:var(--c);background:transparent;font-family:var(--ui);font-size:13px;letter-spacing:.3px;opacity:.75;transition:.15s}
+.wchip[aria-pressed="true"]{background:var(--c);color:#1d1430;opacity:1;box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.pill.who{border-color:var(--c);color:#1d1430;background:var(--c)}
 .empty{font-size:13px;color:var(--dim);padding:6px 2px}
 
 /* merch */

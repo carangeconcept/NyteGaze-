@@ -333,6 +333,38 @@
     return ({ "Doing": "ok", "Band": "ok", "Done": "ok", "Talk about it": "gold", "Check": "gold",
       "Personal: move": "warn", "New": "new", "Parked": "", "Forwards": "" })[s] || "";
   }
+
+  // ---------- "Who" picker: tap colour-coded member chips instead of typing ----------
+  var MEMBERS = [
+    { n: "Dana", c: "#c9b8ff" }, { n: "Augie", c: "#7fe0c8" },
+    { n: "Naya", c: "#ff9ec4" }, { n: "Josh", c: "#ffb46b" }
+  ];
+  function memberColor(n) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].n.toLowerCase() === n.toLowerCase()) return MEMBERS[i].c; return ""; }
+  function whoList(v) { return String(v || "").split(/\s*,\s*/).filter(Boolean); }
+  function whoPills(v) {
+    return whoList(v).map(function (n) {
+      var c = memberColor(n);
+      return c ? '<span class="pill who" style="--c:' + c + '">' + esc(n) + "</span>" : '<span class="pill gold">' + esc(n) + "</span>";
+    }).join("");
+  }
+  function whoPicker(v) {
+    var on = whoList(v).map(function (n) { return n.toLowerCase(); });
+    var extra = whoList(v).filter(function (n) { return !memberColor(n); }); // keep old free-text names like "Band"
+    return '<div class="whopick" role="group" aria-label="Who">' + MEMBERS.map(function (m) {
+      var p = on.indexOf(m.n.toLowerCase()) >= 0;
+      return '<button type="button" class="wchip" style="--c:' + m.c + '" data-who="' + m.n + '" aria-pressed="' + p + '">' + m.n + "</button>";
+    }).join("") + '<input type="hidden" name="w" value="' + esc(whoList(v).join(", ")) + '" data-extra="' + esc(extra.join(", ")) + '"></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest(".wchip"); if (!c) return;
+    e.preventDefault();
+    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    var box = c.closest(".whopick"), inp = box.querySelector("input[name=w]");
+    var names = whoList(inp.getAttribute("data-extra"));
+    box.querySelectorAll('.wchip[aria-pressed="true"]').forEach(function (b) { names.push(b.getAttribute("data-who")); });
+    inp.value = names.join(", ");
+  });
+
   function listHTML(key, list, opts) {
     var h = '<ul class="items" data-list="' + key + '">';
     if (!list.length) h += '<li class="empty">Nothing here yet.</li>';
@@ -341,15 +373,16 @@
       if (opts.check) h += '<button class="chk" data-act="toggle" aria-label="' + (x.done ? "Mark not done" : "Mark done") + '" aria-pressed="' + !!x.done + '"></button>';
       h += '<div class="body"><div class="txt">' + esc(x.text) + "</div>";
       var meta = "";
-      if (opts.who && x.who) meta += '<span class="pill gold">' + esc(x.who) + "</span>";
+      if (opts.who && x.who) meta += whoPills(x.who);
       if (opts.status) meta += '<button class="pill ' + pillClass(x.status) + '" data-act="cycle" title="Tap to change">' + esc(x.status || opts.status[0]) + "</button>";
       if (meta) h += '<div class="meta">' + meta + "</div>";
       h += '</div><div class="acts"><button class="ib" data-act="edit" aria-label="Edit">&#9998;</button><button class="ib" data-act="del" aria-label="Delete">&#10005;</button></div></li>';
     });
     h += "</ul>";
     h += '<form class="addrow" data-add="' + key + '"><input name="t" placeholder="' + esc(opts.addPh || "Add an item") + '" aria-label="New item" autocomplete="off">';
-    if (opts.who) h += '<input name="w" class="who-in" placeholder="Who" aria-label="Who" autocomplete="off">';
-    h += '<button class="btn small" type="submit">Add</button></form>';
+    h += '<button class="btn small" type="submit">Add</button>';
+    if (opts.who) h += whoPicker("");
+    h += '</form>';
     return h;
   }
 
@@ -437,7 +470,7 @@
 
   function openEditor(f) {
     var x = f.x, o = f.opts, h = '<form class="edit" data-editing><input name="t" value="' + esc(x.text) + '" aria-label="Text" required><div class="row">';
-    if (o.who) h += '<input name="w" value="' + esc(x.who) + '" placeholder="Who" aria-label="Who">';
+    if (o.who) h += whoPicker(x.who);
     if (o.status) h += '<select name="s" aria-label="Status">' + o.status.map(function (s) { return "<option" + (s === x.status ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select>";
     h += '<button class="btn small" type="submit">Save</button><button class="btn ghost small" type="button" data-act="cancel">Cancel</button></div></form>';
     f.li.querySelector(".body").innerHTML = h;
