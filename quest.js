@@ -1063,7 +1063,14 @@ html[data-view="quest"] #qdock{display:flex}
 /* HUD bar progress line */
 #qhudbar{flex-wrap:wrap;row-gap:0}
 @media (max-width:430px){#qhudbar .hbst em{display:none}}
-#qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -1px;padding:3px 4px 0;border-top:1px dashed rgba(255,226,138,.25);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -2px;padding:4px 4px 0;border-top:1px dashed rgba(255,226,138,.25);cursor:pointer;display:block}
+#qhudbar .pl .qmini-hd{font-size:11.5px}#qhudbar .pl .qmini-hd i{font-size:11px}
+#qhudbar .pl .qmini-path{height:22px;margin:3px 10px 0}
+#qhudbar .pl .qmn{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;font-size:7.5px;border-width:1px}
+#qhudbar .pl .qmn.rw{width:20px;height:20px;margin:-10px 0 0 -10px}#qhudbar .pl .qmn.rw img{width:17px;height:17px}
+#qhudbar .pl .qmn.you0{width:8px;height:8px;margin:-4px 0 0 -4px}
+#qhudbar .pl .qmini-lb{height:11px;margin:0 10px}#qhudbar .pl .qmini-lb em{font-size:8.5px}
+#qhudbar .pl.ready .qmini-hd{color:#ffe28a}
 #qhudbar .pl b{color:#ffe28a}
 /* scanner: light, typed code, camera-blocked help */
 #qscanner .scbar{position:absolute;left:0;right:0;bottom:calc(3% + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}
@@ -1489,21 +1496,20 @@ function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.do
 function bindSegs(){ document.querySelectorAll("#qsegs [data-seg]").forEach(b=>{ const on=b.dataset.seg===qSeg; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.onclick=()=>setSeg(b.dataset.seg); }); }
 function setSeg(s){ if(!SEGS.includes(s)||s===qSeg) return; qSeg=s; snd.page(); bindSegs(); renderSeg(); const m=$("#main"); if(m) m.scrollTop=0;
   try{ if(typeof curView!=="undefined") curView="quest/"+s; history.replaceState(history.state,"","#quest/"+s); }catch(_){} }
-function rewStrip(){ const el=$("#qrewstrip"); if(!el) return; if(qSeg==="rewards"){ el.innerHTML=""; return; }
-  const have=owned(), ready=(state.vouchers||[]).filter(x=>!x.redeemed).length, n=nextUnlock(), ms={};
+/* level-reward path: lives inside the top RPG panel on every page; tap it for the merch rewards */
+function rewStrip(){ const el=$("#qrewstrip"); if(el) el.innerHTML=""; }
+function miniPath(){ const have=owned(), ready=(state.vouchers||[]).filter(x=>!x.redeemed).length, n=nextUnlock(), ms={};
   shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
   const short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"}, pic={sticker:"regular",discount5:"devoted",shirt:"nytecrew"};
   const fill=Math.min(have,10)/10*100;
   const head=ready?`<b>${ready} reward${ready>1?"s":""} ready!</b> Show it at the merch table`
+    :!have?`Collect cards at shows, earn <b>free merch</b>`
     :n.nextL&&n.it?`<b>${n.nextL-have} card${n.nextL-have>1?"s":""}</b> to a free ${esc((short[n.it.id]||n.it.name).toLowerCase())}`:`<b>Every reward unlocked</b>`;
-  el.innerHTML=`<button class="qmini ${ready?"ready":""}" type="button" aria-label="Level rewards: open the merch rewards">
-    <span class="qmini-hd"><span>${head}</span><i>${ready?"Open":"Rewards"} ›</i></span>
+  return `<span class="qmini-hd"><span>${head}</span><i>${ready?"Open":"Rewards"} ›</i></span>
     <span class="qmini-path"><i class="qmini-line"><i style="width:${fill}%"></i></i>${[...Array(10)].map((_,k)=>{ const L=k+1, it=ms[L];
-      const st=L<=have?"on":""; const me=L===have?" me":L===have+1&&!have?"":"";
-      return `<span class="qmn ${st}${me}${it?" rw":""}" style="left:${k/9*100}%">${it?`<img src="img/badges/${pic[it.id]||"treasure"}.webp" alt="">`:`<b>${L}</b>`}</span>`; }).join("")}
+      return `<span class="qmn ${L<=have?"on":""}${L===have?" me":""}${it?" rw":""}" style="left:${k/9*100}%">${it?`<img src="img/badges/${pic[it.id]||"treasure"}.webp" alt="">`:`<b>${L}</b>`}</span>`; }).join("")}
       ${have?"":`<span class="qmn you0" style="left:0%"></span>`}</span>
-    <span class="qmini-lb">${[...Array(10)].map((_,k)=>{ const it=ms[k+1]; return it?`<em style="left:${k/9*100}%">${esc(short[it.id]||it.name)}</em>`:""; }).join("")}</span></button>`;
-  el.firstChild.onclick=()=>{ snd.tick(); ready?setSeg("rewards"):openVault(); }; }
+    <span class="qmini-lb">${[...Array(10)].map((_,k)=>{ const it=ms[k+1]; return it?`<em style="left:${k/9*100}%">${esc(short[it.id]||it.name)}</em>`:""; }).join("")}</span>`; }
 function renderSeg(){ const b=$("#qsegbody"); if(!b) return; rewStrip();
   if(qSeg==="log"){ b.innerHTML=`<div class="qsec" id="qlog"></div>`; renderLog(); }
   else if(qSeg==="rewards") renderRewards(b);
@@ -1864,10 +1870,10 @@ function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) retur
   if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quests");
     bar.innerHTML=`<div class="cr lvc"><img id="qbLvImg" src="${lvImg(have)}" alt=""><b id="qbLv"></b></div><div class="md"><div class="ttrow"><span class="tt" id="qbTitle"></span></div><div class="ttrow"><span class="hbst"><span>${SI("badge")}<b id="qbBadges"></b><em id="qbBadgesL">badges</em></span><span>${SI("card")}<b id="qbCards"></b><em id="qbCardsL">cards</em></span></span></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd cur" data-cur="stardust" role="button" tabindex="0" aria-label="Stardust: what it is and how to earn it"><div class="cv">${SI("gem")}<span id="qbBal" data-cur-num></span></div><small>Stardust<br><i>real merch</i></small></div><div class="st msh cur" data-cur="shards" role="button" tabindex="0" aria-label="Moonshards: what they are and how to earn them"><div class="cv"><img class="si" src="img/icons/m-shard.webp" alt=""><span id="qbShards" data-cur-num></span></div><small>Moonshards<br><i>cosmetics</i></small></div><div class="pl" id="qbProg"></div>`;
     bar.onkeydown=e=>{ const c=e.target.closest&&e.target.closest(".cur"); if(c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); c.click(); } };
-    bar.onclick=e=>{ if(e.target.closest("#qbProg")){ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); openVault(); return; } const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go(vid==="quest"?"quest/rewards":"quest"); }; }
+    bar.onclick=e=>{ if(e.target.closest("#qbProg")){ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); if((state.vouchers||[]).some(x=>!x.redeemed)&&typeof go==="function") go("quest/rewards"); else openVault(); return; } const c=e.target.closest(".cur"); if(c){ e.stopPropagation(); curInfo(c.dataset.cur); return; } if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go(vid==="quest"?"quest/rewards":"quest"); }; }
   bar.hidden=false;
   $("#qbLv").textContent=have; { const li=$("#qbLvImg"); if(li&&!li.src.endsWith(lvImg(have))) li.src=lvImg(have); } $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
-  $("#qbProg").innerHTML=progressLine(n)+' <span class="qbgo">See rewards ›</span>'; rewStrip();
+  { const pg=$("#qbProg"); pg.innerHTML=miniPath(); pg.classList.toggle("ready",(state.vouchers||[]).some(x=>!x.redeemed)); pg.setAttribute("role","button"); pg.setAttribute("aria-label","Level rewards: open the merch rewards"); } rewStrip();
   countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards";
   if(window.SHARDS){ const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
   barShown={bal,cards:have}; }
