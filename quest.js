@@ -1032,33 +1032,36 @@ html[data-view="quest"] #qdock{display:flex}
 .qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
 #sdearn{scroll-margin-top:20px}
 /* ---------- full-screen Collector's Book + card viewer ---------- */
-.qfsbtn,.qinsp .qix.qfsx,.qfsarr{-webkit-tap-highlight-color:transparent;font-family:'Metal Mania',cursive;font-weight:400;color:#ffe28a;background:var(--gb-fill);border:2px solid #ffe28a;
+.qinsp .qix.qfsx,.qfsarr{-webkit-tap-highlight-color:transparent;font-family:'Metal Mania',cursive;font-weight:400;color:#ffe28a;background:var(--gb-fill);border:2px solid #ffe28a;
   box-shadow:0 0 0 2.5px #f3eeff,0 4px 0 2.5px #0b0624,0 9px 18px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,236,170,.2);text-shadow:0 1px 0 #0b0624}
-.qfsbtn svg,.qfsx svg,.qfsarr svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.qfsbtn{position:absolute;top:-9px;right:-4px;z-index:9;display:none;align-items:center;gap:4px;padding:3px 11px 3px 4px;border-radius:999px;font-size:14px;letter-spacing:.03em;transform:rotate(4deg);transition:transform .15s}
-.qfsbtn img{width:28px;height:28px;margin:-6px 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.qfsbtn::before{content:"";position:absolute;inset:-9px -6px}
-.qfsbtn:active{transform:rotate(4deg) translateY(2px) scale(.96)}
-.qbook:has(.qcover.open:not(.flipping)) .qfsbtn{display:inline-flex;animation:qfspop .5s cubic-bezier(.2,1.5,.3,1)}
-@keyframes qfspop{from{transform:rotate(4deg) scale(.3);opacity:0}}
-.qfs .qfsbtn{display:none!important}
+.qfsx svg,.qfsarr svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 html.qfs-lock,html.qfs-lock body{overflow:hidden!important;overscroll-behavior:none}
 .qinsp.qfs,.qinsp.qfv{display:grid;justify-items:stretch;align-items:stretch;justify-content:stretch;align-content:stretch;grid-template-columns:minmax(0,1fr);gap:0;backdrop-filter:none;-webkit-backdrop-filter:none;
   background:radial-gradient(ellipse 75% 65% at 50% 48%,transparent 30%,rgba(2,2,12,.88) 100%),linear-gradient(180deg,rgba(4,5,26,.5),rgba(4,5,26,.72) 60%,rgba(4,5,26,.9)),url(img/bg/quest-bg.webp) center/cover no-repeat,#04051a}
-.qinsp.qfs{z-index:140;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--safe-t,0px) + 10px) 12px calc(var(--safe-b,0px) + 10px)}
+.qinsp.qfs{opacity:1;background:none!important;z-index:140;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--safe-t,0px) + 10px) 12px calc(var(--safe-b,0px) + 10px)}
 .qinsp.qfv{z-index:150;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--safe-t,0px) + 10px) 0 0;background-color:#04051a}
+.qinsp.qfs::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  background:radial-gradient(ellipse 75% 65% at 50% 48%,transparent 30%,rgba(2,2,12,.9) 100%),linear-gradient(180deg,rgba(4,5,26,.55),rgba(4,5,26,.74) 60%,rgba(4,5,26,.92)),url(img/bg/quest-bg.webp) center/cover no-repeat,#04051a}
+.qinsp.qfs.on::before{opacity:1}
+.qinsp.qfs.closing::before{transition-duration:.5s;transition-delay:.05s}
+.qfs .qfstop,.qfs .qfsbar{opacity:0;transform:translateY(-8px);transition:opacity .35s ease .25s,transform .35s ease .25s}
+.qfs .qfsbar{transform:translateY(8px)}
+.qfs.on .qfstop,.qfs.on .qfsbar{opacity:1;transform:none}
+.qfs.closing .qfstop,.qfs.closing .qfsbar{opacity:0;transition-delay:0s;transition-duration:.25s;pointer-events:none}
 .qfstop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;width:100%;max-width:1100px;margin:0 auto;padding:0 2px}
 .qfsttl b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:25px;line-height:1;background:linear-gradient(180deg,#fff3c4,#f2c86a 45%,#b07a22 70%,#ffe7a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 8px rgba(255,200,90,.35))}
 .qfsttl span{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#d6ccf5}
 .qinsp .qix.qfsx{position:relative;top:auto;right:auto;flex:none;width:auto;height:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 15px 6px 10px;border-radius:999px;font-size:18px;transform:rotate(-3deg);transition:transform .15s}
+.qfs .qix.qfsx{font-size:20px;padding:5px 16px 5px 6px;color:#fff3c4;border-color:#ffe28a;box-shadow:0 0 0 2.5px #f3eeff,0 4px 0 2.5px #0b0624,0 9px 18px rgba(0,0,0,.6),0 0 22px 2px rgba(255,205,110,.55),inset 0 0 0 1.5px rgba(255,236,170,.25);animation:qfsglow 2.6s ease-in-out infinite}
+.qfs .qix.qfsx img{width:34px;height:34px;margin:-8px 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+@keyframes qfsglow{50%{box-shadow:0 0 0 2.5px #f3eeff,0 4px 0 2.5px #0b0624,0 9px 18px rgba(0,0,0,.6),0 0 30px 6px rgba(255,205,110,.75),inset 0 0 0 1.5px rgba(255,236,170,.25)}}
 .qinsp .qix.qfsx svg{width:18px;height:18px}
 .qinsp .qix.qfsx::before{content:"";position:absolute;inset:-8px}
 .qinsp .qix.qfsx:active{transform:rotate(-3deg) translateY(2px) scale(.96)}
 .qfsstage{position:relative;display:grid;place-items:center;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .qfs .qbook{margin:0!important;max-width:none!important;width:var(--fsbw,360px)}
-.qfs.on .qbook{animation:qfsin .5s cubic-bezier(.2,1.25,.3,1)}
-@keyframes qfsin{from{transform:scale(.86);opacity:.2}}
-.qfs .qnav,.qfs .qclose{display:none!important}
+.qbook .qnav,.qbook .qclose{display:none!important}
+html.qfs-lock #qfx{z-index:168}html.qfs-lock .qdrop{z-index:165}html.qfs-lock .qfloat,html.qfs-lock .qlvlup{z-index:170}html.qfs-lock .toast{z-index:172}
 .qfs .qslot{cursor:zoom-in}
 .qfsstage img,.qfvstage img{-webkit-user-drag:none;user-drag:none}
 .qfsbar{display:flex;align-items:center;justify-content:center;gap:20px;min-height:64px;padding-top:6px}
@@ -1069,15 +1072,16 @@ html.qfs-lock,html.qfs-lock body{overflow:hidden!important;overscroll-behavior:n
 .qfsarr:active{transform:translateY(2px) scale(.94)}
 .qfsarr:disabled{opacity:.28;pointer-events:none}
 .qfspg{min-width:130px;text-align:center}
-.qfspg b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;color:#ffe28a;letter-spacing:.04em;text-shadow:0 0 10px rgba(255,190,90,.45),0 1px 0 #000}
-.qfspg span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#b9b0e0;margin-top:2px}
+.qfspg b{display:inline-block;padding:3px 16px 4px;border-radius:12px;background:rgba(8,5,26,.88);border:1.5px solid rgba(255,226,138,.8);box-shadow:0 0 14px -2px rgba(255,205,110,.45),0 3px 8px rgba(0,0,0,.6);font-family:'Metal Mania',cursive;font-weight:400;font-size:23px;line-height:1.15;color:#fff1c2;letter-spacing:.05em;text-shadow:0 0 8px rgba(255,190,90,.6),0 1px 0 #000}
+.qfspg span{display:block;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#b9b0e0;margin-top:2px}
 .qfspg .dots{display:flex;justify-content:center;gap:5px;margin-top:5px}
 .qfspg .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,226,138,.25);transition:background .2s,transform .2s}
 .qfspg .dots i.on{background:#ffe28a;transform:scale(1.3);box-shadow:0 0 6px rgba(255,210,110,.9)}
 /* card viewer */
 .qfvtop{padding:0 12px}
 .qfvno{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;color:#ffe28a}
-.qfvno b{font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;letter-spacing:.02em;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.7)}
+.qfvno{padding:4px 12px 4px 10px;border-radius:12px;background:rgba(8,5,26,.88);border:1.5px solid rgba(255,226,138,.8);box-shadow:0 0 14px -2px rgba(255,205,110,.45);font-size:13px!important}
+.qfvno b{font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;letter-spacing:.02em;color:#fff1c2;text-shadow:0 0 8px rgba(255,190,90,.6),0 1px 0 #000}
 .qfvstage{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;min-height:0;padding:4px 8px;touch-action:none;user-select:none;-webkit-user-select:none}
 .qfvstage .qfsarr{width:44px;height:44px;z-index:2}.qfvstage .qfsarr svg{width:20px;height:20px}
 .qfvwrap{position:relative;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;perspective:1300px;transition:transform .25s ease,opacity .25s}
@@ -1105,7 +1109,12 @@ html.qfs-lock,html.qfs-lock body{overflow:hidden!important;overscroll-behavior:n
   .qfvsheet{grid-column:2;grid-row:2;align-self:center;max-height:100%;margin:0 20px 0 0;border-radius:22px;padding:14px 12px;background:rgba(6,5,26,.55)}
   .qfvsheet .grab{display:none}
 }
-@media (prefers-reduced-motion: reduce){.qfs.on .qbook,.qfv .qicard.in-l,.qfv .qicard.in-r,.qbook:has(.qcover.open:not(.flipping)) .qfsbtn{animation:none!important}.qfv .qicard.flipping{transition:none}.qfvwrap{transition:none}}
+@media (max-width:374px){.qfspg span{letter-spacing:.1em}.qfsbar{gap:12px}}
+/* chapter headings + card ranges sit on dark gold-rimmed plates, readable over the moon art */
+.qbook .qpage:not(.first)>h3{display:table!important;margin:-4px auto 5px!important;padding:1px 18px 3px!important;border-radius:14px;background:rgba(8,5,26,.86)!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#ffe28a!important;color:#ffe28a!important;border:1.5px solid rgba(255,226,138,.8);box-shadow:0 0 14px -2px rgba(255,205,110,.5),0 3px 8px rgba(0,0,0,.7);filter:none!important;font-size:25px!important;line-height:1.12!important}
+.qbook .qpage:not(.first)>h3>span{background:linear-gradient(180deg,#fff8dc 0%,#ffe08a 42%,#e7ad48 66%,#fff1c2 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.qbook .qpage:not(.first)>.ch{display:table;margin:0 auto 9px!important;padding:3px 12px 2px;border-radius:99px;background:rgba(8,5,26,.86);border:1px solid rgba(255,226,138,.6);color:#ffe9a8!important;font-size:13px!important;font-weight:800;letter-spacing:.16em!important;opacity:1!important;text-shadow:0 1px 0 #000;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion: reduce){.qfv .qicard.in-l,.qfv .qicard.in-r,.qfs .qfsx{animation:none!important}.qfv .qicard.flipping{transition:none}.qfvwrap{transition:none}}
 
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
@@ -1236,10 +1245,10 @@ async function claim(card, opt={}){
 }
 let pendingDrop=null;
 function celebrate(card, fromRect, r){
-  try{ sessionStorage.setItem("nq_coverSeen","1"); }catch(_){} go("quest/cards"); openCover(true);
+  try{ sessionStorage.setItem("nq_coverSeen","1"); }catch(_){} go("quest/cards");
   const idx=slotIndexFor(card.id); showPage(Math.floor(idx/PER_PAGE), true);
   pendingDrop=card.id;
-  setTimeout(()=>{ render(); const el=document.querySelector(`.qslot[data-id="${card.id}"]`); if(!el){ pendingDrop=null; return; }
+  setTimeout(()=>{ render(); enterFs({open:"silent",instant:true}); const el=(fsEl||document).querySelector(`.qslot[data-id="${card.id}"]`); if(!el){ pendingDrop=null; return; }
     el.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>startDrop(card,el,r,fromRect),650); }, 650);
 }
 function startDrop(card, slot, r, fromRect){
@@ -1405,7 +1414,7 @@ function nextShowLine(){ const u=typeof upcoming==="function"?upcoming()[0]:null
 function renderCards(b){ const n=pagesCount(), have=owned();
   const pagesHTML=[...Array(n)].map((_,p)=>{ const start=p*PER_PAGE; const last=p===n-1;
     const vs=(state.vouchers||[]); const unredeemed=vs.find(x=>!x.redeemed);
-    return `<div class="qpage ${p===0?"first":""} ${p<page?"gone":p>page?"next":""}"><h3>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</h3>
+    return `<div class="qpage ${p===0?"first":""} ${p<page?"gone":p>page?"next":""}"><h3><span>${p===0?"The Nyte Quest":"Chapter "+["I","II","III","IV","V","VI","VII","VIII"][Math.min(7,Math.floor(start/GOAL))]}</span></h3>
       <div class="ch">${p===0?"Cards collected at NYTEGAZE shows":`Cards ${start+1}–${start+PER_PAGE}`}</div>
       <div class="qslots">${[...Array(PER_PAGE)].map((_,k)=>slotHTML(start+k)).join("")}
       ${last?`<div class="qreward ${unredeemed?"ready":""}" id="qchest"><span class="chest" style="color:#ffe28a">${ICON("chest")}</span><div style="text-align:left;font-size:13px;line-height:1.35"><b style="color:#ffe28a;font-size:14px">The Merch Vault</b><br>Spend your stardust on real merch</div></div>`:""}</div></div>`; }).join("");
@@ -1420,16 +1429,16 @@ function renderCards(b){ const n=pagesCount(), have=owned();
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}"><div class="qbookin">
       <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>
       ${pagesHTML}
-      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>${fsBtnHTML()}
+      <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div>
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
         <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
     <div id="qdetail"></div>`;
   const v=b;
-  $("#qcover").onclick=e=>{ if(Date.now()-(window.__nqQuestShownAt||0)<600) return; /* ignore the ghost tap from switching tabs */ openCover(); }; prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin"); $("#qclose").onclick=closeCover;
+  $("#qcover").onclick=e=>{ if(Date.now()-(window.__nqQuestShownAt||0)<600) return; /* ignore the ghost tap from switching tabs */
+    if(fsEl&&fsEl.contains(e.currentTarget)){ if(!fsBusy&&!fsClosing) openCover(); return; } enterFs({open:true}); }; prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin");
   const dr=$("#qdeckrow"); if(dr) dr.onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
-  const fb=v.querySelector(".qfsbtn"); if(fb) fb.onclick=e=>{ e.stopPropagation(); enterFs(); };
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(fsEl&&fsEl.contains(s)){ if(Date.now()-fsDragAt>350&&s.dataset.id&&!s.classList.contains("await")) openViewer(slotIndexFor(s.dataset.id)); return; }
     if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
     const g=s.querySelector(".got"); if(g){ g.style.transform="scale(1.05) rotate(-2deg)"; setTimeout(()=>g.style.transform="",220); } });
@@ -1733,45 +1742,67 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
    The open book moves into a full-screen overlay (a placeholder keeps its spot), so page, sleeves and page turns stay the same.
    Both overlays carry .qinsp + a .qix close button, so the app's Back handling (index.html ovList/ovClose) adds one history
    entry for each: Back closes the card viewer first, then the full-screen book. */
-let fsEl=null, fvEl=null, fsPh=null, fsNative=false, fsScroll=null, fsDragAt=0, fvIdx=0;
+let fsEl=null, fvEl=null, fsPh=null, fsNative=false, fsScroll=null, fsDragAt=0, fvIdx=0, fsBusy=false, fsClosing=false;
 const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FSI={ x:'<path d="M6 6l12 12M18 6 6 18"/>', l:'<path d="M15 5l-7 7 7 7"/>', r:'<path d="M9 5l7 7-7 7"/>' };
 const fsIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FSI[k]}</svg>`;
-function fsBtnHTML(){ return `<button class="qfsbtn" aria-label="View your Collector's Book full screen"><img src="img/icons/u-book.webp" alt="">Full screen</button>`; }
 function scrollParent(el){ let e=el&&el.parentElement; while(e&&e!==document.body){ const o=getComputedStyle(e).overflowY; if(o==="auto"||o==="scroll") return e; e=e.parentElement; } return document.scrollingElement; }
 function inStandalone(){ return ["standalone","fullscreen","minimal-ui"].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true; }
-function enterFs(){ if(fsEl) return; const bk=document.querySelector("#v-quest .qbook"); if(!bk) return;
-  if(!coverOpen||!$("#qcover").classList.contains("open")) openCover(true);
+/* soft zoom foley: an airy swell (in) or a falling breath (out) — synth, so it follows the sound toggle */
+function zoomSfx(out){ if(!snd.ok()) return; snd.noise(.55,.07,out?2200:420,out?380:2400);
+  if(out){ tone(392,.32,"sine",.022); tone(262,.42,"sine",.022,.12); } else { tone(196,.5,"sine",.022,.04); tone(294,.5,"sine",.02,.14); tone(392,.45,"sine",.016,.26); } }
+const fsHome=bk=>{ const r=bk.getBoundingClientRect(); return {w:r.width,h:r.height}; };
+/* tap the closed cover: the book zooms from its spot to full screen, then the cover opens there */
+function enterFs(opt={}){ if(fsEl||fsClosing) return; const bk=document.querySelector("#v-quest .qbook"); if(!bk) return;
+  const r0=bk.getBoundingClientRect(), sz=fsHome(bk);
   const sp=scrollParent(bk); fsScroll={el:sp,top:sp.scrollTop,ov:sp.style.overflow};
-  fsPh=document.createElement("div"); fsPh.className="qfsph"; fsPh.style.height=bk.offsetHeight+"px"; bk.replaceWith(fsPh);
+  fsPh=document.createElement("div"); fsPh.className="qfsph"; fsPh.style.cssText=`width:${sz.w}px;height:${sz.h}px;margin:10px auto 44px`; bk.replaceWith(fsPh);
   const o=document.createElement("div"); o.className="qinsp qfs"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Collector's Book, full screen");
-  o.innerHTML=`<div class="qfstop"><div class="qfsttl"><b>The Nyte Quest</b><span>${owned()} of ${cards().length} cards collected</span></div><button class="qix qfsx" aria-label="Close full screen">${fsIco("x")}Close</button></div>
+  o.innerHTML=`<div class="qfstop"><div class="qfsttl"><b>The Nyte Quest</b><span>${owned()} of ${cards().length} cards collected</span></div><button class="qix qfsx" aria-label="Close the book"><img src="img/icons/u-book.webp" alt="">Close book</button></div>
     <div class="qfsstage"></div>
     <div class="qfsbar"><button class="qfsarr" data-d="-1" aria-label="Previous page">${fsIco("l")}</button><div class="qfspg" aria-live="polite"><b id="qfspn"></b><div class="dots"></div><span>Swipe to turn · tap a card</span></div><button class="qfsarr" data-d="1" aria-label="Next page">${fsIco("r")}</button></div>`;
-  o.querySelector(".qfsstage").appendChild(bk); document.body.appendChild(o); fsEl=o;
+  o.querySelector(".qfsstage").appendChild(bk); document.body.appendChild(o); fsEl=o; fsClosing=false;
   document.documentElement.classList.add("qfs-lock"); sp.style.overflow="hidden";
-  o.querySelector(".qfsx").onclick=()=>exitFs();
+  o.querySelector(".qfsx").onclick=()=>closeBookFs();
   o.querySelectorAll(".qfsbar .qfsarr").forEach(b=>b.onclick=()=>showPage(page+ +b.dataset.d));
   fsBindDrag(o.querySelector(".qfsstage")); fsFit(); fsSync();
-  snd.whoosh(); setTimeout(()=>snd.rustle(),180); try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  const opened=()=>{ fsBusy=false; if(!fsEl) return; if(opt.open==="silent") openCover(true); else if(opt.open) openCover(); };
+  if(!reduced()&&!opt.instant&&r0.width>0){ fsBusy=true; const r1=bk.getBoundingClientRect();
+    bk.style.transformOrigin="0 0"; zoomSfx(false); try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
+    const an=bk.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${r0.width/r1.width})`,filter:"drop-shadow(0 22px 30px rgba(0,0,0,.6))"},
+      {transform:`translate(${(r0.left-r1.left)*.08}px,${(r0.top-r1.top)*.08}px) scale(1.012)`,offset:.82,filter:"drop-shadow(0 40px 50px rgba(0,0,0,.75))"},{transform:"none",filter:"drop-shadow(0 30px 44px rgba(0,0,0,.7))"}],
+      {duration:620,easing:"cubic-bezier(.3,.7,.25,1)"});
+    an.onfinish=()=>{ bk.style.transformOrigin=""; opened(); }; an.oncancel=an.onfinish;
+  } else opened();
   requestAnimationFrame(()=>o.classList.add("on")); setTimeout(()=>{ const x=o.querySelector(".qfsx"); if(x) x.focus({preventScroll:true}); },60);
   // real full screen is only a bonus: phones in a browser tab (not the installed app, not iOS which has no element full screen)
   try{ const d=document.documentElement; if(d.requestFullscreen&&!document.fullscreenElement&&!inStandalone()&&matchMedia("(pointer:coarse)").matches)
     d.requestFullscreen({navigationUI:"hide"}).then(()=>{ fsNative=true; setTimeout(fsFit,250); }).catch(()=>{}); }catch(_){} }
 /* a re-render while full screen (e.g. the state refresh) builds a new book in the tab: move that one in */
 function fsAdopt(){ const nb=document.querySelector("#v-quest .qbook"), st=fsEl&&fsEl.querySelector(".qfsstage"); if(!nb||!st) return;
-  const ph=document.createElement("div"); ph.className="qfsph"; ph.style.height=nb.offsetHeight+"px"; nb.replaceWith(ph); fsPh=ph;
-  st.querySelectorAll(".qbook").forEach(x=>x.remove()); st.appendChild(nb); fsSync(); }
-function exitFs(after){ if(!fsEl) return; const o=fsEl; fsEl=null; const v=fvEl?closeViewer(true):null;
-  o.classList.add("off"); o.classList.remove("on");
+  const sz=fsHome(nb), ph=document.createElement("div"); ph.className="qfsph"; ph.style.cssText=`width:${sz.w}px;height:${sz.h}px;margin:10px auto 44px`; nb.replaceWith(ph); fsPh=ph;
+  st.querySelectorAll(".qbook").forEach(x=>x.remove()); st.appendChild(nb); fsFit(); fsSync(); }
+/* Close book (button, Back, Esc, swipe down): the cover swings shut, then the book shrinks back to its spot on the tab */
+function closeBookFs(){ if(!fsEl||fsClosing) return; fsClosing=true; const o=fsEl; o.classList.add("off","closing"); if(fvEl) closeViewer();
+  const c=o.querySelector(".qcover");
+  const shut=()=>{ let wait=0; if(c&&c.classList.contains("open")){ closeCover(); wait=reduced()?0:1250; } coverOpen=false; setTimeout(()=>exitFs(),wait); };
+  const ready=()=>{ if(c&&c.classList.contains("flipping")||fsBusy) setTimeout(ready,120); else shut(); };   // let an opening finish first
+  ready(); }
+function exitFs(after, quick){ if(!fsEl) return; const o=fsEl; fsEl=null; fsClosing=true; const v=fvEl?closeViewer(true):null;
+  o.classList.add("off","closing"); o.classList.remove("on");
   if(fsNative){ fsNative=false; try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(_){} }
-  snd.whoosh();
-  setTimeout(()=>{ const bk=o.querySelector(".qbook");
-    if(bk){ if(fsPh&&fsPh.isConnected) fsPh.replaceWith(bk); else bk.remove(); } else if(fsPh) fsPh.remove(); fsPh=null;
+  const bk=o.querySelector(".qbook");
+  const fin=()=>{ if(bk){ const c=bk.querySelector(".qcover"); if(c) c.classList.remove("open","flipopen","flipping","unlatch","charge"); bk.classList.remove("charge","slam","spill","prep");
+      if(fsPh&&fsPh.isConnected) fsPh.replaceWith(bk); else bk.remove(); } else if(fsPh) fsPh.remove(); fsPh=null; coverOpen=false;
     if(v) v.remove(); o.remove();      // same task: the Back handler sees both overlays go at once
     document.documentElement.classList.remove("qfs-lock");
-    if(fsScroll){ fsScroll.el.style.overflow=fsScroll.ov; fsScroll.el.scrollTop=fsScroll.top; fsScroll=null; }
-    try{ bookFit(); }catch(_){} if(after) after(); }, reduced()?0:260); }
+    if(fsScroll){ fsScroll.el.style.overflow=fsScroll.ov; fsScroll=null; }   // stay scrolled to the book
+    fsClosing=false; try{ bookFit(); }catch(_){} if(after) after(); };
+  const r0=bk&&bk.getBoundingClientRect(), r1=fsPh&&fsPh.isConnected&&fsPh.getBoundingClientRect();
+  if(bk&&r1&&r1.width&&!quick&&!reduced()){ zoomSfx(true); bk.style.transformOrigin="0 0";
+    const an=bk.animate([{transform:"none"},{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${r1.width/r0.width})`}],{duration:560,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"});
+    an.onfinish=()=>{ fin(); an.cancel(); bk.style.transformOrigin=""; };
+  } else setTimeout(fin, quick||reduced()?0:220); }
 function fsFit(){ if(fsEl){ const st=fsEl.querySelector(".qfsstage"), r=st.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-14, (r.height-6)*5/7.95, 760)); if(w>120) fsEl.style.setProperty("--fsbw",w+"px"); }
   if(fvEl){ const wr=fvEl.querySelector(".qfvwrap"), r=wr.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-8, (r.height-30)*5/7, 520)); if(w>100) fvEl.style.setProperty("--fvw",w+"px"); } }
 addEventListener("resize",()=>{ if(fsEl) fsFit(); });
@@ -1781,8 +1812,12 @@ function fsSync(){ if(!fsEl) return; const n=pagesCount(); const pn=fsEl.querySe
 /* drag the page itself: it lifts and turns under your finger, then finishes (or falls back) with the book's own page-turn */
 function fsBindDrag(st){ let id=null, x0=0, y0=0, dir=0, drag=false, a=null, b=null;
   const pages=()=>[...st.querySelectorAll(".qpage")]; st.addEventListener("dragstart",e=>e.preventDefault());
-  st.addEventListener("pointerdown",e=>{ if(e.button>0||fvEl) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; drag=false; dir=0; });
+  let down=false; const bkEl=()=>st.querySelector(".qbook");
+  st.addEventListener("pointerdown",e=>{ if(e.button>0||fvEl||fsBusy||fsClosing) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; drag=false; dir=0; down=false; });
   st.addEventListener("pointermove",e=>{ if(e.pointerId!==id) return; const dx=e.clientX-x0, dy=e.clientY-y0;
+    // swipe down on the book = close it
+    if(!drag&&(down||(dy>14&&dy>Math.abs(dx)*1.3))){ if(!down){ down=true; try{ st.setPointerCapture(id); }catch(_){} }
+      const b0=bkEl(); if(b0&&!reduced()) b0.style.translate=`0 ${Math.max(0,dy)*.35}px`; return; }
     if(!drag){ if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2) return; dir=dx<0?1:-1; const p=pages(), n=pagesCount();
       if(page+dir<0||page+dir>n-1){ id=null; snd.bonk(); return; }
       drag=true; try{ st.setPointerCapture(id); }catch(_){} a=dir>0?p[page]:p[page-1]; b=dir>0?p[page+1]:p[page];
@@ -1790,7 +1825,9 @@ function fsBindDrag(st){ let id=null, x0=0, y0=0, dir=0, drag=false, a=null, b=n
     if(reduced()) return; const w=(st.querySelector(".qbook")||st).getBoundingClientRect().width||360, t=Math.max(0,Math.min(1,(dir>0?-dx:dx)/(w*.75)));
     if(dir>0){ a.style.transform=`rotateY(${-170*t}deg)`; a.style.opacity=String(1-t*.5); b.style.opacity=String(Math.min(1,t*1.4)); }
     else { a.style.transform=`rotateY(${-170*(1-t)}deg)`; a.style.opacity=String(Math.min(1,.15+t)); b.style.opacity=String(1-t*.7); } });
-  const end=e=>{ if(e.pointerId!==id) return; id=null; if(!drag) return; drag=false; fsDragAt=Date.now();
+  const end=e=>{ if(e.pointerId!==id) return; id=null;
+    if(down){ down=false; fsDragAt=Date.now(); const b0=bkEl(); if(b0) b0.style.translate=""; if(e.type!=="pointercancel"&&e.clientY-y0>110) closeBookFs(); return; }
+    if(!drag) return; drag=false; fsDragAt=Date.now();
     const dx=e.clientX-x0, w=(st.querySelector(".qbook")||st).getBoundingClientRect().width||360, t=(dir>0?-dx:dx)/(w*.75);
     [a,b].forEach(p=>{ if(p){ p.style.transition=""; p.style.transform=""; p.style.opacity=""; } });
     if(t>.22&&e.type!=="pointercancel") showPage(page+dir); a=b=null; };
@@ -1810,7 +1847,7 @@ function fvRender(dir){ if(!fvEl) return; const list=cards(), c=list[fvIdx]; if(
   if(dir&&!reduced()){ void card.offsetWidth; card.classList.add(dir>0?"in-r":"in-l"); setTimeout(()=>card.classList.remove("in-r","in-l"),420); }
   fvEl.querySelector(".qfvhint").textContent=got?"TAP TO FLIP · TILT TO SHINE":"NOT COLLECTED YET · TAP TO FLIP";
   const inf=fvEl.querySelector(".qfvinfo"); inf.innerHTML=`<div class="qtcg stkp sp-auto sp-g3 ${got?"owned":"locked"}"><div class="side">${P.side}</div>${P.rest}</div>`;
-  const sb=inf.querySelector("[data-fvscan]"); if(sb) sb.onclick=e=>{ e.stopPropagation(); exitFs(()=>setTimeout(startScan,380)); };
+  const sb=inf.querySelector("[data-fvscan]"); if(sb) sb.onclick=e=>{ e.stopPropagation(); exitFs(()=>setTimeout(startScan,380),true); };
   const sh=fvEl.querySelector(".qfvsheet"); if(sh) sh.scrollTop=0;
   fvEl.querySelectorAll(".qfvstage .qfsarr").forEach(b=>b.disabled=+b.dataset.d<0?fvIdx===0:fvIdx>=list.length-1);
   fvSet(); }
@@ -1848,7 +1885,7 @@ function openViewer(i){ const list=cards(); if(!list[i]||!fsEl) return; if(fvEl)
 function closeViewer(keep){ if(!fvEl) return null; const o=fvEl; fvEl=null; if(fvOri){ removeEventListener("deviceorientation",fvOri); fvOri=null; }
   o.classList.add("off"); o.classList.remove("on"); if(!keep){ snd.whoosh(); setTimeout(()=>o.remove(),reduced()?0:260); } return o; }
 addEventListener("keydown",e=>{ if(!fsEl||e.defaultPrevented) return; const k=e.key;
-  if(k==="Escape"){ e.preventDefault(); if(fvEl) closeViewer(); else exitFs(); }
+  if(k==="Escape"){ e.preventDefault(); if(fvEl) closeViewer(); else closeBookFs(); }
   else if(k==="ArrowRight"||k==="ArrowLeft"){ e.preventDefault(); const d=k==="ArrowRight"?1:-1; if(fvEl) fvStep(d); else showPage(page+d); } });
 
 /* ---------- boot ---------- */
