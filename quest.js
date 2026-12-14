@@ -34,7 +34,7 @@ async function rpc(fn, body){
   return j;
 }
 let state = S.get("state",{claims:[],vouchers:[]});
-function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); } }
+function saveState(st){ if(st&&st.claims){ state={claims:st.claims||[],vouchers:st.vouchers||[],earned:st.earned??(st.claims||[]).length*100,balance:st.balance??0,shop:st.shop||state.shop||null}; S.set("state",state); try{ refreshBar(); }catch(e){} } }
 async function refresh(){ try{ saveState(await rpc("quest_state",{p_fan:fanKey()})); if(isOn()) render(); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -74,14 +74,16 @@ const unlockLv=it=>Math.ceil(it.cost/PER_CARD);
 const TITLES=["Recruit","Stargazer","Wanderer","Regular","Night Owl","Devoted","Pit Dweller","Moon Chaser","Star Keeper","Void Walker","Nyte Crew"];
 const titleFor=lv=>lv>10?"Legend":TITLES[lv];
 const fmtN=n=>Number(n||0).toLocaleString();
+const ITEM_COLORS={sticker:"#ffb36b",discount5:"#ff9fe0",shirt:"#ffe28a"};
+const itemColor=it=>ITEM_COLORS[it.id]||"#ffe28a";
 function questList(){ const have=owned(), cl=state.claims||[], vs=state.vouchers||[];
   const names={sticker:"The Regular",discount5:"Devoted",shirt:"Nyte Crew"};
-  const qs=[{id:"first",icon:"card",t:"First Light",d:"Collect your first show card",g:1,p:have,r:"+100 ✦"}];
-  shopItems().forEach(it=>{ const L=unlockLv(it); qs.push({id:"u-"+it.id,icon:it.icon||"star",t:names[it.id]||("Collector "+L),d:`Collect ${L} cards`,g:L,p:have,r:`Unlocks: ${it.name}`}); });
-  qs.push({id:"venue",icon:"pin",t:"Front Row",d:"Scan a card at the venue on show night",g:1,p:cl.some(c=>c.method==="venue")?1:0,r:"Badge"},
-    {id:"key",icon:"key",t:"Keeper of the Key",d:"Copy your quest key somewhere safe",g:1,p:S.get("keysaved",false)?1:0,r:"Badge"},
-    {id:"draw",icon:"fan",t:"Card Shark",d:"Shuffle your deck and draw a card",g:1,p:S.get("drew",false)?1:0,r:"Badge"},
-    {id:"spend",icon:"chest",t:"Treasure Hunter",d:"Redeem a reward in the Merch Vault",g:1,p:vs.length?1:0,r:"Badge"});
+  const qs=[{id:"first",icon:"card",c:"#7cc4ff",t:"First Light",d:"Collect your first show card",g:1,p:have,r:"+100 ✦"}];
+  shopItems().forEach(it=>{ const L=unlockLv(it); qs.push({id:"u-"+it.id,icon:it.icon||"star",c:itemColor(it),t:names[it.id]||("Collector "+L),d:`Collect ${L} cards`,g:L,p:have,r:`Unlocks: ${it.name}`}); });
+  qs.push({id:"venue",icon:"pin",c:"#9dffd0",t:"Front Row",d:"Scan a card at the venue on show night",g:1,p:cl.some(c=>c.method==="venue")?1:0,r:"Badge"},
+    {id:"key",icon:"key",c:"#ff6fd8",t:"Keeper of the Key",d:"Copy your quest key somewhere safe",g:1,p:S.get("keysaved",false)?1:0,r:"Badge"},
+    {id:"draw",icon:"fan",c:"#b98cff",t:"Card Shark",d:"Shuffle your deck and draw a card",g:1,p:S.get("drew",false)?1:0,r:"Badge"},
+    {id:"spend",icon:"chest",c:"#ffe28a",t:"Treasure Hunter",d:"Redeem a reward in the Merch Vault",g:1,p:vs.length?1:0,r:"Badge"});
   return qs.map(q=>({...q,p:Math.min(q.p,q.g),done:q.p>=q.g})); }
 
 /* ---------- sounds (8-bit, Web Audio) ---------- */
@@ -272,6 +274,60 @@ const css = `
 .qlvlup b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:52px;line-height:1;background:linear-gradient(90deg,#ffe28a,#ff9fe0,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,190,140,.8))}
 .qlvlup span{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(4,5,26,.85);border:1px solid rgba(255,226,138,.5);color:#fff;font-size:13px;font-weight:700}
 @keyframes qlvl{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}22%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+/* colorful animated quest icons */
+.qquest .ib{color:var(--qc);border-color:color-mix(in srgb,var(--qc) 55%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 28%,transparent),color-mix(in srgb,var(--qc) 8%,transparent));position:relative;overflow:hidden;animation:qglow 2.8s ease-in-out infinite}
+.qquest .ib .qi{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--qc) 80%,transparent))}
+@keyframes qglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px -2px color-mix(in srgb,var(--qc) 70%,transparent)}}
+.qquest .pb i{background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 60%,#4257ff),var(--qc))}
+.qquest .rw{color:var(--qc)}
+.qquest.done{opacity:1}
+.qquest.done .ib{color:var(--qc);border-color:var(--qc);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 45%,transparent),color-mix(in srgb,var(--qc) 15%,transparent));box-shadow:0 0 14px -3px var(--qc);animation:none}
+.qquest.done .ib:after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.65) 50%,transparent 60%);transform:translateX(-80%);animation:qsweep 3.2s ease-in-out infinite}
+@keyframes qsweep{0%,55%{transform:translateX(-80%)}100%{transform:translateX(80%)}}
+.qquest.done .pb i{background:linear-gradient(90deg,var(--qc),#fff)}
+.qquest.done .t .qi{color:#9dffd0;animation:qpop .6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes qpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+.qitem .ib{color:var(--qc);border-color:color-mix(in srgb,var(--qc) 55%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 25%,transparent),transparent)}
+.qitem.can .ib{animation:qglow 2.4s ease-in-out infinite}
+.qitem.can .ib .qi{animation:qbob 2.4s ease-in-out infinite}
+@keyframes qbob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.qstat .qi{animation:qbob 3.4s ease-in-out infinite}
+.qstat:nth-child(2) .qi{animation-delay:-.8s}.qstat:nth-child(3) .qi{animation-delay:-1.6s}.qstat:nth-child(4) .qi{animation-delay:-2.4s}
+.qstat .qi{filter:drop-shadow(0 0 6px currentColor)}
+/* persistent HUD bar (every tab) */
+#qhudbar{position:relative;z-index:3;margin:0 16px 8px;padding:6px 12px 8px 6px;border-radius:16px;background:linear-gradient(150deg,rgba(28,20,90,.88),rgba(8,7,32,.9));border:1px solid rgba(255,226,138,.3);box-shadow:0 0 22px -12px rgba(185,140,255,.9);display:flex;align-items:center;gap:10px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#qhudbar[hidden]{display:none}
+#qhudbar .cr{position:relative;width:32px;height:36px;flex:none;display:grid;place-items:center}
+#qhudbar .cr svg{position:absolute;inset:0;width:100%;height:100%}
+#qhudbar .cr b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:16px;color:#ffe28a;text-shadow:0 0 8px rgba(255,190,90,.8);margin-top:-2px}
+#qhudbar .md{flex:1;min-width:0}
+#qhudbar .tt{font-family:'Metal Mania',cursive;font-size:16px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 8px rgba(185,140,255,.8)}
+#qhudbar .xl{height:4px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden;position:relative}
+#qhudbar .xl i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 8px #b98cff;transition:width 1s cubic-bezier(.2,.9,.2,1)}
+#qhudbar .st{display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px;white-space:nowrap}
+#qhudbar .st .qi{width:16px;height:16px}
+#qhudbar .sd{color:#ffe28a}#qhudbar .cd{color:#7cc4ff}
+#qhudbar .sd .qi,#qhudbar .cd .qi{filter:drop-shadow(0 0 5px currentColor)}
+#qhudbar .go{color:#ffe28a;font-size:18px;margin-left:-2px}
+#qhudbar .bump{animation:qbump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes qbump{0%{transform:scale(1)}40%{transform:scale(1.35);text-shadow:0 0 14px currentColor}100%{transform:scale(1)}}
+/* home: Your Quest card */
+.qyq{padding:14px;border-color:rgba(255,226,138,.35);background:radial-gradient(120% 100% at 0% 0%,rgba(185,140,255,.25),transparent 60%),var(--panel);box-shadow:0 0 26px -12px rgba(255,200,110,.7)}
+.qyq .tp{display:flex;align-items:center;gap:12px}
+.qyq .cr{position:relative;width:48px;height:54px;flex:none;display:grid;place-items:center}
+.qyq .cr svg{position:absolute;inset:0;width:100%;height:100%}
+.qyq .cr b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.8);margin-top:-3px}
+.qyq .lbl{font-size:11px;letter-spacing:.24em;color:#ffe28a;font-weight:700}
+.qyq .nm{font-family:'Metal Mania',cursive;font-size:24px;line-height:1.05;color:#fff}
+.qyq .nx{font-size:13px;color:#d9d6ff;margin:10px 0 6px}
+.qyq .nx b{color:#ffe28a}
+.qyq .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.qyq .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 10px #b98cff}
+.qyq .acts{display:flex;gap:8px;margin-top:12px}
+.qyq .scan{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:var(--galaxy);background-size:200% 100%;animation:drift 6s linear infinite;box-shadow:0 0 22px -6px #b98cff,inset 0 0 0 1px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+.qyq .scan svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.qyq .open{padding:0 14px;border-radius:14px;border:1px solid rgba(255,226,138,.4);color:#ffe28a;font-weight:800;font-size:13px}
+@media (prefers-reduced-motion: reduce){.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
 /* card backs, flips, deck */
 .qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
 .qslot .flip>.got,.qslot .flip>.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -605,13 +661,13 @@ function renderLog(){ const el=$("#qlog"); if(!el) return; const qs=questList(),
   const list=logTab==="active"?act:dn;
   el.innerHTML=`<h3>${ICON("scroll")}Quest Log</h3><div class="lead">Complete quests to level up, earn stardust and unlock merch.</div>
     <div class="qlogtabs"><button data-t="active" class="${logTab==="active"?"on":""}">ACTIVE (${act.length})</button><button data-t="done" class="${logTab==="done"?"on":""}">COMPLETED (${dn.length})</button></div>
-    ${list.length?list.map(q=>`<div class="qquest ${q.done?"done":""}"><div class="ib">${ICON(q.icon)}</div><div class="tx"><div class="t">${esc(q.t)}${q.done?ICON("check"):""}</div><div class="d">${esc(q.d)}</div><div class="pb"><i style="width:${q.p/q.g*100}%"></i></div><div class="rw">${esc(q.r)}</div></div><div class="ct">${q.p}/${q.g}</div></div>`).join("")
+    ${list.length?list.map(q=>`<div class="qquest ${q.done?"done":""}" style="--qc:${q.c||"#b98cff"}"><div class="ib">${ICON(q.icon)}</div><div class="tx"><div class="t">${esc(q.t)}${q.done?ICON("check"):""}</div><div class="d">${esc(q.d)}</div><div class="pb"><i style="width:${q.p/q.g*100}%"></i></div><div class="rw">${esc(q.r)}</div></div><div class="ct">${q.p}/${q.g}</div></div>`).join("")
       :`<div class="lead" style="text-align:center;padding:14px 0">${logTab==="active"?"All quests complete. Legend.":"No quests completed yet. Scan your first card!"}</div>`}`;
   el.querySelectorAll(".qlogtabs button").forEach(b=>b.onclick=()=>{ logTab=b.dataset.t; snd.page(); renderLog(); }); }
 function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.balance||0, vs=state.vouchers||[];
   el.innerHTML=`<h3>${ICON("chest")}The Merch Vault</h3><div class="lead">Every card earns ${PER_CARD} stardust. Spend it here, then show the code at the merch table.</div>
     <div class="qbal">${ICON("gem")}<b>${fmtN(bal)}</b> stardust to spend</div>
-    <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"":"locked"}"><div class="ib">${ICON(it.icon||"star")}</div><div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
+    <div class="qitems">${shopItems().map(it=>{ const can=bal>=it.cost; return `<div class="qitem ${can?"can":"locked"}" style="--qc:${itemColor(it)}"><div class="ib">${ICON(it.icon||"star")}</div><div class="tx"><div class="t">${esc(it.name)}</div><div class="d">${esc(it.blurb||"")}</div>${can?"":`<div class="need">Need ${fmtN(it.cost-bal)} more ✦ (${Math.ceil((it.cost-bal)/PER_CARD)} card${Math.ceil((it.cost-bal)/PER_CARD)>1?"s":""})</div>`}</div><button class="${can?"can":"no"}" data-buy="${esc(it.id)}">${can?ICON("gem"):ICON("lock")}${fmtN(it.cost)}</button></div>`; }).join("")}</div>
     ${vs.length?`<div class="qvouchers"><div class="lead" style="margin:4px 0 0">Your reward codes</div>${vs.map(x=>`<div class="v ${x.redeemed?"used":""}" data-code="${esc(x.code)}"><div><code>${esc(x.code)}</code><small>${esc(x.name||"Reward")}</small></div><span class="st">${x.redeemed?"USED":"READY"}</span></div>`).join("")}</div>`:""}`;
   el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
   el.querySelectorAll(".v[data-code]").forEach(r=>r.onclick=()=>{ const x=vs.find(y=>y.code===r.dataset.code); if(x&&!x.redeemed) openChest(x); }); }
@@ -667,11 +723,33 @@ async function restoreKey(){
     catch(e){ m.querySelector("#qke").textContent=e.message; } };
 }
 
-/* ---------- home card ---------- */
-function renderHome(){ const h=$("#homeQuest"); if(!h) return; const have=owned(), bal=state.balance||0, shirt=shopItems().find(x=>x.id==="shirt")||shopItems().at(-1);
-  h.innerHTML=`<div class="card qhome tap" data-go="quest"><div class="ic">📖</div><div style="flex:1;min-width:0"><b>Quest Book <span style="font-size:12px;color:#ffe28a;font-weight:800;margin-left:4px">Lv ${have} · ✦ ${fmtN(bal)}</span></b>
-    <span class="muted" style="font-size:13px">${have?`${esc(titleFor(have))} · ${fmtN(Math.max(0,shirt.cost-bal))} ✦ to a free shirt`:"Scan each show's card. Earn stardust, spend it on merch"}</span>
-    <div class="mini"><i style="width:${Math.min(100,bal/shirt.cost*100)}%"></i></div></div><span style="font-size:20px;color:#ffe28a">›</span></div>`; }
+/* ---------- crest, persistent HUD bar, home card ---------- */
+let crestN=0;
+function crestSVG(){ const id="qcb"+(++crestN); return `<svg viewBox="0 0 66 74"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#ff9fe0"/><stop offset="1" stop-color="#8b62ff"/></linearGradient></defs><path d="M33 2 63 14v24c0 17-13 28-30 34C16 66 3 55 3 38V14z" fill="#140f4a" stroke="url(#${id})" stroke-width="3"/></svg>`; }
+function nextUnlock(){ const have=owned(), steps=shopItems().map(unlockLv).sort((a,b)=>a-b), nextL=steps.find(L=>L>have), prevL=[0,...steps].filter(L=>L<=have).pop()||0;
+  return {have, nextL, prevL, it:shopItems().find(x=>unlockLv(x)===nextL), pct: nextL?(have-prevL)/(nextL-prevL)*100:100}; }
+let barShown={bal:null,cards:null};
+function countUp(el,from,to){ if(!el) return; if(from==null||from===to||matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=fmtN(to); return; }
+  const t0=performance.now(), d=900; const step=t=>{ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmtN(Math.round(from+(to-from)*e)); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  const p=el.parentElement; p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
+  const r=p.getBoundingClientRect(); if(r.width) sparkle(r.left+r.width/2,r.top+r.height/2,26,.7); }
+function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
+  const on=document.querySelector(".view.on"), vid=on?on.id.slice(2):"home";
+  if(vid==="quest"||vid==="staff"){ bar.hidden=true; return; }
+  const bal=state.balance||0, n=nextUnlock(), have=n.have;
+  if(!bar.dataset.built){ bar.dataset.built=1; bar.setAttribute("role","button"); bar.setAttribute("aria-label","Open your Quest Book");
+    bar.innerHTML=`<div class="cr">${crestSVG()}<b id="qbLv"></b></div><div class="md"><div class="tt" id="qbTitle"></div><div class="xl"><i id="qbXp"></i></div></div><div class="st sd">${ICON("gem")}<span id="qbBal"></span></div><div class="st cd">${ICON("card")}<span id="qbCards"></span></div><span class="go">›</span>`;
+    bar.onclick=()=>{ if(typeof SFX!=="undefined") SFX.open(); go("quest"); }; }
+  bar.hidden=false;
+  $("#qbLv").textContent=have; $("#qbTitle").textContent=titleFor(have); $("#qbXp").style.width=n.pct+"%";
+  countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have);
+  barShown={bal,cards:have}; }
+function renderHome(){ const h=$("#homeQuest"); if(!h) return; const n=nextUnlock(), have=n.have, bal=state.balance||0;
+  h.innerHTML=`<div class="card qyq"><div class="tp"><div class="cr">${crestSVG()}<b>${have}</b></div><div style="flex:1;min-width:0"><div class="lbl">YOUR QUEST</div><div class="nm">${esc(titleFor(have))}</div></div><div style="text-align:right"><div style="color:#ffe28a;font-weight:800;font-size:18px">✦ ${fmtN(bal)}</div><div class="muted" style="font-size:11px">stardust</div></div></div>
+    <div class="nx">${n.nextL?`${n.nextL-have} more card${n.nextL-have>1?"s":""} to unlock <b>${esc(n.it.name)}</b>`:"Every reward unlocked. Spend your stardust in the Vault!"}</div><div class="bar"><i style="width:${n.pct}%"></i></div>
+    <div class="acts"><button class="scan" id="hqScan"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button><button class="open" data-go="quest">Quest<br>Book</button></div></div>`;
+  $("#hqScan").onclick=e=>{ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
+  refreshBar(); }
 
 /* ---------- staff screen (band only, PIN) ---------- */
 function renderStaff(){ const v=$("#v-staff"); if(!v) return;
@@ -698,7 +776,7 @@ function renderStaff(){ const v=$("#v-staff"); if(!v) return;
 }
 
 /* ---------- boot ---------- */
-window.QUEST={ render, renderHome, renderStaff, claim, openScanner, state:()=>state, key:fanKey };
+window.QUEST={ render, renderHome, renderStaff, claim, openScanner, refreshBar, state:()=>state, key:fanKey };
 renderHome(); if(isOn()) render(); { const sv=$("#v-staff"); if(sv&&sv.classList.contains("on")) renderStaff(); }
 refresh().then(renderHome);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh().then(renderHome); });

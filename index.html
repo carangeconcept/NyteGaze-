@@ -32,11 +32,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--text)}
 #sky{position:fixed;inset:0;z-index:0}
 #app{position:relative;z-index:1;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
-header{padding:calc(14px + var(--safe-t)) 18px 10px;display:flex;align-items:center;justify-content:space-between}
+header{padding:calc(12px + var(--safe-t)) 18px 6px;display:flex;align-items:center;justify-content:space-between}
 .logo{height:52px;cursor:pointer;transition:opacity .4s,transform .4s}
 .logo img{height:100%;display:block}
 .logo.hide{opacity:0;transform:translateY(-6px);pointer-events:none}
-.hero-logo{display:block;width:72%;max-width:300px;margin:4px auto 6px;animation:pulse 5s ease-in-out infinite}
+.hero-logo{display:block;width:36%;max-width:150px;margin:0 auto 2px;animation:pulse 5s ease-in-out infinite}
 @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.15)}}
 .logo-wrap{position:relative}
 .logo-wrap::before{content:"";position:absolute;left:15%;right:15%;top:15%;bottom:15%;border-radius:50%;background:radial-gradient(closest-side,rgba(90,100,255,.35),transparent);animation:aura 5s ease-in-out infinite;pointer-events:none}
@@ -44,7 +44,7 @@ header{padding:calc(14px + var(--safe-t)) 18px 10px;display:flex;align-items:cen
 @keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px)}
 .iconbtn svg{width:20px;height:20px}
-main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 190px;scroll-behavior:smooth}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 16px 190px;scroll-behavior:smooth}
 main::-webkit-scrollbar{display:none}
 .view{display:none;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
 .view.on{display:block}
@@ -71,7 +71,7 @@ h1.big{font-family:'Metal Mania',cursive;font-weight:400;font-size:40px;line-hei
 .tap{transition:transform .15s}.tap:active{transform:scale(.97)}
 
 /* hero */
-.hero{padding:26px 18px;text-align:center}
+.hero{padding:18px 16px;text-align:center}
 .hero .tag{font-size:13px;letter-spacing:.35em;color:var(--dim);text-transform:uppercase}
 .count{display:flex;justify-content:center;gap:10px;margin:16px 0 6px}
 .count div{min-width:62px;padding:10px 6px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
@@ -125,6 +125,23 @@ h1.big{font-family:'Metal Mania',cursive;font-weight:400;font-size:40px;line-hei
 
 /* socials */
 .socials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.socials.round{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.socials.round .soc{width:54px;height:54px;padding:0;border-radius:50%;justify-content:center;font-size:0;gap:0;box-shadow:0 0 16px -8px #6a7bff;transition:transform .2s}
+.socials.round .soc:active{transform:scale(.9)}
+.socials.round .soc svg{width:26px;height:26px}
+.fresh{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+.fresh::-webkit-scrollbar{display:none}
+.fresh>.fcell{flex:none;width:84%;scroll-snap-align:center;display:flex}
+.fresh>.fcell>*{flex:1;min-width:0}
+.fresh .card{margin-bottom:0;height:100%}
+.fresh #homeUpdate>.card{height:100%}
+.fresh .trackcell{display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:radial-gradient(120% 90% at 80% 0%,rgba(255,111,216,.22),transparent 60%),var(--panel)}
+.fresh .trackcell .lbl{font-size:11px;letter-spacing:.24em;color:var(--pink);font-weight:700}
+.fdots{display:flex;justify-content:center;gap:6px;margin:8px 0 0}
+.fdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+.fdots i.on{width:18px;border-radius:4px;background:var(--galaxy)}
+#wallForm[hidden]{display:none}
+.wallopen{margin-top:12px}
 .soc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--text);font-size:12px}
 .soc svg{width:32px;height:32px}
 
@@ -246,9 +263,10 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
 .ig .igfollow{margin-left:auto;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px;color:#fff;text-decoration:none;background:linear-gradient(90deg,#d62976,#962fbf,#4f5bd5);box-shadow:0 0 16px -4px #d62976}
 .ig .igrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 6px;scrollbar-width:none}
 .ig .igrow::-webkit-scrollbar{display:none}
-.ig .igpost{flex:none;width:min(300px,78vw);height:520px;border-radius:14px;overflow:hidden;scroll-snap-align:center;background:#fff;position:relative}
+.ig .igpost{flex:none;width:min(250px,66vw);height:430px;border-radius:14px;overflow:hidden;scroll-snap-align:center;background:linear-gradient(160deg,#141247,#0a0930);border:1px solid var(--line);position:relative}
 .ig .igpost iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
-.ig .igpost .igload{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:13px;background:#fafafa}
+.ig .igpost .igload{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;background:linear-gradient(110deg,transparent 30%,rgba(185,140,255,.12) 50%,transparent 70%) 0 0/250% 100%,linear-gradient(160deg,#141247,#0a0930);animation:igshim 1.6s linear infinite}
+@keyframes igshim{to{background-position:-250% 0,0 0}}
 .ig .ighint{padding:4px 14px 0;font-size:12px;color:var(--dim)}
 /* weekly update */
 .wu{position:relative;padding:0;overflow:hidden;cursor:pointer;border-color:#6a7bff;box-shadow:0 0 34px -10px #ff3df2}
@@ -302,13 +320,12 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
       <button class="iconbtn tap" id="sfxBtn" aria-label="Toggle sound effects"></button>
     </div>
   </header>
+  <div id="qhudbar" hidden></div>
   <main id="main">
 
     <!-- HOME -->
     <section class="view on" id="v-home">
       <div class="logo-wrap"><img class="hero-logo" id="heroLogo" src="img/logo.webp" alt="NYTEGAZE logo"></div>
-      <div id="homeUpdate"></div>
-      <div id="homeQuest"></div>
       <div class="card glow hero">
         <img class="hero-flyer" id="heroFlyer" alt="Next show flyer" hidden>
         <div class="tag">Next show</div>
@@ -317,25 +334,31 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:8px;height:8
         <div class="count" id="count"></div>
         <button class="btn" data-go="shows">See all shows</button>
       </div>
+      <div id="homeQuest"></div>
       <div class="quick">
         <button class="tap" data-go="music"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8.5 4.5 L21.5 1 L20.2 4 L20.2 15.6 C20.2 18.6 16.8 19.8 14.9 18.8 C13.4 18 14.3 14.8 17.6 14.5 L18 14.5 L18 7.3 L10.7 9.2 L10.7 18.9 C10.7 21.9 7.3 23.1 5.4 22.1 C3.9 21.3 4.8 18.1 8.1 17.8 L8.5 17.8 Z"/></svg>Listen</button>
         <button class="tap" data-go="band"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M12.00 1.20 L14.29 9.64 L23.03 9.22 L15.71 14.01 L18.82 22.18 L12.00 16.70 L5.18 22.18 L8.29 14.01 L0.97 9.22 L9.71 9.64Z"/></svg>Band</button>
         <button class="tap" data-go="giveaways"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M2.5 9 L21.5 9 L21.5 12.5 L20 12.5 L20 23 L4 23 L4 12.5 L2.5 12.5 Z M12 9 C10 4 4.5 1.5 5.5 5.5 C6.2 8 10 8.6 12 9 Z M12 9 C14 4 19.5 1.5 18.5 5.5 C17.8 8 14 8.6 12 9 Z M11 12.5 L13 12.5 L13 23 L11 23 Z"/></svg>Win</button>
         <button class="tap" data-go="merch"><svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M8 2 Q12 5.5 16 2 L23 6.2 L20.5 12 L18 11 L18.5 23 L12 20.5 L5.5 23 L6 11 L3.5 12 L1 6.2 Z M12.00 9.50 L12.59 11.91 L15.00 12.50 L12.59 13.09 L12.00 15.50 L11.41 13.09 L9.00 12.50 L11.41 11.91Z"/></svg>Merch</button>
       </div>
-      <h2>Latest drop</h2>
-      <div class="card tap" id="homeTrack" style="cursor:pointer"></div>
+      <h2>Fresh</h2>
+      <div class="fresh" id="fresh">
+        <div class="fcell"><div id="homeUpdate"></div></div>
+        <div class="fcell"><div class="card tap trackcell" id="homeTrackCell" style="cursor:pointer"><div class="lbl">LATEST DROP</div><div id="homeTrack"></div><div class="muted" style="font-size:12px">Tap to play · more in Music</div></div></div>
+      </div>
+      <div class="fdots" id="freshDots"><i class="on"></i><i></i></div>
       <h2>Follow the signal</h2>
       <div class="card ig" id="igPanel"></div>
-      <div class="socials" id="bandSocials"></div>
+      <div class="socials round" id="bandSocials"></div>
       <h2>Fan wall</h2>
       <div class="card">
-        <form id="wallForm">
+        <div id="wall"></div>
+        <button class="btn full wallopen" id="wallOpen" type="button">Post to the wall ✦</button>
+        <form id="wallForm" hidden style="margin-top:12px">
           <input class="field" id="wallName" placeholder="Your name" maxlength="24">
           <textarea class="field" id="wallMsg" rows="2" placeholder="Say something to the band ✦" maxlength="140"></textarea>
           <button class="btn full">Post to the wall</button>
         </form>
-        <div id="wall" style="margin-top:12px"></div>
         <div class="muted" style="font-size:12px;margin-top:8px">Posts are public. Be cool ✦ The band can remove anything.</div>
       </div>
       <div class="muted" style="text-align:center;margin:18px 0 0;font-size:12px">✦ psst… tap the stars in the sky ✦</div>
@@ -928,6 +951,7 @@ function go(id,silent){
   const tab={updates:"home",quest:"home",staff:"more",video:"more",merch:"more",giveaways:"more",member:"band",show:"shows"}[vid]||vid;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
   if(vid==="quest"&&window.QUEST) QUEST.render(); if(vid==="staff"&&window.QUEST) QUEST.renderStaff(); if(vid==="home"&&window.QUEST) QUEST.renderHome();
+  if(window.QUEST&&QUEST.refreshBar) QUEST.refreshBar();
   $("#main").scrollTop=0; if(window.syncHeaderLogo) syncHeaderLogo();
   if(!silent){ SFX.nav(); if(location.hash!=="#"+id) history.replaceState(null,"","#"+id); }
 }
@@ -947,7 +971,7 @@ function renderCountdown(){
   let ms=Math.max(0,d-now()); const D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
   $("#count").innerHTML=[[D,"DAYS"],[Hh,"HRS"],[M,"MIN"],[S,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
 }
-function socialTiles(list){ return list.map(s=>`<a class="soc tap" href="${esc(s.url)}" target="_blank" rel="noopener">${ICONS[s.name]||ICONS.Email}${esc(s.name)}</a>`).join(""); }
+function socialTiles(list){ return list.map(s=>`<a class="soc tap" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.name)}" title="${esc(s.name)}">${ICONS[s.name]||ICONS.Email}${esc(s.name)}</a>`).join(""); }
 $("#bandSocials").innerHTML=socialTiles(BAND.instagram&&(BAND.instagram.posts||[]).length?BAND.socials.filter(x=>x.name!=="Instagram"):BAND.socials); renderIG(); loadIGFeed();
 
 /* Fan wall: shared between every phone and computer, stored in Supabase (table public.fan_wall).
@@ -957,14 +981,15 @@ const WALL_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
 const wallHdr={apikey:WALL_KEY,"Content-Type":"application/json"};
 let wall=store.get("wallCache",[]);
 function ago(t){ const s=(Date.now()-new Date(t))/1000; if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; const d=Math.floor(s/86400); return d<7?d+"d ago":new Date(t).toLocaleDateString([], {month:"short",day:"numeric"}); }
-function renderWall(){ $("#wall").innerHTML=wall.length?wall.slice(0,20).map(w=>`<div class="note"><b>${esc(w.name)}</b>${w.created_at?` <span class="muted" style="font-size:11px">${ago(w.created_at)}</span>`:""}<p>${esc(w.message)}</p></div>`).join(""):`<p class="muted">Be the first to post ✦</p>`; }
+function renderWall(){ $("#wall").innerHTML=wall.length?wall.slice(0,6).map(w=>`<div class="note"><b>${esc(w.name)}</b>${w.created_at?` <span class="muted" style="font-size:11px">${ago(w.created_at)}</span>`:""}<p>${esc(w.message)}</p></div>`).join(""):`<p class="muted">Be the first to post ✦</p>`; }
 async function loadWall(){ try{ const r=await fetch(WALL_API+"?select=id,name,message,created_at&order=created_at.desc&limit=30",{headers:wallHdr,cache:"no-store"}); if(!r.ok) throw 0;
   wall=await r.json(); store.set("wallCache",wall); renderWall(); }catch(e){ renderWall(); } }
+$("#wallOpen").onclick=()=>{ const f=$("#wallForm"); f.hidden=!f.hidden; $("#wallOpen").textContent=f.hidden?"Post to the wall ✦":"Cancel"; SFX.open(); if(!f.hidden) setTimeout(()=>$("#wallMsg").focus(),60); };
 $("#wallForm").onsubmit=async e=>{ e.preventDefault(); const m=$("#wallMsg").value.trim(); if(!m) return;
   const n=$("#wallName").value.trim()||"Anonymous", btn=e.target.querySelector("button"); btn.disabled=true; btn.textContent="Posting…";
   try{ const r=await fetch(WALL_API,{method:"POST",headers:{...wallHdr,Prefer:"return=minimal"},body:JSON.stringify({name:n,message:m})});
     if(!r.ok){ let msg="Couldn't post right now. Try again in a bit."; try{ const j=await r.json(); if(j&&j.message&&!/violates|policy|permission/i.test(j.message)) msg=j.message; }catch(_){} toast(msg); return; }
-    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); loadWall();
+    store.set("wallName",n); $("#wallMsg").value=""; wall.unshift({name:n,message:m,created_at:new Date().toISOString()}); renderWall(); SFX.win(); confetti(20); completeTask("wall"); loadWall(); $("#wallForm").hidden=true; $("#wallOpen").textContent="Post to the wall ✦";
   }catch(err){ toast("No connection. Your post wasn't sent."); }
   finally{ btn.disabled=false; btn.textContent="Post to the wall"; } };
 $("#wallName").value=store.get("wallName","");
@@ -1194,7 +1219,7 @@ function renderTracks(){
 const latestIdx=()=>{ const t=BAND.tracks.find(x=>x.latest)||BAND.tracks.find(x=>!x.bg)||BAND.tracks[0]; return allTracks().indexOf(t); };
 function renderHomeTrack(){ const i=latestIdx(), t=allTracks()[i], on=playing&&cur===i;
   $("#homeTrack").innerHTML=`<div class="np"><div class="art ${on?"spin":""}" style="width:64px;height:64px;${artCss(i)}"></div><div style="flex:1"><b style="font-size:18px">${esc(t.title)}</b><div class="muted">${esc(t.sub)}</div></div><div class="play" style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3346ff,#7b5cff 60%,#ff6fd8)">${on?PAUSE:PLAY}</div></div>`; }
-$("#homeTrack").onclick=()=>{ const i=latestIdx(); if(playing&&cur===i) pause(); else { pausedAt=0; play(i);} };
+$("#homeTrackCell").onclick=()=>{ const i=latestIdx(); if(playing&&cur===i) pause(); else { pausedAt=0; play(i);} };
 document.addEventListener("click",e=>{ const p=e.target.closest("[data-play]"); if(p){ const i=+p.dataset.play; if(i===cur&&playing) pause(); else { pausedAt=0; play(i);} } });
 $("#playBtn").onclick=toggle; $("#miniPlay").onclick=toggle; $("#next").onclick=()=>{SFX.tap();nextTrack();}; $("#prev").onclick=()=>{SFX.tap();prevTrack();};
 $("#musicSeg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; filter=b.dataset.f; $("#musicSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); SFX.tap(); renderTracks(); };
@@ -1421,7 +1446,8 @@ function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("g
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
   else addEventListener("pointerdown",()=>{ try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
-function syncHeaderLogo(){ $("#logo").classList.toggle("hide", $("#v-home").classList.contains("on") && $("#main").scrollTop<140); }
+function syncHeaderLogo(){ $("#logo").classList.toggle("hide", $("#v-home").classList.contains("on") && $("#main").scrollTop<70); }
+(()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
 $("#main").addEventListener("scroll",syncHeaderLogo);
 
 
@@ -1473,7 +1499,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-11";
+const APP_BUILD="2026.12.13-12";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1501,6 +1527,6 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); renderGift(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="quest.js?v=7" defer></script>
+<script src="quest.js?v=8" defer></script>
 </body>
 </html>
