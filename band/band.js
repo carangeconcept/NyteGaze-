@@ -1,0 +1,409 @@
+/* NYTEGAZE band room (https://nytegaze.com/band/)
+ *
+ * IMPORTANT: the email check below is cosmetic only. Anyone can read this file
+ * and change it in their own browser. Real protection comes later from database
+ * row rules (Supabase Row Level Security on the band tables) that only let the
+ * band's emails read or write band data. Never put a secret, a PIN or anyone's
+ * home address in this file or in the seed lists: this whole page is public code.
+ *
+ * Until the band tables exist, edits are kept in this browser's localStorage.
+ */
+(function () {
+  "use strict";
+
+  // ---------- config ----------
+  var SUPABASE_URL = "https://esvvokfsfawespsetiea.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id"; // public publishable key (same one the fan app uses)
+  var SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  var BAND_EMAILS = [
+    "dana@nytegaze.com", "augie@nytegaze.com", "naya@nytegaze.com",
+    "josh@nytegaze.com", "band@nytegaze.com", "nytegaze.ca@gmail.com"
+  ];
+  var STORE_KEY = "nytegaze-band-v1";
+  var NOT_ON_MSG = "Google sign-in isn't switched on yet. The band still has to finish the Google setup, so check back soon.";
+
+  // ---------- tiny helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var uidN = 0;
+  function uid() { return "i" + Date.now().toString(36) + (uidN++).toString(36) + Math.random().toString(36).slice(2, 5); }
+  function it(text, who, extra) {
+    var o = { id: uid(), text: text, who: who || "", done: false };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+  var toastT;
+  function toast(t) {
+    var el = $("toast"); el.textContent = t; el.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, 1600);
+  }
+  function show(view) {
+    ["v-loading", "v-signin", "v-denied", "v-dash"].forEach(function (v) { $(v).hidden = v !== view; });
+    window.scrollTo(0, 0);
+  }
+  function signinMsg(t) { var m = $("signin-msg"); m.textContent = t || ""; m.hidden = !t; }
+
+  // ---------- seed content ----------
+  var IDEA_STATUS = ["New", "Talk about it", "Doing", "Done", "Parked"];
+  var ACCT_STATUS = ["Band", "Personal: move", "Check", "Forwards"];
+  function seed() {
+    return {
+      v: 1,
+      now: [
+        it("Print the merch-booth QR sign", "Dana"),
+        it("Member questionnaires", "Josh, Naya, Augie"),
+        it("Drummer info: name, bio, photo", ""),
+        it("Next show's card design", "Band"),
+        it("Move accounts to the band email", "Dana")
+      ],
+      areas: [
+        { id: "app", name: "App", icon: "signal", items: [
+          it("Real social links"), it("Pick 4 fan poll options"), it("Skull Arcade mini game"),
+          it("Optional \"Save my progress\" sign-in for fans")] },
+        { id: "merch", name: "Merch", icon: "hanger", items: [
+          it("Restock Lilac shirt L and 2XL"), it("Next show's collector card")] },
+        { id: "content", name: "Content & Music", icon: "u-book", items: [
+          it("Member questionnaires", "Josh, Naya, Augie"), it("Drummer info"),
+          it("Kitty's photo credit link"), it("Listen to compressed songs")] },
+        { id: "biz", name: "Business", icon: "crest", items: [
+          it("Move accounts to nytegaze.ca@gmail.com", "Dana"), it("Decide App Store and Google Play"),
+          it("Apple $99/yr, Google $25 once")] }
+      ],
+      ideas: [
+        it("Band website with logins", "", { status: "Doing" }),
+        it("App Store and Google Play", "", { status: "Talk about it" }),
+        it("New collector card every show", "", { status: "Doing" }),
+        it("Weekly Update videos", "", { status: "Doing" }),
+        it("Skull Arcade mini game", "", { status: "New" })
+      ],
+      meeting: {
+        when: "",
+        items: [
+          it("App Store / Google Play"), it("Moving accounts to the band email"),
+          it("Who gets admin access to what"), it("Next show's card design"),
+          it("Merch restock and new designs")
+        ]
+      },
+      merch: [
+        { id: "shirt", name: "Lilac NYTEGAZE Logo Shirt", price: "$20", note: "",
+          sizes: [["S", 1], ["M", 1], ["L", 0], ["XL", 3], ["2XL", 0], ["3XL", 1]] },
+        { id: "card", name: "Limited Collectors Card", price: "$5 to $20",
+          note: "New design every show. 4-pack $20.", sizes: null }
+      ],
+      accounts: [
+        it("Band email: nytegaze.ca@gmail.com", "", { status: "Band" }),
+        it("nytegaze.com on Cloudflare", "", { status: "Band" }),
+        it("GitHub Pages hosting", "", { status: "Personal: move" }),
+        it("Supabase database", "", { status: "Personal: move" }),
+        it("Square", "", { status: "Check" }),
+        it("Google Drive photos", "", { status: "Personal: move" }),
+        it("band@ / dana@ / augie@ / naya@ / josh@nytegaze.com forward to the band Gmail", "", { status: "Forwards" })
+      ]
+    };
+  }
+
+  // ---------- local storage ----------
+  var S;
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var d = JSON.parse(raw); if (d && d.v === 1) return d; } } catch (e) {}
+    return seed();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // ---------- list widget ----------
+  // opts: {who:bool, status:[...]|null, check:bool, addPh:string}
+  function pillClass(s) {
+    return ({ "Doing": "ok", "Band": "ok", "Done": "ok", "Talk about it": "gold", "Check": "gold",
+      "Personal: move": "warn", "New": "new", "Parked": "", "Forwards": "" })[s] || "";
+  }
+  function listHTML(key, list, opts) {
+    var h = '<ul class="items" data-list="' + key + '">';
+    if (!list.length) h += '<li class="empty">Nothing here yet.</li>';
+    list.forEach(function (x) {
+      h += '<li class="item' + (opts.check && x.done ? " done" : "") + '" data-id="' + x.id + '">';
+      if (opts.check) h += '<button class="chk" data-act="toggle" aria-label="' + (x.done ? "Mark not done" : "Mark done") + '" aria-pressed="' + !!x.done + '"></button>';
+      h += '<div class="body"><div class="txt">' + esc(x.text) + "</div>";
+      var meta = "";
+      if (opts.who && x.who) meta += '<span class="pill gold">' + esc(x.who) + "</span>";
+      if (opts.status) meta += '<button class="pill ' + pillClass(x.status) + '" data-act="cycle" title="Tap to change">' + esc(x.status || opts.status[0]) + "</button>";
+      if (meta) h += '<div class="meta">' + meta + "</div>";
+      h += '</div><div class="acts"><button class="ib" data-act="edit" aria-label="Edit">&#9998;</button><button class="ib" data-act="del" aria-label="Delete">&#10005;</button></div></li>';
+    });
+    h += "</ul>";
+    h += '<form class="addrow" data-add="' + key + '"><input name="t" placeholder="' + esc(opts.addPh || "Add an item") + '" aria-label="New item" autocomplete="off">';
+    if (opts.who) h += '<input name="w" class="who-in" placeholder="Who" aria-label="Who" autocomplete="off">';
+    h += '<button class="btn small" type="submit">Add</button></form>';
+    return h;
+  }
+
+  var LISTS = {}; // key -> {get:()=>array, opts}
+  function reg(key, get, opts) { LISTS[key] = { get: get, opts: opts }; return listHTML(key, get(), opts); }
+
+  // ---------- tabs ----------
+  var TABS = [
+    { id: "plan", label: "Game Plan", icon: "scroll" },
+    { id: "ideas", label: "Ideas", icon: "quill" },
+    { id: "meeting", label: "Next Band Meeting", icon: "u-calendar" },
+    { id: "merch", label: "Merch", icon: "hanger" },
+    { id: "accounts", label: "Accounts", icon: "lock" }
+  ];
+  var current = "plan";
+  try { var saved = sessionStorage.getItem("nytegaze-band-tab"); if (saved) current = saved; } catch (e) {}
+  if (/^#(plan|ideas|meeting|merch|accounts)$/.test(location.hash)) current = location.hash.slice(1);
+
+  function icon(n) { return '<img src="../img/icons/' + n + '.webp" alt="" width="40" height="40">'; }
+  function head(n, t, tag) { return '<div class="card-h">' + icon(n) + "<" + (tag || "h2") + ' class="' + (tag === "h3" ? "" : "gothic") + '">' + esc(t) + "</" + (tag || "h2") + "></div>"; }
+
+  function renderTabs() {
+    $("tabs").innerHTML = TABS.map(function (t) {
+      return '<button class="tab" role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === current) + '"><img src="../img/icons/' + t.icon + '.webp" alt="">' + esc(t.label) + "</button>";
+    }).join("");
+  }
+
+  function renderPane() {
+    LISTS = {};
+    var h = "";
+    if (current === "plan") {
+      h += '<div class="panel">' + head("shows", "Right now") + reg("now", function () { return S.now; }, { who: true, check: true, addPh: "Add a to-do" }) + "</div>";
+      h += '<div class="grid2">';
+      S.areas.forEach(function (a, i) {
+        h += '<div class="panel">' + head(a.icon, a.name, "h3") + reg("area:" + i, function () { return S.areas[i].items; }, { who: true, check: true, addPh: "Add to " + a.name }) + "</div>";
+      });
+      h += "</div>";
+    } else if (current === "ideas") {
+      h += '<div class="panel">' + head("quill", "Ideas") + '<p class="muted" style="font-size:13px;margin:-4px 0 10px">Tap a status to change it.</p>' +
+        reg("ideas", function () { return S.ideas; }, { status: IDEA_STATUS, addPh: "Drop an idea" }) + "</div>";
+    } else if (current === "meeting") {
+      h += '<div class="panel">' + head("u-calendar", "Next Band Meeting") +
+        '<form class="edit" data-when style="margin-bottom:12px"><div class="row"><input name="when" placeholder="When and where? (e.g. Sun 7pm, practice space)" value="' + esc(S.meeting.when) + '" aria-label="Meeting time and place"><button class="btn small" type="submit" style="flex:0 0 auto">Save</button></div></form>' +
+        '<h3 class="ui" style="font-size:13px;color:var(--lilac);letter-spacing:1px;margin-bottom:8px">TOPICS</h3>' +
+        reg("meeting", function () { return S.meeting.items; }, { who: true, check: true, addPh: "Add a topic" }) + "</div>";
+    } else if (current === "merch") {
+      h += '<div class="merch">';
+      S.merch.forEach(function (m, i) {
+        h += '<div class="panel product" data-merch="' + i + '">' + head(m.sizes ? "hanger" : "card", m.name, "h3") +
+          '<div class="price">' + esc(m.price) + "</div>" + (m.note ? '<p class="muted" style="margin-top:4px">' + esc(m.note) + "</p>" : "");
+        if (m.sizes) {
+          var tot = 0, out = [];
+          h += '<div class="sizes">';
+          m.sizes.forEach(function (s, j) {
+            tot += s[1]; if (!s[1]) out.push(s[0]);
+            h += '<div class="size' + (s[1] ? "" : " zero") + '"><div class="lab">' + esc(s[0]) + '</div><div class="n">' + s[1] +
+              '</div><div class="step"><button data-act="dec" data-s="' + j + '" aria-label="One less ' + esc(s[0]) + '">&minus;</button><button data-act="inc" data-s="' + j + '" aria-label="One more ' + esc(s[0]) + '">+</button></div></div>';
+          });
+          h += '</div><p class="total muted">' + tot + " in stock" + (out.length ? ' · <span style="color:var(--bad)">out: ' + esc(out.join(", ")) + "</span>" : "") + "</p>";
+        }
+        h += '<div style="margin-top:10px"><button class="btn ghost small" data-act="medit">Edit name / price</button></div></div>';
+      });
+      h += "</div>";
+      var mi = -1; S.areas.forEach(function (a, i) { if (a.id === "merch") mi = i; });
+      if (mi >= 0) h += '<div class="panel" style="margin-top:14px">' + head("gift", "Merch to-dos", "h3") + reg("area:" + mi, function () { return S.areas[mi].items; }, { who: true, check: true, addPh: "Add a merch to-do" }) + "</div>";
+    } else if (current === "accounts") {
+      h += '<div class="panel">' + head("lock", "Accounts") +
+        '<p class="muted" style="font-size:13px;margin:-4px 0 10px">Where everything lives and who owns it. Tap a tag to change it. No passwords or PINs here, ever.</p>' +
+        reg("accounts", function () { return S.accounts; }, { status: ACCT_STATUS, addPh: "Add an account" }) + "</div>";
+    }
+    $("panes").innerHTML = '<div class="sec">' + h + "</div>";
+  }
+
+  function render() { renderTabs(); renderPane(); }
+
+  // ---------- events ----------
+  function findItem(el) {
+    var li = el.closest(".item"), ul = el.closest("[data-list]");
+    if (!li || !ul) return null;
+    var L = LISTS[ul.getAttribute("data-list")]; if (!L) return null;
+    var arr = L.get(), id = li.getAttribute("data-id");
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return { arr: arr, i: i, x: arr[i], opts: L.opts, li: li };
+    return null;
+  }
+
+  function openEditor(f) {
+    var x = f.x, o = f.opts, h = '<form class="edit" data-editing><input name="t" value="' + esc(x.text) + '" aria-label="Text" required><div class="row">';
+    if (o.who) h += '<input name="w" value="' + esc(x.who) + '" placeholder="Who" aria-label="Who">';
+    if (o.status) h += '<select name="s" aria-label="Status">' + o.status.map(function (s) { return "<option" + (s === x.status ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select>";
+    h += '<button class="btn small" type="submit">Save</button><button class="btn ghost small" type="button" data-act="cancel">Cancel</button></div></form>';
+    f.li.querySelector(".body").innerHTML = h;
+    f.li.querySelector(".acts").hidden = true;
+    var inp = f.li.querySelector("input[name=t]"); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+
+  document.addEventListener("click", function (e) {
+    var tab = e.target.closest("[data-tab]");
+    if (tab) {
+      current = tab.getAttribute("data-tab");
+      try { sessionStorage.setItem("nytegaze-band-tab", current); } catch (er) {}
+      history.replaceState(null, "", location.pathname + location.search + "#" + current);
+      render(); tab = document.querySelector('[data-tab="' + current + '"]'); if (tab && tab.scrollIntoView) tab.scrollIntoView({ inline: "nearest", block: "nearest" });
+      return;
+    }
+    var b = e.target.closest("[data-act]"); if (!b || !$("v-dash").contains(b)) return;
+    var act = b.getAttribute("data-act");
+    if (act === "inc" || act === "dec" || act === "medit") {
+      var m = S.merch[+b.closest("[data-merch]").getAttribute("data-merch")];
+      if (act === "medit") {
+        var n = prompt("Item name", m.name); if (n == null) return;
+        var p = prompt("Price", m.price); if (p == null) return;
+        var nt = prompt("Note (optional)", m.note || ""); if (nt == null) nt = m.note;
+        m.name = n.trim() || m.name; m.price = p.trim() || m.price; m.note = nt.trim();
+      } else {
+        var s = m.sizes[+b.getAttribute("data-s")];
+        s[1] = Math.max(0, s[1] + (act === "inc" ? 1 : -1));
+      }
+      save(); renderPane(); return;
+    }
+    var f = findItem(b); if (!f) return;
+    if (act === "toggle") { f.x.done = !f.x.done; save(); renderPane(); }
+    else if (act === "cycle") {
+      var st = f.opts.status, k = st.indexOf(f.x.status);
+      f.x.status = st[(k + 1) % st.length]; save(); renderPane();
+    } else if (act === "del") {
+      if (confirm("Delete \"" + f.x.text + "\"?")) { f.arr.splice(f.i, 1); save(); renderPane(); toast("Deleted"); }
+    } else if (act === "edit") openEditor(f);
+    else if (act === "cancel") renderPane();
+  });
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target; if (!$("v-dash").contains(form)) return;
+    e.preventDefault();
+    if (form.hasAttribute("data-when")) { S.meeting.when = form.when.value.trim(); save(); toast("Saved on this device"); return; }
+    if (form.hasAttribute("data-editing")) {
+      var f = findItem(form); if (!f) return;
+      var t = form.t.value.trim(); if (!t) return;
+      f.x.text = t; if (form.w) f.x.who = form.w.value.trim(); if (form.s) f.x.status = form.s.value;
+      save(); renderPane(); toast("Saved on this device"); return;
+    }
+    var key = form.getAttribute("data-add"); var L = LISTS[key]; if (!L) return;
+    var text = form.t.value.trim(); if (!text) { form.t.focus(); return; }
+    var x = it(text, form.w ? form.w.value.trim() : "");
+    if (L.opts.status) x.status = L.opts.status[0];
+    L.get().push(x); save(); renderPane();
+    var again = document.querySelector('[data-add="' + key + '"] input[name=t]'); if (again) again.focus();
+  });
+
+  window.addEventListener("hashchange", function () {
+    var m = /^#(plan|ideas|meeting|merch|accounts)$/.exec(location.hash);
+    if (m && m[1] !== current && !$("v-dash").hidden) { current = m[1]; render(); }
+  });
+
+  $("b-reset").addEventListener("click", function () {
+    if (!confirm("Put this device back to the starting list? Your local edits will be lost.")) return;
+    S = seed(); save(); render(); toast("Reset");
+  });
+
+  // ---------- auth ----------
+  var sb = null, previewMode = false;
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var params = new URLSearchParams(location.search);
+
+  function isBand(email) { return BAND_EMAILS.indexOf(String(email || "").toLowerCase().trim()) >= 0; }
+
+  function route(user) {
+    if (!user) { show("v-signin"); return; }
+    var email = user.email || "";
+    if (!isBand(email)) { $("denied-email").textContent = email || "this account"; show("v-denied"); return; }
+    $("me-email").textContent = email;
+    if (!S) S = load();
+    render(); show("v-dash");
+  }
+
+  function friendly(err) {
+    var t = String((err && (err.message || err.msg || err.error_description || err)) || "");
+    if (/provider is not enabled|unsupported provider|not enabled|validation_failed/i.test(t)) return NOT_ON_MSG;
+    if (/access_denied|cancel/i.test(t)) return "Sign-in was cancelled. Try again whenever you're ready.";
+    return "Sign-in didn't work this time. " + (t ? "(" + t.slice(0, 140) + ") " : "") + "Please try again in a bit.";
+  }
+
+  // Ask Supabase whether the Google provider is on before leaving the page,
+  // so a disabled provider shows a friendly message instead of a raw error page.
+  function providerReady(url) {
+    if (!window.fetch) return Promise.resolve(null);
+    return fetch(url, { redirect: "manual", credentials: "omit" }).then(function (r) {
+      if (r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400) || r.ok) return { ok: true };
+      return r.text().then(function (t) { return { ok: false, text: t }; }, function () { return { ok: false, text: "" }; });
+    }, function () { return null; }); // network/CORS: unknown, let the redirect decide
+  }
+
+  function signIn() {
+    signinMsg("");
+    if (!sb) { signinMsg(NOT_ON_MSG); return; }
+    var btn = $("b-google"); btn.disabled = true;
+    sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/band/", skipBrowserRedirect: true } })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var url = res.data && res.data.url; if (!url) throw new Error("not enabled");
+        return providerReady(url).then(function (chk) {
+          if (chk && chk.ok === false) {
+            btn.disabled = false;
+            signinMsg(/not enabled|unsupported provider/i.test(chk.text) || !chk.text ? NOT_ON_MSG : friendly(chk.text));
+            return;
+          }
+          location.assign(url);
+        });
+      })
+      .catch(function (e) { btn.disabled = false; signinMsg(friendly(e)); });
+  }
+
+  function signOut() {
+    if (previewMode) { location.href = location.pathname; return; }
+    var done = function () { show("v-signin"); };
+    if (sb) sb.auth.signOut().then(done, done); else done();
+  }
+
+  $("b-google").addEventListener("click", signIn);
+  $("b-signout").addEventListener("click", signOut);
+  $("b-signout-denied").addEventListener("click", signOut);
+
+  // Errors that Supabase/Google send back in the URL after a failed sign-in.
+  function urlError() {
+    var h = new URLSearchParams(location.hash.replace(/^#/, ""));
+    var d = params.get("error_description") || h.get("error_description") || params.get("error") || h.get("error");
+    if (d) history.replaceState(null, "", location.pathname);
+    return d ? friendly(d.replace(/\+/g, " ")) : "";
+  }
+
+  function loadScript(src, ms) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement("script"), t = setTimeout(function () { fail(new Error("timeout")); }, ms);
+      s.src = src; s.async = true;
+      s.onload = function () { clearTimeout(t); ok(); };
+      s.onerror = function () { clearTimeout(t); fail(new Error("load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function boot() {
+    // Local testing only: ?preview=1 (dashboard), ?preview=denied, ?preview=signin. Ignored on the real site.
+    var pv = isLocal ? params.get("preview") : null;
+    if (pv) {
+      previewMode = true;
+      var flag = document.createElement("div"); flag.className = "preview-flag"; flag.textContent = "LOCAL PREVIEW"; document.body.appendChild(flag);
+      if (pv === "signin") { show("v-signin"); signinMsg(NOT_ON_MSG); return; }
+      route({ email: pv === "denied" ? "someone@example.com" : "dana@nytegaze.com" });
+      return;
+    }
+    var errMsg = urlError();
+    loadScript(SUPABASE_JS, 9000).then(function () {
+      if (!window.supabase || !window.supabase.createClient) throw new Error("no supabase");
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "nytegaze-band-auth" }
+      });
+      sb.auth.onAuthStateChange(function (evt, session) {
+        if (evt === "SIGNED_IN" || evt === "SIGNED_OUT" || evt === "USER_UPDATED") route(session && session.user);
+      });
+      return sb.auth.getSession().then(function (r) {
+        route(r && r.data && r.data.session && r.data.session.user);
+        if (errMsg) signinMsg(errMsg);
+      });
+    }).catch(function () {
+      // supabase-js could not load (offline, blocked CDN): still show the sign-in screen.
+      sb = null; show("v-signin"); signinMsg(errMsg || NOT_ON_MSG);
+    });
+  }
+
+  boot();
+})();

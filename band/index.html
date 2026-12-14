@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120d1d">
+<title>NYTEGAZE · Band Room</title>
+<link rel="icon" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#120d1d; --bg2:#2b1f45;
+  --gold:#ffe28a; --gold2:#f2c866; --lilac:#c9b8ff;
+  --text:#f4efff; --dim:#b3a8cf;
+  --panel:rgba(22,15,36,.86); --line:rgba(242,200,102,.45);
+  --ok:#8fe3a8; --warn:#ffb36b; --bad:#ff8a9a;
+  --head:"Metal Mania","Impact","Haettenschweiler",fantasy,serif;
+  --ui:"Archivo Black","Arial Black","Helvetica Neue",Arial,sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg1)}
+body{min-height:100vh;min-height:100dvh;color:var(--text);font-family:var(--body);font-size:15px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 0%,#3a2a5e 0%,transparent 60%),linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+img{display:block}
+[hidden]{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding:calc(14px + var(--safe-t)) 14px calc(40px + var(--safe-b))}
+.gothic{font-family:var(--head);font-weight:400;letter-spacing:.5px;color:var(--gold);text-shadow:0 0 18px rgba(255,226,138,.35)}
+.ui{font-family:var(--ui);letter-spacing:.3px}
+.muted{color:var(--dim)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,226,138,.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 18px;border-radius:12px;font-family:var(--ui);font-size:15px;
+  color:#1d1430;background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 4px 0 #b58f3c,0 8px 20px rgba(242,200,102,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b58f3c}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+/* ---------- gate screens ---------- */
+.gate{min-height:calc(100dvh - 60px);display:flex;align-items:center;justify-content:center}
+.gate .panel{width:100%;max-width:420px;text-align:center;padding:26px 22px}
+.gate .logo{width:132px;margin:0 auto 6px;filter:drop-shadow(0 0 22px rgba(201,184,255,.35))}
+.gate h1{font-size:38px;line-height:1.05;margin:4px 0 6px}
+.gate p{margin:8px 0}
+.gate .lockicon{width:64px;margin:6px auto 0}
+.gbtn{width:100%;margin-top:16px}
+.gbtn svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px}
+.msg{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left;background:rgba(255,179,107,.12);border:1px solid rgba(255,179,107,.45);color:#ffd9b3}
+.fine{font-size:12px;margin-top:16px}
+
+/* ---------- dashboard ---------- */
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header.top .logo{width:46px;flex:none}
+header.top h1{font-size:30px;line-height:1;flex:1;min-width:0}
+header.top h1 small{display:block;font-family:var(--ui);font-size:11px;letter-spacing:2px;color:var(--lilac);text-shadow:none;margin-top:4px}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.who .email{font-size:11px;color:var(--dim);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:8px 14px;
+  background:linear-gradient(180deg,rgba(18,13,29,.97),rgba(18,13,29,.88));backdrop-filter:blur(6px);border-bottom:1px solid rgba(242,200,102,.2)}
+nav.tabs::-webkit-scrollbar{display:none}
+@media(min-width:760px){nav.tabs{margin:0 0 14px;border:1px solid rgba(242,200,102,.2);border-radius:999px;padding:6px}}
+.tab{flex:none;display:flex;align-items:center;gap:7px;padding:7px 12px 7px 8px;border-radius:999px;border:1.5px solid rgba(201,184,255,.25);
+  font-family:var(--ui);font-size:13px;color:var(--lilac);white-space:nowrap}
+.tab img{width:26px;height:26px}
+.tab[aria-selected="true"]{border-color:var(--gold2);color:#1d1430;background:linear-gradient(180deg,var(--gold),var(--gold2))}
+
+.cloudnote{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--lilac);margin:-4px 2px 12px}
+.cloudnote i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn);flex:none}
+
+.sec{display:grid;gap:14px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-h img{width:40px;height:40px;flex:none}
+.card-h h2{font-size:26px;line-height:1;flex:1}
+.card-h h3{font-family:var(--ui);font-size:15px;color:var(--gold);flex:1;letter-spacing:.5px;text-transform:uppercase}
+.grid2{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+
+ul.items{list-style:none;display:grid;gap:6px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(201,184,255,.12)}
+.item.done .txt{text-decoration:line-through;color:var(--dim)}
+.chk{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--gold2);display:grid;place-items:center;margin-top:1px}
+.item.done .chk{background:var(--gold2)}
+.item.done .chk::after{content:"";width:6px;height:11px;border:solid #1d1430;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.body{flex:1;min-width:0}
+.txt{word-wrap:break-word;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{font-family:var(--ui);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid rgba(201,184,255,.4);color:var(--lilac)}
+.pill.gold{border-color:var(--gold2);color:var(--gold)}
+.pill.ok{border-color:rgba(143,227,168,.6);color:var(--ok)}
+.pill.warn{border-color:rgba(255,179,107,.6);color:var(--warn)}
+.pill.bad{border-color:rgba(255,138,154,.6);color:var(--bad)}
+.pill.new{border-color:rgba(201,184,255,.7);color:#fff;background:rgba(201,184,255,.18)}
+button.pill{cursor:pointer}
+.acts{display:flex;gap:2px;flex:none}
+.ib{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--dim);font-size:15px}
+.ib:hover,.ib:focus-visible{color:var(--gold);background:rgba(255,226,138,.08)}
+.edit{display:grid;gap:6px;width:100%}
+.edit input,.edit select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid var(--line);background:rgba(0,0,0,.35);outline:none}
+.edit input:focus,.edit select:focus{border-color:var(--gold)}
+.edit .row{display:flex;gap:6px;flex-wrap:wrap}
+.edit .row > *{flex:1 1 110px}
+.addrow{display:flex;gap:6px;margin-top:10px}
+.sec>*,.grid2>*,.merch>*{min-width:0}
+.addrow input{flex:1;min-width:0;width:0;padding:10px 12px;border-radius:10px;border:1.5px dashed rgba(242,200,102,.45);background:rgba(0,0,0,.25);outline:none}
+.addrow input:focus{border-style:solid;border-color:var(--gold)}
+.addrow .who-in{flex:0 0 84px}
+.empty{font-size:13px;color:var(--dim);padding:6px 2px}
+
+/* merch */
+.merch{display:grid;gap:14px}
+@media(min-width:760px){.merch{grid-template-columns:1fr 1fr}}
+.product .price{font-family:var(--ui);color:var(--gold);font-size:18px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.size{border:1.5px solid rgba(201,184,255,.25);border-radius:12px;padding:8px 6px;text-align:center}
+.size.zero{border-color:rgba(255,138,154,.55);background:rgba(255,138,154,.07)}
+.size .lab{font-family:var(--ui);font-size:12px;color:var(--lilac)}
+.size .n{font-family:var(--ui);font-size:22px;line-height:1.2}
+.size.zero .n{color:var(--bad)}
+.step{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.step button{width:32px;height:30px;border-radius:8px;border:1px solid var(--line);color:var(--gold);font-family:var(--ui)}
+.total{margin-top:10px;font-size:13px}
+
+.foot{margin-top:22px;text-align:center;font-size:12px;color:var(--dim);display:grid;gap:10px;justify-items:center}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;transition:.25s;
+  background:#1d1430;border:1.5px solid var(--gold2);color:var(--gold);padding:9px 16px;border-radius:999px;font-family:var(--ui);font-size:13px;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.preview-flag{position:fixed;right:8px;bottom:8px;z-index:30;font-family:var(--ui);font-size:10px;padding:3px 8px;border-radius:6px;background:#ff8a9a;color:#1d1430}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Loading -->
+  <section id="v-loading" class="gate"><div class="panel"><img class="logo" src="../img/logo.webp" alt="NYTEGAZE"><p class="muted">Opening the band room…</p></div></section>
+
+  <!-- Signed out -->
+  <section id="v-signin" class="gate" hidden>
+    <div class="panel">
+      <img class="logo" src="../img/logo.webp" alt="NYTEGAZE">
+      <h1 class="gothic">Band Room</h1>
+      <p class="muted">The private NYTEGAZE dashboard: game plan, ideas, meetings, merch and accounts.</p>
+      <img class="lockicon" src="../img/icons/lock.webp" alt="">
+      <button id="b-google" class="btn gbtn" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+      <div id="signin-msg" class="msg" role="status" hidden></div>
+      <p class="fine muted">Band members only. Use your @nytegaze.com or band Google account.</p>
+      <p class="fine"><a href="../" style="color:var(--lilac)">Back to the fan app</a></p>
+    </div>
+  </section>
+
+  <!-- Signed in, but not on the band list -->
+  <section id="v-denied" class="gate" hidden>
+    <div class="panel">
+      <img class="logo" src="../img/logo.webp" alt="NYTEGAZE">
+      <img class="lockicon" src="../img/icons/lock.webp" alt="">
+      <h1 class="gothic">This area is for the band</h1>
+      <p class="muted">You're signed in as <b id="denied-email" style="color:var(--lilac)"></b>, which isn't on the band list.</p>
+      <p class="muted">Looking for the fan app? It's right <a href="../" style="color:var(--gold)">here</a>.</p>
+      <button id="b-signout-denied" class="btn ghost gbtn" type="button">Sign out</button>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="v-dash" hidden>
+    <header class="top">
+      <img class="logo" src="../img/logo.webp" alt="">
+      <h1 class="gothic">NYTEGAZE<small>BAND ROOM</small></h1>
+      <div class="who">
+        <span class="email" id="me-email"></span>
+        <button id="b-signout" class="btn ghost small" type="button">Sign out</button>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="cloudnote"><i></i><span>Saving to the cloud comes next. For now your edits stay on this device.</span></div>
+    <main id="panes"></main>
+    <div class="foot">
+      <button id="b-reset" class="btn ghost small" type="button">Reset this device to the starting list</button>
+      <span>NYTEGAZE band room · private · not linked from the fan app</span>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="band.js"></script>
+</body>
+</html>
