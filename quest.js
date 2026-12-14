@@ -1381,7 +1381,7 @@ function slotIndexFor(id){ const i=cards().findIndex(c=>c.id===id); return i<0?0
 function pagesCount(){ return Math.max(1, Math.ceil(Math.max(GOAL, cards().length)/PER_PAGE)); }
 /* strapless twin of the cover (cover-<name>-open.webp): shown under the strap as it peels away */
 function prepOpenArt(){ const c=$("#qcover"); if(!c) return; const k=((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","");
-  if(c.dataset.openArt===k) return; c.dataset.openArt=k; c.classList.remove("hasopen"); const src=`img/book/cover-${k}-open.webp`, im=new Image();
+  if(c.dataset.openArt===k) return; c.dataset.openArt=k; c.classList.remove("hasopen"); const src=`img/book/cover-${k}-open.webp?v=2`, im=new Image();
   im.onload=()=>{ c.style.setProperty("--covopen",`url(${src})`); c.classList.add("hasopen"); }; im.src=src; }
 window.__nqPrepOpenArt=prepOpenArt;
 /* book open/close SFX: pre-rendered foley files (sfx/book-open.mp3, sfx/book-close.mp3), synth fallback */
