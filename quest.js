@@ -382,6 +382,8 @@ const css = `
 @keyframes qwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .qbadgebig{width:170px;height:170px;margin:0 auto 6px}.qbadgebig img{width:100%;height:100%;filter:grayscale(.85) brightness(.55)}
 .qbadgebig.on img{filter:drop-shadow(0 0 18px rgba(255,226,138,.45));animation:qwob 4s ease-in-out infinite}
+.qnosig{margin:8px 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,226,138,.25);text-align:center}
+.qnosig p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#fff}
 .qcode{font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:.25em;text-align:center;color:#ffe28a;padding:14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px dashed rgba(255,226,138,.5);margin:8px 0;text-shadow:0 0 14px rgba(255,200,90,.5)}
 .qstamplist{display:grid;gap:6px;text-align:left}
 .qstamplist div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
@@ -1395,6 +1397,33 @@ html.qfs-lock .qmodal{z-index:160}
 .qfs .qbook:has(.qcover.open) .qit{transform:none;opacity:1}
 .qfs .qbook:has(.qcover.open) .qit[data-to="quests"]{transition-delay:.12s,.12s,0s,0s}
 .qfs.closing .qit{transform:translateY(100%)!important;opacity:0!important;transition-delay:0s!important}
+/* ===== "Draw a card": a stitched leather pull-tab cut from the same cover, hanging from the bottom edge of the Cards pages ===== */
+.qdrawtab{display:none}
+.qinsp.qfs .qbook:has(.qdrawtab){margin-bottom:28px!important}
+.qfs .qdrawtab{display:flex;position:absolute;z-index:0;left:7%;top:100%;align-items:center;gap:7px;height:38px;margin-top:-6px;padding:6px 14px 0 9px;border:0;border-radius:0 0 11px 11px;cursor:pointer;font:inherit;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 -.05'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(130% 120% at 35% 100%,rgba(255,255,255,.12),transparent 55%),linear-gradient(0deg,var(--leaA),var(--leaB));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--metal) 38%,rgba(0,0,0,.6)),inset 0 -2px 1px -1px rgba(255,255,255,.16),inset 0 7px 9px -5px rgba(0,0,0,.6),0 4px 8px rgba(0,0,0,.5);
+  transform:translateY(-100%);opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.3,1.35,.5,1) .2s,opacity .3s .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+.qdrawtab::before{content:"";position:absolute;inset:0 4px 3.5px;border:1px dashed var(--thread);border-top:0;border-radius:0 0 8px 8px;pointer-events:none;opacity:.9}
+.qdrawtab::after{content:"";position:absolute;inset:-4px -4px -10px}
+.qdrawtab .l{position:relative;font-family:'Metal Mania',cursive;font-size:17px;line-height:1;letter-spacing:.03em;color:var(--ink);text-shadow:0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.16);white-space:nowrap}
+.qdrawtab .stk{position:relative;width:24px;height:26px;flex:none}
+.qdrawtab .stk i{position:absolute;left:4px;top:1px;width:16px;height:23px;border-radius:3px;background:url(img/cards/back.jpg) center/cover;box-shadow:0 0 0 1px color-mix(in srgb,var(--metal) 70%,transparent),0 1px 3px rgba(0,0,0,.7);transition:transform .3s}
+.qdrawtab .stk i:nth-child(1){transform:rotate(-14deg) translateX(-3px)}.qdrawtab .stk i:nth-child(2){transform:rotate(9deg) translateX(3px)}
+.qdrawtab.one .stk i:nth-child(-n+2){display:none}
+.qdrawtab.shuffle .stk i:nth-child(odd){animation:qdriffL .5s ease-in-out 2}
+.qdrawtab.shuffle .stk i:nth-child(even){animation:qdriffR .5s ease-in-out 2}
+@keyframes qdriffL{50%{transform:translate(-10px,-6px) rotate(-22deg)}}
+@keyframes qdriffR{50%{transform:translate(10px,-6px) rotate(20deg)}}
+.qdrawtab.shuffle{animation:qdtug .5s ease-in-out 2}
+@keyframes qdtug{50%{translate:0 4px}}
+.qdrawtab:active{filter:brightness(1.12)}
+.qdrawtab:focus-visible{outline:2px solid var(--metal);outline-offset:2px}
+.qfs .qbook:has(.qcover.open)[data-sec="cards"] .qdrawtab{transform:none;opacity:1;pointer-events:auto}
+.qfs.closing .qdrawtab{transform:translateY(-100%)!important;opacity:0!important;transition-delay:0s!important}
+#qreveal.infs{z-index:150}
+#qreveal .cap em{display:block;margin:8px 0 -4px;font-style:normal;font-size:13px;letter-spacing:.04em;color:#ffe28a}
+@media (prefers-reduced-motion: reduce){.qdrawtab,.qdrawtab .stk i{animation:none!important;transition:none!important}}
 /* ===== quest pages ===== */
 .qbook .qpage.qq{background:url(img/book/page-2.webp) center/cover no-repeat,linear-gradient(160deg,#151348,#0b0a2c 55%,#07061c)!important}
 .qbook .qpage.qq>h3.qqsr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
@@ -2043,7 +2072,7 @@ function renderCards(b){ const n=pagesCount(), have=owned(); artReady.then(()=>{
       <li data-step="scan" role="button" tabindex="0"><img src="img/icons/scan.webp" alt=""><div><b>Scan it</b><small>Tap here and hold the card inside the frame.</small></div><span class="qgo">›</span></li>
       <li data-step="merch" role="button" tabindex="0"><img src="img/icons/gem.webp" alt=""><div><b>Earn Stardust, get free merch</b><small>Every card is ${PER_CARD} Stardust${first?`. ${unlockLv(first)} cards unlock a ${esc(first.name.toLowerCase())}`:""}. See what you can get.</small></div><span class="qgo">›</span></li></ol></div>`))+`
     <div class="qbook bl-${have>=10?4:have>=5?3:have>=3?2:have>=1?1:0}${have?"":" qfresh"}">${guide}<div class="qbookin">
-      <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>${qStarted()?idxTabsHTML():""}
+      <div class="edges"></div><div class="ribbon"></div><div class="qspill"></div>${qStarted()?idxTabsHTML()+drawTabHTML():""}
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${totalPages()}</span><button id="qnext" aria-label="Next page">›</button></div>
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
@@ -2238,14 +2267,20 @@ function bindQuestPages(root){ const ok=e=>{ e.stopPropagation(); return Date.no
   root.querySelectorAll(".qq [data-q]").forEach(b=>b.onclick=e=>{ if(ok(e)) openQuestCard(b.dataset.q,b); });
   root.querySelectorAll(".qq [data-goto]").forEach(b=>b.onclick=e=>{ if(ok(e)){ snd.tick(); flipTo(+b.dataset.goto); } });
   root.querySelectorAll(".qq [data-act]").forEach(b=>b.onclick=e=>{ if(!ok(e)) return; if(b.dataset.act==="stamp") openStampCode(); else playArcade(); });
-  root.querySelectorAll(".qit").forEach(t=>t.onclick=e=>{ if(!ok(e)||!fsEl) return; snd.tick(); flipTo(t.dataset.to==="quests"?pagesCount():Math.min(lastCard,pagesCount()-1)); }); }
+  root.querySelectorAll(".qit").forEach(t=>t.onclick=e=>{ if(!ok(e)||!fsEl) return; snd.tick(); flipTo(t.dataset.to==="quests"?pagesCount():Math.min(lastCard,pagesCount()-1)); });
+  root.querySelectorAll(".qdrawtab").forEach(t=>t.onclick=e=>{ if(!ok(e)||!fsEl||inQuests()||t.classList.contains("shuffle")) return; drawCard(t); }); }
+/* "Draw a card" pull-tab on the open book's Cards pages: hidden with no cards; 1 card = "Draw" (shows it); 2+ = shuffle and draw */
+function drawTabHTML(){ const n=owned(); if(!n) return "";
+  return `<button type="button" class="qdrawtab${n<2?" one":""}" aria-label="${n<2?"Draw your card. Collect more cards to shuffle.":`Shuffle your ${n} cards and draw one`}"><span class="stk" aria-hidden="true"><i></i><i></i><i></i></span><span class="l">${n<2?"Draw":"Draw a card"}</span></button>`; }
 function playArcade(){ const A=window.ARCADE; if(!A||!A.open){ snd.bonk(); toast("The Skull Arcade is loading. Try again in a moment."); return; }
   try{ typeof SFX!=="undefined"&&SFX.tap&&SFX.tap(); }catch(_){} A.open();
   const t=setInterval(()=>{ if(!A.isOpen||!A.isOpen()){ clearInterval(t); try{ renderArcadeTile(); }catch(_){} } },700); }
 /* rebuild only the quest pages + tabs of the book(s) on screen (badge earned, stamp arrived, arcade played) */
 function refreshQuestPages(){ document.querySelectorAll(".qbook .qbookin").forEach(bi=>{ bi.querySelectorAll(":scope>.qpage.qq").forEach(x=>x.remove());
     const last=[...bi.querySelectorAll(":scope>.qpage")].pop(); if(last) last.insertAdjacentHTML("afterend",questPagesHTML(pagesCount()));
-    const t=bi.querySelector(".qidx"); if(t) t.outerHTML=idxTabsHTML(); bindQuestPages(bi); });
+    const t=bi.querySelector(".qidx"); if(t) t.outerHTML=idxTabsHTML();
+    const dt=bi.querySelector(".qdrawtab"); if(dt) dt.outerHTML=drawTabHTML(); else { const ix=bi.querySelector(".qidx"); if(ix) ix.insertAdjacentHTML("afterend",drawTabHTML()); }
+    bindQuestPages(bi); });
   showPage(Math.min(page,totalPages()-1),true); if(fsEl) setTimeout(pageArrived,200); }
 /* a page has come to rest: newly earned quests on it get stamped / embossed in, one by one */
 /* the summary ring: once the art is on screen, its 18 segments light one by one (gold for every quest done, with a chime) while the count climbs */
@@ -2293,7 +2328,7 @@ function openQuestCard(id, from){ const B=questBook(); qvList=B.pages.flatMap(p=
   const q=qvList[qvIdx]; q&&q.done?snd.sparkle():snd.whoosh(); requestAnimationFrame(()=>o.classList.add("on")); setTimeout(()=>{ const x=o.querySelector(".qfsx"); if(x) x.focus({preventScroll:true}); },60); }
 function qvRender(dir){ if(!qvEl) return; const q=qvList[qvIdx]; if(!q) return; const stp=q.kind==="stamp";
   qvEl.querySelector(".qfvno b").textContent=`${qvIdx+1} / ${qvList.length}`;
-  const how=q.done?(stp?"Stamped by the band ✦":"Badge earned ✦"):stp?"Do it at a show, then show the band your stamp code. They stamp it into your book.":q.kind==="card"?"Scan the collector card from each NYTEGAZE show you go to.":"This one unlocks on its own as you use the app.";
+  const how=q.done?(stp?"Stamped by the band ✦":"Badge earned ✦"):stp?"Do it at a show, then show the band your stamp code. They stamp it into your book.":q.kind==="card"?"Scan the collector card from each NYTEGAZE show you go to.":q.id==="draw"?"Open your book to a Cards page and pull the Draw a card tab on its bottom edge.":"This one unlocks on its own as you use the app.";
   const c=qvEl.querySelector(".qqvcard"); c.className=`qqvcard ${q.done?"done":"todo"} k-${q.kind}`;
   c.innerHTML=`<div class="qqvin"><span class="qqvkind">${stp?"At a show · get stamped":esc(qWhere(q)[1])}</span>${qMedHTML(q)}<h4>${esc(q.t)}</h4><p class="qqvd">${esc(q.d)}</p>
     ${q.g>1?`<div class="qqvpg" role="img" aria-label="${q.p} of ${q.g}"><i style="width:${q.p/q.g*100}%"></i></div><div class="qqvpn">${q.p} of ${q.g}</div>`:""}
@@ -2308,13 +2343,21 @@ function qvStep(d){ const i=qvIdx+d; if(i<0||i>=qvList.length){ snd.bonk(); retu
 function closeQuestCard(){ if(!qvEl) return; const o=qvEl; qvEl=null; o.classList.add("off"); o.classList.remove("on"); snd.whoosh(); setTimeout(()=>o.remove(),reduced()?0:260); }
 async function openStampCode(){ snd.open();
   const m=modal(`<div style="display:grid;place-items:center">${SI("stamp","big")}</div><h3>Your stamp code</h3>
-    <div class="qcode" id="qcodeBox">${state.code?esc(state.code):"…"}</div>
+    <div class="qcode" id="qcodeBox">${state.code?esc(state.code):"…"}</div><div class="qnosig" id="qnosig" hidden><p>No signal right now. Your stamp code will show up once you're back online.</p><button type="button" class="btn full go" id="qcodeRetry">Try again</button></div>
     <p style="font-size:13px">Do a merch-table quest at a show, then show this code to the band. They'll stamp it and you get +${STAMP_PTS} ✦ and the badge.</p>
     <div class="qstamplist">${STAMPED.map(q=>`<div class="${(state.stamps||[]).includes(q.id)?"on":""}"><img src="${BADGE(q.id)}" alt="">${esc(q.t)}</div>`).join("")}</div>
     <button class="btn ghost full no" style="margin-top:12px">Done</button>`);
-  m.querySelector(".no").onclick=()=>{ m.remove(); refresh(); };
-  if(!state.code){ try{ const r=await rpc("quest_mycode",{p_fan:fanKey()}); if(r&&r.code){ state.code=r.code; S.set("state",state); const b=m.querySelector("#qcodeBox"); if(b) b.textContent=r.code; } }
-    catch(e){ const b=m.querySelector("#qcodeBox"); if(b){ b.textContent="Offline"; b.style.fontSize="22px"; } } } }
+  const box=m.querySelector("#qcodeBox"), ns=m.querySelector("#qnosig"), rb=m.querySelector("#qcodeRetry");
+  let busy=false;
+  const fetchCode=async()=>{ if(state.code||busy||!m.isConnected) return; busy=true; ns.hidden=true; box.hidden=false; box.textContent="…"; rb.disabled=true;
+    try{ const r=await rpc("quest_mycode",{p_fan:fanKey()}); if(!r||!r.code) throw new Error("no code");
+      state.code=r.code; S.set("state",state); box.textContent=r.code; removeEventListener("online",onLine); }
+    catch(e){ if(m.isConnected){ box.hidden=true; box.textContent=""; ns.hidden=false; } }   // no signal: say so plainly, never a word in the code box
+    finally{ busy=false; rb.disabled=false; } };
+  const onLine=()=>{ if(!m.isConnected){ removeEventListener("online",onLine); return; } fetchCode(); };
+  rb.onclick=()=>{ snd.tick(); fetchCode(); };
+  m.querySelector(".no").onclick=()=>{ removeEventListener("online",onLine); m.remove(); refresh(); };
+  if(!state.code){ addEventListener("online",onLine); fetchCode(); } }
 function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.balance||0, vs=state.vouchers||[];
   el.innerHTML=`<h3>${SI("chest","h")}The Merch Vault</h3>${codeCardHTML()}<div class="lead">Every card earns ${PER_CARD} Stardust. Spend it here, then show the code at the merch table.</div>
     <div class="qbal">${SI("gem")}<b>${fmtN(bal)}</b> Stardust to spend${bal<Math.min(...shopItems().map(i=>i.cost))?`<button class="qneed" id="qneed" type="button">Need Stardust? ›</button>`:""}</div>
@@ -2400,18 +2443,20 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
   cw.onpointerleave=()=>{ tl.style.transform=""; cw.classList.remove("tilting"); };
   const sc=$("#qdScanCta"); if(sc) sc.onclick=e=>{ e.stopPropagation(); startScan(); };
   const ib=$("#qinspBtn"); if(ib) ib.onclick=()=>openInspect(c); }
-function drawCard(){
-  const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=$("#qdeck");
+function drawCard(btn){
+  const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=btn||document.querySelector(".qfs .qdrawtab")||$("#qdeck");
   if(!owned.length){ snd.bonk(); if(dk) dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
   const tab=document.querySelector("#qsegs [data-deck]"); if(tab) tab.animate([{transform:"rotate(0)"},{transform:"rotate(-6deg) scale(1.06)"},{transform:"rotate(6deg) scale(1.06)"},{transform:"rotate(0)"}],{duration:500,iterations:2});
-  if(dk){ dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); } snd.shuffle(); setTimeout(()=>questDone("drew"),2500);
+  setTimeout(()=>questDone("drew"),2500);
+  if(owned.length<2){ snd.tick(); if(dk) dk.animate([{transform:"none"},{transform:"translateY(5px)"},{transform:"none"}],{duration:260,easing:"ease-out"}); setTimeout(()=>reveal(owned[0],true),220); return; }
+  if(dk){ dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); } snd.shuffle();
   const c=owned[Math.floor(Math.random()*owned.length)];
   setTimeout(()=>{ if(dk) dk.classList.remove("shuffle"); reveal(c); },1050);
 }
-function reveal(c){
-  const s=showOf(c), r=document.createElement("div"); r.id="qreveal";
+function reveal(c, only){
+  const s=showOf(c), r=document.createElement("div"); r.id="qreveal"; if(fsEl) r.className="infs";
   r.innerHTML=`<div class="big"><div class="f"><img src="${esc(c.art)}" alt=""></div><div class="b"><img src="${BACK}" alt=""></div></div>
-    <div class="cap"><b>${esc(c.title)}</b><span>${esc(fmtDay(c.show))}${s?" · "+esc(s.venue):""}<br><br>TAP THE CARD TO FLIP · TAP OUTSIDE TO CLOSE</span></div>`;
+    <div class="cap"><b>${esc(c.title)}</b><span>${esc(fmtDay(c.show))}${s?" · "+esc(s.venue):""}${only?`<em>Your only card so far. Collect more cards to shuffle.</em>`:"<br>"}<br>TAP THE CARD TO FLIP · TAP OUTSIDE TO CLOSE</span></div>`;
   document.body.appendChild(r); const big=r.querySelector(".big"), f=r.querySelector(".f");
   let up=false, tilt="";
   setTimeout(()=>{ big.classList.add("up"); up=true; snd.flip(); setTimeout(()=>{ snd.sparkle(); const b=big.getBoundingClientRect(); sparkle(b.left+b.width/2,b.top+b.height/2,80,1.2); },450); },200);
@@ -2420,7 +2465,9 @@ function reveal(c){
   const ori=e=>{ if(e.gamma==null) return; setT(Math.max(-.5,Math.min(.5,e.gamma/60)),Math.max(-.5,Math.min(.5,(e.beta-45)/60))); };
   addEventListener("deviceorientation",ori);
   big.onclick=e=>{ e.stopPropagation(); up=!up; big.style.transition="transform .7s cubic-bezier(.3,1.2,.4,1)"; big.style.transform=`rotateY(${up?0:180}deg)`; snd.flip(); };
-  r.onclick=()=>{ removeEventListener("deviceorientation",ori); r.style.transition="opacity .25s"; r.style.opacity="0"; setTimeout(()=>r.remove(),250); select(c.id,true); };
+  r.onclick=()=>{ if(r.dataset.off) return; r.dataset.off="1"; removeEventListener("deviceorientation",ori); r.style.transition="opacity .25s"; r.style.opacity="0"; setTimeout(()=>r.remove(),250); quiet(400);
+    if(fsEl){ select(c.id); const i=cards().findIndex(x=>x.id===c.id); if(i>=0&&Math.floor(i/PER_PAGE)!==page) setTimeout(()=>showPage(Math.floor(i/PER_PAGE)),260); }  // in the open book: turn to the drawn card's page
+    else select(c.id,true); };
 }
 async function restoreKey(){
   const m=modal(`<h3>Use a quest key</h3><p>Enter the quest key from your other phone. Cards on this phone will be added to it.</p>
@@ -2674,7 +2721,7 @@ function exitFs(after, quick){ if(!fsEl) return; const o=fsEl; fsEl=null; fsClos
     const an=bk.animate([{transform:"none"},{transform:`translate(${r1.left-r0.left}px,${r1.top-r0.top}px) scale(${r1.width/r0.width})`}],{duration:560,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"});
     an.onfinish=()=>{ fin(); an.cancel(); bk.style.transformOrigin=""; };
   } else setTimeout(fin, quick||reduced()?0:220); }
-function fsFit(){ if(fsEl){ const st=fsEl.querySelector(".qfsstage"), r=st.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-14, (r.height-6-TABH)*5/7.95, 760)); if(w>120) fsEl.style.setProperty("--fsbw",w+"px"); }
+function fsFit(){ if(fsEl){ const st=fsEl.querySelector(".qfsstage"), r=st.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-14, (r.height-6-TABH-(st.querySelector(".qdrawtab")?28:0))*5/7.95, 760)); if(w>120) fsEl.style.setProperty("--fsbw",w+"px"); }
   if(fvEl){ const wr=fvEl.querySelector(".qfvwrap"), r=wr.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-8, (r.height-30)*5/7, 520)); if(w>100) fvEl.style.setProperty("--fvw",w+"px"); } }
 addEventListener("resize",()=>{ if(fsEl) fsFit(); });
 function fsSync(){ if(!fsEl) return; const inQ=inQuests(), [a,b]=secRange(), n=b-a+1, k=page-a; const pn=fsEl.querySelector("#qfspn"); if(pn) pn.innerHTML=`<small>${inQ?"Quests":"Cards"}</small>Page ${k+1} of ${n}`;
