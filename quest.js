@@ -291,6 +291,8 @@ const css = `
 #qhudbar .cr.lvc{width:38px;height:38px}.qyq .cr.lvc{width:56px;height:56px}
 .cr.lvc img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 .cr.lvc b{text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9),0 0 10px rgba(255,190,90,.6)!important}
+.qyq .open{display:flex;align-items:center;gap:6px;text-align:left;line-height:1.1}.qyq .open .bk{width:38px;height:38px;margin:-6px -2px -6px -8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.qdeckrow .draw{display:flex;align-items:center;gap:5px}.qdeckrow .draw img{width:30px;height:30px;margin:-8px 0 -8px -6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .qshelf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,226,138,.15)}
 .qshelf img{width:100%;aspect-ratio:1;filter:grayscale(1) brightness(.35);opacity:.7;transition:transform .2s;cursor:pointer}
 .qshelf img.on{filter:none;opacity:1;animation:qpop .6s cubic-bezier(.3,1.8,.5,1) both}
@@ -698,7 +700,7 @@ function render(){
     ${hudHTML()}
     ${trackHTML()}
     <div class="qdeckrow" id="qdeckrow"><div class="qdeck ${have?"":"empty"}" id="qdeck">${[...Array(Math.max(3,Math.min(6,have+2)))].map((_,k)=>`<i style="transform:translate(${k*1.5}px,${-k*1.5}px) rotate(${(k%2?1:-1)*k*.8}deg)"></i>`).join("")}<span class="cnt">${have}</span></div>
-      <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw">DRAW</span></div>
+      <div class="txt"><b>Your deck</b><br>${have?`${have} card${have>1?"s":""} collected. Shuffle and draw one!`:"Empty for now. Scan a card to start it."}</div><span class="draw"><img src="img/icons/u-draw.webp" alt="">DRAW</span></div>
     <div class="qbook"><div class="qbookin">
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div>
@@ -866,7 +868,7 @@ function refreshBar(){ const bar=$("#qhudbar"); if(!bar) return;
 function renderHome(){ const h=$("#homeQuest"); if(!h) return; const n=nextUnlock(), have=n.have, bal=state.balance||0;
   h.innerHTML=`<div class="card qyq"><div class="tp"><div class="cr lvc"><img src="${lvImg(have)}" alt=""><b>${have}</b></div><div style="flex:1;min-width:0"><div class="lbl">YOUR QUEST</div><div class="nm">${esc(titleFor(have))}</div></div><div style="text-align:right"><div style="color:#ffe28a;font-weight:800;font-size:18px">✦ ${fmtN(bal)}</div><div class="muted" style="font-size:11px">stardust</div></div></div>
     <div class="nx">${n.nextL?`${n.nextL-have} more card${n.nextL-have>1?"s":""} to unlock <b>${esc(n.it.name)}</b>`:"Every reward unlocked. Spend your stardust in the Vault!"}</div><div class="bar"><i style="width:${n.pct}%"></i></div>
-    <div class="acts"><button class="scan" id="hqScan">${SI("scan")}Scan a card</button><button class="open" data-go="quest">Quest<br>Book</button></div></div>`;
+    <div class="acts"><button class="scan" id="hqScan">${SI("scan")}Scan a card</button><button class="open" data-go="quest"><img class="bk" src="img/icons/u-book.webp" alt=""><span>Quest<br>Book</span></button></div></div>`;
   $("#hqScan").onclick=e=>{ e.stopPropagation(); if(typeof SFX!=="undefined") SFX.open(); openScanner(); };
   refreshBar(); }
 

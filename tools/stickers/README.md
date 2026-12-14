@@ -34,3 +34,5 @@ chili 2/#ff4545, owl 125/#8a7dff, flame 16/#ff9b3d, cape 155/#ff5fd2, foot 20/#f
 Fact questions without a sticker yet still fall back to an emoji. Make stickers for them (same rule) when a member answers one.
 Level number stickers (img/icons/lv-0..10.webp, made by shells.py with drawn centers; the number is HTML text in Metal Mania on top):
 0 120/#9aa6ff, 1 84/#5cf2d6, 2 48/#c3ff57, 3 26/#ffcc4d, 4 14/#ff9550, 5 176/#ff5f7a, 6 160/#ff79d9, 7 140/#bc8cff, 8 104/#55bfff, 9 66/#7dff8c, 10 30/#ffd94a.
+UI button icons (img/icons/u-*.webp, POP=True): book 22/#ffb84d, sound 110/#6c9cff, back 165/#ff6fae, play 135/#9c7bff,
+draw 50/#d8ff4d, camera 0/#ff5e5e, film 75/#55ffb0, news 28/#ffe38a, calendar 88/#4cf0ff.
