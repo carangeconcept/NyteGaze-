@@ -639,7 +639,7 @@ const css = `
 @keyframes qshudder{20%{transform:translateX(-3px) rotate(-.6deg)}40%{transform:translateX(3px) rotate(.6deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 .qcover.opening .clasp{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform:translate(26px,-50%) rotate(8deg)}
 .qcover.burst{box-shadow:0 0 80px 20px rgba(217,184,255,.75),0 0 160px 40px rgba(139,98,255,.5)!important;filter:brightness(1.25)}
-.qcover{transition:transform 1.25s cubic-bezier(.55,.02,.18,1),opacity 1.25s,box-shadow .35s,filter .35s!important}
+.qcover{transition:transform 1.5s cubic-bezier(.55,.02,.18,1),opacity 1.5s,box-shadow .35s,filter .35s!important}
 .qcover.open{transform:perspective(1300px) rotateY(-178deg) translateZ(4px)!important}
 .qslot.rise{animation:qrise2 .6s cubic-bezier(.2,1.3,.3,1) both}
 @keyframes qrise2{from{opacity:0;transform:translateY(26px) scale(.86) rotate(-3deg)}}
@@ -801,29 +801,39 @@ const css = `
 .qcover .core{background:radial-gradient(circle,#fff 0%,rgba(236,220,255,.95) 14%,rgba(185,140,255,.6) 34%,rgba(120,80,255,.18) 58%,transparent 72%)}
 .qcover .rays{width:150%;background:repeating-conic-gradient(from 0deg,rgba(255,240,255,.55) 0 3deg,transparent 3deg 17deg);
   -webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.6) 30%,transparent 62%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.6) 30%,transparent 62%)}
-.qcover.charge .core{animation:qcore .78s cubic-bezier(.5,0,.8,.6) forwards}
-.qcover.charge .rays{animation:qrays .78s cubic-bezier(.5,0,.8,.6) forwards}
+.qcover.charge .core{animation:qcore .95s cubic-bezier(.5,0,.8,.6) forwards}
+.qcover.charge .rays{animation:qrays .95s cubic-bezier(.5,0,.8,.6) forwards}
 @keyframes qcore{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}40%{opacity:.55;transform:translate(-50%,-50%) scale(.7)}55%{opacity:.4}100%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
 @keyframes qrays{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}100%{opacity:.9;transform:translate(-50%,-50%) scale(1) rotate(50deg)}}
-.qcover.charge{animation:qrumble .78s linear!important}
+.qcover.charge{animation:qrumble .95s linear!important}
 @keyframes qrumble{0%,100%{translate:0 0}10%{translate:-1px 1px}20%{translate:1px -1px}30%{translate:-2px 0}40%{translate:2px 1px}50%{translate:-2px -1px}60%{translate:3px 1px}70%{translate:-3px -1px}80%{translate:3px 0}90%{translate:-2px 1px}}
-.qbook.charge{animation:qpush .9s cubic-bezier(.3,0,.2,1) forwards}
+.qbook.charge{animation:qpush 1.1s cubic-bezier(.3,0,.2,1) forwards}
 @keyframes qpush{to{transform:scale(1.045)}}
-.qcover.flipopen{animation:qflipopen 1.2s cubic-bezier(.58,0,.2,1) forwards!important;transition:none!important}
-.qcover.flipopen .core{opacity:1;transform:translate(-50%,-50%) scale(1.25);animation:qcorefade .45s ease-out forwards}
-.qcover.flipopen .rays{opacity:.9;transform:translate(-50%,-50%) scale(1);animation:qcorefade .4s ease-out forwards}
+.qcover.flipopen{animation:qflipopen 2s linear forwards!important;transition:none!important}
+.qcover.flipopen .core{opacity:1;transform:translate(-50%,-50%) scale(1.25);animation:qcorefade .7s ease-out forwards}
+.qcover.flipopen .rays{opacity:.9;transform:translate(-50%,-50%) scale(1);animation:qcorefade .6s ease-out forwards}
 @keyframes qcorefade{to{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
 @keyframes qflipopen{0%{transform:perspective(1300px) rotateY(0) translateZ(0);filter:brightness(1.4)}
-  12%{transform:perspective(1300px) rotateY(-16deg) translateZ(40px);filter:brightness(1.25)}
-  55%{transform:perspective(1300px) rotateY(-100deg) translateZ(50px);filter:brightness(.65)}
-  84%{transform:perspective(1300px) rotateY(-165deg) translateZ(12px);filter:brightness(.35);opacity:1}
+  6%{transform:perspective(1300px) rotateY(-.2deg) translateZ(13px);filter:brightness(1.4)}
+  12%{transform:perspective(1300px) rotateY(-1.4deg) translateZ(23px);filter:brightness(1.39)}
+  18%{transform:perspective(1300px) rotateY(-4.3deg) translateZ(31px);filter:brightness(1.37)}
+  25%{transform:perspective(1300px) rotateY(-10.2deg) translateZ(39px);filter:brightness(1.34)}
+  32%{transform:perspective(1300px) rotateY(-19.5deg) translateZ(45px);filter:brightness(1.28)}
+  40%{transform:perspective(1300px) rotateY(-34.5deg) translateZ(49px);filter:brightness(1.19)}
+  48%{transform:perspective(1300px) rotateY(-54deg) translateZ(50px);filter:brightness(1.07)}
+  56%{transform:perspective(1300px) rotateY(-77.1deg) translateZ(47px);filter:brightness(.92)}
+  64%{transform:perspective(1300px) rotateY(-102.2deg) translateZ(41px);filter:brightness(.77)}
+  72%{transform:perspective(1300px) rotateY(-127.3deg) translateZ(32px);filter:brightness(.61)}
+  80%{transform:perspective(1300px) rotateY(-149.9deg) translateZ(21px);filter:brightness(.47)}
+  87%{transform:perspective(1300px) rotateY(-165.4deg) translateZ(10px);filter:brightness(.38)}
+  93%{transform:perspective(1300px) rotateY(-174.2deg) translateZ(4px);filter:brightness(.32);opacity:1}
   100%{transform:perspective(1300px) rotateY(-178deg) translateZ(4px);filter:brightness(.3);opacity:0}}
 .qspill{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;border-radius:10px 18px 18px 10px;mix-blend-mode:screen;
   background:radial-gradient(70% 60% at 30% 45%,rgba(255,250,240,.9),rgba(217,184,255,.55) 35%,rgba(120,80,255,.15) 65%,transparent 80%),
              linear-gradient(90deg,rgba(255,255,255,.65),transparent 22%)}
-.qbook.spill .qspill{animation:qspill 1.5s ease-out forwards}
-@keyframes qspill{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-.qbook.slam{animation:qslam .42s cubic-bezier(.2,.8,.2,1)!important}
+.qbook.spill .qspill{animation:qspill 2.2s ease-out forwards}
+@keyframes qspill{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+.qbook.slam{animation:qslam .55s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes qslam{0%{transform:scale(1.045)}18%{transform:scale(1.01) translateY(4px)}40%{transform:scale(1.02) translateY(-2px)}70%{transform:translateY(1px)}100%{transform:none}}
 @media (prefers-reduced-motion: reduce){.qcover.charge,.qbook.charge,.qbook.slam,.qcover.flipopen,.qbook.spill .qspill{animation:none!important}}
 
@@ -1056,22 +1066,38 @@ function prepOpenArt(){ const c=$("#qcover"); if(!c) return; const k=((window.SH
   if(c.dataset.openArt===k) return; c.dataset.openArt=k; c.classList.remove("hasopen"); const src=`img/book/cover-${k}-open.webp`, im=new Image();
   im.onload=()=>{ c.style.setProperty("--covopen",`url(${src})`); c.classList.add("hasopen"); }; im.src=src; }
 window.__nqPrepOpenArt=prepOpenArt;
+/* book open/close SFX: pre-rendered foley files (sfx/book-open.mp3, sfx/book-close.mp3), synth fallback */
+const bookSfx={ buf:{}, raw:{}, ok(){ return typeof sfxOn==="undefined"||sfxOn!==false; },
+  load(n){ if(this.raw[n]||this.buf[n]) return; this.raw[n]=fetch(`sfx/book-${n}.mp3`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(ab=>{ const c=(typeof AC!=="undefined"&&AC)||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+      return new Promise((res,rej)=>{ const p=c.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); })
+    .then(b=>{ this.buf[n]=b; return b; }).catch(()=>{ this.raw[n]=null; this.buf[n]=false; return null; }); },
+  /* returns true if the file is (or will be) played, false if the synth fallback should run */
+  play(n){ if(!this.ok()) return true; if(this.buf[n]===false) return false;
+    try{ const c=ac(), go=b=>{ const s=c.createBufferSource(); s.buffer=b; s.connect(master); s.start(); };
+      if(this.buf[n]){ go(this.buf[n]); return true; }
+      const a=new Audio(`sfx/book-${n}.mp3`); a.volume=.9; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); this.load(n); return true;
+    }catch(e){ return false; } } };
+window.__nqBookSfx=bookSfx;
 function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened",true);
   if(!c||c.classList.contains("open")||c.classList.contains("flipping")) return;
   if(silent||matchMedia("(prefers-reduced-motion: reduce)").matches){ c.classList.add("open"); cascade(true); return; }
   prepOpenArt(); const book=c.closest(".qbook"); c.classList.add("flipping"); book&&book.classList.add("prep");
+  const F=1550, FLIP=2000, LAND=F+FLIP;      // timeline (ms): 0 unlatch, 600 charge, 1550 flip (2s), 2800 cascade, 3550 land
+  const file=bookSfx.play("open");           // one foley track timed to the whole sequence
   const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,30,.7); }
-  c.classList.add("unlatch"); snd.unlatch(); try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}                 // 1. strap peels off the clasp
-  setTimeout(()=>{ book&&book.classList.add("charge"); c.classList.add("charge"); snd.charge(); },420);                 // 2. medallion charges up, camera pushes in
-  setTimeout(()=>{ c.classList.remove("charge"); c.classList.add("flipopen"); book&&book.classList.add("spill"); snd.epicHit();  // 3. ONE heavy cover flip
-    try{navigator.vibrate&&navigator.vibrate([30,40,20])}catch(_){}
+  c.classList.add("unlatch"); if(!file) snd.unlatch(); try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}                 // 1. strap peels off the clasp
+  setTimeout(()=>{ book&&book.classList.add("charge"); c.classList.add("charge"); if(!file) snd.charge(); },600);               // 2. medallion charges up, camera pushes in
+  setTimeout(()=>{ c.classList.remove("charge"); c.classList.add("flipopen"); book&&book.classList.add("spill"); if(!file) snd.epicHit();  // 3. ONE slow, heavy cover flip
+    try{navigator.vibrate&&navigator.vibrate([30,60,20])}catch(_){}
     const r=c.getBoundingClientRect(); sparkle(r.left+r.width*.5,r.top+r.height*.45,110,1.5);
-    setTimeout(()=>{ const r2=c.getBoundingClientRect(); for(let k=0;k<4;k++) sparkle(r2.left+6,r2.top+r2.height*(.15+k*.23),22,.6); },520);
-    setTimeout(()=>{ book&&book.classList.remove("prep"); cascade(); },650); },1180);
-  setTimeout(()=>{ snd.land(); book&&book.classList.remove("charge"); book&&book.classList.add("slam"); try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}  // 4. lands open
-    c.classList.add("open"); c.classList.remove("flipopen","unlatch"); },2380);
-  setTimeout(()=>{ c.classList.remove("flipping"); book&&book.classList.remove("slam","spill"); },3300); }
-function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; snd.whoosh(); c.classList.remove("open"); setTimeout(()=>snd.thud(),620); coverOpen=false; S.set("opened",false); }
+    setTimeout(()=>{ const r2=c.getBoundingClientRect(); for(let k=0;k<4;k++) sparkle(r2.left+6,r2.top+r2.height*(.15+k*.23),22,.6); },950);
+    setTimeout(()=>{ book&&book.classList.remove("prep"); cascade(); },1250); },F);
+  setTimeout(()=>{ if(!file) snd.land(); book&&book.classList.remove("charge"); book&&book.classList.add("slam"); try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}  // 4. lands open
+    c.classList.add("open"); c.classList.remove("flipopen","unlatch"); },LAND);
+  setTimeout(()=>{ c.classList.remove("flipping"); book&&book.classList.remove("slam","spill"); },LAND+950); }
+function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; c.classList.remove("open"); coverOpen=false; S.set("opened",false);
+  if(!bookSfx.play("close")){ snd.whoosh(); setTimeout(()=>snd.thud(),1100); } }
 function cascade(quiet){ const sl=[...document.querySelectorAll(".qpage:not(.gone):not(.next) .qslot")];
   sl.forEach((el,i)=>{ el.classList.remove("rise"); void el.offsetWidth; el.style.animationDelay=(quiet?0:.25+i*.14)+"s"; el.classList.add("rise"); if(!quiet&&claimOf(el.dataset.id)) setTimeout(()=>snd.chime(i),(250+i*140)); }); }
 function showPage(p, silent){ const n=pagesCount(); p=Math.max(0,Math.min(n-1,p)); if(p===page&&!silent){ return; } page=p; S.set("page",page);
@@ -1115,7 +1141,7 @@ function render(){
     <div class="qsec" id="qshop"></div>
     <div class="qkey">🗝️ <b style="color:#fff">Your quest key</b>. Screenshot it! It brings your Quest Book back on a new phone.
       <code id="qkeyv">${esc(prettyKey(fanKey()))}</code><button id="qcopy">Copy</button><button id="qrestore">Use a different key</button></div>`;
-  $("#qcover").onclick=()=>openCover(); prepOpenArt(); $("#qclose").onclick=closeCover;
+  $("#qcover").onclick=()=>openCover(); prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); $("#qclose").onclick=closeCover;
   $("#qdeckrow").onclick=drawCard;
   $("#qprev").onclick=()=>showPage(page-1); $("#qnext").onclick=()=>showPage(page+1); showPage(page,true);
   v.querySelectorAll(".qslot").forEach(s=>s.onclick=()=>{ if(!s.dataset.id||s.classList.contains("await")) return; if(sel===s.dataset.id&&claimOf(s.dataset.id)){ openInspect(cardById(s.dataset.id)); return; } select(s.dataset.id); snd.crinkle();
