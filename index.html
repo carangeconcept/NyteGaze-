@@ -145,6 +145,7 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .qq2.done{border-color:rgba(157,255,208,.5)!important}
 nav.stkp{border-width:12px!important;border-image-source:url(img/frames/nav.webp)!important;border-image-slice:60 fill!important;padding:0!important}
 nav.stkp button{padding:3px 0!important}
+nav.stkp{background:rgba(9,8,34,.94)!important;background-clip:padding-box!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 #qhudbar.stkp{border-width:12px!important;border-image-source:url(img/frames/hudbar.webp)!important;border-image-slice:56 fill!important;padding:0 2px!important}
 .stkp::before{display:none!important}
@@ -381,6 +382,8 @@ header>.row{flex:none}
 #updBar{position:fixed;left:50%;top:calc(10px + var(--safe-t));transform:translate(-50%,-160%);z-index:70;padding:12px 18px;border-radius:999px;border:1px solid #6a7bff;
   background:linear-gradient(100deg,#3346ff,#7b5cff 55%,#d86fe6);color:#fff;font-size:14px;box-shadow:0 0 26px -4px #5c6bff;transition:transform .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 #updBar.show{transform:translate(-50%,0)}
+#updBar{transform:translate(-50%,-12px)!important;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s!important;max-width:calc(100vw - 24px)}
+#updBar.show{transform:translate(-50%,0)!important;opacity:1;pointer-events:auto}
 /* sideways phone: the viewer goes full screen, controls float on top */
 @media (orientation:landscape) and (max-height:600px){
   #lb .top{position:absolute;top:0;left:0;right:0;z-index:3;padding:8px 12px;pointer-events:none}
@@ -432,7 +435,9 @@ header>.row{flex:none}
 html.inapp #getAppH,html.inapp #getApp,html.inapp #install{display:none!important}
 #install img{width:46px;height:46px;border-radius:12px;flex:none}
 #install .t{flex:1;font-size:13px;line-height:1.35}#install .t b{display:block;font-size:15px}
-#install .x{width:30px;height:30px;color:var(--dim);font-size:20px;flex:none}
+#install .x{width:30px;height:30px;color:var(--dim);font-size:20px;flex:none;position:relative}
+#install .x::after{content:"";position:absolute;inset:-7px}
+@media (max-width:380px){#install{flex-wrap:wrap;row-gap:8px;padding:10px 10px 10px 12px}#install img{width:38px;height:38px}#install .t{flex:1 1 calc(100% - 90px);font-size:12.5px}#install .x{order:2;align-self:flex-start}#installBtn{order:3;flex:1 1 100%;padding:8px 14px!important}}
 .ios-share{display:inline-block;width:16px;height:16px;vertical-align:-3px}
 /* sheet / toast */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
@@ -542,8 +547,8 @@ details.howto summary::-webkit-details-marker{display:none}
         <div id="wall"></div>
         <button class="btn full wallopen" id="wallOpen" type="button">Post to the wall ✦</button>
         <form id="wallForm" hidden style="margin-top:12px">
-          <input class="field" id="wallName" placeholder="Your name" maxlength="24">
-          <textarea class="field" id="wallMsg" rows="2" placeholder="Say something to the band ✦" maxlength="140"></textarea>
+          <input class="field" id="wallName" placeholder="Your name" aria-label="Your name" maxlength="24">
+          <textarea class="field" id="wallMsg" rows="2" placeholder="Say something to the band ✦" aria-label="Your message to the band" maxlength="140"></textarea>
           <button class="btn full">Post to the wall</button>
         </form>
         <div class="muted" style="font-size:12px;margin-top:8px">Posts are public. Be cool ✦ The band can remove anything.</div>
@@ -551,7 +556,7 @@ details.howto summary::-webkit-details-marker{display:none}
       <h2 class="hs"><img class="hstk" src="img/icons/mail.webp" alt="" decoding="async">Mailing list</h2>
       <div class="card">
         <p class="muted" style="margin-bottom:10px">Be first to hear about new songs, shows and merch drops.</p>
-        <form id="mailForm"><input class="field" type="email" id="mailIn" placeholder="you@email.com" required><button class="btn full"><img class="bi" src="img/icons/mail.webp" alt="">Join the night crew</button></form>
+        <form id="mailForm"><input class="field" type="email" id="mailIn" placeholder="you@email.com" aria-label="Your email" autocomplete="email" required><button class="btn full"><img class="bi" src="img/icons/mail.webp" alt="">Join the night crew</button></form>
         <div class="preview-note">We only email about NYTEGAZE news. Your email stays private.</div>
       </div>
       <h2 class="hs" id="getAppH"><img class="hstk" src="img/icons/phone.webp" alt="" decoding="async">Get the app</h2>
@@ -1033,9 +1038,9 @@ const SFX = {
   win(){ if(sfxOn){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,"triangle",.12,i*.08)); } },
   shake(){ if(sfxOn){ for(let i=0;i<5;i++) tone(200+Math.random()*120,.05,"square",.04,i*.08);} },
 };
-function drawSfxBtn(){ $("#sfxBtn").innerHTML=`<img src="img/icons/u-sound.webp" alt="" class="${sfxOn?"":"off"}">`; }
+function drawSfxBtn(){ const b=$("#sfxBtn"); b.innerHTML=`<img src="img/icons/u-sound.webp" alt="" class="${sfxOn?"":"off"}">`; b.setAttribute("aria-pressed",sfxOn); b.setAttribute("aria-label",sfxOn?"Sound effects on":"Sound effects off"); b.title=sfxOn?"Sound effects on":"Sound effects off"; }
 $("#sfxBtn").onclick=()=>{ sfxOn=!sfxOn; store.set("sfx",sfxOn); drawSfxBtn(); SFX.tap();
-  if(!sfxOn){ if(playing&&bgMode) pause(); toast("Sound off"); } else { toast("Sound on ✦"); startBgm(); } };
+  if(!sfxOn){ const bg=playing&&bgMode; if(bg) pause(); toast(bg?"Sound effects off · background music paused":"Sound effects off"); } else { toast("Sound effects on ✦"); startBgm(); } };
 drawSfxBtn();
 
 /* ================= neon star sky ================= */
@@ -1118,7 +1123,7 @@ function go(id,silent){
   id=ALIAS[id]||id;
   if(id==="scan"){ openScan(silent); return; }
   let sub=""; const sm=/^(store|media|quest)\/(\w+)$/.exec(id); if(sm){ id=sm[1]; sub=sm[2]; }
-  if(id.startsWith("member-")){ renderMember(id.slice(7)); }
+  if(id.startsWith("member-")){ if(BAND.members.some(x=>x.id===id.slice(7))) renderMember(id.slice(7)); else id="band"; }
   else if(id.startsWith("show-")){ if(!renderShowPage(id.slice(5))) id="shows"; }
   else if(!VALID.includes(id)) id="home";
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
@@ -1167,6 +1172,17 @@ function onHistory(){ const t=location.hash.slice(1)||"home";
   if(t==="scan"){ if(!scanOpen) history.replaceState(history.state,"","#"+curView); return; }
   if(t===curView) return; if((ALIAS[t]||t)===curView){ history.replaceState(history.state,"","#"+curView); return; } navDepth=Math.max(0,navDepth-1); go(t,true); SFX.nav(); }
 addEventListener("popstate",onHistory); addEventListener("hashchange",onHistory);
+/* ---- Back closes the top-most overlay (card inspect, modal, card reveal, viewer, sheet) instead of leaving the page.
+   Each overlay that opens adds one history entry; closing it with its own button removes that entry again. ---- */
+let ovPushed=0, ovSkip=0, ovHref="";
+function ovList(){ return [...document.querySelectorAll(".qinsp:not(.off)")].reverse().concat([...document.querySelectorAll(".qmodal")].reverse(),[...document.querySelectorAll("#qreveal")].filter(e=>e.style.opacity!=="0"),[...document.querySelectorAll("#lb.show")],[...document.querySelectorAll("#sheetBg.show")]); }
+function ovClose(el){ if(el.matches(".qinsp")){ el.classList.add("off"); const x=el.querySelector(".qix"); if(x) x.click(); else el.remove(); }
+  else if(el.matches(".qmodal")) el.remove(); else if(el.id==="qreveal") el.click(); else if(el.id==="lb") closeLB(); else closeSheet(); }
+function ovSync(){ const n=ovList().length;
+  if(n>ovPushed){ while(ovPushed<n){ ovPushed++; history.pushState(Object.assign({},history.state,{ov:ovPushed}),""); } ovHref=location.href; }
+  else if(n<ovPushed){ const k=ovPushed-n; ovPushed=n; if(location.href===ovHref&&history.state&&history.state.ov){ ovSkip++; history.go(-k); } } }
+addEventListener("popstate",()=>{ if(ovSkip){ ovSkip--; return; } const open=ovList(); if(!open.length||!ovPushed) return; ovPushed--; ovClose(open[0]); });
+{ const mo=new MutationObserver(ovSync); mo.observe(document.body,{childList:true}); ["#lb","#sheetBg"].forEach(q=>{ const el=$(q); if(el) mo.observe(el,{attributes:true,attributeFilter:["class"]}); }); }
 document.addEventListener("click",e=>{ if(e.target.closest("#backBtn")) goBack(); });
 
 /* ================= home ================= */
@@ -1335,10 +1351,13 @@ document.addEventListener("click",e=>{
 });
 // ---- full-screen viewer ----
 let lbItems=[], lbI=0;
-function openLB(items,i){ lbItems=items; lbI=Math.max(0,i); $("#lb").classList.add("show"); drawLB(); SFX.open(); if(playing) pause(); }
-function closeLB(){ $("#lb").classList.remove("show"); $("#lbStage").innerHTML=""; }
+let lbResume=null; // the song a video in the viewer paused, so it can pick up again on close
+function openLB(items,i){ lbItems=items; lbI=Math.max(0,i); lbResume=null; $("#lb").classList.add("show"); drawLB(); SFX.open(); }
+function closeLB(){ $("#lb").classList.remove("show"); $("#lbStage").innerHTML="";
+  if(lbResume&&!playing&&lbResume.cur===cur){ const t=allTracks()[cur]; play(cur, isReal(t)?audio.currentTime:pausedAt, lbResume.bg); } lbResume=null; }
 function drawLB(){
   const x=lbItems[lbI], st=$("#lbStage");
+  if(x.kind!=="photo"&&playing){ lbResume={cur,bg:bgMode}; pause(); }
   if(x.kind==="photo") st.innerHTML=`<img src="${esc(x.src)}" alt="">`;
   else if(x.kind==="file") st.innerHTML=`<video src="${esc(x.src)}" controls autoplay playsinline></video>`;
   else if(x.kind==="drivevideo") st.innerHTML=`<iframe src="${esc(x.embed)}" style="height:100%;min-height:60vh;max-width:none" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -1650,7 +1669,7 @@ function renderGift(){ if(!$("#giftCard")) return; // giveaways are retired: no 
     <h1 class="big" style="font-size:26px">${esc(g.title)}</h1><p class="muted">${esc(g.desc)}</p>
     <div class="count" id="gCount">${[[D,"DAYS"],[Hh,"HRS"],[M,"MIN"],[S,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("")}</div>
     ${ent?`<div class="muted" style="margin-top:10px">You're in, ${esc(gw.name)}! Your entries:</div><div class="entries">${gw.total}</div>`
-    :`<form id="enterForm" style="margin-top:14px;text-align:left"><input class="field" id="gName" placeholder="Your name" required maxlength="40"><input class="field" id="gEmail" type="email" placeholder="Email (so we can reach you if you win)" required maxlength="120"><button class="btn full">Join the giveaway · +1</button></form>`}`;
+    :`<form id="enterForm" style="margin-top:14px;text-align:left"><input class="field" id="gName" placeholder="Your name" aria-label="Your name" required maxlength="40"><input class="field" id="gEmail" type="email" placeholder="Email (so we can reach you if you win)" aria-label="Your email" required maxlength="120"><button class="btn full">Join the giveaway · +1</button></form>`}`;
   const soc=n=>(BAND.socials.find(s=>s.name===n)||{}).url;
   const tier=(icon,title,pts,body,done,extra="")=>`<div class="card gwtier ${done?"done":""}"><div class="gwi">${icon}</div><div style="flex:1;min-width:0"><div class="gwt">${title}<span class="gwp">${pts}</span></div><div class="muted" style="font-size:13px;margin-top:2px">${body}</div>${extra}</div><div class="chk">${done?"✓":""}</div></div>`;
   $("#tiers").innerHTML=
@@ -1663,8 +1682,8 @@ function renderGift(){ if(!$("#giftCard")) return; // giveaways are retired: no 
   const f=$("#enterForm"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const k=gwFan(); if(!k){ toast("One sec, setting up your Quest Book…"); return; }
     const btn=f.querySelector("button"); btn.disabled=true;
     try{ gw=await gwCall("gw_enter",{p_fan:k,p_gid:BAND.giveaway.id,p_name:$("#gName").value.trim(),p_email:$("#gEmail").value.trim()}); store.set("gwState",gw); SFX.win(); confetti(80); renderGift(); toast("You're in! Earn more entries below ✦"); }
-    catch(err){ toast(err.message); btn.disabled=false; } };
-  const fb=$("#gwFollowed"); if(fb) fb.onclick=async()=>{ try{ gw=await gwCall("gw_follow",{p_fan:gwFan(),p_gid:BAND.giveaway.id}); store.set("gwState",gw); SFX.win(); confetti(30); renderGift(); toast("+2 entries ✦"); }catch(err){ toast(err.message); } };
+    catch(err){ toast(netMsg(err,"You weren't entered.")); btn.disabled=false; } };
+  const fb=$("#gwFollowed"); if(fb) fb.onclick=async()=>{ try{ gw=await gwCall("gw_follow",{p_fan:gwFan(),p_gid:BAND.giveaway.id}); store.set("gwState",gw); SFX.win(); confetti(30); renderGift(); toast("+2 entries ✦"); }catch(err){ toast(netMsg(err,"Nothing was saved.")); } };
   $("#giftBox").onclick=()=>{ const b=$("#giftBox"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); SFX.shake(); };
 }
 function completeTask(){ return false; } // old bonus-task hooks elsewhere in the app now do nothing
@@ -1676,8 +1695,10 @@ $("#mailForm").onsubmit=async e=>{ e.preventDefault(); const btn=e.target.queryS
     let j=null; try{ j=await r.json(); }catch(_){}
     if(!r.ok) throw new Error((j&&j.message)||"Couldn't join right now. Try again in a bit.");
     store.set("mailJoined",true); SFX.win(); confetti(30); toast(j&&j.status==="already"?"You're already on the list ✦":"Welcome to the night crew ✦"); $("#mailIn").value=""; }
-  catch(err){ toast(err.message); }
+  catch(err){ toast(netMsg(err,"You weren't added to the list.")); }
   btn.disabled=false; };
+// a dropped connection shows up as a raw "Failed to fetch"; say it like a person instead
+function netMsg(err,what){ return (err instanceof TypeError||!navigator.onLine||/fetch|network|load failed/i.test(err&&err.message||""))?"No connection. "+what+" Try again when you're back online.":(err&&err.message)||"Something went wrong. Try again in a bit."; }
 
 /* ================= sheet ================= */
 function openSheet(html){ $("#sheet").innerHTML='<div class="grab"></div>'+html; $("#sheetBg").classList.add("show"); }
@@ -1751,7 +1772,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-59";
+const APP_BUILD="2026.12.13-60";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1768,6 +1789,7 @@ async function checkForUpdate(){
     const v=(t.match(/const APP_BUILD\s*=\s*"(\d{4}\.[\d.\-]+)"/)||[])[1];
     if(v&&v!==APP_BUILD){ updateShown=true; const b=document.createElement("button"); b.id="updBar";
       b.innerHTML="✦ New update ready · <b>Tap to refresh</b>"; b.onclick=()=>location.reload(); document.body.appendChild(b);
+      const hd=document.querySelector("header"); b.style.top=(hd?Math.round(hd.getBoundingClientRect().bottom)+6:10)+"px";
       requestAnimationFrame(()=>b.classList.add("show")); } }catch(e){}
 }
 addEventListener("load",()=>setTimeout(checkForUpdate,4000));
@@ -1790,8 +1812,8 @@ renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAl
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); updatePlayer();
 go(location.hash.slice(1)||"home",true); syncHeaderLogo();
 </script>
-<script src="shards.js?v=7" defer></script>
-<script src="quest.js?v=36" defer></script>
+<script src="shards.js?v=8" defer></script>
+<script src="quest.js?v=37" defer></script>
 <script src="fx-earn.js?v=1" defer></script>
 </body>
 </html>

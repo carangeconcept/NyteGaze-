@@ -28,7 +28,8 @@ const cleanKey = s => (s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 
 /* ---------- server ---------- */
 async function rpc(fn, body){
-  const r = await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let r; try{ r = await fetch(API+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("No connection. Nothing was sent. Try again when you're back online."); }
   let j=null; try{ j=await r.json(); }catch(e){}
   if(!r.ok) throw new Error((j&&j.message)||"Couldn't reach the quest server. Check your connection.");
   return j;
@@ -947,6 +948,16 @@ html[data-view="quest"] #qdock{display:flex}
 .qmodal .row2 .go{background:var(--gb-fill)!important;border:2px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;box-shadow:var(--gb-sh);font-family:'Metal Mania',cursive;font-weight:400!important;font-size:19px;min-height:46px}
 .qmodal .row2 .no{min-height:46px;color:#ffe28a!important;border:1.5px solid rgba(255,226,138,.55)!important;background:rgba(22,12,58,.55)}
 .qmodal .btn .si{width:30px;height:30px}
+/* tall pop-ups scroll instead of running off small screens */
+.qmodal{overflow-y:auto;overscroll-behavior:contain;place-items:start center;padding:max(20px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.qmodal .box{margin:auto 0;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+/* the Close book tag only shows once the cover is open */
+.qbookin:has(.qcover:not(.open)) .qclose{display:none}
+/* bigger tap areas without changing the look */
+.qnav button,.qdeckrow .draw{position:relative}
+.qnav button::before{content:"";position:absolute;inset:-5px}
+.qclose::before{content:"";position:absolute;inset:-9px -4px}
+.qdeckrow .draw::before{content:"";position:absolute;inset:-6px -4px}
 .qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
 #sdearn{scroll-margin-top:20px}
 
@@ -1153,7 +1164,7 @@ function modal(html){ const m=document.createElement("div"); m.className="qmodal
 function modalWord(card, msg){
   const open = card ? [card] : cards().filter(wordOpen);
   const m=modal(`<h3>Secret word</h3><p>${esc(msg||"Got a secret word from a show? Enter it to add that show's card.")}</p>
-    <input id="qw" placeholder="secret word" autocomplete="off" autocapitalize="characters"><div class="err" id="qwe"></div>
+    <input id="qw" placeholder="secret word" aria-label="Secret word" autocomplete="off" autocapitalize="characters"><div class="err" id="qwe"></div>
     <div class="row2"><button class="no">Cancel</button><button class="go">Unlock</button></div>`);
   const inp=m.querySelector("#qw"); setTimeout(()=>inp.focus(),60);
   m.querySelector(".no").onclick=()=>m.remove();
@@ -1422,7 +1433,7 @@ function reveal(c){
 }
 async function restoreKey(){
   const m=modal(`<h3>Use a quest key</h3><p>Enter the quest key from your other phone. Cards on this phone will be added to it.</p>
-    <input id="qk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><div class="err" id="qke"></div>
+    <input id="qk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Quest key" autocomplete="off" autocapitalize="characters"><div class="err" id="qke"></div>
     <div class="row2"><button class="no">Cancel</button><button class="go">Use key</button></div>`);
   m.querySelector(".no").onclick=()=>m.remove();
   m.querySelector(".go").onclick=async()=>{ const k=cleanKey(m.querySelector("#qk").value); if(k.length<16){ m.querySelector("#qke").textContent="That key looks too short."; return; }
@@ -1472,11 +1483,11 @@ function renderHome(){ refreshBar(); }
 /* ---------- staff screen (band only, PIN) ---------- */
 function renderStaff(){ const v=$("#v-staff"); if(!v) return;
   v.innerHTML=`<div class="qstaff"><h1 class="big" style="text-align:center">Merch table</h1><p class="muted" style="text-align:center">Redeem vouchers and stamp quests. Band only.</p>
-    <div class="card"><label class="muted" style="font-size:13px">Staff PIN</label><input id="spin" type="password" inputmode="numeric" autocomplete="off" value="${esc(S.get("pin",""))}">
-    <label class="muted" style="font-size:13px;display:block;margin-top:12px">Voucher code</label><input id="scode" placeholder="NYTE-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+    <div class="card"><label class="muted" style="font-size:13px">Staff PIN</label><input id="spin" aria-label="Staff PIN" type="password" inputmode="numeric" autocomplete="off" value="${esc(S.get("pin",""))}">
+    <label class="muted" style="font-size:13px;display:block;margin-top:12px">Voucher code</label><input id="scode" aria-label="Voucher code" placeholder="NYTE-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
     <button class="btn full" id="scheck" style="margin-top:14px">Check voucher</button><div id="sres"></div></div>
     <div class="card" style="margin-top:14px"><b>Stamp a quest</b><p class="muted" style="font-size:13px;margin:6px 0 0">The fan opens Quest Book, taps "Get stamped" and shows you a 5-letter code. Each quest is +${STAMP_PTS} ✦ and can only be stamped once per fan.</p>
-    <input id="sfan" style="text-transform:uppercase;letter-spacing:.3em" placeholder="FAN CODE" maxlength="7" autocapitalize="characters" autocomplete="off"><button class="btn ghost full" id="sfind" style="margin-top:10px">Look up fan</button><div id="sqout"></div></div>
+    <input id="sfan" aria-label="Fan code" style="text-transform:uppercase;letter-spacing:.3em" placeholder="FAN CODE" maxlength="7" autocapitalize="characters" autocomplete="off"><button class="btn ghost full" id="sfind" style="margin-top:10px">Look up fan</button><div id="sqout"></div></div>
     <div class="card" style="margin-top:14px"><b>Testing</b><p class="muted" style="font-size:13px;margin:6px 0 10px">Empties the Quest Book on this device only, so you can scan and claim cards again. Fans' books aren't touched.</p>
     <button class="btn ghost full" id="sreset">Start a fresh test Quest Book</button></div></div>`;
   const out=$("#sres");
