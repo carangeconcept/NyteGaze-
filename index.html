@@ -682,7 +682,7 @@ details.howto summary::-webkit-details-marker{display:none}
 const BAND = {
   name: "NYTEGAZE",
   bio: "NYTEGAZE is a five-piece band chasing the glow between midnight and morning. Big guitars, bigger choruses, and a sky full of neon.",
-  bookingEmail: "nytegaze.ca@gmail.com",
+  bookingEmail: "band@nytegaze.com",
   // Photographers: a photo whose caption names one of these gets that photographer's badge on its tile,
   // and their name links to url. icon: "silence", "aperture" or "cat". Add a new photographer here.
   photographers: {
@@ -718,7 +718,7 @@ const BAND = {
     { name:"Facebook",  url:"https://facebook.com/" },
     { name:"Spotify",   url:"https://open.spotify.com/" },
     { name:"YouTube",   url:"https://youtube.com/" },
-    { name:"Email",     url:"mailto:nytegaze.ca@gmail.com" },
+    { name:"Email",     url:"mailto:band@nytegaze.com" },
   ],
   /* MEMBERS
      photo:  their profile picture (put it in img/members/). Leave "" to show their initial.
@@ -1812,7 +1812,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-75";
+const APP_BUILD="2026.12.14-76";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
