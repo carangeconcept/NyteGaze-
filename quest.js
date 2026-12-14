@@ -470,11 +470,17 @@ const css = `
 .tn .n{position:relative;display:block;width:100%;text-align:center;line-height:1;font-family:'Metal Mania',cursive;font-size:17px;color:rgba(255,255,255,.6);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9);margin-top:1px}
 .tn.done img{filter:drop-shadow(0 0 7px var(--lc)) drop-shadow(0 0 2px var(--lc))}.tn.done .n{color:#fff}
 .tn.ms.done img{filter:drop-shadow(0 0 9px rgba(255,226,138,.85))}
-.tn.next img{filter:brightness(.95) drop-shadow(0 0 9px var(--lc));animation:qglowpulse 1.8s ease-in-out infinite}.tn.next .n{color:#ffe28a}
-.tn.ms.next img{filter:brightness(.95) drop-shadow(0 0 9px rgba(255,226,138,.85))}
+.tn.next img{filter:grayscale(.55) brightness(.62)}
+.tn.next::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed rgba(255,226,138,.75);animation:qspin 9s linear infinite}
+.tn.next .n{color:rgba(255,226,138,.85)}
+@keyframes qspin{to{transform:rotate(360deg)}}
+.tn.cur img{filter:brightness(1.05) drop-shadow(0 0 10px var(--lc)) drop-shadow(0 0 3px var(--lc));animation:qglowpulse 2.2s ease-in-out infinite}
+.tn.cur::after{content:"YOU";position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.12em;color:#1a1030;background:#ffe28a;padding:1px 5px 2px;border-radius:5px;box-shadow:0 2px 0 #34162a;white-space:nowrap}
+.tn.cur.lo::after{top:auto;bottom:-16px}
+.tn.ms.next img{filter:grayscale(.55) brightness(.62)}
 .tn .lb{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#ffe28a;text-shadow:0 1px 2px #000}
 .tn.hi .lb{top:-14px}.tn.lo .lb{top:48px}
-@media (prefers-reduced-motion: reduce){.tn.next img{animation:none}}
+@media (prefers-reduced-motion: reduce){.tn.cur img,.tn.next::before{animation:none}}
 @keyframes qglowpulse{50%{filter:brightness(1.1) drop-shadow(0 0 14px var(--lc))}}
 @media (prefers-reduced-motion: reduce){.qstat .si,.qq2.done .bd img,.qbadgebig.on img,.qshelf img.on,.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
 /* card backs, flips, deck */
@@ -803,7 +809,7 @@ function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const
     <div class="qrule">${SI("card")}<span><b>1 card</b> = <b>1 level</b> = <b class="sd">${PER_CARD}</b></span>${SI("gem")}<span class="sdl">stardust</span></div>
     <div class="qtrail">
       <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" class="all"/>${have>1?`<polyline points="${donePts.join(" ")}" class="done"/>`:""}</svg>
-      ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=L<=have?"done":L===have+1?"next":"";
+      ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=(L<=have?"done":L===have+1?"next":"")+(L===have?" cur":"");
         const pos=`left:${(k+.5)*10}%;top:${Y(k)}%;--lc:${LV_COL[L]}`;
         return it?`<div class="tn ms ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
                  :`<div class="tn lv ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span class="n">${L}</span></div>`; }).join("")}
