@@ -780,15 +780,16 @@ const BAND = {
   ],
   merch: [
     // Matches Square (the items and stock the band actually sells). The nightly sync refreshes stock from Square.
-    // buy: Square checkout links per size, {ship:"url", pickup:"url"}. Empty until the links are created.
+    // checkout: a reusable Square payment link (made in the Square Dashboard, NOT the API: API links work only once).
+    //           Buyers pick size and enter shipping on Square's page. Leave "" to show "get it at a show".
     { id:"EOJPLOVH7JXZCSSV7HWRD7GT", name:"Lilac NYTEGAZE Logo Shirt", price:"$20", kind:"tee", color:"#c9a6ff",
       image:"https://items-images-production.s3.us-west-2.amazonaws.com/files/a3b65a01b6df6ee1492687c5f4f3e5cef8c3e459/original.jpeg",
       note:"The official NYTEGAZE logo tee in lilac.", perk:"Comes with a free Limited Collectors Card",
-      sizes:[{n:"S",stock:1},{n:"M",stock:1},{n:"L",stock:0},{n:"XL",stock:3},{n:"2XL",stock:0},{n:"3XL",stock:1}], buy:{} },
+      sizes:[{n:"S",stock:1},{n:"M",stock:1},{n:"L",stock:0},{n:"XL",stock:3},{n:"2XL",stock:0},{n:"3XL",stock:1}], checkout:"https://square.link/u/wO5Ka4Ge" },
     { id:"YOFFOFWF4NZDIV7I6CQJCDZJ", name:"Limited Collectors Card: Pop Goes Punk", price:"$5", kind:"card", color:"#ffe28a",
       image:"img/cards/2026-12-12-pop-goes-punk.jpg",
       note:"Holographic limited-edition card from Pop Goes Punk at Fulton 55. Scan it into your Quest Book for 100 stardust.", perk:"Free with any shirt",
-      stock:32, buy:{} },
+      stock:32, checkout:"" },
   ],
   giveaway: {
     title:"Signed Setlist + Merch Bundle",
@@ -1347,19 +1348,15 @@ function renderMerch(){ $("#merch").innerHTML=BAND.merch.map((m,i)=>{ const st=m
   return `<div class="merch-item tap" data-merch="${i}" style="cursor:pointer">
   <div class="merch-img" style="background:radial-gradient(circle,${m.color}33,transparent 70%)">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:(MERCH_SVG[m.kind]||MERCH_SVG.tee)(m.color)}${st?(st<=5?`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2;color:#ffe28a">Only ${st} left</span>`:""):`<span class="pill" style="background:rgba(0,0,0,.6);z-index:2">Sold out</span>`}</div>
   <div class="info"><b>${esc(m.name)}</b><span class="mono" style="color:${m.color}">${esc(m.price)}</span>${m.perk?`<span class="muted" style="display:block;font-size:11.5px;margin-top:2px">${esc(m.perk)}</span>`:""}</div></div>`; }).join(""); }
-let merchPick=null;
-document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]"); if(!m) return; const i=+m.dataset.merch, it=BAND.merch[i]; SFX.open(); merchPick=null;
-  const sizes=it.sizes||null, links=it.buy||{}, online=Object.keys(links).length>0;
+document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]"); if(!m) return; const i=+m.dataset.merch, it=BAND.merch[i]; SFX.open();
+  const sizes=it.sizes||null, online=!!it.checkout;
   openSheet(`<div class="merch-img" style="border-radius:18px;background:radial-gradient(circle,${it.color}44,transparent 70%);margin-bottom:14px">${it.image?`<img src="${esc(it.image)}" alt="${esc(it.name)}" style="width:100%;display:block;border-radius:18px;cursor:zoom-in" onclick="openLB([{kind:'photo',src:'${esc(it.image)}',cap:'${esc(it.name)}'}],0)">`:(MERCH_SVG[it.kind]||MERCH_SVG.tee)(it.color)}</div>
   <h1 class="big" style="margin:0">${esc(it.name)}</h1><div class="mono" style="color:${it.color};font-size:20px;margin:4px 0 8px">${esc(it.price)}</div>
   ${it.note?`<p class="muted" style="margin-bottom:6px">${esc(it.note)}</p>`:""}${it.perk?`<p style="color:#ffe28a;font-size:13px;font-weight:700">✦ ${esc(it.perk)}</p>`:""}
-  ${sizes?`<div class="row" id="mSizes" style="margin:14px 0;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<button class="btn ghost" data-size="${z.n}" style="padding:8px 12px">${z.n}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</button>`:`<button class="btn ghost" disabled style="padding:8px 12px;opacity:.35;text-decoration:line-through">${z.n}</button>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
-  <div id="mBuy">${online?`<button class="btn full" data-buyway="ship" style="margin-bottom:8px">Buy and ship it</button><button class="btn ghost full" data-buyway="pickup">Buy now, pick up at a show (free)</button>`
+  ${sizes?`<div class="muted" style="font-size:12px;margin:14px 0 6px;letter-spacing:.12em">SIZES IN STOCK</div><div class="row" id="mSizes" style="margin:0 0 14px;flex-wrap:wrap;gap:8px">${sizes.map(z=>z.stock>0?`<span class="btn ghost" style="padding:8px 12px;cursor:default">${z.n}${z.stock<=2?`<small style="display:block;font-size:9px;color:#ffe28a">${z.stock} left</small>`:""}</span>`:`<span class="btn ghost" style="padding:8px 12px;opacity:.35;text-decoration:line-through;cursor:default">${z.n}</span>`).join("")}</div>`:`<p class="muted" style="margin:10px 0">${mStock(it)?`${mStock(it)} available`:"Sold out"}</p>`}
+  <div id="mBuy">${online?`<button class="btn full" id="mCheckout">Buy now: ${esc(it.price)} + $5 shipping</button><p class="muted" style="font-size:12px;text-align:center;margin-top:8px">Secure checkout by Square. ${sizes?"Pick your size there. ":""}Ships by USPS to the US.</p>`
      :`<div class="card" style="text-align:center;padding:14px"><b>Get it at our next show</b><p class="muted" style="font-size:13px;margin-top:4px">Online checkout through Square is being set up. Find us at the merch table.</p></div>`}</div>`);
-  const box=document.querySelector("#mSizes"); if(box) box.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{ box.querySelectorAll("button").forEach(x=>{ x.style.borderColor=""; x.style.background=""; x.style.color=""; }); b.style.borderColor=it.color; b.style.background=it.color; b.style.color="#1a1030"; merchPick=b.dataset.size; SFX.tap();
-    if(!online){ const z=sizes.find(q=>q.n===merchPick); toast(`${merchPick} picked (${z.stock} left). Online ordering opens soon, so grab it at our next show ✦`); } });
-  document.querySelectorAll("[data-buyway]").forEach(b=>b.onclick=()=>{ const key=sizes?merchPick:"one"; if(sizes&&!key){ toast("Pick a size first ✦"); SFX.shake&&SFX.shake(); return; }
-    const url=(links[key]||{})[b.dataset.buyway]; if(!url){ toast("That option isn't available yet"); return; } SFX.win(); window.open(url,"_blank","noopener"); }); });
+  const co=document.querySelector("#mCheckout"); if(co) co.onclick=()=>{ SFX.win(); window.open(it.checkout,"_blank","noopener"); }; });
 
 /* ================= giveaways ================= */
 const TASKS=[
@@ -1476,7 +1473,7 @@ $("#copyLink").onclick=async()=>{ try{ await navigator.clipboard.writeText(SITE_
 addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall(); toast("NYTEGAZE is on your home screen ✦"); });
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.13-10";
+const APP_BUILD="2026.12.13-11";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
