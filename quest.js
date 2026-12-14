@@ -255,7 +255,7 @@ const css = `
 .qdetail .rar{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.16em;padding:2px 8px;border-radius:99px;color:#1a1030;background:linear-gradient(90deg,#ffe28a,#ff9fe0)}
 .qdetail h4{font-family:'Metal Mania',cursive;font-weight:400;font-size:26px;line-height:1;margin:6px 0 4px;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.7)}
 .qdetail .meta{color:var(--dim);font-size:13px;line-height:1.45}
-.qdetail .lore{grid-column:1/-1;font-style:italic;color:#d9d6ff;font-size:14px;line-height:1.5;border-left:2px solid rgba(255,226,138,.5);padding-left:10px}
+.qdetail .lore{grid-column:1/-1;font-style:normal;font-weight:500;color:#fff4dc;font-size:15.5px;line-height:1.55;border-left:2px solid rgba(255,226,138,.5);padding-left:10px}
 .qdetail .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .qdetail .stats span{font-size:12px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .qkey{margin-top:16px;padding:12px 14px;border-radius:16px;border:1px dashed rgba(185,140,255,.35);background:rgba(4,5,26,.5);font-size:13px;color:var(--dim)}
@@ -806,7 +806,7 @@ const css = `
 .qtcg .st.no b{color:#ffc4ec}
 .qtcg .st .go{margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 6px;border-radius:99px;font-weight:800;font-size:12.5px;color:#1a1030;background:#ffe28a;box-shadow:0 2px 0 #5a3a0c}
 .qtcg .st .go img{width:22px;height:22px}
-.qtcg .flav{position:relative;margin:14px 2px 0;padding:11px 12px 10px;border-top:1px solid rgba(255,226,138,.55);border-bottom:1px solid rgba(255,226,138,.55);background:linear-gradient(180deg,rgba(255,226,138,.07),rgba(255,226,138,0) 70%);font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;line-height:1.5;color:#e9e2ff;text-align:center}
+.qtcg .flav{position:relative;margin:14px 2px 0;padding:13px 14px 12px;border:1px solid rgba(255,226,138,.45);border-radius:10px;background:linear-gradient(180deg,rgba(10,8,30,.92),rgba(16,12,40,.88));box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 4px 14px -6px rgba(0,0,0,.8);font-family:inherit;font-style:normal;font-weight:500;font-size:15.5px;line-height:1.55;letter-spacing:.01em;color:#fff4dc;text-shadow:0 1px 2px rgba(0,0,0,.85);text-align:center}
 .qtcg .flav::before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:#ffe28a;box-shadow:0 0 8px rgba(255,210,110,.8)}
 .qtcg .lu{margin-top:12px}
 .qtcg .lu>small{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#b9b0e0;margin:0 0 6px 2px}
