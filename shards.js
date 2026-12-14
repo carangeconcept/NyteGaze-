@@ -68,7 +68,8 @@ function syncBadges(list){ if(!list) return; const paid=S.get("shardPaid",[]); c
 /* ---------- owning and equipping ---------- */
 const owned=()=>S.get("shardOwned",[]);
 const isOwned=it=>it.cost===0||owned().includes(it.id);
-const equip=()=>Object.assign({},DEFAULTS,S.get("shardEquip",{}));
+const ART_COVERS=["cov-luna","cov-serpent"]; /* covers whose painted art exists in img/book */
+const equip=()=>{ const e=Object.assign({},DEFAULTS,S.get("shardEquip",{})); if(!ART_COVERS.includes(e.cover)) e.cover="cov-luna"; return e; };
 function equipped(type){ return equip()[type]; }
 function setEquip(type,id){ const e=S.get("shardEquip",{}); e[type]=id; S.set("shardEquip",e); apply(); }
 function buy(id){ const it=ITEMS.find(x=>x.id===id); if(!it||isOwned(it)) return;
@@ -79,7 +80,7 @@ function buy(id){ const it=ITEMS.find(x=>x.id===id); if(!it||isOwned(it)) return
 /* ---------- apply cosmetics ---------- */
 function apply(){ const e=equip(), root=document.documentElement;
   root.dataset.skin=e.skin.replace("skin-",""); root.dataset.flair=e.flair.replace("fl-","");
-  document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c) c.style.backgroundImage=`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`; });
+  document.querySelectorAll(".qbook").forEach(b=>{ b.dataset.cover=e.cover.replace("cov-",""); b.dataset.sleeve=e.sleeve.replace("slv-",""); const c=b.querySelector(".qcover.painted"); if(c) c.style.setProperty("--cov",`url(img/book/cover-${e.cover.replace("cov-","")}.webp)`); });
   if(window.QUEST&&QUEST.refreshBar) try{ QUEST.refreshBar(); }catch(_){} }
 function title(){ const e=equip(); if(e.title==="ttl-none") return null; const it=ITEMS.find(x=>x.id===e.title); return it?it.name:null; }
 

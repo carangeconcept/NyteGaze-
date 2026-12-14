@@ -584,7 +584,7 @@ const css = `
 .qinspbtn{grid-column:1/-1;padding:10px;border-radius:10px;font-weight:800;font-size:13px;color:#1a1030;background:#ffe28a;box-shadow:0 3px 0 #34162a}
 @media (prefers-reduced-motion: reduce){.qdcard,.qbook.bl-4 .qcover::after,.qslot.await .drophere,.qbook[data-sleeve] .qslot .slv{animation:none!important}}
 /* painted covers (img/book/cover-*.webp) */
-.qbook .qcover.painted{background:#05040f center/cover no-repeat!important;justify-content:flex-end;padding:0 0 18px!important}
+.qbook .qcover.painted{background:var(--cov,url(img/book/cover-luna.webp)) center/100% 100% no-repeat,#05040f!important;justify-content:flex-end;padding:0 0 18px!important}
 .qbook .qcover.painted::before,.qbook .qcover.painted .spine,.qbook .qcover.painted .cg,.qbook .qcover.painted .clasp,.qbook .qcover.painted .emb{display:none!important}
 .qbook .qcover.painted::after{background:linear-gradient(180deg,transparent 62%,rgba(3,2,12,.82) 86%,rgba(3,2,12,.95))!important;animation:none!important}
 .qbook .qcover.painted .t{font-size:30px!important;margin-top:0!important}
@@ -1008,7 +1008,7 @@ function render(){
       <div class="edges"></div><div class="ribbon"></div><div class="riffle"><i></i><i></i><i></i><i></i><i></i></div>
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${n}</span><button id="qnext" aria-label="Next page">›</button></div><button class="qclose" id="qclose" aria-label="Close the book">Close book</button>
-      <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="background-image:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
+      <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
         <div class="flap"></div><span class="flapglow"></span><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">TAP TO OPEN</div></div>
     </div></div>
     <div class="qactions"><button class="qscan" id="qscanBtn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg>Scan a card</button></div>
