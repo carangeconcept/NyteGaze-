@@ -36,7 +36,8 @@ async function presence(){
   document.addEventListener("visibilitychange",()=>{ try{ if(isTester()) return; if(document.hidden) ch.untrack(); else ch.track({at:Date.now()}); }catch(_){} });
 }
 /* sits inside the progress card (#qhudbar) as a tiny second footer line; the card is built once, so re-mount only if it moved */
-function mount(){ const bar=$("#qhudbar"), el=$("#liveStats"); if(bar&&el&&el.parentNode!==bar){ el.classList.add("inhud"); bar.appendChild(el); } }
+/* lives in a small stacked box right beside the header logo (keeps the progress card short) */
+function mount(){ const row=document.querySelector("header > .row"), el=$("#liveStats"); if(row&&el&&el.parentNode!==row){ el.classList.remove("inhud"); el.classList.add("inhdr"); row.appendChild(el); } }
 function start(){ mount(); setInterval(mount,2000); setTimeout(()=>{ presence(); total(); },1500); }
 if(document.readyState==="complete") start(); else addEventListener("load",start);
 })();

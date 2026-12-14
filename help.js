@@ -15,7 +15,7 @@ function rewardsList(){ let shop=[]; try{ const st=window.QUEST&&QUEST.state&&QU
 const SECTIONS=[
   {id:"book", ic:"img/icons/u-book.webp", t:"Your Book", s:"How collecting works", body:()=>`
     <ol class="nqh-steps"><li><b>Get a card at a show</b><span>Free with every shirt, or grab one at the merch table. Every show has a new design.</span></li>
-    <li><b>Scan it</b><span>Tap <b>Scan a card</b> on the Book page and hold the card inside the frame.</span></li>
+    <li><b>Scan it</b><span>Tap <b>Scan a card</b> in the top panel and hold the card inside the frame.</span></li>
     <li><b>Fill your book</b><span>Each card drops into its sleeve and gives you <b>100 Stardust</b>. Open the book and flip to <b>Quests</b> for badges.</span></li></ol>
     <button class="nqh-go" data-go2="quest/cards">Open my Book ›</button>`},
   {id:"stardust", ic:"img/icons/gem.webp", t:"Stardust", s:"Real merch currency", body:()=>`
@@ -35,8 +35,9 @@ const SECTIONS=[
     <button class="nqh-go" data-go2="quest/rewards">See my rewards ›</button>`},
   {id:"save", ic:"img/icons/lock.webp", t:"Saving your progress", s:"New phone? Keep your book", body:()=>`
     <p>Your book is saved on this phone automatically. To keep it on a new phone:</p>
-    <ul class="nqh-list"><li><b>Quest key</b><span>Tap the settings cog on the Book page and screenshot your key.</span></li>
-    <li><b>Save my progress</b><span>Optional: sign in with Google from the same cog to back everything up.</span></li></ul>`},
+    <ul class="nqh-list"><li><b>Quest key</b><span>Your key brings your book back on a new phone. Screenshot it.</span></li>
+    <li><b>Save my progress</b><span>Optional: sign in with Google to back everything up.</span></li></ul>
+    <button class="nqh-go" data-key="1">Open my quest key &amp; settings ›</button>`},
   {id:"music", ic:"img/icons/u-sound.webp", t:"Music and sound", s:"Player, autoplay, effects", body:()=>`
     <ul class="nqh-list"><li><b>Music bar</b><span>Play NYTEGAZE songs at the top of the app. AUTO keeps the next song playing.</span></li>
     <li><b>Speaker button</b><span>Turns the app's sound effects on or off.</span></li></ul>`},
@@ -53,6 +54,8 @@ function addCSS(){ if($("#nqhCss")) return; const st=document.createElement("sty
 .nqh.on .nqh-box{transform:none}
 .nqh-hd{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
 .nqh-hd h3{flex:1;margin:0;font-family:'Metal Mania',cursive;font-weight:400;font-size:26px;color:#ffe28a}
+.nqh-set{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,226,138,.4);background:rgba(255,226,138,.08);color:#ffe28a;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.nqh-set svg{width:20px;height:20px;fill:none;stroke:#ffe28a;stroke-width:1.6;stroke-linejoin:round}
 .nqh-x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:22px;cursor:pointer}
 .nqh-sec{border-radius:14px;margin-bottom:8px;background:rgba(10,8,34,.6);border:1px solid rgba(255,255,255,.1);overflow:hidden}
 .nqh-sec.open{border-color:rgba(255,226,138,.45)}
@@ -88,17 +91,18 @@ function sectionHTML(x,open){ return `<section class="nqh-sec${open?" open":""}"
 function toggle(sec,force){ const x=SECTIONS.find(s=>s.id===sec.dataset.sec), b=sec.querySelector(".nqh-b"), open=force!=null?force:!sec.classList.contains("open");
   sec.classList.toggle("open",open); sec.querySelector(".nqh-h").setAttribute("aria-expanded",open); b.hidden=!open;
   if(open){ b.innerHTML=x.body(); bindBody(sec); if(x.id==="new") loadNotes(); } }
-function bindBody(root){ root.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{ tap(); go2(b.dataset.go2); }); }
+function bindBody(root){ root.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{ tap(); go2(b.dataset.go2); });
+  root.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{ tap(); close(); setTimeout(()=>{ try{ QUEST.keyModal(); }catch(_){} },200); }); }
 async function loadNotes(){ const box=$("#nqhNotes"); if(!box) return;
   try{ const r=await fetch("patch-notes.json",{cache:"no-cache"}); const d=await r.json();
     box.innerHTML=(d.updates||[]).map(u=>`<div class="nqn"><b>${esc(u.title)}</b><time>${esc(new Date(u.date+"T12:00:00").toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}))}</time><ul>${(u.items||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")||"Nothing yet.";
   }catch(_){ box.textContent="Can't load updates right now. Try again when you're online."; } }
 function open(which){ addCSS(); tap(); if(el) close();
   const o=document.createElement("div"); o.className="nqh"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Help");
-  o.innerHTML=`<div class="nqh-box"><div class="nqh-hd"><h3>Need help?</h3><button class="nqh-x" type="button" aria-label="Close help">×</button></div>${SECTIONS.map(x=>sectionHTML(x,x.id===which)).join("")}</div>`;
+  o.innerHTML=`<div class="nqh-box"><div class="nqh-hd"><h3>Need help?</h3><button class="nqh-set" type="button" data-key="1" aria-label="Settings and your quest key"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg>Settings</button><button class="nqh-x" type="button" aria-label="Close help">×</button></div>${SECTIONS.map(x=>sectionHTML(x,x.id===which)).join("")}</div>`;
   document.body.appendChild(o); el=o; requestAnimationFrame(()=>o.classList.add("on"));
   o.addEventListener("click",e=>{ if(e.target===o) close(); });
-  o.querySelector(".nqh-x").onclick=close; document.addEventListener("keydown",onKey);
+  o.querySelector(".nqh-x").onclick=close; bindBody(o.querySelector(".nqh-hd")); document.addEventListener("keydown",onKey);
   o.querySelectorAll(".nqh-sec").forEach(sec=>{ sec.querySelector(".nqh-h").onclick=()=>{ tap(); toggle(sec); }; if(sec.classList.contains("open")) bindBody(sec); });
   if(which){ const sec=o.querySelector(`[data-sec="${which}"]`); if(sec){ if(which==="new") loadNotes(); setTimeout(()=>{ sec.scrollIntoView({block:"start",behavior:"smooth"}); sec.classList.add("lit"); },260); } } }
 
