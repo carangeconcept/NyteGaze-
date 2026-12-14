@@ -33,6 +33,8 @@ async function presence(){
     .subscribe(async st=>{ if(st==="SUBSCRIBED"){ try{ await ch.track({at:Date.now()}); }catch(_){} count(); } });
   document.addEventListener("visibilitychange",()=>{ try{ if(document.hidden) ch.untrack(); else ch.track({at:Date.now()}); }catch(_){} });
 }
-function start(){ setTimeout(()=>{ presence(); total(); },1500); }
+/* sits inside the progress card (#qhudbar) as a tiny second footer line; the card is built once, so re-mount only if it moved */
+function mount(){ const bar=$("#qhudbar"), el=$("#liveStats"); if(bar&&el&&el.parentNode!==bar){ el.classList.add("inhud"); bar.appendChild(el); } }
+function start(){ mount(); setInterval(mount,2000); setTimeout(()=>{ presence(); total(); },1500); }
 if(document.readyState==="complete") start(); else addEventListener("load",start);
 })();

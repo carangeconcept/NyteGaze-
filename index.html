@@ -500,7 +500,7 @@ details.howto summary::-webkit-details-marker{display:none}
 .seg button.on{background:var(--gb-fill);color:#ffeab8}
 #updBar{background:var(--gb-fill)!important;border:2px solid var(--gb-rim)!important;color:#ffeab8!important;box-shadow:var(--gb-sh)!important;font-weight:700}
 .ig .igfollow{background:rgba(22,12,58,.6);color:#ffe28a;border:1.5px solid rgba(255,226,138,.6);box-shadow:0 2px 0 #0b0624}
-.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
+.livestats.inhud{flex:1 0 100%;margin:1px 0 -3px;font-size:10.5px;letter-spacing:.05em;opacity:.9}.livestats.inhud .ldot{width:6px;height:6px;margin-right:5px}.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
 </style>
 </head>
 <body>
@@ -1814,7 +1814,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-79";
+const APP_BUILD="2026.12.14-80";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){ reloaded=true; location.reload(); } });
@@ -1855,7 +1855,7 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 { const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
 </script>
 <script src="shards.js?v=12" defer></script>
-<script src="live.js?v=2" defer></script>
+<script src="live.js?v=3" defer></script>
 <script src="god.js?v=4" defer></script>
 <script src="quest.js?v=48" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
