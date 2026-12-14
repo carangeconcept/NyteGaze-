@@ -1524,84 +1524,105 @@ html.qfs-lock .qmodal{z-index:160}
 .qqvcard.done .qqvst{font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;text-shadow:0 1px 0 #000,0 0 10px rgba(0,0,0,.9)}
 .qqvgo{display:inline-flex;align-items:center;gap:8px;margin-top:1.6cqh;min-height:46px;padding:0 16px;flex:none;border-radius:14px;font-family:'Metal Mania',cursive;font-size:19px;color:#ffeab8;background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);cursor:pointer}
 .qqvgo .si{width:30px;height:30px;margin:-6px 0 -6px -6px}
-/* ===== Quest Log on parchment (img/book/quest-page.webp, quest-title.webp): art stretched to the page so painted lines/rings
-   keep their measured spots. Rows sit above the 6 painted ledger lines (26.7…75.2% of the page), badges in the painted rings (x 13.3%) ===== */
+/* ===== Quest Log on the painted parchment: quest-page.webp has 6 ledger lines (26.9 … 75.4% of the page) each with a ring at x 13.3%;
+   each quest = its painted ring (badge inside) + a parchment panel centred on the same line. quest-title.webp: painted "Quests" + ring ===== */
 html.qart-qp .qbook .qpage.qql{background:url(img/book/quest-page.webp) center/100% 100% no-repeat,#c9a46a!important}
 html.qart-qt .qbook .qpage.qqt{background:url(img/book/quest-title.webp) center/100% 100% no-repeat,#c9a46a!important}
 html.qart-qp .qql::after,html.qart-qt .qqt::after,html.qart-qp .qql::before,html.qart-qt .qqt::before{display:none}
 html.qart-qp .qql{color:#3a2210}
-html.qart-qp .qbook .qpage.qql>h3{position:absolute!important;left:0;right:0;top:13.4%;margin:0 auto!important;display:block!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center;
-  font-size:clamp(20px,6.8cqw,40px)!important;line-height:1!important;-webkit-text-fill-color:#4a2a0c!important;color:#4a2a0c!important;text-shadow:0 1px 0 rgba(255,236,200,.55)!important;filter:none!important}
-html.qart-qp .qbook .qpage.qql>h3>span{background:none!important;-webkit-text-fill-color:#4a2a0c!important;color:#4a2a0c!important}
-html.qart-qp .qbook .qpage.qql>.ch{position:absolute;left:0;right:0;top:18.6%;margin:0 auto!important;display:block!important;width:max-content;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
-  color:#6b4519!important;font-size:clamp(11px,3cqw,16px)!important;font-weight:800;letter-spacing:.2em!important;text-shadow:none!important}
-html.qart-qp .qql .qqlist{position:absolute;left:0;right:0;top:23.1%;height:58.2%;padding:0!important;display:grid;grid-template-rows:repeat(6,minmax(0,1fr))!important;container-type:size}
-html.qart-qp .qql .qqrow{position:relative;display:block;height:100%;padding:0 6cqw 0 21cqw;min-height:0;border-radius:0}
+html.qart-qp .qbook .qpage.qql>h3{position:absolute!important;left:0;right:0;top:11.6%;margin:0 auto!important;display:block!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center;
+  font-size:clamp(21px,7cqw,40px)!important;line-height:1!important;-webkit-text-fill-color:#3b200a!important;color:#3b200a!important;text-shadow:0 1px 0 rgba(255,236,200,.6)!important;filter:none!important}
+html.qart-qp .qbook .qpage.qql>h3>span{background:none!important;-webkit-text-fill-color:#3b200a!important;color:#3b200a!important}
+html.qart-qp .qbook .qpage.qql>.ch{position:absolute;left:0;right:0;top:16.9%;margin:0 auto!important;display:block!important;width:max-content;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+  color:#6b4519!important;font-size:clamp(11px,3cqw,16px)!important;font-weight:800;letter-spacing:.16em!important;text-shadow:none!important}
+html.qart-qp .qql .qqlist{position:absolute;left:0;right:0;top:22.05%;height:58.2%;padding:0!important;display:grid;grid-template-rows:repeat(6,minmax(0,1fr))!important;gap:0;container-type:size}
+/* one quest per painted row: the row is the tap target (≥44px), the badge sits in the painted ring, the panel beside it */
+html.qart-qp .qql .qqrow{position:relative;display:block;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;--md:8.6cqw}
 html.qart-qp .qql .qqrow::after{display:none}
-html.qart-qp .qql .qqmed{--md:11cqw;position:absolute;left:calc(13.3cqw - var(--md)/2);top:calc(37% - var(--md)/2 + .2cqh);width:var(--md);background:none!important;box-shadow:none!important}
-html.qart-qp .qql .qqmed::before{display:none}
-html.qart-qp .qql .qqmed .bdg{width:100%;height:100%}
-html.qart-qp .qql .todo .qqmed .bdg,html.qart-qp .qql .fresh .qqmed .bdg{opacity:.34;filter:grayscale(1) sepia(1) brightness(.6) contrast(1.2)}
-html.qart-qp .qql .done:not(.fresh) .qqmed .bdg{filter:drop-shadow(0 0 4px rgba(255,200,90,.8)) drop-shadow(0 1px 1px rgba(60,30,0,.6))}
-html.qart-qp .qql .qqtx{position:absolute;left:21cqw;right:8cqw;top:0;height:100%;display:grid;grid-template-rows:37% auto auto;align-content:start;gap:0}
-html.qart-qp .qql .qql1{align-self:end;padding-bottom:.35cqh}
-html.qart-qp .qql .qqd{margin-top:.5cqh}
-html.qart-qp .qql .qqarc .qqtx,html.qart-qp .qql .qqact .qqtx{right:22cqw}
+html.qart-qp .qql .qqtx{position:absolute;left:19.6cqw;right:6.4cqw;top:7%;bottom:7%;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:0 2.4cqw;border-radius:9px;
+  background:linear-gradient(180deg,rgba(255,247,228,.9),rgba(242,224,186,.86));box-shadow:inset 0 0 0 1.3px rgba(96,58,20,.55),inset 0 0 10px rgba(130,80,25,.16),0 1px 3px rgba(60,30,0,.3)}
+html.qart-qp .qql .qqtx::before{content:"";position:absolute;left:-4.4cqw;top:50%;width:4.4cqw;height:1.5px;background:rgba(96,58,20,.55)}
+html.qart-qp .qql .qqrow.done .qqtx{background:linear-gradient(180deg,rgba(255,243,206,.93),rgba(246,220,150,.86));box-shadow:inset 0 0 0 1.5px rgba(160,104,20,.8),inset 0 0 12px rgba(210,150,40,.25),0 1px 3px rgba(60,30,0,.3)}
+html.qart-qp .qql .qqrow:active .qqtx{filter:brightness(.94)}
+@media (hover:hover){html.qart-qp .qql .qqrow:hover .qqtx{box-shadow:inset 0 0 0 1.5px rgba(96,58,20,.85),inset 0 0 12px rgba(130,80,25,.25),0 2px 6px rgba(60,30,0,.35)}}
+html.qart-qp .qql .qqact .qqtx{border:1.5px dashed rgba(122,31,48,.55);box-shadow:0 1px 3px rgba(60,30,0,.3)}
+/* the badge: centred and fully inside the painted ring, the same size on every row */
+html.qart-qp .qql .qqmed{position:absolute;left:calc(13.3cqw - var(--md)/2);top:calc(50% - var(--md)/2);width:var(--md);height:var(--md);aspect-ratio:1;border-radius:50%;background:none!important;box-shadow:none!important;transform:none!important}
+html.qart-qp .qqmed::before,html.qart-qp .qqmed::after,html.qart-qt .qqmed::before{display:none}
+html.qart-qp .qqmed .bdg,html.qart-qt .qqmed .bdg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;transform:none}
+/* locked: clearly visible, but sepia and dimmed with a small padlock; earned: full colour with a gold shine */
+html.qart-qp .todo .qqmed .bdg,html.qart-qp .fresh .qqmed .bdg,html.qart-qt .qqmini .qqmed .bdg{opacity:.62!important;filter:grayscale(.85) sepia(.55) brightness(.85) contrast(1.05)!important}
+html.qart-qp .done:not(.fresh) .qqmed .bdg{opacity:1;filter:drop-shadow(0 0 3px rgba(255,205,100,.85))}
+html.qart-qp .qqmed .foil{inset:0;border-radius:50%}
+.qqlk{display:none}
+html.qart-qp .todo .qqlk,html.qart-qp .fresh .qqlk,html.qart-qt .qqmini .qqlk{display:block;position:absolute;right:-12%;bottom:-12%;width:46%;height:46%;object-fit:contain;filter:sepia(.4) drop-shadow(0 1px 1px rgba(40,20,0,.6))}
+html.qart-qp .qqmed .qqchk{right:-10%;bottom:-10%;width:40%}
+html.qart-qp .qqact .qqmed .bdg{opacity:1!important;filter:none!important}
+/* a stamped quest: the wax seal pressed into the ring */
+html.qart-seal .qseal{clip-path:none!important;background:url(img/book/wax-seal.webp) center/contain no-repeat!important;filter:drop-shadow(0 1px 2px rgba(40,10,30,.5))}
+html.qart-seal .qseal::before,html.qart-seal .qseal b{display:none}
+html.qart-seal.qart-qp .qql .k-stamp .qseal{left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;transform:rotate(-8deg)}
+html.qart-seal.qart-qp .qql .k-stamp.done:not(.fresh) .qqmed .bdg{opacity:0}
+html.qart-seal .qqvcard .qseal{width:58%;right:-14%;bottom:-12%}
+/* panel text: name (bold ink) + where-tag, instruction, progress in words + reward */
 html.qart-qp .qql .qql1{display:flex;align-items:baseline;gap:6px;min-width:0}
-html.qart-qp .qql .qqn{flex:0 1 auto;min-width:0;font-size:clamp(13.5px,4.4cqw,25px);background:none!important;-webkit-text-fill-color:#3b220e;color:#3b220e!important;text-shadow:0 1px 0 rgba(255,240,210,.5)!important;filter:none!important}
-html.qart-qp .qql .qqrow.done .qqn{-webkit-text-fill-color:#7a4a0c;color:#7a4a0c!important}
-html.qart-qp .qql .qqw{flex:none;margin-left:auto;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7a5326;white-space:nowrap}
-html.qart-qp .qql .qqw.w-show{color:#8a2a3a}html.qart-qp .qql .qqw.w-cards{color:#3d4f7a}
-html.qart-qp .qql .qqd{font-size:clamp(11.5px,3.3cqw,18px);color:#5a3c20!important;text-shadow:none!important;-webkit-line-clamp:1}
+html.qart-qp .qql .qqn{flex:0 1 auto;min-width:0;font-size:clamp(14px,4.4cqw,24px);line-height:1.05;background:none!important;-webkit-text-fill-color:#2e1806;color:#2e1806!important;text-shadow:none!important;filter:none!important}
+html.qart-qp .qql .qqrow.done .qqn{-webkit-text-fill-color:#6b3d06;color:#6b3d06!important}
+html.qart-qp .qql .qqw{flex:none;margin-left:auto;padding:0 6px;border-radius:99px;font-style:normal;font-size:11px;line-height:1.5;font-weight:800;letter-spacing:.02em;color:#5a3a16;background:rgba(120,80,30,.13);white-space:nowrap}
+html.qart-qp .qql .qqw.w-show{color:#7a1f30;background:rgba(150,40,60,.12)}html.qart-qp .qql .qqw.w-cards{color:#2e3f6e;background:rgba(50,70,130,.12)}
+html.qart-qp .qql .qqd{font-size:clamp(11.5px,3.3cqw,17px);line-height:1.15;color:#4a2e14!important;text-shadow:none!important;-webkit-line-clamp:1}
 html.qart-qp .qql .qql3{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
-html.qart-qp .qql .qqr{flex-wrap:nowrap;gap:6px}
+html.qart-qp .qqpg,html.qart-qt .qqpg{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:clamp(11px,3cqw,16px);font-weight:800;color:#3b220e}
+html.qart-qp .qqpg .bar,html.qart-qt .qqpg .bar{width:clamp(28px,10cqw,64px);height:6px;border-radius:6px;background:rgba(90,55,20,.2);box-shadow:inset 0 0 0 1px rgba(90,55,20,.5);overflow:hidden}
+html.qart-qp .qqpg .bar i,html.qart-qt .qqpg .bar i{display:block;height:100%;background:linear-gradient(90deg,#9a5f12,#e0a43a)}
+html.qart-qp .qqpg.done{color:#8a5a0e}
+html.qart-qp .qql .qqr{flex-wrap:nowrap;gap:5px;margin-left:auto}
 html.qart-qp .qql .qqr i{font-size:clamp(11px,3cqw,16px);color:#4a2c12!important;text-shadow:none!important}
 html.qart-qp .qql .qqr i.un{color:#8a2a52!important}
-html.qart-qp .qql .qqr i.bd{display:none}
-html.qart-qp .qql .qqr i.un~i.ms{display:none}
-html.qart-qp .qql .qqpg{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:clamp(11px,3cqw,16px);font-weight:900;color:#3b220e}
-html.qart-qp .qql .qqpg .bar{width:clamp(30px,11cqw,64px);height:5px;border-radius:5px;background:rgba(90,55,20,.22);box-shadow:inset 0 0 0 1px rgba(90,55,20,.45);overflow:hidden}
-html.qart-qp .qql .qqpg .bar i{display:block;height:100%;background:linear-gradient(90deg,#9a5f12,#e0a43a)}
-html.qart-qp .qql .qqpg.done{color:#8a5a0e}
-html.qart-qp .qql .qqrow:active{background:rgba(90,50,10,.08)}
-@media (hover:hover){html.qart-qp .qql .qqrow:hover{background:linear-gradient(90deg,transparent 15%,rgba(120,70,10,.10) 40%,transparent 95%)}}
-html.qart-qp .qql .qqact,html.qart-qp .qql .qqarc{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;cursor:pointer}
-html.qart-qp .qql .qqgo,html.qart-qp .qql .qqplay{position:absolute;right:7cqw;top:42%;min-height:44px;min-width:64px;display:grid;place-items:center;padding:0 12px;font-size:clamp(15px,4.4cqw,22px)}
-html.qart-qp .qql .qqempty{grid-row:1/3;align-self:center;margin:0 10cqw 0 21cqw;font-size:clamp(12px,3.6cqw,18px);color:#5a3c20;line-height:1.35}
-html.qart-qp .qql .qqempty b{color:#3b220e}
-/* completed merch-table quests: the wax seal pressed into the ring */
-html.qart-seal .qseal{clip-path:none!important;background:url(img/book/wax-seal.webp) center/contain no-repeat!important;filter:drop-shadow(0 2px 2px rgba(40,10,30,.55))}
-html.qart-seal .qseal::before,html.qart-seal .qseal b{display:none}
-html.qart-seal .qql .k-stamp .qseal{right:auto;bottom:auto;left:-22%;top:-22%;width:144%}
-html.qart-seal .qql .k-stamp.done:not(.fresh) .qqmed .bdg{opacity:0}
-html.qart-seal .qqvcard .k-stamp .qseal,html.qart-seal .qqvcard.k-stamp .qseal{width:62%;right:-18%;bottom:-14%}
-/* title page: "Quests" and the ring are painted; the count goes inside the ring, the 3 next quests on the 3 painted lines */
+html.qart-qp .qql .qqr i.bd{color:#6b4519!important}
+html.qart-qp .qql .qqr i.un~i.ms,html.qart-qp .qql .qqr i.un~i.bd{display:none}
+html.qart-qp .qql .qqempty{grid-row:1/3;align-self:center;margin:0 8% 0 22%;font-size:clamp(12.5px,3.8cqw,18px);color:#4a2e14;line-height:1.35;background:rgba(255,247,228,.85);padding:8px 10px;border-radius:9px}
+html.qart-qp .qql .qqempty b{color:#2e1806}
+/* the briefing page: "Quests" and the big ring are painted; "3 / 18 quests done" goes inside the ring, then the Up next card */
 html.qart-qt .qqt .qqhd{display:none}
 html.qart-qt .qqt .qqprog{position:absolute;left:26.7%;top:31.8%;width:46%;height:30.64%;aspect-ratio:auto;margin:0}
 html.qart-qt .qqt .qqprog svg{inset:0;width:100%;height:100%}
 html.qart-qt .qqt .qqprog .rim{display:none}
 html.qart-qt .qqt .qqprog path{stroke:transparent;stroke-width:11.4}
-html.qart-qt .qqt .qqprog path.on{stroke:rgba(255,196,70,.55);filter:none;mix-blend-mode:color-dodge}
-html.qart-qt .qqt .qqpn b{background:none;-webkit-text-fill-color:#4a2a0c;color:#4a2a0c;filter:none;text-shadow:0 1px 0 rgba(255,236,200,.6);font-size:clamp(34px,13cqw,80px)}
-html.qart-qt .qqt .qqpn small{color:#5a3812;text-shadow:none;font-size:clamp(14px,4.4cqw,24px)}
-html.qart-qt .qqt .qqpn em{color:#6b4519;text-shadow:none;font-size:clamp(11px,2.8cqw,15px)}
-html.qart-qt .qqt .qqnext{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
-html.qart-qt .qqt .qqnx{position:absolute;left:13.5%;right:13.5%;top:calc(64.1% + var(--k)*4.95%);height:4.6%;pointer-events:auto;display:flex;align-items:flex-end;gap:6px;padding:0 2px .25%;border:0;background:none;font:inherit;color:#3b220e;cursor:pointer;text-align:left}
-html.qart-qt .qqt .qqnx .nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Metal Mania',cursive;font-size:clamp(14px,4.4cqw,25px);line-height:1;text-shadow:0 1px 0 rgba(255,240,210,.5)}
-html.qart-qt .qqt .qqnx .dots{flex:1;min-width:8px;border-bottom:2px dotted rgba(90,55,20,.5);margin-bottom:.35em}
-html.qart-qt .qqt .qqnx .pr{flex:none;font-size:clamp(11px,3.3cqw,18px);font-weight:900;color:#6b3d0c}
-html.qart-qt .qqt .qqnx:active{background:rgba(120,70,10,.12)}
-html.qart-qt .qqt .qqall{position:absolute;left:13%;right:13%;top:66%;text-align:center;font-family:'Metal Mania',cursive;font-size:clamp(16px,5cqw,26px);color:#4a2a0c}
-html.qart-qt .qqt .qqdaily{position:absolute;left:14%;right:14%;top:79.6%;min-height:44px;height:7%;background:none;border:0;padding:0;color:#3b220e}
-.qqdaily{display:flex;align-items:center;gap:8px;width:84%;margin:auto auto 2%;min-height:44px;padding:4px 8px;border-radius:12px;border:1px solid rgba(231,180,83,.5);background:rgba(8,5,26,.6);color:#f6eedb;font:inherit;text-align:left;cursor:pointer}
-.qqdaily>img{width:34px;height:34px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.qqdaily .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
-.qqdaily b{font-family:'Metal Mania',cursive;font-weight:400;font-size:clamp(15px,4.4cqw,24px)}
-.qqdaily small{display:flex;align-items:center;gap:3px;font-size:clamp(11px,3cqw,16px);font-weight:800}
-.qqdaily small img{width:1.3em;height:1.3em}
-.qqdaily .qqplay{display:grid;place-items:center;min-height:40px;min-width:60px;font-size:clamp(16px,4.6cqw,24px)}
-html.qart-qt .qqt .qqdaily small{color:#5a3812}
-html.qart-qt .qqt .qqfoot{position:absolute;left:0;right:0;top:80.6%;margin:0 auto;width:max-content;max-width:80%;background:none;padding:0;text-shadow:none;color:#6b4519;font-size:clamp(11px,3cqw,16px);font-weight:800}
+html.qart-qt .qqt .qqprog path.on{stroke:rgba(255,196,70,.6);filter:none;mix-blend-mode:color-dodge}
+html.qart-qt .qqt .qqpn b{background:none;-webkit-text-fill-color:#3b200a;color:#3b200a;filter:none;text-shadow:0 1px 0 rgba(255,236,200,.6);font-size:clamp(26px,9.4cqw,54px);white-space:nowrap}
+html.qart-qt .qqt .qqpn em{color:#4a2e14;text-shadow:none;font-size:clamp(11px,3.1cqw,16px);font-weight:900;letter-spacing:.14em;line-height:1.15;text-align:center;margin-top:3px}
+html.qart-qt .qqt .qqbrief{position:absolute;left:5.5%;right:5.5%;top:64.6%;bottom:3.2%;display:flex;flex-direction:column;padding:.6% 3% .8%;border-radius:12px;container-type:inline-size;
+  background:linear-gradient(180deg,rgba(255,247,228,.95),rgba(242,224,186,.93));box-shadow:inset 0 0 0 1.5px rgba(96,58,20,.6),inset 0 0 14px rgba(130,80,25,.2),0 2px 6px rgba(40,20,0,.45)}
+.qqbrief .hd{display:flex;align-items:baseline;gap:8px;min-height:22px}
+.qqbrief .hd b{font-family:'Metal Mania',cursive;font-weight:400;font-size:clamp(17px,5.2cqw,28px);line-height:1.1;color:#3b200a}
+@container (max-width:330px){.qqbrief .hd .why{display:none}}
+.qqbrief .hd .why{flex:1;min-width:0;font-size:11px;font-weight:700;color:#6b4519;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qqbrief .all{position:relative;flex:none;border:0;background:none;padding:2px 0;font:inherit;font-size:clamp(11.5px,3.3cqw,17px);font-weight:900;color:#7a3f0a;cursor:pointer}
+.qqbrief .all::before{content:"";position:absolute;inset:-12px -6px}
+.qqmini{flex:1 1 0;min-height:44px;display:flex;align-items:center;gap:9px;padding:0 2px;border:0;border-top:1px dashed rgba(96,58,20,.45);background:none;font:inherit;text-align:left;color:#2e1806;cursor:pointer;--md:clamp(32px,10cqw,54px)}
+.qqmini:active{background:rgba(130,80,25,.12)}
+.qqmini .qqmed{position:relative;width:var(--md);height:var(--md);flex:none;background:none!important;box-shadow:none!important}
+.qqmini .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.qqmini .l1{display:flex;align-items:baseline;gap:6px;min-width:0}
+.qqmini .l1 b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Metal Mania',cursive;font-weight:400;font-size:clamp(14px,4.2cqw,22px);line-height:1.05}
+.qqmini .l1 em{flex:none;margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:#6b3d0c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.qqmini small{font-size:clamp(11.5px,3.2cqw,16px);line-height:1.15;color:#4a2e14;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qqmini .qqpg{font-size:11.5px}
+html.qart-qt .qqt .qqall{margin:auto;font-family:'Metal Mania',cursive;font-size:clamp(16px,5cqw,26px);color:#3b200a}
+/* page counter names its section, so page numbers never read as quest counts */
+#qfspn small{display:block;font-family:inherit;font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#d9b46a;line-height:1.2}
+.qfspg b#qfspn{font-size:21px;line-height:1.05;padding:2px 14px 4px}
+/* Home: Skull Arcade tile */
+.qarcade{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:10px 12px;text-align:left;color:#f3eeff;font:inherit;cursor:pointer;border:1.5px solid rgba(201,184,255,.4);background:radial-gradient(120% 140% at 0% 0%,rgba(185,140,255,.28),transparent 60%),linear-gradient(160deg,rgba(30,18,70,.92),rgba(10,6,30,.95))}
+.qarcade .ico{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 8px rgba(201,184,255,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.qarcade .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qarcade b{font-family:'Metal Mania',cursive;font-weight:400;font-size:23px;line-height:1.05;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.4)}
+.qarcade small{display:flex;align-items:center;gap:4px;font-size:13px;color:#d9ccff}
+.qarcade small img{width:17px;height:17px}
+.qarcade em{font-style:normal;font-size:12px;color:#b9b0e0}
+.qarcade .go{flex:none;display:grid;place-items:center;min-height:46px;padding:0 18px;border-radius:14px;font-family:'Metal Mania',cursive;font-size:21px;letter-spacing:.04em;color:#ffeab8;background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45)}
+.qarcade:active .go{transform:translateY(2px)}
 /* the Quests tab glows (in the cover's own thread colour) so it's easy to find */
 .qfs .qbook:has(.qcover.open) .qit[data-to="quests"]:not(.on){filter:brightness(.92);animation:qitglow 2.4s ease-in-out .8s infinite}
 .qfs .qbook:has(.qcover.open) .qit[data-to="quests"].on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--metal) 38%,rgba(0,0,0,.6)),inset 0 2px 1px -1px rgba(255,255,255,.18),0 -2px 14px color-mix(in srgb,var(--thread) 60%,transparent)}
@@ -2106,17 +2127,17 @@ function openVault(){ if(typeof openStore==="function") openStore("merch","#qvau
    the card pages with its own page count: a summary on the title page (progress in the ring, the 3 best next quests),
    then "In progress" (closest to done first, Skull Arcade at the end), "At the merch table" (stamp quests + Get stamped)
    and "Completed" (the badges and wax seals you've earned). Two leather index tabs jump between Cards and Quests. */
-const QCAP=6, BADGE_MS=25;   /* rows per quest page; Moonshards per badge (shards.js EARN.badge) */
+const QCAP=6, BADGE_MS=25;   /* quest panels per page (one per painted ledger row); Moonshards per badge (shards.js EARN.badge) */
 const UNL_SHORT={sticker:"a sticker",discount5:"$5 off merch",shirt:"a free shirt"};
 let lastCard=0;
 const QWHERE={card:["cards","Collect cards"],stamp:["show","Get stamped"],auto:["app","In the app"]};
 const qWhere=q=>q.id==="double"||q.id==="road"?QWHERE.card:q.id==="venue"?["show","At a show"]:QWHERE[q.kind]||QWHERE.auto;
-const QUNIT={first:"card",double:"shows",road:"venues",listener:"songs"};
+const QUNIT={double:"shows",road:"venues",listener:"songs"};
 const qUnit=q=>q.id.startsWith("u-")||q.id==="first"?"cards":QUNIT[q.id]||"";
 const qOrd=(a,b)=>(b.p/b.g-a.p/a.g)||(a.g-b.g);
 function nextQuests(qs){ return qs.filter(q=>!q.done).sort((a,b)=>(b.p/b.g-a.p/a.g)||((a.kind==="stamp")-(b.kind==="stamp"))||(a.g-b.g)).slice(0,3); }
 function questBook(){ const qs=questList(), open=qs.filter(q=>!q.done&&q.kind!=="stamp").sort(qOrd), stamp=qs.filter(q=>q.kind==="stamp"), done=qs.filter(q=>q.done);
-  const pages=[{type:"title"}], chunk=(arr,n)=>{ const out=[]; for(let i=0;i<arr.length;i+=n) out.push(arr.slice(i,i+n)); return out.length?out:[[]]; };
+  const pages=[{type:"title"}], chunk=(arr,n)=>{ const np=Math.ceil(arr.length/n), per=Math.ceil(arr.length/(np||1)), out=[]; for(let i=0;i<arr.length;i+=per) out.push(arr.slice(i,i+per)); return out.length?out:[[]]; };   /* balanced pages */
   const prog=chunk(open,QCAP); prog.forEach((it,i)=>pages.push({type:"list",sec:"prog",t:"In progress",items:it,part:i,parts:prog.length,count:open.length}));
   pages.push({type:"list",sec:"stamp",t:"At the merch table",items:stamp,action:true});
   const dn=chunk(done,QCAP); dn.forEach((it,i)=>pages.push({type:"list",sec:"done",t:"Completed",items:it,part:i,parts:dn.length}));
@@ -2132,31 +2153,37 @@ function turnStep(d){ const [a,b]=secRange(), t=page+d;
 const qSeen=()=>S.get("qseen",[])||[];
 function qRewardHTML(q){ const sd=q.kind==="stamp"?STAMP_PTS:q.id==="first"?PER_CARD:0, it=q.id.startsWith("u-")?shopItems().find(x=>"u-"+x.id===q.id):null;
   return `<span class="qqr">${sd?`<i class="sd"><img src="img/icons/gem.webp" alt="Stardust">+${sd}</i>`:""}${it?`<i class="un">Unlocks ${esc(UNL_SHORT[it.id]||it.name)}</i>`:""}<i class="ms"><img src="img/icons/m-shard.webp" alt="Moonshards">+${BADGE_MS}</i><i class="bd">+ badge</i></span>`; }
-function qProgHTML(q){ if(q.done) return `<span class="qqpg done">${q.kind==="stamp"?"Stamped":"Complete"} ✦</span>`; const u=qUnit(q);
-  return q.g>1?`<span class="qqpg"><i class="bar"><i style="width:${Math.round(q.p/q.g*100)}%"></i></i><b>${q.p}/${q.g}${u?" "+u:""}</b></span>`:`<span class="qqpg"><b>Not yet</b></span>`; }
-function qMedHTML(q){ return `<span class="qqmed"><img class="bdg" src="${BADGE(q.b)}" alt="" loading="lazy" decoding="async"><i class="foil"></i>${q.kind==="stamp"?`<i class="qseal" aria-hidden="true"><b>NG</b></i>`:`<i class="qqchk" aria-hidden="true"></i>`}</span>`; }
+function qRewardWords(q){ const sd=q.kind==="stamp"?STAMP_PTS:q.id==="first"?PER_CARD:0, it=q.id.startsWith("u-")?shopItems().find(x=>"u-"+x.id===q.id):null;
+  return [sd?`+${sd} Stardust`:"",it?`unlocks ${UNL_SHORT[it.id]||it.name}`:"",`+${BADGE_MS} Moonshards`,"badge"].filter(Boolean).join(" · "); }
+function qProgWords(q){ if(q.done) return q.kind==="stamp"?"Stamped ✦":"Done ✦"; const u=qUnit(q); return q.g>1?`${q.p} of ${q.g}${u?" "+u:""}`:"Not done yet"; }
+function qProgHTML(q){ return `<span class="qqpg${q.done?" done":""}">${q.g>1&&!q.done?`<i class="bar"><i style="width:${Math.round(q.p/q.g*100)}%"></i></i>`:""}<b>${qProgWords(q)}</b></span>`; }
+function qMedHTML(q){ return `<span class="qqmed"><img class="bdg" src="${BADGE(q.b)}" alt="" loading="lazy" decoding="async"><i class="foil"></i>${q.done?"":`<img class="qqlk" src="img/icons/lock.webp" alt="">`}${q.kind==="stamp"?`<i class="qseal" aria-hidden="true"><b>NG</b></i>`:`<i class="qqchk" aria-hidden="true"></i>`}</span>`; }
 /* lit segments over the ring: the painted ring (quest-title.webp) has 18 segments starting at the top, so they line up */
 function ringSVG(done,total){ const R=43, seg=360/total, gap=Math.min(5,seg*.08), pt=a=>{ const r=(a-90)*Math.PI/180; return `${(50+R*Math.cos(r)).toFixed(2)} ${(50+R*Math.sin(r)).toFixed(2)}`; };
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" class="rim"/><circle cx="50" cy="50" r="36.5" class="rim in"/>${[...Array(total)].map((_,i)=>{ const a0=i*seg+gap/2, a1=(i+1)*seg-gap/2; return `<path class="${i<done?"on":""}" style="--i:${i}" d="M${pt(a0)} A${R} ${R} 0 0 1 ${pt(a1)}"/>`; }).join("")}</svg>`; }
-/* the daily: Skull Arcade sits at the foot of the log's first page */
-function arcadeHTML(cls){ const A=window.ARCADE, won=A&&A.wonToday?A.wonToday():0;
-  return `<button type="button" class="${cls} qqrise" data-act="arcade" aria-label="Daily quest: play Skull Arcade, ${won} of 50 Moonshards won today"><img src="img/icons/f-controller.webp" alt=""><span class="tx"><b>Skull Arcade</b><small>Daily · <img src="img/icons/m-shard.webp" alt="Moonshards">${won}/50 today</small></span><span class="qqplay">Play</span></button>`; }
+/* Skull Arcade lives on Home (not in the quest log): a tile with today's Moonshards and a clear Play button */
+function renderArcadeTile(){ const home=$("#v-home"); if(!home) return; let t=$("#homeArcade");
+  if(!t){ const at=$("#freshDots"); if(!at) return; t=document.createElement("button"); t.type="button"; t.id="homeArcade"; t.className="card tap qarcade"; at.after(t);
+    t.onclick=()=>{ snd.tick(); playArcade(); }; }
+  const A=window.ARCADE, won=A&&A.wonToday?A.wonToday():0, best=A&&A.best?A.best():0;
+  t.setAttribute("aria-label",`Skull Arcade: catch Moonshards, ${won} of 50 won today. Play`);
+  t.innerHTML=`<img class="ico" src="img/icons/f-controller.webp" alt=""><span class="tx"><b>Skull Arcade</b><small><img src="img/icons/m-shard.webp" alt="">Catch Moonshards · ${won}/50 won today</small>${best?`<em>Best ${fmtN(best)}</em>`:""}</span><span class="go">PLAY</span>`; }
 function questPagesHTML(n0){ const B=questBook(), qs=B.qs, dn=qs.filter(q=>q.done).length, seen=qSeen();
   const cls=i=>n0+i<page?"gone":n0+i>page?"next":"";
-  const row=q=>{ const w=qWhere(q); return `<button type="button" class="qqrow qqrise ${q.done?"done":"todo"} k-${q.kind}${q.done&&!seen.includes(q.id)?" fresh":""}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${q.done?"complete":`${q.p} of ${q.g}`}. Details">${qMedHTML(q)}<span class="qqtx"><span class="qql1"><b class="qqn">${esc(q.t)}</b><em class="qqw w-${w[0]}">${esc(w[1])}</em></span><small class="qqd">${esc(q.d)}</small><span class="qql3">${qProgHTML(q)}${qRewardHTML(q)}</span></span></button>`; };
+  const row=q=>{ const w=qWhere(q); return `<button type="button" class="qqrow qqrise ${q.done?"done":"todo"} k-${q.kind}${q.done&&!seen.includes(q.id)?" fresh":""}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}. Details">${qMedHTML(q)}<span class="qqtx"><span class="qql1"><b class="qqn">${esc(q.t)}</b><em class="qqw w-${w[0]}">${esc(w[1])}</em></span><small class="qqd">${esc(q.d)}</small><span class="qql3">${qProgHTML(q)}${qRewardHTML(q)}</span></span></button>`; };
   return B.pages.map((P,i)=>{
     if(P.type==="title"){ const nx=nextQuests(qs);
-      return `<div class="qpage qq qqt ${cls(i)}" data-qp="${i}"><h3 class="qqsr">Quest Log</h3>
-      <div class="qqhd qqrise"><span class="qqttl">Quests</span><span class="qqsub">Your quest log</span></div>
-      <div class="qqprog qqrise" role="img" aria-label="${dn} of ${qs.length} quests complete">${ringSVG(dn,qs.length)}<span class="qqpn"><b>${dn}</b><small>of ${qs.length}</small><em>complete</em></span></div>
-      <div class="qqnext">${nx.length?nx.map((q,k)=>`<button type="button" class="qqnx qqrise" data-q="${esc(q.id)}" style="--k:${k}" aria-label="Next quest: ${esc(q.t)}, ${q.p} of ${q.g}"><span class="nm">${esc(q.t)}</span><i class="dots"></i><span class="pr">${q.g>1?`${q.p}/${q.g}`:esc(qWhere(q)[0]==="show"?"at a show":"to do")}</span></button>`).join(""):`<p class="qqall">Every quest complete. Legend.</p>`}</div>
-      ${arcadeHTML("qqdaily")}</div>`; }
-    const sub=P.sec==="prog"?(P.count?`${P.count} to go${P.parts>1?` · ${P.part+1}/${P.parts}`:""}`:"All caught up"):P.sec==="stamp"?`${P.items.filter(q=>q.done).length} of ${P.items.length} stamped`:`${dn} of ${qs.length}${P.parts>1?` · ${P.part+1}/${P.parts}`:""}`;
-    const act=P.action?`<button type="button" class="qqrow qqact qqrise" data-act="stamp"><span class="qqmed"><img class="bdg" src="img/icons/crest.webp" alt=""></span><span class="qqtx"><span class="qql1"><b class="qqn">Get stamped</b></span><small class="qqd">Did one at a show? Show the band your code.</small><span class="qql3"><span class="qqr"><i class="sd"><img src="img/icons/gem.webp" alt="Stardust">+${STAMP_PTS} each</i></span></span></span><span class="qqgo">Open ›</span></button>`:"";
+      return `<div class="qpage qq qqt ${cls(i)}" data-qp="${i}"><h3 class="qqsr">Your quests</h3>
+      <div class="qqhd qqrise"><span class="qqttl">Quests</span></div>
+      <div class="qqprog qqrise" role="img" aria-label="${dn} of ${qs.length} quests done">${ringSVG(dn,qs.length)}<span class="qqpn"><b>${dn} / ${qs.length}</b><em>quests<br>done</em></span></div>
+      <div class="qqbrief qqrise"><div class="hd"><b>Up next</b><span class="why">Finish one to earn its badge</span><button type="button" class="all" data-goto="${n0+1}">All quests ›</button></div>
+        ${nx.length?nx.map(q=>`<button type="button" class="qqmini" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}">${qMedHTML(q)}<span class="tx"><span class="l1"><b>${esc(q.t)}</b><em>${esc(qRewardWords(q).split(" · ")[0])}</em></span><small>${esc(q.d)}</small>${qProgHTML(q)}</span></button>`).join(""):`<p class="qqall">Every quest done. Legend.</p>`}</div></div>`; }
+    const sub=P.sec==="prog"?(P.count?`${P.count} quest${P.count===1?"":"s"} to do`:"All caught up"):P.sec==="stamp"?`${P.items.filter(q=>q.done).length} of ${P.items.length} stamped`:`${dn} of ${qs.length} quests done`;
+    const act=P.action?`<button type="button" class="qqrow qqact qqrise" data-act="stamp" aria-label="Get stamped: show the band your stamp code"><span class="qqmed"><img class="bdg" src="img/icons/crest.webp" alt=""></span><span class="qqtx"><span class="qql1"><b class="qqn">Get stamped</b><em class="qqw w-show">At the merch table</em></span><small class="qqd">Did a quest at a show? Show the band your code.</small><span class="qql3"><span class="qqpg"><b>Open my stamp code ›</b></span></span></span></button>`:"";
     const arc="";
-    const empty=P.sec==="done"&&!P.items.length?`<p class="qqempty">Your first badge lands here. Pick one from <b>In progress</b>.</p>`:"";
+    const empty=P.sec==="done"&&!P.items.length?`<p class="qqempty">Your first badge lands here. Pick a quest from <b>In progress</b>.</p>`:"";
     return `<div class="qpage qq qql qs-${P.sec} ${cls(i)}" data-qp="${i}"><h3><span>${esc(P.t)}</span></h3><div class="ch">${sub}</div>
-      <div class="qqlist" style="--rows:${QCAP}">${P.items.map(row).join("")}${act}${arc}${empty}</div></div>`; }).join(""); }
+      <div class="qqlist" style="--rows:${QCAP}">${arc}${P.items.map(row).join("")}${act}${empty}</div></div>`; }).join(""); }
 function idxTabsHTML(){ const qs=questList(), dn=qs.filter(q=>q.done).length, seen=qSeen(), nw=qs.filter(q=>q.done&&!seen.includes(q.id)).length, inQ=page>=pagesCount();
   return `<div class="qidx" role="tablist" aria-label="Book sections"><button type="button" class="qit${inQ?"":" on"}" data-to="cards" role="tab" aria-label="Cards: ${owned()} collected"><span>Cards</span><b>${owned()}</b></button><button type="button" class="qit${inQ?" on":""}" data-to="quests" role="tab" aria-label="Quests: ${dn} of ${qs.length} earned${nw?`, ${nw} new`:""}"><span>Quests</span><b>${dn}/${qs.length}</b>${nw?`<i class="nw" aria-hidden="true"></i>`:""}</button></div>`; }
 function bindQuestPages(root){ const ok=e=>{ e.stopPropagation(); return Date.now()-fsDragAt>350&&!fsBusy&&!fsClosing&&!isQuiet(); };
@@ -2166,7 +2193,7 @@ function bindQuestPages(root){ const ok=e=>{ e.stopPropagation(); return Date.no
   root.querySelectorAll(".qit").forEach(t=>t.onclick=e=>{ if(!ok(e)||!fsEl) return; snd.tick(); flipTo(t.dataset.to==="quests"?pagesCount():Math.min(lastCard,pagesCount()-1)); }); }
 function playArcade(){ const A=window.ARCADE; if(!A||!A.open){ snd.bonk(); toast("The Skull Arcade is loading. Try again in a moment."); return; }
   try{ typeof SFX!=="undefined"&&SFX.tap&&SFX.tap(); }catch(_){} A.open();
-  const t=setInterval(()=>{ if(!A.isOpen||!A.isOpen()){ clearInterval(t); refreshQuestPages(); } },700); }
+  const t=setInterval(()=>{ if(!A.isOpen||!A.isOpen()){ clearInterval(t); try{ renderArcadeTile(); }catch(_){} } },700); }
 /* rebuild only the quest pages + tabs of the book(s) on screen (badge earned, stamp arrived, arcade played) */
 function refreshQuestPages(){ document.querySelectorAll(".qbook .qbookin").forEach(bi=>{ bi.querySelectorAll(":scope>.qpage.qq").forEach(x=>x.remove());
     const last=[...bi.querySelectorAll(":scope>.qpage")].pop(); if(last) last.insertAdjacentHTML("afterend",questPagesHTML(pagesCount()));
@@ -2476,7 +2503,7 @@ function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) retur
   countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards";
   if(window.SHARDS){ const sh=$("#qbShards"); if(sh) sh.textContent=Number(SHARDS.balance()).toLocaleString(); const tt=SHARDS.title(); if(tt) $("#qbTitle").textContent=tt; }
   barShown={bal,cards:have}; }
-function renderHome(){ refreshBar(); }
+function renderHome(){ refreshBar(); try{ renderArcadeTile(); }catch(_){} }
 
 /* ---------- staff screen (band only, PIN) ---------- */
 function renderStaff(){ const v=$("#v-staff"); if(!v) return;
@@ -2590,8 +2617,8 @@ function exitFs(after, quick){ if(!fsEl) return; const o=fsEl; fsEl=null; fsClos
 function fsFit(){ if(fsEl){ const st=fsEl.querySelector(".qfsstage"), r=st.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-14, (r.height-6-TABH)*5/7.95, 760)); if(w>120) fsEl.style.setProperty("--fsbw",w+"px"); }
   if(fvEl){ const wr=fvEl.querySelector(".qfvwrap"), r=wr.getBoundingClientRect(); const w=Math.floor(Math.min(r.width-8, (r.height-30)*5/7, 520)); if(w>100) fvEl.style.setProperty("--fvw",w+"px"); } }
 addEventListener("resize",()=>{ if(fsEl) fsFit(); });
-function fsSync(){ if(!fsEl) return; const inQ=inQuests(), [a,b]=secRange(), n=b-a+1, k=page-a; const pn=fsEl.querySelector("#qfspn"); if(pn) pn.textContent=`${inQ?"Quests":"Page"} ${k+1} / ${n}`;
-  const hn=fsEl.querySelector(".qfspg span"); if(hn) hn.textContent=inQ?"Swipe to turn · tap a quest":"Swipe to turn · tap a card";
+function fsSync(){ if(!fsEl) return; const inQ=inQuests(), [a,b]=secRange(), n=b-a+1, k=page-a; const pn=fsEl.querySelector("#qfspn"); if(pn) pn.innerHTML=`<small>${inQ?"Quests":"Cards"}</small>Page ${k+1} of ${n}`;
+  const hn=fsEl.querySelector(".qfspg span"); if(hn) hn.textContent=inQ?"Tap a quest for details":"Swipe to turn · tap a card";
   fsEl.querySelectorAll(".qit").forEach(t=>{ const on=(t.dataset.to==="quests")===inQ; t.classList.toggle("on",on); t.setAttribute("aria-current",on?"page":"false"); });
   const dots=fsEl.querySelector(".qfspg .dots"); if(dots) dots.innerHTML=[...Array(n)].map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("");
   fsEl.querySelectorAll(".qfsbar .qfsarr").forEach(btn=>{ const d=+btn.dataset.d, edge=d<0?k===0:k===n-1, jump=edge&&(d>0?!inQ:inQ);
