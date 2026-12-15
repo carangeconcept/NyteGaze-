@@ -1,0 +1,578 @@
+{
+ "source": "art/out7/atlas7.json (round 7, 2026-12-14)",
+ "status": "not approved by the band",
+ "notes": "All pictures by GPT-6.3 Astra (downloaded originals), rebuilt on their own pixel grid by script, sprites snapped to work7/pal7.npy (round 6 palette plus additions). No pixel drawn by code. ms \"beat\" = advance on the beat clock.",
+ "images": {
+  "cutscene_plates.png": {
+   "size": [
+    1056,
+    704
+   ],
+   "frame": [
+    352,
+    352
+   ],
+   "columns": 3,
+   "rows": 2,
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": [
+    "shot1_sky_island",
+    "shot2_van_coast_road",
+    "shot3_van_cab",
+    "shot4_windscreen_star",
+    "shot5_star_burst",
+    "shot6_eyes_town_gate"
+   ],
+   "animations": {},
+   "source": "work7/plates_raw.png (Astra, 1536 x 1024, 3 x 2)",
+   "palette_snap": "not snapped (painted plate)",
+   "notes": "Six 352 x 352 plates = 176 x 176 art px shown at 2x. Shot 3: Dana only as cap brim, beard and the back of his head, his bare foot on the dashboard; three faceless silhouettes in lilac, teal and pink windows; the back seat is dark. Shot 4: the dashboard gauges carry tick marks only (checked at full size, no numerals readable). Shot 6 uses lilac monster eyes."
+  },
+  "cutscene_sprites.png": {
+   "size": [
+    240,
+    200
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 6,
+   "rows": 5,
+   "anchor": [
+    20,
+    39
+   ],
+   "frames": [
+    "van_side_1",
+    "van_side_2",
+    "van_top_1",
+    "van_top_2",
+    "foot_tap_1",
+    "foot_tap_2",
+    "star_1",
+    "star_2",
+    "star_3",
+    "star_4",
+    "cap_profile_1",
+    "cap_profile_2",
+    "burst_1",
+    "burst_2",
+    "burst_3",
+    "burst_4",
+    "fan_up_ticket_1",
+    "fan_up_ticket_2",
+    "speaker_1",
+    "speaker_2",
+    "speaker_3",
+    "bird_1",
+    "bird_2",
+    "bird_3",
+    "puddle_1",
+    "puddle_2",
+    "puddle_3"
+   ],
+   "animations": {
+    "van_side_drive": {
+     "frames": [
+      "van_side_1",
+      "van_side_2"
+     ],
+     "ms": [
+      312,
+      312
+     ]
+    },
+    "van_top_drive": {
+     "frames": [
+      "van_top_1",
+      "van_top_2"
+     ],
+     "ms": [
+      312,
+      312
+     ]
+    },
+    "foot_tap": {
+     "frames": [
+      "foot_tap_1",
+      "foot_tap_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ],
+     "note": "toes down on the beat"
+    },
+    "star_grow": {
+     "frames": [
+      "star_1",
+      "star_2",
+      "star_3",
+      "star_4"
+     ],
+     "ms": [
+      1250,
+      1250,
+      1250,
+      1250
+     ],
+     "note": "shot 4: one frame per half bar, burst on beat 1"
+    },
+    "cap_nod": {
+     "frames": [
+      "cap_profile_1",
+      "cap_profile_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ]
+    },
+    "burst": {
+     "frames": [
+      "burst_1",
+      "burst_2",
+      "burst_3",
+      "burst_4"
+     ],
+     "ms": [
+      80,
+      120,
+      200,
+      300
+     ]
+    },
+    "fan_walk_up_ticket": {
+     "frames": [
+      "fan_up_ticket_1",
+      "fan_up_ticket_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "twist_speaker": {
+     "frames": [
+      "speaker_1",
+      "speaker_2",
+      "speaker_3"
+     ],
+     "ms": [
+      625,
+      120,
+      625
+     ]
+    },
+    "twist_bird": {
+     "frames": [
+      "bird_1",
+      "bird_2",
+      "bird_3"
+     ],
+     "ms": [
+      625,
+      120,
+      625
+     ]
+    },
+    "twist_puddle": {
+     "frames": [
+      "puddle_1",
+      "puddle_2",
+      "puddle_3"
+     ],
+     "ms": [
+      625,
+      120,
+      625
+     ]
+    }
+   },
+   "source": "work7/cutsprites_raw.png (Astra, 1374 x 1145, 6 x 5)",
+   "palette_snap": {
+    "mean_dE": 4.8,
+    "p95_dE": 9.2,
+    "added": [
+     "#8c64aa",
+     "#e13c3c",
+     "#599cc2",
+     "#e17587",
+     "#c6a1a4",
+     "#feec7b"
+    ]
+   },
+   "notes": "One pixel size for the sheet (~5.5 raw px per art px), 40 x 40 cells, anchor bottom centre. Dana appears only as the bare foot and the cap-and-beard close-up seen from behind. fan_up_ticket is ~31 px tall here (the game fan is 42): use it over the plates, not on the map. Star and burst frames keep every spark (no speck removal)."
+  },
+  "sky_nebula.png": {
+   "size": [
+    352,
+    122
+   ],
+   "frame": [
+    352,
+    61
+   ],
+   "columns": 1,
+   "rows": 2,
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": [
+    "nebula_lilac_thin",
+    "nebula_blue_broad"
+   ],
+   "animations": {},
+   "source": "work7/nebula_raw.png (Astra, 2172 x 724)",
+   "palette_snap": "not snapped (painted plate)",
+   "notes": "Two strips, one per row, rebuilt at ~5.9 raw px per art px, flat sky colour keyed out (alpha 0). Sizes [[352, 60], [352, 61]]. Draw at 4 screen px per art px for a ~1400 px wide band (world-life.md asks 1408 x 352 per strip). Seams: [{'size': [352, 60], 'seam_as_drawn': 14.1, 'seam_after_crop': 14.1, 'neighbour_diff': 13.6, 'transparent_share': 0.6}, {'size': [352, 61], 'seam_as_drawn': 9.3, 'seam_after_crop': 9.3, 'neighbour_diff': 16.6, 'transparent_share': 0.3}]. Each strip was cropped at the column that best continues into column 0 (no pixel drawn); check the wrap in motion."
+  },
+  "sky_planets.png": {
+   "size": [
+    384,
+    96
+   ],
+   "frame": [
+    96,
+    96
+   ],
+   "columns": 4,
+   "rows": 1,
+   "anchor": [
+    48,
+    48
+   ],
+   "frames": [
+    "ringed_giant",
+    "lilac_world",
+    "far_red",
+    "icy_moon"
+   ],
+   "animations": {},
+   "source": "work7/planets_raw.png (Astra, 1448 x 1086), row 1",
+   "palette_snap": {
+    "mean_dE": 5.1,
+    "p95_dE": 8.9,
+    "added": [
+     "#3863b6",
+     "#8856bc",
+     "#569eda",
+     "#df934c",
+     "#e7b0e7",
+     "#d7e2e2"
+    ]
+   },
+   "notes": "Rebuilt at ~6.2 raw px per art px, centred in 96 x 96 cells. Sizes [[64, 49], [31, 32], [14, 14], [35, 36]]"
+  },
+  "sky_moon_phases.png": {
+   "size": [
+    512,
+    64
+   ],
+   "frame": [
+    64,
+    64
+   ],
+   "columns": 8,
+   "rows": 1,
+   "anchor": [
+    32,
+    32
+   ],
+   "frames": [
+    "new",
+    "waxing_crescent",
+    "first_quarter",
+    "waxing_gibbous",
+    "full",
+    "waning_gibbous",
+    "last_quarter",
+    "waning_crescent"
+   ],
+   "animations": {},
+   "source": "work7/planets_raw.png rows 2-3",
+   "palette_snap": {
+    "mean_dE": 3.6,
+    "p95_dE": 6.2,
+    "added": [
+     "#262a3e",
+     "#b89280",
+     "#bca4f8",
+     "#d6aa7c",
+     "#c3b0f8",
+     "#fde591"
+    ]
+   },
+   "notes": "Eight phases, ~6.4 raw px per art px, centred in 64 x 64 cells, a 1 px lilac rim on every disc so the dark side reads. Sizes [[33, 33], [33, 34], [33, 34], [33, 34], [33, 33], [34, 33], [33, 33], [33, 33]]"
+  },
+  "sky_constellations.png": {
+   "size": [
+    384,
+    128
+   ],
+   "frame": [
+    128,
+    128
+   ],
+   "columns": 3,
+   "rows": 1,
+   "anchor": [
+    64,
+    64
+   ],
+   "frames": [
+    "moth",
+    "crowd",
+    "open_book"
+   ],
+   "animations": {},
+   "source": "work7/const_raw.png (Astra, 2172 x 724)",
+   "palette_snap": {
+    "mean_dE": 3.9,
+    "p95_dE": 6.7,
+    "added": [
+     "#000008",
+     "#3e2d7a",
+     "#4f3a2e",
+     "#a087db",
+     "#d7a968",
+     "#fefefe"
+    ]
+   },
+   "notes": "Faint line figures with gold four-point stars at the joints, ~5.6 raw px per art px, background keyed out. Sizes [[100, 75], [103, 60], [105, 76]]. Draw at low opacity (about 35 percent) behind the code star points; the gold joint stars can double as the star points or be hidden."
+  },
+  "npc_town_a.png": {
+   "size": [
+    320,
+    192
+   ],
+   "frame": [
+    40,
+    48
+   ],
+   "columns": 8,
+   "rows": 4,
+   "anchor": [
+    20,
+    45
+   ],
+   "frames": [
+    "gaff_idle_1",
+    "gaff_idle_2",
+    "gaff_talk_1",
+    "gaff_talk_2",
+    "deebee_sit_1",
+    "deebee_sit_2",
+    "deebee_nod_1",
+    "deebee_nod_2",
+    "oldfret_idle_1",
+    "oldfret_idle_2",
+    "bundle_fold_1",
+    "bundle_fold_2",
+    "tock_idle_1",
+    "tock_idle_2",
+    "tock_watch_1",
+    "tock_watch_2",
+    "nan_idle_1",
+    "nan_idle_2",
+    "nan_walk_down_1",
+    "nan_walk_down_2",
+    "nan_walk_left_1",
+    "nan_walk_left_2",
+    "nan_walk_right_1",
+    "nan_walk_right_2",
+    "nan_walk_up_1",
+    "nan_walk_up_2",
+    "velvet_idle_1",
+    "velvet_idle_2",
+    "mug_sip_1",
+    "mug_sip_2",
+    "tiny_strum_1",
+    "tiny_strum_2"
+   ],
+   "animations": {
+    "gaff_idle": {
+     "frames": [
+      "gaff_idle_1",
+      "gaff_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "gaff_talk": {
+     "frames": [
+      "gaff_talk_1",
+      "gaff_talk_2"
+     ],
+     "ms": [
+      180,
+      180
+     ]
+    },
+    "deebee_sit": {
+     "frames": [
+      "deebee_sit_1",
+      "deebee_sit_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "deebee_nod": {
+     "frames": [
+      "deebee_nod_1",
+      "deebee_nod_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ],
+     "note": "nod_1 on the beat"
+    },
+    "oldfret_idle": {
+     "frames": [
+      "oldfret_idle_1",
+      "oldfret_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "bundle_fold": {
+     "frames": [
+      "bundle_fold_1",
+      "bundle_fold_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ]
+    },
+    "tock_idle": {
+     "frames": [
+      "tock_idle_1",
+      "tock_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "tock_watch": {
+     "frames": [
+      "tock_watch_1",
+      "tock_watch_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "nan_idle": {
+     "frames": [
+      "nan_idle_1",
+      "nan_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "nan_walk_down": {
+     "frames": [
+      "nan_walk_down_1",
+      "nan_walk_down_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_left": {
+     "frames": [
+      "nan_walk_left_1",
+      "nan_walk_left_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_right": {
+     "frames": [
+      "nan_walk_right_1",
+      "nan_walk_right_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_up": {
+     "frames": [
+      "nan_walk_up_1",
+      "nan_walk_up_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "velvet_idle": {
+     "frames": [
+      "velvet_idle_1",
+      "velvet_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "mug_sip": {
+     "frames": [
+      "mug_sip_1",
+      "mug_sip_2"
+     ],
+     "ms": [
+      1875,
+      625
+     ],
+     "note": "sip on beat 1"
+    },
+    "tiny_strum": {
+     "frames": [
+      "tiny_strum_1",
+      "tiny_strum_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ]
+    }
+   },
+   "source": "work7/npc_raw.png (Astra, 1774 x 887, 8 x 4)",
+   "palette_snap": {
+    "mean_dE": 4.5,
+    "p95_dE": 7.9,
+    "added": [
+     "#180a1a",
+     "#68274a",
+     "#9e5651",
+     "#7d7369",
+     "#d5506d",
+     "#f38d62"
+    ]
+   },
+   "notes": "Town NPCs at the fan's scale (~4.8 raw px per art px, adults 40-43 px tall, feet on row 45 as in fan_walk_stable.png). Cells are 40 x 48, not the 32 x 32 of world-life.md: people at the fan's height do not fit 32 x 32. Includes three of the next set (Velvet, Mug, Tiny). Old Fret and Bundle follow the round 6 shopkeeper portraits. Invented people."
+  }
+ }
+}

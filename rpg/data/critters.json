@@ -1,0 +1,206 @@
+{
+ "about": "Critters and the sky in the water (studio/design/world-life.md sections 3 and 4). Scenery only: no collision, no rewards, no Loudness. Starting values; the band can change any number here. Distances are game pixels; 'beats' are beats of the area's music.",
+ "on": true,
+ "sheet": "critters_a",
+ "density": {
+  "town": [
+   4,
+   8
+  ],
+  "route": [
+   2,
+   5
+  ],
+  "wave": 2,
+  "fillerEvery": 72
+ },
+ "anchors": {
+  "lamps": {
+   "town": [
+    "street_lamp"
+   ],
+   "route": [
+    "lantern",
+    "lantern_post",
+    "mushroom_lamps"
+   ]
+  },
+  "perches": {
+   "town": [
+    "fence",
+    "tour_van",
+    "bench",
+    "road_cases",
+    "amp_stack",
+    "barrel"
+   ],
+   "route": [
+    "fence_piece",
+    "fence_broken",
+    "signpost_blank",
+    "tree_stump",
+    "fallen_speaker",
+    "wrecked_bus",
+    "ruined_stage",
+    "stone_ring"
+   ]
+  }
+ },
+ "moth": {
+  "perLamp": 2,
+  "orbit": 11,
+  "widen": 7,
+  "speed": 0.045,
+  "scatterNear": 72,
+  "scatterBeats": 1,
+  "returnBeats": 2,
+  "maxLamps": {
+   "town": 4,
+   "route": 3
+  }
+ },
+ "bird": {
+  "share": 0.5,
+  "takeOffNear": 64,
+  "landFar": 96,
+  "circle": 38,
+  "lift": 30,
+  "max": {
+   "town": 3,
+   "route": 2
+  }
+ },
+ "frog": {
+  "perPond": 2,
+  "plopNear": 32,
+  "backBeats": 4,
+  "croakBeats": [
+   0,
+   2
+  ],
+  "max": {
+   "town": 2,
+   "route": 3
+  }
+ },
+ "fireflies": {
+  "byLevel": [
+   12,
+   6,
+   2,
+   0
+  ],
+  "spread": 34,
+  "scatterNear": 80,
+  "colour": "#e4f29a",
+  "halo": "#6f8f3c",
+  "swarms": {
+   "town": 2,
+   "route": 3
+  }
+ },
+ "cat": {
+  "spot": [
+   1360,
+   960
+  ],
+  "steps": 6,
+  "stepPx": 24,
+  "near": 56,
+  "rearm": 170,
+  "speed": 1.2
+ },
+ "reduced": {
+  "share": 0.5,
+  "slow": 0.5
+ },
+ "sky": {
+  "strength": 0.42,
+  "nebula": [
+   {
+    "row": 0,
+    "y": 18,
+    "alpha": 0.45
+   },
+   {
+    "row": 1,
+    "y": 92,
+    "alpha": 0.6
+   }
+  ],
+  "stars": 70,
+  "nearStars": 7,
+  "twinkleMs": 2400,
+  "driftMs": 6000,
+  "parallax": 0.45,
+  "moon": {
+   "sheet": "sky_moon_phases",
+   "alpha": 0.55,
+   "stretch": 1.5,
+   "gapEvery": 3,
+   "swayMs": 260
+  },
+  "shooting": {
+   "townEvery": [
+    40,
+    90
+   ],
+   "routeAfter": 0.5,
+   "ms": 600,
+   "calmMs": 1400
+  }
+ },
+ "town": {
+  "id": "first-stop",
+  "frogs": [
+   [
+    1404,
+    750,
+    0.73,
+    0.68
+   ],
+   [
+    1468,
+    758,
+    -0.8,
+    0.6
+   ],
+   [
+    1452,
+    806,
+    -0.5,
+    -0.86
+   ],
+   [
+    1412,
+    806,
+    0.71,
+    -0.7
+   ],
+   [
+    428,
+    846,
+    0.91,
+    0.41
+   ],
+   [
+    476,
+    830,
+    -0.67,
+    0.74
+   ],
+   [
+    476,
+    886,
+    -0.64,
+    -0.77
+   ],
+   [
+    404,
+    886,
+    0.85,
+    -0.52
+   ]
+  ]
+ }
+}

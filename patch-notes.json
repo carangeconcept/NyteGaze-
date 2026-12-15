@@ -2,6 +2,14 @@
   "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
   "updates": [
     {
+      "date": "2026-12-15",
+      "title": "NYTEGAZE RPG",
+      "items": [
+        "Find NYTEGAZE RPG just below Skull Arcade on Home. Play solo or invite friends to your room.",
+        "Tap the X to save and return to the app."
+      ]
+    },
+    {
       "date": "2026-12-14",
       "title": "A tidier top",
       "items": [

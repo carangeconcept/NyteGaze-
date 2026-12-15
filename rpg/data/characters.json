@@ -1,0 +1,949 @@
+{
+ "format": 1,
+ "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Fans play the fan character and band members play only themselves; the fan has no art yet, so this build still plays as Dana.",
+ "default": "fan",
+ "characters": {
+  "dana": {
+   "name": "Dana",
+   "who": "band",
+   "family": "STRINGS",
+   "selectable": true,
+   "art": {
+    "walk": "dana_walk",
+    "actions": "dana_actions",
+    "battle": "dana_battle"
+   },
+   "stats": {
+    "hp": 100,
+    "energy": 100,
+    "speed": 2,
+    "regen": 3,
+    "iframes": 50
+   },
+   "basic": {
+    "name": "Strum",
+    "damage": 10,
+    "inTime": 2,
+    "energy": 7,
+    "hype": 5,
+    "reach": 36,
+    "width": 40,
+    "cooldown": 14,
+    "knock": 5,
+    "id": "strum",
+    "kind": "sweep",
+    "sound": "strum",
+    "icon": "strum",
+    "loud": 2,
+    "tags": [
+     "turns_stack"
+    ],
+    "tier": "light",
+    "beats": 0.5,
+    "offBeat": {
+     "beats": 1,
+     "energy": 2,
+     "knock": 2,
+     "about": "A press off the beat (music playing, not in time) takes a whole beat, not half, costs 2 energy and pushes 2, not 5. On the beat stays the best way to play (Dana, 15 Dec 2026)."
+    },
+    "body": "upper",
+    "holdNote": "Dana, 15 Dec 2026: 'I only wanted that for the fan, not Dana, the spamming or holding it down part.' Dana has no steady stream: holding A is one Strum. The fan keeps hers (fan.basic.hold)."
+   },
+   "skills": [
+    {
+     "name": "Power Chord",
+     "why": "Hit a line",
+     "cost": 30,
+     "cooldown": 40,
+     "damage": 26,
+     "reach": 210,
+     "width": 24,
+     "id": "chord",
+     "kind": "line",
+     "icon": "chord",
+     "knock": 7,
+     "loud": 12,
+     "tags": [
+      "loud_ranged"
+     ],
+     "inTime": {
+      "level": 3,
+      "damage": 1.5
+     },
+     "tier": "medium",
+     "beats": 2,
+     "body": "upper",
+     "hold": {
+      "id": "ring",
+      "kind": "line",
+      "tier": "charged",
+      "name": "Let It Ring",
+      "icon": "chord",
+      "why": "Plant your feet, beard up, and let the chord ring.",
+      "cost": 30,
+      "holdMs": 180,
+      "maxBeats": 4,
+      "autoBeats": 8,
+      "after": 1,
+      "cooldownBeats": 4,
+      "move": 0,
+      "crit": 1.5,
+      "offBeat": 0.5,
+      "damage": [
+       39,
+       52,
+       65,
+       78
+      ],
+      "reach": [
+       210,
+       243,
+       275,
+       307
+      ],
+      "width": [
+       32,
+       40,
+       48,
+       56
+      ],
+      "knock": 9,
+      "loud": 14,
+      "guard": {
+       "steps": 32,
+       "stun": 130,
+       "knock": 9,
+       "damage": 4,
+       "reflect": 30,
+       "loudPerBlock": -6,
+       "hits": 1
+      },
+      "tags": [
+       "loud_ranged",
+       "stands_firm",
+       "mutes_patch"
+      ],
+      "body": "full"
+     },
+     "label": "CHORD"
+    },
+    {
+     "id": "stomp",
+     "kind": "stomp",
+     "tier": "area",
+     "name": "Barefoot Stomp",
+     "icon": "stomp",
+     "why": "Shred foes",
+     "cost": 25,
+     "beats": 2,
+     "cooldown": 240,
+     "cooldownBeats": 8,
+     "radius": 64,
+     "damage": 14,
+     "knock": 4,
+     "status": "shredded",
+     "loud": 8,
+     "inTime": {
+      "level": 7,
+      "radius": 96
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "body": "upper",
+     "label": "STOMP"
+    },
+    {
+     "name": "Barefoot Dash",
+     "why": "Escape",
+     "cost": 0,
+     "cooldown": 80,
+     "damage": 12,
+     "distance": 84,
+     "steps": 9,
+     "id": "dash",
+     "kind": "dash",
+     "icon": "dash",
+     "loud": 0,
+     "tags": [
+      "passes",
+      "silent"
+     ],
+     "inTime": {
+      "level": 7,
+      "status": "shredded"
+     },
+     "tier": "move",
+     "label": "DASH",
+     "body": "full"
+    }
+   ],
+   "passive": {
+    "id": "shred",
+    "name": "Shred",
+    "kind": "status_in_time",
+    "on": "basic",
+    "status": "shredded",
+    "steps": [
+     {
+      "level": 1,
+      "max": 1
+     },
+     {
+      "level": 5,
+      "max": 2
+     },
+     {
+      "level": 10,
+      "max": 3
+     }
+    ],
+    "does": "Every Strum in time leaves the monster Shredded: 3 damage a beat for 4 beats. One stack at first; two at level 5, three at level 10."
+   },
+   "coach": [
+    {
+     "on": "strum",
+     "text": "They come for anything loud. Press {a} to Strum."
+    },
+    {
+     "on": "time",
+     "text": "Strum as the ring closes. In time, it retunes faster."
+    },
+    {
+     "on": "chord",
+     "text": "Tap B: Power Chord. Hold B: Let It Ring."
+    },
+    {
+     "on": "stomp",
+     "text": "C: Barefoot Stomp hits all round, and Shreds."
+    },
+    {
+     "on": "dash",
+     "text": "V: Barefoot Dash. Get out when surrounded."
+    }
+   ],
+   "how": [
+    [
+     "a",
+     "{a}: Strum. Tap it on the beat."
+    ],
+    [
+     "ring",
+     "On the pulse: In time!"
+    ],
+    [
+     "chord",
+     "{b}: Chord. Hold: Let It Ring."
+    ],
+    [
+     "stomp",
+     "C: Barefoot Stomp."
+    ],
+    [
+     "dash",
+     "V: Barefoot Dash, get out."
+    ],
+    [
+     "crowd",
+     "Full hype: Stage Presence."
+    ]
+   ],
+   "boss": "dana",
+   "color": "#ff7a1a",
+   "shape": "pick",
+   "tester": true,
+   "anim": {
+    "stride": 14,
+    "walk": {
+     "down": [
+      "down_step_a",
+      "down_stand",
+      "down_step_b",
+      "down_stand"
+     ],
+     "left": [
+      "left_step_a",
+      "left_stand",
+      "left_step_b",
+      "left_stand"
+     ],
+     "right": [
+      "right_step_a",
+      "right_stand",
+      "right_step_b",
+      "right_stand"
+     ],
+     "up": [
+      "up_step_a",
+      "up_stand",
+      "up_step_b",
+      "up_stand"
+     ]
+    },
+    "stand": {
+     "down": "down_stand",
+     "left": "left_stand",
+     "right": "right_stand",
+     "up": "up_stand"
+    },
+    "act": {
+     "a": {
+      "frames": [
+       "strum_{f}"
+      ],
+      "ms": [
+       150
+      ]
+     },
+     "chord": {
+      "frames": [
+       "strum_{f}"
+      ],
+      "ms": [
+       200
+      ]
+     },
+     "dash": {
+      "frames": [
+       "dash_{f}"
+      ],
+      "ms": [
+       150
+      ],
+      "hold": "dash"
+     },
+     "guard": {
+      "frames": [
+       "guard_{f}"
+      ],
+      "ms": [
+       540
+      ],
+      "hold": "guard"
+     },
+     "ring": {
+      "sheet": "a9_dana_actions_anim",
+      "byFacing": {
+       "down": {
+        "frames": [
+         "power_down_0",
+         "power_down_1"
+        ],
+        "ms": [
+         120,
+         400
+        ]
+       },
+       "left": {
+        "frames": [
+         "power_left_0",
+         "power_left_1"
+        ],
+        "ms": [
+         120,
+         400
+        ]
+       },
+       "right": {
+        "frames": [
+         "power_right_0",
+         "power_right_1"
+        ],
+        "ms": [
+         120,
+         400
+        ]
+       },
+       "up": {
+        "frames": [
+         "power_up_0",
+         "power_up_1"
+        ],
+        "ms": [
+         120,
+         400
+        ]
+       }
+      },
+      "hold": "charge"
+     },
+     "ring_go": {
+      "sheet": "a9_dana_actions_anim",
+      "byFacing": {
+       "down": {
+        "frames": [
+         "power_down_2",
+         "power_down_3",
+         "power_down_4"
+        ],
+        "ms": [
+         110,
+         160,
+         160
+        ]
+       },
+       "left": {
+        "frames": [
+         "power_left_2",
+         "power_left_3",
+         "power_left_4"
+        ],
+        "ms": [
+         110,
+         160,
+         160
+        ]
+       },
+       "right": {
+        "frames": [
+         "power_right_2",
+         "power_right_3",
+         "power_right_4"
+        ],
+        "ms": [
+         110,
+         160,
+         160
+        ]
+       },
+       "up": {
+        "frames": [
+         "power_up_2",
+         "power_up_3",
+         "power_up_4"
+        ],
+        "ms": [
+         110,
+         160,
+         160
+        ]
+       }
+      }
+     },
+     "stomp": {
+      "sheet": "a9_dana_actions_anim",
+      "byFacing": {
+       "down": {
+        "frames": [
+         "guard_down_0",
+         "guard_down_3",
+         "guard_down_4"
+        ],
+        "ms": [
+         90,
+         220,
+         140
+        ]
+       },
+       "left": {
+        "frames": [
+         "guard_left_0",
+         "guard_left_3",
+         "guard_left_4"
+        ],
+        "ms": [
+         90,
+         220,
+         140
+        ]
+       },
+       "right": {
+        "frames": [
+         "guard_right_0",
+         "guard_right_3",
+         "guard_right_4"
+        ],
+        "ms": [
+         90,
+         220,
+         140
+        ]
+       },
+       "up": {
+        "frames": [
+         "guard_up_0",
+         "guard_up_3",
+         "guard_up_4"
+        ],
+        "ms": [
+         90,
+         220,
+         140
+        ]
+       }
+      }
+     }
+    },
+    "hurt": "hurt",
+    "down": "down"
+   },
+   "finisher": {
+    "name": "Stage Presence",
+    "status": "shredded"
+   },
+   "looks": {
+    "default": "own",
+    "list": {
+     "own": {
+      "name": "Dana",
+      "sheets": [
+       "dana_walk",
+       "dana_actions",
+       "dana_battle",
+       "a9_dana_walk6",
+       "a9_dana_actions_anim",
+       "a9_dana_idle",
+       "a11_dana_actions11",
+       "a11_dana_power11",
+       "a11_dana_actions11_torso", "a11_dana_join", "a11_dana_actions11_back", "a11_dana_power11_back"
+      ]
+     }
+    }
+   }
+  },
+  "fan": {
+   "name": "Fan",
+   "who": "fan",
+   "family": null,
+   "selectable": true,
+   "art": {
+    "walk": "a9_fan_walk6",
+    "actions": "a11_fan_actions11",
+    "fx": "fan5_fan_fx"
+   },
+   "stats": {
+    "hp": 100,
+    "energy": 100,
+    "speed": 1.8334,
+    "regen": 3,
+    "iframes": 50
+   },
+   "basic": {
+    "id": "clap",
+    "kind": "sweep",
+    "name": "Clap",
+    "sound": "clap",
+    "icon": "fan_clap",
+    "damage": 9,
+    "inTime": 2,
+    "inTimeRing": 48,
+    "energy": 7,
+    "hype": 5,
+    "reach": 38,
+    "width": 48,
+    "cooldown": 15,
+    "knock": 5,
+    "loud": 2,
+    "tags": [
+     "turns_stack"
+    ],
+    "tier": "light",
+    "beats": 0.5,
+    "offBeat": {
+     "beats": 1,
+     "energy": 2,
+     "knock": 2,
+     "about": "A press off the beat (music playing, not in time) takes a whole beat, not half, costs 2 energy and pushes 2, not 5. On the beat stays the best way to play (Dana, 15 Dec 2026)."
+    },
+    "body": "upper",
+    "hold": {
+     "grid": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "damage": 5,
+     "loud": 1,
+     "knock": 0,
+     "after": 0.5,
+     "walk": 0.85,
+     "stagger": false
+    }
+   },
+   "skills": [
+    {
+     "id": "mosh",
+     "kind": "shove",
+     "tier": "medium",
+     "name": "Mosh",
+     "icon": "front_row",
+     "why": "Shove foes",
+     "cost": 15,
+     "beats": 2,
+     "cooldown": 60,
+     "damage": 20,
+     "reach": 48,
+     "width": 64,
+     "lunge": 24,
+     "knock": 7,
+     "loud": 4,
+     "body": "full",
+     "inTime": {
+      "level": 3,
+      "damage": 1.5,
+      "stunBeats": 1
+     },
+     "tags": [],
+     "hold": {
+      "id": "light",
+      "kind": "beam",
+      "tier": "charged",
+      "name": "Phone Light",
+      "icon": "phone_light",
+      "why": "Hold it up: whoever is in the light freezes.",
+      "cost": 20,
+      "holdMs": 180,
+      "maxBeats": 4,
+      "autoBeats": 8,
+      "after": 1,
+      "cooldownBeats": 4,
+      "move": 0,
+      "crit": 1.5,
+      "offBeat": 0.5,
+      "damage": [
+       12,
+       24,
+       36,
+       48
+      ],
+      "reach": [
+       128,
+       160,
+       192,
+       224
+      ],
+      "widthAtEnd": 96,
+      "stunBeats": 2,
+      "stunBeatsCrit": 3,
+      "status": "lit",
+      "beats": 6,
+      "loud": 0,
+      "inTime": {
+       "level": 7,
+       "beats": 10
+      },
+      "tags": [
+       "silent"
+      ],
+      "body": "full"
+     },
+     "label": "MOSH"
+    },
+    {
+     "id": "sing",
+     "kind": "chorus_ring",
+     "name": "Sing It Back",
+     "icon": "sing_it_back",
+     "why": "Hit and heal",
+     "cost": 30,
+     "cooldown": 480,
+     "radius": 96,
+     "damage": 16,
+     "health": 15,
+     "energyToOthers": 20,
+     "loud": 12,
+     "inTime": {
+      "level": 3,
+      "all": 1.5
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "tier": "area",
+     "beats": 2,
+     "cooldownBeats": 16,
+     "body": "upper",
+     "label": "SING"
+    },
+    {
+     "id": "surf",
+     "kind": "surf",
+     "name": "Crowd Surf",
+     "icon": "crowd_surf",
+     "why": "Leap and slam",
+     "cost": 20,
+     "cooldown": 300,
+     "damage": 16,
+     "distance": 128,
+     "steps": 36,
+     "radius": 64,
+     "push": 32,
+     "loud": 3,
+     "inTime": {
+      "level": 7,
+      "stunBeats": 2
+     },
+     "tags": [
+      "passes"
+     ],
+     "tier": "move",
+     "label": "SURF",
+     "body": "full"
+    }
+   ],
+   "passive": {
+    "id": "front_row",
+    "name": "Front Row",
+    "kind": "hype_in_time",
+    "on": "basic",
+    "steps": [
+     {
+      "level": 1,
+      "hype": 7
+     },
+     {
+      "level": 5,
+      "hype": 8
+     },
+     {
+      "level": 10,
+      "hype": 10
+     }
+    ],
+    "does": "The fan's hits in time build more hype, so Everybody Now comes round more often."
+   },
+   "coach": [
+    {
+     "on": "clap",
+     "text": "They come for the sound. Press {a} to Clap."
+    },
+    {
+     "on": "time",
+     "text": "Clap as the ring closes: In time! hits all round."
+    },
+    {
+     "on": "mosh",
+     "text": "Tap B to Mosh. Hold B: raise your Phone Light."
+    },
+    {
+     "on": "sing",
+     "text": "C: Sing It Back hits all round, and heals."
+    },
+    {
+     "on": "surf",
+     "text": "V: Crowd Surf, over the pack. Your way out."
+    }
+   ],
+   "how": [
+    [
+     "a",
+     "{a}: Clap. Hold: every beat."
+    ],
+    [
+     "ring",
+     "On the pulse: In time!"
+    ],
+    [
+     "front_row",
+     "{b}: Mosh. Hold {b}: Light."
+    ],
+    [
+     "sing_it_back",
+     "C: Sing It Back, heal."
+    ],
+    [
+     "crowd_surf",
+     "V: Crowd Surf, get out."
+    ],
+    [
+     "crowd",
+     "Full hype: Everybody Now."
+    ]
+   ],
+   "boss": "dana",
+   "color": "#f6d6a3",
+   "shape": "circle",
+   "anim": {
+    "stride": 14,
+    "walk": {
+     "down": [
+      "down_step_a",
+      "down_stand",
+      "down_step_b",
+      "down_stand"
+     ],
+     "left": [
+      "left_step_a",
+      "left_stand",
+      "left_step_b",
+      "left_stand"
+     ],
+     "right": [
+      "right_step_a",
+      "right_stand",
+      "right_step_b",
+      "right_stand"
+     ],
+     "up": [
+      "up_step_a",
+      "up_stand",
+      "up_step_b",
+      "up_stand"
+     ]
+    },
+    "stand": {
+     "down": "down_stand",
+     "left": "left_stand",
+     "right": "right_stand",
+     "up": "up_stand"
+    },
+    "act": {
+     "a": {
+      "sheet": "a9_fan_clap",
+      "frames": [
+       "clap_{f}_apart",
+       "clap_{f}_clap",
+       "clap_{f}_settle"
+      ],
+      "ms": [
+       50,
+       100,
+       60
+      ],
+      "hit": 1
+     },
+     "sing": {
+      "frames": [
+       "sing_{f}"
+      ],
+      "ms": [
+       420
+      ],
+      "sheet": "a11_fan_actions11"
+     },
+     "light": {
+      "frames": [
+       "phone_{f}"
+      ],
+      "ms": [
+       400
+      ],
+      "hold": "charge",
+      "sheet": "a11_fan_actions11"
+     },
+     "surf": {
+      "frames": [
+       "surf_a",
+       "surf_b"
+      ],
+      "ms": [
+       110,
+       110
+      ],
+      "hold": "dash",
+      "loop": true,
+      "sheet": "a11_fan_actions11"
+     },
+     "mosh": {
+      "sheet": "a9_fan_clap",
+      "frames": [
+       "clap_{f}_apart",
+       "clap_{f}_clap",
+       "clap_{f}_ring"
+      ],
+      "ms": [
+       70,
+       230,
+       120
+      ],
+      "standIn": "No Mosh art yet: this look's own clap frames stand in (never the round 5 sheet)."
+     },
+     "light_go": {
+      "frames": [
+       "phone_{f}"
+      ],
+      "ms": [
+       320
+      ],
+      "sheet": "a11_fan_actions11"
+     }
+    },
+    "hurt": "hurt_down",
+    "down": "down_lying"
+   },
+   "rough": "Look A (rounds 9 and 11) only. No Mosh frames (the clap stands in) and no stage sheet (idle, clap, hurt and cheer stand in). Every animation needs a hand pass. The Lucky Pick barely shows at true size.",
+   "stage": {
+    "about": "No stage sheet exists for the fan: the stage poses are this look's own idle, clap, hurt and cheer frames (Look A, rounds 9 and 11), drawn at 2x. The cards are the band's stage cards (dana's kit in battle.json) until the fan's own are designed.",
+    "k": 2,
+    "frames": {
+     "idle_1": [
+      "a9_fan_idle",
+      "right_rest"
+     ],
+     "idle_bob": [
+      "a9_fan_idle",
+      "right_inhale"
+     ],
+     "idle_2": [
+      "a9_fan_idle",
+      "right_rest"
+     ],
+     "windup": [
+      "a9_fan_clap",
+      "clap_right_apart"
+     ],
+     "strum": [
+      "a9_fan_clap",
+      "clap_right_clap"
+     ],
+     "follow": [
+      "a9_fan_clap",
+      "clap_right_ring"
+     ],
+     "stomp": [
+      "a9_fan_clap",
+      "clap_right_clap"
+     ],
+     "hurt": [
+      "a11_fan_actions11",
+      "hurt_right"
+     ],
+     "cheer": [
+      "a11_fan_actions11",
+      "cheer_right"
+     ]
+    }
+   },
+   "finisher": {
+    "name": "Everybody Now"
+   },
+   "looks": {
+    "about": "A look is one consistent drawing of the character. Every frame the game draws for a look (walk, idle, every move, hurt, knocked down, the split-body layers, the boss stage, the Character screen) comes from that look's own sheets; fx are effects with no body in them. A retired look owns its sheets so no other look can use them, and is never drawn. The build fails if any frame would cross looks (dev/guard_looks.js); at run time a missing frame becomes the nearest frame of the same look. Slice-05: Dana saw the round 5 fan (a round curly puff) on the Mosh while playing the round 9/11 fan (a high curly bun).",
+    "default": "a",
+    "list": {
+     "a": {
+      "name": "Look A (rounds 9 and 11: the high curly bun)",
+      "art": {
+       "walk": "a9_fan_walk6",
+       "actions": "a11_fan_actions11"
+      },
+      "sheets": [
+       "a9_fan_walk6",
+       "a9_fan_idle",
+       "a9_fan_clap",
+       "a11_fan_actions11",
+       "a11_fan_clap_torso", "a11_fan_join",
+       "a11_fan_actions11_torso"
+      ],
+      "fx": [
+       "fan5_fan_fx"
+      ],
+      "missing": "Drawn for this look by Astra: no Mosh (a shove) frames and no boss-stage sheet. Mosh and the stage use this look's own clap, idle, hurt and cheer frames as stand-ins (docs/tech.md, looks)."
+     },
+     "r5": {
+      "name": "Look A, round 5 (the round curly puff; reads as a different fan)",
+      "retired": true,
+      "sheets": [
+       "fan5_fan_walk_stable",
+       "fan5_fan_actions"
+      ],
+      "why": "Kept only for the gear attach points that the newer frames borrow (dressAs in art9/art11: numbers, never drawn)."
+     }
+    }
+   }
+  }
+ },
+ "about_anim": "anim: frame lists and per-frame times, by name. walk frames advance by distance (stride pixels a frame), so feet never slide; act lists play from the press, and when a list names a hit frame the press waits until that frame shows (its timing is still judged at the moment of the press). {f} is the facing. When data/art9.json has a character's anim (the round 9 art run), it replaces this one.",
+ "about_tiers": "Attack tiers (studio/design/attack-tiers.md): every character fills the same shape. basic is the LIGHT tier (tap A; 'beats' is how many beats it takes; 'hold' (the fan only, since 15 December 2026) is the steady stream while A is held; a character without it strums once per press, holding does nothing more: grid = the beats in the bar it lands on, damage each, 'after' = beats of holding before it starts, 'walk' = walking speed while holding). skills[0] is the MEDIUM tier (tap B) and its 'hold' is the CHARGED tier (hold B: holdMs tells a tap from a hold; damage/reach/width are lists by full beats held, 1 to maxBeats; crit = on beat one; offBeat = let go between beats; move = walking speed while charging, 0 = rooted; after = beats it takes once it fires; cooldownBeats = how long B waits after it fires; autoBeats = it lets go by itself). skills[1] is the AREA tier (C) and skills[2] the MOVE (V; 'label' is the word on its button). 'beats' on a move = beats it takes (no other attack until they pass; the move and the finisher always work); 'cooldownBeats' replaces 'cooldown' (steps) when there is music. body: 'full' when the whole body acts (no walking legs under it), 'upper' when legs may walk. finisher: the character's own Everybody Now."
+}

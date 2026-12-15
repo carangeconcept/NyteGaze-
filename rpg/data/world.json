@@ -1,0 +1,104 @@
+{
+ "format": 1,
+ "about": "Where the game starts, a few lines the game itself says, and which round 2 art files exist (written by dev/copy_art.py; an entry with core: true loads with the game, the rest with their area).",
+ "start": "first-stop",
+ "intro": [
+  "A star fell on the island tonight. It got into every sound.",
+  "Now the sounds are alive, and they come for anything loud.",
+  "The band is stuck at the gate. Every note they play brings more.",
+  "But hit one in time with the music and it retunes, and joins the crowd.",
+  "Fill the crowd, reach the Moth Room, and the show goes on."
+ ],
+ "road": {
+  "about": "The generated road. on: the way out of town that used to lead to 'replaces' leads to a new generated route every run. A tester can switch the painted areas back on (the flag painted-wild); the painted areas are no longer part of the game otherwise.",
+  "on": true,
+  "area": "road",
+  "replaces": "back-streets",
+  "townVenue": [
+   "DRUMMER'S, stage door. Dark tonight.",
+   "The show is out at the Moth Room, at the end of the night road. The ferry is by the tour van."
+  ],
+  "notYet": [
+   "The river road ferry is not running yet. More of the tour is coming."
+  ],
+  "vanFirst": [
+   "A note is taped to the van door. It is from Gaff, the band's roadie.",
+   "A star fell tonight. Every sound it touched is alive now, and they all come for anything loud.",
+   "The band is stuck at the Moth Room. Take the ferry. Retune what you meet and bring them along. Gaff."
+  ]
+ },
+ "art": {
+  "icons": {
+   "file": "ui/icons.png",
+   "core": true
+  },
+  "effects": {
+   "file": "regions/first-stop/effects.png",
+   "core": true
+  },
+  "dana_actions": {
+   "file": "regions/first-stop/dana_actions.png",
+   "core": true
+  },
+  "monsters_small": {
+   "file": "regions/first-stop/monsters_small.png",
+   "core": true
+  },
+  "props": {
+   "file": "regions/first-stop/props.png",
+   "core": false
+  },
+  "buildings2": {
+   "file": "regions/first-stop/buildings2.png",
+   "core": false
+  },
+  "town_big": {
+   "file": "regions/first-stop/town_big.png",
+   "core": false
+  },
+  "ground_river": {
+   "file": "regions/first-stop/ground_river.png",
+   "core": false
+  },
+  "ground_alley": {
+   "file": "regions/first-stop/ground_alley.png",
+   "core": false
+  },
+  "npc_town_a": {
+   "file": "regions/first-stop/npc_town_a.png",
+   "core": true
+  },
+  "critters_a": {
+   "file": "regions/first-stop/life/critters_a.png",
+   "core": true
+  },
+  "sky_nebula": {
+   "file": "regions/first-stop/life/sky_nebula.png",
+   "core": true
+  },
+  "sky_moon_phases": {
+   "file": "regions/first-stop/life/sky_moon_phases.png",
+   "core": true
+  }
+ },
+ "vanOnTheRoad": [
+  "The tour van, packed for tonight.",
+  "Saved. Rest comes after the set."
+ ],
+ "noCrowd": [
+  "DRUMMER'S, stage door.",
+  "No crowd, no show. Head out on the road first and bring them back with you."
+ ],
+ "kit": "out4b",
+ "coins": {
+  "about": "Nytecoin to find while walking (Dana's playtest, 14 December 2026: fewer, and only where finding them means something). Town: up to this many of the area's clusters are out each day (UTC): small ones in sight of the walks and two in nooks, each coin worth townValue; its two caches refill once a day with townCache Nytecoin. A painted wild area: wildTrails short lines a run, worth wildValue each. A generated road places its own clusters and caches from its seed (41-route.js routeScatter).",
+  "townTrails": 12,
+  "townValue": 1,
+  "townCache": [
+   5,
+   8
+  ],
+  "wildTrails": 2,
+  "wildValue": 2
+ }
+}

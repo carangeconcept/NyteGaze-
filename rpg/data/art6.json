@@ -1,0 +1,2654 @@
+{
+ "format": 1,
+ "about": "Written by dev/copy_art6.py: which phase C pictures exist. Do not edit by hand.",
+ "images": {
+  "ui_icons2": "ui6/ui_icons2.png",
+  "gear_icons": "ui6/gear_icons.png",
+  "potions": "ui6/potions.png",
+  "keepers": "ui6/keepers.png",
+  "fan_skill_icons": "ui6/fan_skill_icons.png",
+  "placeholders": "ui6/placeholders.png",
+  "records": "ui6/records.png",
+  "fan5_gear_layers": "ui6/gear_layers.png",
+  "fan5_fan_fx": "ui6/fan_fx.png",
+  "heading_14": "data/heading_14.png",
+  "heading_21": "data/heading_21.png",
+  "heading_28": "data/heading_28.png"
+ },
+ "atlas": {
+  "ui_icons2.png": {
+   "size": [
+    160,
+    120
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 4,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "power",
+    "speed",
+    "nytecoin",
+    "slot_sign",
+    "slot_jacket",
+    "slot_lucky",
+    "slot_instrument",
+    "slot_rig",
+    "quick_slot_empty",
+    "cooler",
+    "refill",
+    "record_player"
+   ]
+  },
+  "gear_icons.png": {
+   "size": [
+    200,
+    120
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 5,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "yard_sale_sign",
+    "borrowed_never_returned",
+    "stage_ready_sign",
+    "signature",
+    "hand_me_down",
+    "thrift_store_jacket",
+    "jacket_with_too_many_zips",
+    "battle_jacket",
+    "rain_poncho",
+    "tour_jacket",
+    "expired_backstage_pass",
+    "bent_lucky_pick",
+    "laminate_from_a_festival_that_never_happened",
+    "van_air_freshener",
+    "moth_in_a_jar"
+   ]
+  },
+  "potions.png": {
+   "size": [
+    120,
+    80
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 3,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "hot_cheatos",
+    "green_room_coffee",
+    "fresh_strings",
+    "gas_station_gummies",
+    "squishy_earplugs",
+    "spare_pick"
+   ]
+  },
+  "keepers.png": {
+   "size": [
+    150,
+    100
+   ],
+   "frame": [
+    50,
+    50
+   ],
+   "columns": 3,
+   "anchor": [
+    25,
+    25
+   ],
+   "frames": [
+    "gear_shop_calm",
+    "merch_table_calm",
+    "record_store_calm",
+    "gear_shop_pleased",
+    "merch_table_pleased",
+    "record_store_pleased"
+   ]
+  },
+  "fan_skill_icons.png": {
+   "size": [
+    200,
+    40
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 5,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "clap",
+    "sing_it_back",
+    "phone_light",
+    "crowd_surf",
+    "front_row"
+   ]
+  },
+  "placeholders.png": {
+   "size": [
+    280,
+    40
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 7,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "mystery",
+    "locked",
+    "sign_unowned",
+    "jacket_unowned",
+    "lucky_unowned",
+    "potion_unowned",
+    "record_unowned"
+   ]
+  },
+  "records.png": {
+   "size": [
+    120,
+    80
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 3,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "play_it_loud",
+    "lullaby_for_monsters",
+    "clap_track",
+    "the_long_version",
+    "thin_and_fast",
+    "the_b_side"
+   ]
+  },
+  "fan5_fan_fx.png": {
+   "rects": {
+    "beam_right": [
+     1,
+     1,
+     40,
+     21,
+     0,
+     10
+    ],
+    "beam_left": [
+     43,
+     1,
+     40,
+     21,
+     39,
+     10
+    ],
+    "beam_up": [
+     85,
+     1,
+     21,
+     40,
+     10,
+     39
+    ],
+    "beam_down": [
+     108,
+     1,
+     21,
+     40,
+     10,
+     0
+    ],
+    "carry_hands": [
+     131,
+     1,
+     47,
+     13,
+     23,
+     0
+    ]
+   }
+  }
+ },
+ "dress": {
+  "images": {
+   "fan5_fan_walk_stable.png": {
+    "attach": {
+     "down_step_a": {
+      "head": [
+       16,
+       3
+      ],
+      "chest": [
+       16,
+       25
+      ],
+      "hand_l": [
+       9,
+       32
+      ],
+      "hand_r": [
+       23,
+       32
+      ],
+      "grip": [
+       23,
+       32
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "down_stand": {
+      "head": [
+       16,
+       2
+      ],
+      "chest": [
+       16,
+       24
+      ],
+      "hand_l": [
+       9,
+       31
+      ],
+      "hand_r": [
+       23,
+       31
+      ],
+      "grip": [
+       23,
+       31
+      ],
+      "upper_offset": [
+       0,
+       0
+      ]
+     },
+     "down_step_b": {
+      "head": [
+       16,
+       3
+      ],
+      "chest": [
+       16,
+       25
+      ],
+      "hand_l": [
+       9,
+       32
+      ],
+      "hand_r": [
+       23,
+       32
+      ],
+      "grip": [
+       23,
+       32
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "left_step_a": {
+      "head": [
+       16,
+       5
+      ],
+      "chest": [
+       16,
+       26
+      ],
+      "hand_l": [
+       19,
+       33
+      ],
+      "hand_r": [
+       19,
+       33
+      ],
+      "grip": [
+       19,
+       33
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "left_stand": {
+      "head": [
+       16,
+       4
+      ],
+      "chest": [
+       16,
+       25
+      ],
+      "hand_l": [
+       19,
+       32
+      ],
+      "hand_r": [
+       19,
+       32
+      ],
+      "grip": [
+       19,
+       32
+      ],
+      "upper_offset": [
+       0,
+       0
+      ]
+     },
+     "left_step_b": {
+      "head": [
+       16,
+       5
+      ],
+      "chest": [
+       16,
+       26
+      ],
+      "hand_l": [
+       19,
+       33
+      ],
+      "hand_r": [
+       19,
+       33
+      ],
+      "grip": [
+       19,
+       33
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "right_step_a": {
+      "head": [
+       15,
+       4
+      ],
+      "chest": [
+       16,
+       24
+      ],
+      "hand_l": [
+       13,
+       31
+      ],
+      "hand_r": [
+       13,
+       31
+      ],
+      "grip": [
+       13,
+       31
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "right_stand": {
+      "head": [
+       15,
+       3
+      ],
+      "chest": [
+       16,
+       23
+      ],
+      "hand_l": [
+       13,
+       30
+      ],
+      "hand_r": [
+       13,
+       30
+      ],
+      "grip": [
+       13,
+       30
+      ],
+      "upper_offset": [
+       0,
+       0
+      ]
+     },
+     "right_step_b": {
+      "head": [
+       15,
+       4
+      ],
+      "chest": [
+       16,
+       24
+      ],
+      "hand_l": [
+       13,
+       31
+      ],
+      "hand_r": [
+       13,
+       31
+      ],
+      "grip": [
+       13,
+       31
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "up_step_a": {
+      "head": [
+       16,
+       3
+      ],
+      "chest": [
+       16,
+       23
+      ],
+      "hand_l": [
+       9,
+       30
+      ],
+      "hand_r": [
+       22,
+       30
+      ],
+      "grip": [
+       22,
+       30
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     },
+     "up_stand": {
+      "head": [
+       16,
+       2
+      ],
+      "chest": [
+       16,
+       22
+      ],
+      "hand_l": [
+       9,
+       29
+      ],
+      "hand_r": [
+       22,
+       29
+      ],
+      "grip": [
+       22,
+       29
+      ],
+      "upper_offset": [
+       0,
+       0
+      ]
+     },
+     "up_step_b": {
+      "head": [
+       16,
+       3
+      ],
+      "chest": [
+       16,
+       23
+      ],
+      "hand_l": [
+       9,
+       30
+      ],
+      "hand_r": [
+       22,
+       30
+      ],
+      "grip": [
+       22,
+       30
+      ],
+      "upper_offset": [
+       0,
+       1
+      ]
+     }
+    }
+   },
+   "fan5_fan_actions.png": {
+    "attach": {
+     "clap_a_down": {
+      "skin_blobs": [
+       [
+        17.3,
+        16.3,
+        3
+       ],
+       [
+        24.6,
+        16.9,
+        53
+       ],
+       [
+        32.4,
+        25.2,
+        21
+       ],
+       [
+        15.6,
+        25.4,
+        21
+       ]
+      ],
+      "chest": [
+       24,
+       24
+      ],
+      "head": [
+       24,
+       4
+      ]
+     },
+     "clap_a_left": {
+      "skin_blobs": [
+       [
+        20.7,
+        15.8,
+        52
+       ],
+       [
+        14.1,
+        24.4,
+        19
+       ],
+       [
+        21.5,
+        26.6,
+        25
+       ]
+      ],
+      "chest": [
+       24,
+       23
+      ],
+      "head": [
+       24,
+       2
+      ]
+     },
+     "clap_a_right": {
+      "skin_blobs": [
+       [
+        26.6,
+        16.0,
+        53
+       ],
+       [
+        33.8,
+        24.7,
+        16
+       ],
+       [
+        25.9,
+        26.4,
+        26
+       ],
+       [
+        23.5,
+        41.8,
+        4
+       ]
+      ],
+      "chest": [
+       23,
+       23
+      ],
+      "head": [
+       23,
+       3
+      ]
+     },
+     "clap_a_up": {
+      "skin_blobs": [
+       [
+        32.3,
+        24.2,
+        29
+       ],
+       [
+        14.3,
+        24.2,
+        26
+       ]
+      ],
+      "chest": [
+       24,
+       22
+      ],
+      "head": [
+       24,
+       2
+      ]
+     },
+     "clap_b_down": {
+      "skin_blobs": [
+       [
+        17.5,
+        16.0,
+        4
+       ],
+       [
+        24.5,
+        16.1,
+        53
+       ],
+       [
+        27.4,
+        26.5,
+        23
+       ],
+       [
+        20.3,
+        26.6,
+        25
+       ]
+      ],
+      "chest": [
+       24,
+       23
+      ],
+      "head": [
+       24,
+       3
+      ]
+     },
+     "clap_b_left": {
+      "skin_blobs": [
+       [
+        20.6,
+        16.0,
+        46
+       ],
+       [
+        18.9,
+        25.8,
+        36
+       ]
+      ],
+      "chest": [
+       24,
+       24
+      ],
+      "head": [
+       24,
+       3
+      ]
+     },
+     "clap_b_right": {
+      "skin_blobs": [
+       [
+        27.2,
+        15.6,
+        45
+       ],
+       [
+        28.4,
+        26.0,
+        38
+       ],
+       [
+        24.5,
+        41.8,
+        4
+       ]
+      ],
+      "chest": [
+       24,
+       24
+      ],
+      "head": [
+       24,
+       3
+      ]
+     },
+     "clap_b_up": {
+      "skin_blobs": [
+       [
+        30.2,
+        26.8,
+        6
+       ],
+       [
+        16.0,
+        27.0,
+        7
+       ],
+       [
+        21.0,
+        42.0,
+        3
+       ]
+      ],
+      "chest": [
+       23,
+       23
+      ],
+      "head": [
+       24,
+       3
+      ]
+     },
+     "sing_down": {
+      "skin_blobs": [
+       [
+        24.1,
+        16.0,
+        66
+       ],
+       [
+        33.5,
+        21.2,
+        29
+       ],
+       [
+        24.5,
+        22.0,
+        4
+       ],
+       [
+        17.6,
+        30.7,
+        19
+       ]
+      ],
+      "chest": [
+       24,
+       24
+      ],
+      "head": [
+       24,
+       4
+      ]
+     },
+     "sing_left": {
+      "skin_blobs": [
+       [
+        21.0,
+        16.0,
+        47
+       ],
+       [
+        13.9,
+        20.8,
+        28
+       ],
+       [
+        26.2,
+        30.2,
+        22
+       ],
+       [
+        24.0,
+        42.0,
+        3
+       ]
+      ],
+      "chest": [
+       22,
+       24
+      ],
+      "head": [
+       25,
+       3
+      ]
+     },
+     "sing_right": {
+      "skin_blobs": [
+       [
+        27.0,
+        16.0,
+        47
+       ],
+       [
+        34.1,
+        20.8,
+        28
+       ],
+       [
+        21.8,
+        30.2,
+        22
+       ],
+       [
+        24.0,
+        42.0,
+        3
+       ]
+      ],
+      "chest": [
+       26,
+       24
+      ],
+      "head": [
+       23,
+       3
+      ]
+     },
+     "sing_up": {
+      "skin_blobs": [
+       [
+        34.8,
+        15.7,
+        31
+       ],
+       [
+        17.4,
+        29.9,
+        13
+       ],
+       [
+        28.0,
+        42.0,
+        3
+       ]
+      ],
+      "chest": [
+       24,
+       22
+      ],
+      "head": [
+       26,
+       4
+      ]
+     },
+     "phone_down": {
+      "skin_blobs": [
+       [
+        16.1,
+        15.6,
+        38
+       ],
+       [
+        24.9,
+        16.4,
+        50
+       ],
+       [
+        30.3,
+        29.6,
+        15
+       ],
+       [
+        21.0,
+        41.0,
+        3
+       ]
+      ],
+      "chest": [
+       24,
+       24
+      ],
+      "head": [
+       23,
+       3
+      ],
+      "hand_raised": [
+       16,
+       11
+      ]
+     },
+     "phone_left": {
+      "skin_blobs": [
+       [
+        20.0,
+        16.3,
+        48
+       ],
+       [
+        13.7,
+        17.2,
+        25
+       ],
+       [
+        25.4,
+        30.9,
+        25
+       ],
+       [
+        21.5,
+        41.8,
+        4
+       ]
+      ],
+      "chest": [
+       22,
+       24
+      ],
+      "head": [
+       23,
+       3
+      ],
+      "hand_raised": [
+       14,
+       13
+      ]
+     },
+     "phone_right": {
+      "skin_blobs": [
+       [
+        27.0,
+        16.3,
+        48
+       ],
+       [
+        33.3,
+        17.2,
+        25
+       ],
+       [
+        21.6,
+        30.9,
+        25
+       ],
+       [
+        25.5,
+        41.8,
+        4
+       ]
+      ],
+      "chest": [
+       25,
+       24
+      ],
+      "head": [
+       24,
+       3
+      ],
+      "hand_raised": [
+       33,
+       13
+      ]
+     },
+     "phone_up": {
+      "skin_blobs": [
+       [
+        33.5,
+        13.7,
+        30
+       ],
+       [
+        17.8,
+        30.1,
+        13
+       ]
+      ],
+      "chest": [
+       24,
+       23
+      ],
+      "head": [
+       26,
+       5
+      ],
+      "hand_raised": [
+       33,
+       10
+      ]
+     },
+     "surf_a": {
+      "skin_blobs": [
+       [
+        23.7,
+        19.6,
+        22
+       ],
+       [
+        14.7,
+        22.3,
+        52
+       ],
+       [
+        38.7,
+        31.7,
+        3
+       ],
+       [
+        10.1,
+        32.2,
+        40
+       ]
+      ],
+      "chest": [
+       29,
+       26
+      ],
+      "head": [
+       14,
+       13
+      ]
+     },
+     "surf_b": {
+      "skin_blobs": [
+       [
+        21.1,
+        16.3,
+        34
+       ],
+       [
+        14.5,
+        22.5,
+        55
+       ],
+       [
+        10.3,
+        32.4,
+        38
+       ],
+       [
+        38.6,
+        33.2,
+        5
+       ]
+      ],
+      "chest": [
+       30,
+       26
+      ],
+      "head": [
+       14,
+       11
+      ]
+     },
+     "hurt": {
+      "skin_blobs": [
+       [
+        21.5,
+        15.9,
+        57
+       ],
+       [
+        32.0,
+        18.0,
+        28
+       ],
+       [
+        15.8,
+        23.7,
+        30
+       ]
+      ],
+      "chest": [
+       23,
+       24
+      ],
+      "head": [
+       22,
+       5
+      ]
+     },
+     "down": {
+      "skin_blobs": [
+       [
+        42.2,
+        40.0,
+        5
+       ],
+       [
+        6.6,
+        40.2,
+        25
+       ],
+       [
+        15.8,
+        41.8,
+        37
+       ]
+      ],
+      "chest": [
+       32,
+       36
+      ],
+      "head": [
+       22,
+       26
+      ]
+     },
+     "getup": {
+      "skin_blobs": [
+       [
+        19.4,
+        27.1,
+        41
+       ],
+       [
+        32.1,
+        28.5,
+        30
+       ],
+       [
+        13.9,
+        40.2,
+        26
+       ],
+       [
+        33.8,
+        41.3,
+        6
+       ]
+      ],
+      "chest": [
+       28,
+       27
+      ],
+      "head": [
+       20,
+       12
+      ]
+     },
+     "cheer": {
+      "skin_blobs": [
+       [
+        23.2,
+        15.6,
+        51
+       ],
+       [
+        32.1,
+        17.3,
+        32
+       ],
+       [
+        14.4,
+        17.3,
+        34
+       ]
+      ],
+      "chest": [
+       24,
+       23
+      ],
+      "head": [
+       24,
+       3
+      ]
+     }
+    }
+   }
+  },
+  "items": {
+   "yard_sale_sign": {
+    "name": "Yard Sale Sign",
+    "slot": "sign",
+    "tier": "garage",
+    "stats": "Power +4",
+    "method": "attach",
+    "point": "grip",
+    "walk_only": true,
+    "icon": 0,
+    "sprites": {
+     "down": {
+      "frame": [
+       1,
+       97,
+       20,
+       22
+      ],
+      "pin": [
+       7,
+       17
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "left": {
+      "frame": [
+       23,
+       97,
+       18,
+       21
+      ],
+      "pin": [
+       3,
+       16
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "right": {
+      "frame": [
+       43,
+       97,
+       29,
+       34
+      ],
+      "pin": [
+       8,
+       29
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "up": {
+      "frame": [
+       74,
+       97,
+       12,
+       19
+      ],
+      "pin": [
+       1,
+       15
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     }
+    },
+    "art_source": "fitting_raw.png (downloaded original), held by the fan at its own size",
+    "notes": "One sprite per facing, cut from the fitting sheet with the fan's hand that holds it, pinned to the grip point so that on Look A's stand frame it sits exactly where Astra drew it. Facing up the board shows its blank back. Hidden on action frames (both hands busy): a design call."
+   },
+   "stage_ready_sign": {
+    "name": "Stage-Ready",
+    "slot": "sign",
+    "tier": "club",
+    "stats": "Power +8, Energy +5",
+    "method": "attach",
+    "point": "grip",
+    "walk_only": true,
+    "icon": 3,
+    "sprites": {
+     "down": {
+      "frame": [
+       88,
+       97,
+       38,
+       31
+      ],
+      "pin": [
+       14,
+       22
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "left": {
+      "frame": [
+       128,
+       97,
+       30,
+       27
+      ],
+      "pin": [
+       8,
+       22
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "right": {
+      "frame": [
+       160,
+       97,
+       34,
+       27
+      ],
+      "pin": [
+       4,
+       21
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "up": {
+      "frame": [
+       196,
+       97,
+       38,
+       27
+      ],
+      "pin": [
+       16,
+       21
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     }
+    },
+    "art_source": "fitting_raw.png (downloaded original), held by the fan at its own size",
+    "notes": "One sprite per facing, cut from the fitting sheet with the fan's hand that holds it, pinned to the grip point so that on Look A's stand frame it sits exactly where Astra drew it. Facing up the board shows its blank back. Hidden on action frames (both hands busy): a design call."
+   },
+   "thrift_store_jacket": {
+    "name": "Thrift Store Jacket",
+    "slot": "jacket",
+    "tier": "garage",
+    "stats": "Health +10",
+    "method": "layer",
+    "icon": 1,
+    "layers": {
+     "down": {
+      "frame": [
+       0,
+       0,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       24
+      ],
+      "fit": {
+       "head_iou": 0.97,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 240,
+       "dropped_px": 67,
+       "outside_cell_px": 0
+      }
+     },
+     "left": {
+      "frame": [
+       32,
+       0,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       25
+      ],
+      "fit": {
+       "head_iou": 0.97,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 213,
+       "dropped_px": 96,
+       "outside_cell_px": 0
+      }
+     },
+     "right": {
+      "frame": [
+       64,
+       0,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       23
+      ],
+      "fit": {
+       "head_iou": 0.97,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 160,
+       "dropped_px": 97,
+       "outside_cell_px": 0
+      }
+     },
+     "up": {
+      "frame": [
+       96,
+       0,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       22
+      ],
+      "fit": {
+       "head_iou": 0.97,
+       "shift": [
+        -1,
+        0
+       ],
+       "layer_px": 243,
+       "dropped_px": 45,
+       "outside_cell_px": 0
+      }
+     }
+    },
+    "layers_missing": [],
+    "recolour": {
+     "top_colours": [
+      "#f6d6a3",
+      "#f2d0b0",
+      "#ecc4a5",
+      "#ddbaa8",
+      "#d5ae94"
+     ],
+     "map": {
+      "#f6d6a3": "#445892",
+      "#f2d0b0": "#5d6d9e",
+      "#ecc4a5": "#445892",
+      "#ddbaa8": "#445892",
+      "#d5ae94": "#445892",
+      "default": "#445892"
+     },
+     "open_front_px": 1,
+     "note": "The top's own pixels repainted with the three commonest colours of Astra's jacket art. No studs, pockets or patches: only colour.",
+     "collar": "#ecc4a5",
+     "collar_rows": 2
+    },
+    "notes": "Layer cut from the fitting sheet by subtracting the plain fan (Lab distance > 12, specks under 6 px dropped, torso band only), in walk-cell coordinates of Look A's stand frame, four facings. It follows the chest point, so it fits all three walking frames of a facing; on Look B it is about one pixel off in places. Pixels where the jacket matches the T-shirt or outline are left out on purpose (the base frame shows through). Action frames fall back to recolour.",
+    "art_source": "fitting_raw.png: Astra drew the fan wearing the jacket at the fan's own size beside a plain reference; layer = worn figure minus plain figure"
+   },
+   "battle_jacket": {
+    "name": "Battle Jacket",
+    "slot": "jacket",
+    "tier": "club",
+    "stats": "Health +20, Power +4",
+    "method": "layer",
+    "icon": 2,
+    "layers": {
+     "down": {
+      "frame": [
+       0,
+       48,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       24
+      ],
+      "fit": {
+       "head_iou": 0.97,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 221,
+       "dropped_px": 79,
+       "outside_cell_px": 0
+      }
+     },
+     "left": {
+      "frame": [
+       32,
+       48,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       25
+      ],
+      "fit": {
+       "head_iou": 0.96,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 128,
+       "dropped_px": 82,
+       "outside_cell_px": 0
+      }
+     },
+     "right": {
+      "frame": [
+       64,
+       48,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       23
+      ],
+      "fit": {
+       "head_iou": 0.98,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 131,
+       "dropped_px": 59,
+       "outside_cell_px": 0
+      }
+     },
+     "up": {
+      "frame": [
+       96,
+       48,
+       32,
+       48
+      ],
+      "fitted_chest": [
+       16,
+       22
+      ],
+      "fit": {
+       "head_iou": 0.96,
+       "shift": [
+        0,
+        0
+       ],
+       "layer_px": 242,
+       "dropped_px": 94,
+       "outside_cell_px": 0
+      }
+     }
+    },
+    "layers_missing": [],
+    "recolour": {
+     "top_colours": [
+      "#f6d6a3",
+      "#f2d0b0",
+      "#ecc4a5",
+      "#ddbaa8",
+      "#d5ae94"
+     ],
+     "map": {
+      "#f6d6a3": "#3e274b",
+      "#f2d0b0": "#3e274b",
+      "#ecc4a5": "#391a50",
+      "#ddbaa8": "#391a50",
+      "#d5ae94": "#391a50",
+      "default": "#3e274b"
+     },
+     "open_front_px": 1,
+     "note": "The top's own pixels repainted with the three commonest colours of Astra's jacket art. No studs, pockets or patches: only colour."
+    },
+    "notes": "Layer cut from the fitting sheet by subtracting the plain fan (Lab distance > 12, specks under 6 px dropped, torso band only), in walk-cell coordinates of Look A's stand frame, four facings. It follows the chest point, so it fits all three walking frames of a facing; on Look B it is about one pixel off in places. Pixels where the jacket matches the T-shirt or outline are left out on purpose (the base frame shows through). Action frames fall back to recolour.",
+    "art_source": "fitting_raw.png: Astra drew the fan wearing the jacket at the fan's own size beside a plain reference; layer = worn figure minus plain figure"
+   },
+   "bent_lucky_pick": {
+    "name": "Bent Lucky Pick",
+    "slot": "lucky",
+    "tier": "garage",
+    "stats": "Speed +3, Power +1",
+    "method": "attach",
+    "point": "chest",
+    "sprites": {
+     "down": {
+      "frame": [
+       1,
+       133,
+       7,
+       7
+      ],
+      "pin": [
+       3,
+       3
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "left": {
+      "frame": [
+       10,
+       133,
+       6,
+       7
+      ],
+      "pin": [
+       5,
+       5
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "right": {
+      "frame": [
+       18,
+       133,
+       7,
+       7
+      ],
+      "pin": [
+       0,
+       5
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     }
+    },
+    "icon": 4,
+    "notes": "A teal pip on a dark cord, cut from the fitting sheet (about 6 x 7 px). Facing up only the cord would show, so it has no sprite there. Walk frames only."
+   },
+   "phone": {
+    "name": "Phone (held item for Phone Light)",
+    "slot": "held_cosmetic",
+    "tier": null,
+    "stats": null,
+    "method": "attach",
+    "point": "hand_raised",
+    "icon": null,
+    "sprites": {
+     "down": {
+      "frame": [
+       27,
+       133,
+       6,
+       10
+      ],
+      "pin": [
+       3,
+       8
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "left": {
+      "frame": [
+       27,
+       133,
+       6,
+       10
+      ],
+      "pin": [
+       3,
+       8
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "right": {
+      "frame": [
+       27,
+       133,
+       6,
+       10
+      ],
+      "pin": [
+       3,
+       8
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     },
+     "up": {
+      "frame": [
+       27,
+       133,
+       6,
+       10
+      ],
+      "pin": [
+       3,
+       8
+      ],
+      "offset": [
+       0,
+       0
+      ],
+      "order": "front"
+     }
+    },
+    "notes": "From the action sheet at 1:1. Pinned to the raised fist on the four phone frames; the beam (fan_fx.png) starts at the phone. This is the slot a glow stick, lantern or foam hand cosmetic would use."
+   }
+  },
+  "layers": "fan5_gear_layers"
+ },
+ "heading": {
+  "sizes": {
+   "14": {
+    "sheet": "heading_14.png",
+    "cap": 14,
+    "cap_top": 3,
+    "cell_h": 24,
+    "space": 6,
+    "line": 21,
+    "glyphs": {
+     "A": {
+      "x": 0,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "B": {
+      "x": 10,
+      "w": 8,
+      "left": 1,
+      "adv": 10
+     },
+     "C": {
+      "x": 19,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "D": {
+      "x": 29,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "E": {
+      "x": 40,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "F": {
+      "x": 50,
+      "w": 8,
+      "left": 0,
+      "adv": 9
+     },
+     "G": {
+      "x": 59,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "H": {
+      "x": 70,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "I": {
+      "x": 81,
+      "w": 2,
+      "left": 1,
+      "adv": 4
+     },
+     "J": {
+      "x": 84,
+      "w": 8,
+      "left": -1,
+      "adv": 9
+     },
+     "K": {
+      "x": 93,
+      "w": 9,
+      "left": 1,
+      "adv": 10
+     },
+     "L": {
+      "x": 103,
+      "w": 8,
+      "left": 0,
+      "adv": 9
+     },
+     "M": {
+      "x": 112,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "N": {
+      "x": 125,
+      "w": 9,
+      "left": 1,
+      "adv": 10
+     },
+     "O": {
+      "x": 135,
+      "w": 9,
+      "left": 1,
+      "adv": 11
+     },
+     "P": {
+      "x": 145,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "Q": {
+      "x": 155,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "R": {
+      "x": 166,
+      "w": 10,
+      "left": 1,
+      "adv": 11
+     },
+     "S": {
+      "x": 177,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "T": {
+      "x": 187,
+      "w": 9,
+      "left": -1,
+      "adv": 10
+     },
+     "U": {
+      "x": 197,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "V": {
+      "x": 208,
+      "w": 8,
+      "left": 0,
+      "adv": 9
+     },
+     "W": {
+      "x": 217,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "X": {
+      "x": 230,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "Y": {
+      "x": 240,
+      "w": 10,
+      "left": -1,
+      "adv": 11
+     },
+     "Z": {
+      "x": 251,
+      "w": 7,
+      "left": 1,
+      "adv": 8
+     },
+     "0": {
+      "x": 259,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "1": {
+      "x": 269,
+      "w": 3,
+      "left": 1,
+      "adv": 5
+     },
+     "2": {
+      "x": 273,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "3": {
+      "x": 283,
+      "w": 7,
+      "left": 1,
+      "adv": 9
+     },
+     "4": {
+      "x": 291,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     },
+     "5": {
+      "x": 301,
+      "w": 8,
+      "left": 0,
+      "adv": 9
+     },
+     "6": {
+      "x": 310,
+      "w": 7,
+      "left": 1,
+      "adv": 9
+     },
+     "7": {
+      "x": 318,
+      "w": 7,
+      "left": 1,
+      "adv": 8
+     },
+     "8": {
+      "x": 326,
+      "w": 8,
+      "left": 1,
+      "adv": 9
+     },
+     "9": {
+      "x": 335,
+      "w": 8,
+      "left": 1,
+      "adv": 9
+     },
+     ".": {
+      "x": 344,
+      "w": 2,
+      "left": 1,
+      "adv": 4
+     },
+     ",": {
+      "x": 347,
+      "w": 2,
+      "left": 1,
+      "adv": 3
+     },
+     "!": {
+      "x": 350,
+      "w": 3,
+      "left": 1,
+      "adv": 4
+     },
+     "?": {
+      "x": 354,
+      "w": 8,
+      "left": -1,
+      "adv": 9
+     },
+     "'": {
+      "x": 363,
+      "w": 1,
+      "left": 1,
+      "adv": 4
+     },
+     ":": {
+      "x": 365,
+      "w": 2,
+      "left": 1,
+      "adv": 4
+     },
+     "-": {
+      "x": 368,
+      "w": 7,
+      "left": 0,
+      "adv": 8
+     },
+     "+": {
+      "x": 376,
+      "w": 7,
+      "left": 0,
+      "adv": 8
+     },
+     "/": {
+      "x": 384,
+      "w": 8,
+      "left": 1,
+      "adv": 9
+     },
+     "&": {
+      "x": 393,
+      "w": 9,
+      "left": 0,
+      "adv": 10
+     }
+    },
+    "cleaned": {
+     "specks_dropped": 0,
+     "pinholes_filled": 0,
+     "spurs_removed": 8
+    },
+    "atlas": "heading.png",
+    "atlas_y": 0
+   },
+   "21": {
+    "sheet": "heading_21.png",
+    "cap": 21,
+    "cap_top": 5,
+    "cell_h": 38,
+    "space": 9,
+    "line": 31,
+    "glyphs": {
+     "A": {
+      "x": 0,
+      "w": 16,
+      "left": -2,
+      "adv": 17
+     },
+     "B": {
+      "x": 17,
+      "w": 14,
+      "left": 0,
+      "adv": 15
+     },
+     "C": {
+      "x": 32,
+      "w": 13,
+      "left": 1,
+      "adv": 14
+     },
+     "D": {
+      "x": 46,
+      "w": 16,
+      "left": 0,
+      "adv": 17
+     },
+     "E": {
+      "x": 63,
+      "w": 14,
+      "left": 0,
+      "adv": 15
+     },
+     "F": {
+      "x": 78,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "G": {
+      "x": 92,
+      "w": 13,
+      "left": 1,
+      "adv": 15
+     },
+     "H": {
+      "x": 106,
+      "w": 16,
+      "left": 0,
+      "adv": 17
+     },
+     "I": {
+      "x": 123,
+      "w": 4,
+      "left": 1,
+      "adv": 6
+     },
+     "J": {
+      "x": 128,
+      "w": 11,
+      "left": -1,
+      "adv": 12
+     },
+     "K": {
+      "x": 140,
+      "w": 16,
+      "left": 0,
+      "adv": 17
+     },
+     "L": {
+      "x": 157,
+      "w": 12,
+      "left": 1,
+      "adv": 13
+     },
+     "M": {
+      "x": 170,
+      "w": 20,
+      "left": -1,
+      "adv": 21
+     },
+     "N": {
+      "x": 191,
+      "w": 14,
+      "left": 1,
+      "adv": 16
+     },
+     "O": {
+      "x": 206,
+      "w": 14,
+      "left": 1,
+      "adv": 16
+     },
+     "P": {
+      "x": 221,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "Q": {
+      "x": 235,
+      "w": 14,
+      "left": 1,
+      "adv": 15
+     },
+     "R": {
+      "x": 250,
+      "w": 16,
+      "left": 1,
+      "adv": 17
+     },
+     "S": {
+      "x": 267,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "T": {
+      "x": 281,
+      "w": 15,
+      "left": -2,
+      "adv": 16
+     },
+     "U": {
+      "x": 297,
+      "w": 14,
+      "left": 0,
+      "adv": 15
+     },
+     "V": {
+      "x": 312,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "W": {
+      "x": 326,
+      "w": 19,
+      "left": -1,
+      "adv": 20
+     },
+     "X": {
+      "x": 346,
+      "w": 15,
+      "left": -1,
+      "adv": 16
+     },
+     "Y": {
+      "x": 362,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "Z": {
+      "x": 376,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "0": {
+      "x": 389,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "1": {
+      "x": 403,
+      "w": 6,
+      "left": 0,
+      "adv": 7
+     },
+     "2": {
+      "x": 410,
+      "w": 12,
+      "left": 1,
+      "adv": 14
+     },
+     "3": {
+      "x": 423,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "4": {
+      "x": 436,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "5": {
+      "x": 450,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "6": {
+      "x": 463,
+      "w": 12,
+      "left": 1,
+      "adv": 14
+     },
+     "7": {
+      "x": 476,
+      "w": 12,
+      "left": 0,
+      "adv": 13
+     },
+     "8": {
+      "x": 489,
+      "w": 12,
+      "left": 1,
+      "adv": 14
+     },
+     "9": {
+      "x": 502,
+      "w": 12,
+      "left": 1,
+      "adv": 14
+     },
+     ".": {
+      "x": 515,
+      "w": 3,
+      "left": 1,
+      "adv": 5
+     },
+     ",": {
+      "x": 519,
+      "w": 3,
+      "left": 1,
+      "adv": 5
+     },
+     "!": {
+      "x": 523,
+      "w": 5,
+      "left": 1,
+      "adv": 6
+     },
+     "?": {
+      "x": 529,
+      "w": 11,
+      "left": -1,
+      "adv": 12
+     },
+     "'": {
+      "x": 541,
+      "w": 3,
+      "left": 1,
+      "adv": 5
+     },
+     ":": {
+      "x": 545,
+      "w": 3,
+      "left": 1,
+      "adv": 5
+     },
+     "-": {
+      "x": 549,
+      "w": 10,
+      "left": 0,
+      "adv": 11
+     },
+     "+": {
+      "x": 560,
+      "w": 11,
+      "left": 0,
+      "adv": 12
+     },
+     "/": {
+      "x": 572,
+      "w": 13,
+      "left": 1,
+      "adv": 14
+     },
+     "&": {
+      "x": 586,
+      "w": 14,
+      "left": 0,
+      "adv": 15
+     }
+    },
+    "cleaned": {
+     "specks_dropped": 0,
+     "pinholes_filled": 0,
+     "spurs_removed": 12
+    },
+    "atlas": "heading.png",
+    "atlas_y": 24
+   },
+   "28": {
+    "sheet": "heading_28.png",
+    "cap": 28,
+    "cap_top": 7,
+    "cell_h": 51,
+    "space": 12,
+    "line": 42,
+    "glyphs": {
+     "A": {
+      "x": 0,
+      "w": 21,
+      "left": -2,
+      "adv": 22
+     },
+     "B": {
+      "x": 22,
+      "w": 18,
+      "left": 0,
+      "adv": 19
+     },
+     "C": {
+      "x": 41,
+      "w": 18,
+      "left": 1,
+      "adv": 19
+     },
+     "D": {
+      "x": 60,
+      "w": 21,
+      "left": 0,
+      "adv": 22
+     },
+     "E": {
+      "x": 82,
+      "w": 20,
+      "left": -1,
+      "adv": 21
+     },
+     "F": {
+      "x": 103,
+      "w": 18,
+      "left": 0,
+      "adv": 19
+     },
+     "G": {
+      "x": 122,
+      "w": 18,
+      "left": 1,
+      "adv": 20
+     },
+     "H": {
+      "x": 141,
+      "w": 22,
+      "left": 0,
+      "adv": 23
+     },
+     "I": {
+      "x": 164,
+      "w": 7,
+      "left": 0,
+      "adv": 8
+     },
+     "J": {
+      "x": 172,
+      "w": 16,
+      "left": -2,
+      "adv": 17
+     },
+     "K": {
+      "x": 189,
+      "w": 21,
+      "left": 1,
+      "adv": 22
+     },
+     "L": {
+      "x": 211,
+      "w": 17,
+      "left": 0,
+      "adv": 18
+     },
+     "M": {
+      "x": 229,
+      "w": 27,
+      "left": -2,
+      "adv": 28
+     },
+     "N": {
+      "x": 257,
+      "w": 21,
+      "left": 0,
+      "adv": 22
+     },
+     "O": {
+      "x": 279,
+      "w": 20,
+      "left": 1,
+      "adv": 22
+     },
+     "P": {
+      "x": 300,
+      "w": 18,
+      "left": -1,
+      "adv": 19
+     },
+     "Q": {
+      "x": 319,
+      "w": 19,
+      "left": 1,
+      "adv": 21
+     },
+     "R": {
+      "x": 339,
+      "w": 22,
+      "left": 1,
+      "adv": 23
+     },
+     "S": {
+      "x": 362,
+      "w": 17,
+      "left": 0,
+      "adv": 18
+     },
+     "T": {
+      "x": 380,
+      "w": 21,
+      "left": -3,
+      "adv": 22
+     },
+     "U": {
+      "x": 402,
+      "w": 20,
+      "left": -1,
+      "adv": 21
+     },
+     "V": {
+      "x": 423,
+      "w": 19,
+      "left": -1,
+      "adv": 20
+     },
+     "W": {
+      "x": 443,
+      "w": 26,
+      "left": -1,
+      "adv": 27
+     },
+     "X": {
+      "x": 470,
+      "w": 21,
+      "left": -2,
+      "adv": 22
+     },
+     "Y": {
+      "x": 492,
+      "w": 19,
+      "left": -1,
+      "adv": 20
+     },
+     "Z": {
+      "x": 512,
+      "w": 17,
+      "left": 0,
+      "adv": 18
+     },
+     "0": {
+      "x": 530,
+      "w": 16,
+      "left": 1,
+      "adv": 18
+     },
+     "1": {
+      "x": 547,
+      "w": 8,
+      "left": 0,
+      "adv": 10
+     },
+     "2": {
+      "x": 556,
+      "w": 17,
+      "left": 1,
+      "adv": 18
+     },
+     "3": {
+      "x": 574,
+      "w": 16,
+      "left": 0,
+      "adv": 18
+     },
+     "4": {
+      "x": 591,
+      "w": 18,
+      "left": 0,
+      "adv": 19
+     },
+     "5": {
+      "x": 610,
+      "w": 16,
+      "left": 0,
+      "adv": 17
+     },
+     "6": {
+      "x": 627,
+      "w": 16,
+      "left": 1,
+      "adv": 18
+     },
+     "7": {
+      "x": 644,
+      "w": 16,
+      "left": 1,
+      "adv": 17
+     },
+     "8": {
+      "x": 661,
+      "w": 16,
+      "left": 1,
+      "adv": 18
+     },
+     "9": {
+      "x": 678,
+      "w": 16,
+      "left": 1,
+      "adv": 19
+     },
+     ".": {
+      "x": 695,
+      "w": 5,
+      "left": 1,
+      "adv": 7
+     },
+     ",": {
+      "x": 701,
+      "w": 5,
+      "left": 1,
+      "adv": 7
+     },
+     "!": {
+      "x": 707,
+      "w": 6,
+      "left": 1,
+      "adv": 8
+     },
+     "?": {
+      "x": 714,
+      "w": 16,
+      "left": -2,
+      "adv": 17
+     },
+     "'": {
+      "x": 731,
+      "w": 3,
+      "left": 2,
+      "adv": 7
+     },
+     ":": {
+      "x": 735,
+      "w": 5,
+      "left": 1,
+      "adv": 7
+     },
+     "-": {
+      "x": 741,
+      "w": 13,
+      "left": 0,
+      "adv": 14
+     },
+     "+": {
+      "x": 755,
+      "w": 15,
+      "left": 0,
+      "adv": 16
+     },
+     "/": {
+      "x": 771,
+      "w": 19,
+      "left": 1,
+      "adv": 20
+     },
+     "&": {
+      "x": 791,
+      "w": 18,
+      "left": 1,
+      "adv": 19
+     }
+    },
+    "cleaned": {
+     "specks_dropped": 0,
+     "pinholes_filled": 0,
+     "spurs_removed": 6
+    },
+    "atlas": "heading.png",
+    "atlas_y": 62
+   }
+  }
+ }
+}

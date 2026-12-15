@@ -1,0 +1,51 @@
+{
+ "format": 1,
+ "id": "road",
+ "generated": true,
+ "name": "The night road",
+ "music": "wild",
+ "about": "A generated area. The route is made in the game from the run's seed; this file only says which sheets it needs, which monsters live there and what its fixed places say.",
+ "sheets": {
+  "road_tiles": "regions/first-stop/road/tiles.png",
+  "road_grass_tones": "regions/first-stop/road/grass_tones.png",
+  "road_edges": "regions/first-stop/road/edges.png",
+  "road_edges_mask": "regions/first-stop/road/edges_mask.png",
+  "road_landmarks": "regions/first-stop/road/landmarks.png",
+  "road_nature": "regions/first-stop/road/nature.png",
+  "road_details": "regions/first-stop/road/details.png",
+  "road_crossings": "regions/first-stop/road/crossings.png",
+  "road_venue": "regions/first-stop/road/venue.png",
+  "road_anim": "regions/first-stop/road/anim.png"
+ },
+ "wild": {
+  "kinds": [
+   "ear_worm",
+   "clip_bat",
+   "amp_ghost"
+  ],
+  "max": 9
+ },
+ "venue": {
+  "boss": "headliner",
+  "name": "The Moth Room",
+  "pages": [
+   "THE MOTH ROOM, stage door. A fuller house is a head start on stage. Go on?"
+  ]
+ },
+ "campfire": {
+  "pages": [
+   "A campfire."
+  ]
+ },
+ "bus": {
+  "pages": [
+   "A wrecked tour bus."
+  ]
+ },
+ "gate": {
+  "pages": [
+   "THE NIGHT ROAD. The ferry has gone back.",
+   "Follow the path to the Moth Room. Everything you retune comes with you."
+  ]
+ }
+}

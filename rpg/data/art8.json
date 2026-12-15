@@ -1,0 +1,455 @@
+{
+ "format": 1,
+ "about": "Written by dev/copy_art8.py: the title screen's layers (round 8, composition A) and the Loudness meter (round 7). Do not edit by hand.",
+ "images": {
+  "title_sky": "ui8/title_sky.png",
+  "title_stars": "ui8/title_stars.png",
+  "title_const": "ui8/title_const.png",
+  "title_planet": "ui8/title_planet.png",
+  "title_moon": "ui8/title_moon.png",
+  "title_scene": "ui8/title_scene.png",
+  "title_road": "ui8/title_road.png",
+  "title_van": "ui8/title_van.png",
+  "title_logo": "ui8/title_logo.png",
+  "meter": "ui8/meter.png"
+ },
+ "atlas": {
+  "meter.png": {
+   "size": [
+    392,
+    80
+   ],
+   "frame": [
+    56,
+    40
+   ],
+   "columns": 7,
+   "anchor": [
+    28,
+    20
+   ],
+   "frames": [
+    "cone_rest",
+    "cone_push1",
+    "cone_push2",
+    "cone_push3",
+    "dial_frame",
+    "peak_tick",
+    "crowd_ring_quarter",
+    "wave_ring_s",
+    "wave_ring_m",
+    "wave_ring_l",
+    "zone_quiet_dots",
+    "zone_heard_blocks",
+    "zone_loud_bars",
+    "zone_roaring_flames"
+   ]
+  }
+ },
+ "title": {
+  "fill": "#060630",
+  "sky": {
+   "lilac_thin": {
+    "src_rect": [
+     0,
+     0,
+     704,
+     120
+    ],
+    "pos": [
+     0,
+     92
+    ],
+    "drift_px_per_s": -3,
+    "wrap": "horizontal, period 704"
+   },
+   "blue_broad": {
+    "src_rect": [
+     0,
+     122,
+     704,
+     122
+    ],
+    "pos": [
+     0,
+     140
+    ],
+    "drift_px_per_s": -1.5,
+    "wrap": "horizontal, period 704"
+   }
+  },
+  "stars": {
+   "pos": [
+    0,
+    0
+   ],
+   "twinkle": [
+    {
+     "x": 188,
+     "y": 24,
+     "px": 8
+    },
+    {
+     "x": 268,
+     "y": 32,
+     "px": 4
+    },
+    {
+     "x": 26,
+     "y": 38,
+     "px": 1
+    },
+    {
+     "x": 256,
+     "y": 44,
+     "px": 6
+    },
+    {
+     "x": 296,
+     "y": 40,
+     "px": 3
+    },
+    {
+     "x": 208,
+     "y": 44,
+     "px": 5
+    },
+    {
+     "x": 254,
+     "y": 54,
+     "px": 3
+    },
+    {
+     "x": 342,
+     "y": 54,
+     "px": 1
+    },
+    {
+     "x": 16,
+     "y": 60,
+     "px": 4
+    },
+    {
+     "x": 246,
+     "y": 58,
+     "px": 3
+    },
+    {
+     "x": 214,
+     "y": 60,
+     "px": 1
+    },
+    {
+     "x": 238,
+     "y": 64,
+     "px": 7
+    },
+    {
+     "x": 334,
+     "y": 64,
+     "px": 6
+    },
+    {
+     "x": 254,
+     "y": 66,
+     "px": 2
+    },
+    {
+     "x": 212,
+     "y": 74,
+     "px": 4
+    },
+    {
+     "x": 228,
+     "y": 72,
+     "px": 1
+    },
+    {
+     "x": 236,
+     "y": 74,
+     "px": 4
+    },
+    {
+     "x": 224,
+     "y": 74,
+     "px": 1
+    },
+    {
+     "x": 184,
+     "y": 84,
+     "px": 4
+    },
+    {
+     "x": 238,
+     "y": 84,
+     "px": 5
+    },
+    {
+     "x": 214,
+     "y": 84,
+     "px": 3
+    },
+    {
+     "x": 164,
+     "y": 104,
+     "px": 3
+    },
+    {
+     "x": 20,
+     "y": 112,
+     "px": 1
+    },
+    {
+     "x": 138,
+     "y": 112,
+     "px": 5
+    },
+    {
+     "x": 248,
+     "y": 112,
+     "px": 1
+    },
+    {
+     "x": 230,
+     "y": 124,
+     "px": 1
+    },
+    {
+     "x": 254,
+     "y": 126,
+     "px": 3
+    },
+    {
+     "x": 132,
+     "y": 128,
+     "px": 1
+    },
+    {
+     "x": 112,
+     "y": 136,
+     "px": 1
+    },
+    {
+     "x": 320,
+     "y": 138,
+     "px": 5
+    },
+    {
+     "x": 154,
+     "y": 142,
+     "px": 5
+    },
+    {
+     "x": 300,
+     "y": 138,
+     "px": 3
+    },
+    {
+     "x": 332,
+     "y": 140,
+     "px": 5
+    },
+    {
+     "x": 36,
+     "y": 148,
+     "px": 3
+    },
+    {
+     "x": 14,
+     "y": 154,
+     "px": 9
+    },
+    {
+     "x": 140,
+     "y": 150,
+     "px": 1
+    },
+    {
+     "x": 122,
+     "y": 152,
+     "px": 1
+    },
+    {
+     "x": 136,
+     "y": 154,
+     "px": 3
+    },
+    {
+     "x": 170,
+     "y": 154,
+     "px": 2
+    },
+    {
+     "x": 92,
+     "y": 154,
+     "px": 1
+    },
+    {
+     "x": 42,
+     "y": 158,
+     "px": 2
+    },
+    {
+     "x": 84,
+     "y": 164,
+     "px": 3
+    },
+    {
+     "x": 130,
+     "y": 162,
+     "px": 1
+    },
+    {
+     "x": 176,
+     "y": 162,
+     "px": 1
+    },
+    {
+     "x": 70,
+     "y": 168,
+     "px": 5
+    },
+    {
+     "x": 96,
+     "y": 164,
+     "px": 1
+    },
+    {
+     "x": 136,
+     "y": 164,
+     "px": 1
+    },
+    {
+     "x": 154,
+     "y": 168,
+     "px": 4
+    },
+    {
+     "x": 122,
+     "y": 168,
+     "px": 1
+    },
+    {
+     "x": 148,
+     "y": 170,
+     "px": 3
+    },
+    {
+     "x": 130,
+     "y": 172,
+     "px": 1
+    },
+    {
+     "x": 114,
+     "y": 174,
+     "px": 1
+    },
+    {
+     "x": 148,
+     "y": 188,
+     "px": 1
+    },
+    {
+     "x": 232,
+     "y": 196,
+     "px": 4
+    }
+   ]
+  },
+  "const": [
+   76,
+   4
+  ],
+  "planet": [
+   8,
+   128
+  ],
+  "moon": [
+   276,
+   20
+  ],
+  "scene": [
+   0,
+   198
+  ],
+  "road": {
+   "pos": [
+    0,
+    278
+   ],
+   "drift": -30,
+   "period": 74
+  },
+  "van": {
+   "pos": [
+    168,
+    226
+   ],
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 2,
+   "ms": [
+    312,
+    312
+   ],
+   "anchor": [
+    40,
+    78
+   ],
+   "frame_dy": [
+    0,
+    2
+   ]
+  },
+  "logo": [
+   114,
+   12
+  ],
+  "prompt": [
+   100,
+   314,
+   251,
+   341
+  ],
+  "keep_clear": [
+   0,
+   296,
+   352,
+   352
+  ]
+ },
+ "meter": {
+  "cone": {
+   "frames": [
+    "cone_rest",
+    "cone_push1",
+    "cone_push2",
+    "cone_push3",
+    "cone_rest"
+   ],
+   "ms": [
+    312,
+    60,
+    60,
+    80,
+    0
+   ],
+   "note": "on each beat: rest -> push frames by level (Quiet: push1 only, Heard: push2, Loud/Roaring: push3), back to rest"
+  },
+  "rings": {
+   "frames": [
+    "wave_ring_s",
+    "wave_ring_m",
+    "wave_ring_l"
+   ],
+   "ms": [
+    120,
+    120,
+    160
+   ],
+   "note": "emit faster as the level rises"
+  }
+ }
+}

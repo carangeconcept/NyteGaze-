@@ -1,0 +1,4110 @@
+{
+ "meta": {
+  "game": "NYTEGAZE RPG",
+  "source": "GPT-6.3 Astra sheets, screen-captured and cleaned by script (build.py)",
+  "status": "ART TEST. Not approved by the band. Animation frames still need a hand pass.",
+  "units": "All sizes are in art pixels of each PNG. \"scale\" is the integer factor to draw that image at so that everything shares one world. Use nearest-neighbour scaling only.",
+  "world": {
+   "overworld_tile_px": 24,
+   "note": "ground.png is drawn at scale 2, so one walkable tile is 12 px in ground.png and 24 px in the world; Dana (24 px wide) fills one tile."
+  },
+  "anchor": "anchor = [x, y] inside a frame: x is the centre of the feet, y is the ground line (first row below the feet). Place the anchor on the tile or floor position.",
+  "preferred": "Use dana_walk_stable.png and dana_battle_stable.png in place of dana_walk.png and dana_battle.png; the originals stay for comparison.",
+  "round_2": "ROUND 2 ART. Not approved by the band. Animation frames still need a hand pass."
+ },
+ "images": {
+  "dana_walk.png": {
+   "size": [
+    96,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 3,
+   "rows": 4,
+   "scale": 1,
+   "anchor": [
+    16,
+    45
+   ],
+   "order": "row-major",
+   "frames": [
+    "down_step_a",
+    "down_stand",
+    "down_step_b",
+    "left_step_a",
+    "left_stand",
+    "left_step_b",
+    "right_step_a",
+    "right_stand",
+    "right_step_b",
+    "up_step_a",
+    "up_stand",
+    "up_step_b"
+   ],
+   "animations": {
+    "walk_down": {
+     "frames": [
+      1,
+      0,
+      1,
+      2
+     ],
+     "fps": 6
+    },
+    "walk_left": {
+     "frames": [
+      4,
+      3,
+      4,
+      5
+     ],
+     "fps": 6
+    },
+    "walk_right": {
+     "frames": [
+      7,
+      6,
+      7,
+      8
+     ],
+     "fps": 6
+    },
+    "walk_up": {
+     "frames": [
+      10,
+      9,
+      10,
+      11
+     ],
+     "fps": 6
+    }
+   },
+   "idle": {
+    "down": 1,
+    "left": 4,
+    "right": 7,
+    "up": 10
+   },
+   "sprite_height_px": {
+    "down": 41,
+    "left": 41,
+    "right": 41,
+    "up": 41
+   },
+   "notes": "PREFERRED over dana_walk.png. Same layout, cell size and anchor. Step frames are the stand frame's head, torso and guitar moved down 1 px, over the legs of the original step frames; all four directions are the same height and every forward foot is on the baseline.",
+   "built_by_script": {
+    "down": {
+     "waist_row": 35,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 34,
+      "seam_row": 37,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       -2
+      ],
+      "step_waist_row": 35,
+      "seam_row": 37,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "left": {
+     "waist_row": 34,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 34,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       1
+      ],
+      "step_waist_row": 34,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "right": {
+     "waist_row": 34,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 33,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 33,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "up": {
+     "waist_row": 35,
+     "rows_removed_from_upper_body": [
+      8,
+      18
+     ],
+     "step_a": {
+      "legs_shift": [
+       0,
+       -1
+      ],
+      "step_waist_row": 34,
+      "seam_row": 38,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       -1
+      ],
+      "step_waist_row": 35,
+      "seam_row": 38,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    }
+   },
+   "copied_from": "dana_walk_stable.png"
+  },
+  "dana_battle.png": {
+   "size": [
+    576,
+    80
+   ],
+   "frame": [
+    64,
+    80
+   ],
+   "columns": 9,
+   "rows": 1,
+   "scale": 1,
+   "anchor": [
+    28,
+    79
+   ],
+   "facing": "right",
+   "order": "left to right",
+   "frames": [
+    "idle_1",
+    "idle_2",
+    "windup",
+    "strum",
+    "follow",
+    "stomp",
+    "hurt",
+    "cheer",
+    "idle_bob"
+   ],
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      8
+     ],
+     "fps": 2,
+     "note": "use idle_bob, not idle_2: idle_2 is a different pose and pops"
+    },
+    "attack": {
+     "frames": [
+      2,
+      3,
+      4
+     ],
+     "fps": 10
+    },
+    "stomp": {
+     "frames": [
+      5
+     ]
+    },
+    "hurt": {
+     "frames": [
+      6
+     ]
+    },
+    "cheer": {
+     "frames": [
+      7
+     ]
+    }
+   },
+   "sprite_height_px": 71,
+   "notes": "PREFERRED over dana_battle.png. Same layout, cell size and anchor. The idle_2 cell now holds a copy of idle_bob, so the popping stance cannot be picked. Attack frames are unchanged. Anchor x is pinned to the rear foot.",
+   "copied_from": "dana_battle_stable.png"
+  },
+  "monsters.png": {
+   "size": [
+    240,
+    192
+   ],
+   "frame": [
+    80,
+    64
+   ],
+   "columns": 3,
+   "rows": 3,
+   "scale": 1,
+   "anchor": [
+    40,
+    63
+   ],
+   "facing": "left",
+   "order": "row-major",
+   "frames": [
+    "amp_ghost_idle_1",
+    "amp_ghost_idle_2",
+    "amp_ghost_hurt",
+    "ear_worm_idle_1",
+    "ear_worm_idle_2",
+    "ear_worm_hurt",
+    "clip_bat_idle_1",
+    "clip_bat_idle_2",
+    "clip_bat_hurt"
+   ],
+   "monsters": {
+    "amp_ghost": {
+     "idle": [
+      0,
+      1
+     ],
+     "hurt": 2,
+     "idle_fps": 2
+    },
+    "ear_worm": {
+     "idle": [
+      3,
+      4
+     ],
+     "hurt": 5,
+     "idle_fps": 2
+    },
+    "clip_bat": {
+     "idle": [
+      6,
+      7
+     ],
+     "hurt": 8,
+     "idle_fps": 2
+    }
+   },
+   "notes": "Working names only. Row 1 ghost in a cracked amp, row 2 headphone worm, row 3 clipped-wing bat. The bat hovers: lift it off the floor in the engine."
+  },
+  "buildings.png": {
+   "size": [
+    384,
+    240
+   ],
+   "frame": [
+    128,
+    120
+   ],
+   "columns": 3,
+   "rows": 2,
+   "scale": 1,
+   "anchor": [
+    64,
+    119
+   ],
+   "order": "row-major",
+   "frames": [
+    "venue",
+    "gear_shop",
+    "record_store",
+    "merch_stall",
+    "rehearsal_room",
+    "tour_van"
+   ],
+   "sprite_size_px": {
+    "venue": [
+     121,
+     111
+    ],
+    "gear_shop": [
+     107,
+     104
+    ],
+    "record_store": [
+     105,
+     103
+    ],
+    "merch_stall": [
+     103,
+     84
+    ],
+    "rehearsal_room": [
+     114,
+     89
+    ],
+    "tour_van": [
+     118,
+     79
+    ]
+   },
+   "notes": "Each building is bottom-centred in its cell. Draw at scale 1 on ground.png drawn at scale 2."
+  },
+  "battle_bg.png": {
+   "size": [
+    312,
+    164
+   ],
+   "frame": [
+    312,
+    164
+   ],
+   "frames": [
+    "club_stage"
+   ],
+   "scale": 1,
+   "anchor": [
+    0,
+    0
+   ],
+   "notes": "Single image. Same pixel density as dana_battle.png and monsters.png, so all three draw at scale 1.",
+   "floor_y": 128,
+   "floor_note": "Stage floor runs from about y 112 to y 140. Put fighter anchors near y 128."
+  },
+  "ground.png": {
+   "size": [
+    277,
+    184
+   ],
+   "frame": [
+    277,
+    184
+   ],
+   "frames": [
+    "tour_stop_1_ground"
+   ],
+   "scale": 2,
+   "anchor": [
+    0,
+    0
+   ],
+   "tile_px_in_image": 12,
+   "tile_px_in_world": 24,
+   "notes": "Single painted map, not a tileset: features are close to but not exactly on a grid. Lay the collision grid over it; do not cut it into tiles.",
+   "lots_px_approx": {
+    "lot_nw": [
+     40,
+     20,
+     84,
+     51
+    ],
+    "lot_n": [
+     114,
+     20,
+     159,
+     51
+    ],
+    "lot_ne": [
+     201,
+     20,
+     246,
+     51
+    ],
+    "lot_sw": [
+     40,
+     115,
+     84,
+     146
+    ],
+    "lot_s": [
+     114,
+     115,
+     159,
+     146
+    ],
+    "lot_se": [
+     201,
+     115,
+     246,
+     146
+    ]
+   },
+   "lots_note": "x0, y0, x1, y1 in ground.png pixels, read off the image by eye. Stand a building with its anchor on the middle of a lot's bottom edge."
+  },
+  "cover.png": {
+   "size": [
+    1024,
+    1536
+   ],
+   "frame": [
+    1024,
+    1536
+   ],
+   "frames": [
+    "key_art"
+   ],
+   "scale": 1,
+   "anchor": [
+    0,
+    0
+   ],
+   "notes": "Approved-direction key art at the generator's full output size (4 screen px per art pixel). Not a game sprite."
+  },
+  "dana_walk_stable.png": {
+   "size": [
+    96,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 3,
+   "rows": 4,
+   "scale": 1,
+   "anchor": [
+    16,
+    45
+   ],
+   "order": "row-major",
+   "frames": [
+    "down_step_a",
+    "down_stand",
+    "down_step_b",
+    "left_step_a",
+    "left_stand",
+    "left_step_b",
+    "right_step_a",
+    "right_stand",
+    "right_step_b",
+    "up_step_a",
+    "up_stand",
+    "up_step_b"
+   ],
+   "animations": {
+    "walk_down": {
+     "frames": [
+      1,
+      0,
+      1,
+      2
+     ],
+     "fps": 6
+    },
+    "walk_left": {
+     "frames": [
+      4,
+      3,
+      4,
+      5
+     ],
+     "fps": 6
+    },
+    "walk_right": {
+     "frames": [
+      7,
+      6,
+      7,
+      8
+     ],
+     "fps": 6
+    },
+    "walk_up": {
+     "frames": [
+      10,
+      9,
+      10,
+      11
+     ],
+     "fps": 6
+    }
+   },
+   "idle": {
+    "down": 1,
+    "left": 4,
+    "right": 7,
+    "up": 10
+   },
+   "sprite_height_px": {
+    "down": 41,
+    "left": 41,
+    "right": 41,
+    "up": 41
+   },
+   "notes": "PREFERRED over dana_walk.png. Same layout, cell size and anchor. Step frames are the stand frame's head, torso and guitar moved down 1 px, over the legs of the original step frames; all four directions are the same height and every forward foot is on the baseline.",
+   "built_by_script": {
+    "down": {
+     "waist_row": 35,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 34,
+      "seam_row": 37,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       -2
+      ],
+      "step_waist_row": 35,
+      "seam_row": 37,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "left": {
+     "waist_row": 34,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 34,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       1
+      ],
+      "step_waist_row": 34,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "right": {
+     "waist_row": 34,
+     "step_a": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 33,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       0
+      ],
+      "step_waist_row": 33,
+      "seam_row": 36,
+      "gap": false,
+      "overhang_px": 1,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    },
+    "up": {
+     "waist_row": 35,
+     "rows_removed_from_upper_body": [
+      8,
+      18
+     ],
+     "step_a": {
+      "legs_shift": [
+       0,
+       -1
+      ],
+      "step_waist_row": 34,
+      "seam_row": 38,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "step_b": {
+      "legs_shift": [
+       0,
+       -1
+      ],
+      "step_waist_row": 35,
+      "seam_row": 38,
+      "gap": false,
+      "overhang_px": 0,
+      "height": 40,
+      "bottom_row": 44
+     },
+     "stand_height": 41
+    }
+   }
+  },
+  "dana_battle_stable.png": {
+   "size": [
+    576,
+    80
+   ],
+   "frame": [
+    64,
+    80
+   ],
+   "columns": 9,
+   "rows": 1,
+   "scale": 1,
+   "anchor": [
+    28,
+    79
+   ],
+   "facing": "right",
+   "order": "left to right",
+   "frames": [
+    "idle_1",
+    "idle_2",
+    "windup",
+    "strum",
+    "follow",
+    "stomp",
+    "hurt",
+    "cheer",
+    "idle_bob"
+   ],
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      8
+     ],
+     "fps": 2,
+     "note": "use idle_bob, not idle_2: idle_2 is a different pose and pops"
+    },
+    "attack": {
+     "frames": [
+      2,
+      3,
+      4
+     ],
+     "fps": 10
+    },
+    "stomp": {
+     "frames": [
+      5
+     ]
+    },
+    "hurt": {
+     "frames": [
+      6
+     ]
+    },
+    "cheer": {
+     "frames": [
+      7
+     ]
+    }
+   },
+   "sprite_height_px": 71,
+   "notes": "PREFERRED over dana_battle.png. Same layout, cell size and anchor. The idle_2 cell now holds a copy of idle_bob, so the popping stance cannot be picked. Attack frames are unchanged. Anchor x is pinned to the rear foot."
+  },
+  "icons.png": {
+   "size": [
+    160,
+    80
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 4,
+   "rows": 2,
+   "scale": 1,
+   "anchor": [
+    20,
+    20
+   ],
+   "order": "row-major",
+   "frames": [
+    "open_strum_pick",
+    "clap_along_hands",
+    "let_it_ring_guitar",
+    "everybody_now_crowd",
+    "health_heart",
+    "energy_bolt",
+    "quest_log_scroll",
+    "moonshard"
+   ],
+   "sprite_size_px": {
+    "open_strum_pick": [
+     26,
+     29
+    ],
+    "clap_along_hands": [
+     32,
+     32
+    ],
+    "let_it_ring_guitar": [
+     33,
+     35
+    ],
+    "everybody_now_crowd": [
+     34,
+     31
+    ],
+    "health_heart": [
+     29,
+     28
+    ],
+    "energy_bolt": [
+     23,
+     31
+    ],
+    "quest_log_scroll": [
+     35,
+     28
+    ],
+    "moonshard": [
+     22,
+     33
+    ]
+   },
+   "use": {
+    "open_strum_pick": "ability: Open Strum",
+    "clap_along_hands": "ability: Clap Along",
+    "let_it_ring_guitar": "ability: Let It Ring",
+    "everybody_now_crowd": "ability: Everybody Now",
+    "health_heart": "health",
+    "energy_bolt": "energy",
+    "quest_log_scroll": "quest log",
+    "moonshard": "Moonshard"
+   },
+   "notes": "Die-cut sticker icons: dark inner outline, pale border, thin gold rim. Each is centred in its cell; anchor is the cell centre. Draw at scale 1 for small slots or scale 2 for ability buttons. Two more sticker icons (footprint, beard) are in effects.png: they were drawn on the effects sheet with a different pixel size, so they are kept there."
+  },
+  "effects.png": {
+   "size": [
+    160,
+    128
+   ],
+   "frame": [
+    40,
+    32
+   ],
+   "columns": 4,
+   "rows": 4,
+   "scale": 1,
+   "anchor": [
+    20,
+    16
+   ],
+   "order": "row-major",
+   "frames": [
+    "arc_1",
+    "arc_2",
+    "arc_3",
+    "spark",
+    "blast_1",
+    "blast_2",
+    "ring_1",
+    "ring_2",
+    "notes_1",
+    "enemy_ball_1",
+    "enemy_ball_2",
+    "dash_streak",
+    "icon_footprint",
+    "icon_beard",
+    "burst",
+    "notes_2"
+   ],
+   "frame_info": {
+    "arc_1": {
+     "size": [
+      7,
+      14
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "arc_2": {
+     "size": [
+      14,
+      18
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "arc_3": {
+     "size": [
+      20,
+      25
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "spark": {
+     "size": [
+      18,
+      17
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "blast_1": {
+     "size": [
+      26,
+      7
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "blast_2": {
+     "size": [
+      32,
+      12
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "ring_1": {
+     "size": [
+      16,
+      16
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "ring_2": {
+     "size": [
+      25,
+      25
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "notes_1": {
+     "size": [
+      21,
+      22
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "enemy_ball_1": {
+     "size": [
+      22,
+      23
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "enemy_ball_2": {
+     "size": [
+      26,
+      16
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "dash_streak": {
+     "size": [
+      26,
+      13
+     ],
+     "anchor": [
+      2,
+      16
+     ]
+    },
+    "icon_footprint": {
+     "size": [
+      21,
+      28
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "icon_beard": {
+     "size": [
+      31,
+      26
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "burst": {
+     "size": [
+      26,
+      27
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    },
+    "notes_2": {
+     "size": [
+      29,
+      21
+     ],
+     "anchor": [
+      20,
+      16
+     ]
+    }
+   },
+   "animations": {
+    "sound_arc": {
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "fps": 12,
+     "note": "left-aligned: the source is at the anchor, the arcs grow to the right. Rotate or mirror for other directions."
+    },
+    "sound_blast": {
+     "frames": [
+      4,
+      5
+     ],
+     "fps": 10,
+     "note": "left-aligned, points right; short as drawn (about one tile), so stretch by repeating the middle or draw at scale 2 for a long blast"
+    },
+    "shockwave": {
+     "frames": [
+      6,
+      7
+     ],
+     "fps": 10
+    },
+    "hit": {
+     "frames": [
+      3,
+      14
+     ],
+     "fps": 14
+    },
+    "retune_notes": {
+     "frames": [
+      8,
+      15
+     ],
+     "fps": 6
+    },
+    "enemy_ball": {
+     "frames": [
+      9,
+      10
+     ],
+     "fps": 4,
+     "note": "slow wobble"
+    },
+    "dash_streak": {
+     "frames": [
+      11
+     ]
+    }
+   },
+   "icons": {
+    "icon_footprint": 12,
+    "icon_beard": 13
+   },
+   "notes": "Opaque hard-edged effects, no glow baked in. Anchor is the cell centre, except arcs, blasts and the dash streak, which sit against the left of their cell with the anchor on their source point (see frame_info). The art pixel here is the same size as Dana at scale 1. Cells 13 and 14 are two sticker interface icons (bare footprint, beard), not effects."
+  },
+  "dana_actions.png": {
+   "size": [
+    192,
+    192
+   ],
+   "frame": [
+    48,
+    48
+   ],
+   "columns": 4,
+   "rows": 4,
+   "scale": 1,
+   "anchor": [
+    24,
+    45
+   ],
+   "order": "row-major",
+   "frames": [
+    "strum_down",
+    "strum_left",
+    "strum_right",
+    "strum_up",
+    "dash_down",
+    "dash_left",
+    "dash_right",
+    "dash_up",
+    "guard_down",
+    "guard_left",
+    "guard_right",
+    "guard_up",
+    "hurt",
+    "down",
+    "getup",
+    "cheer"
+   ],
+   "actions": {
+    "strum": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    },
+    "dash": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    },
+    "guard": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    },
+    "hurt": 12,
+    "down": 13,
+    "getup": 14,
+    "cheer": 15
+   },
+   "matches": "dana_walk_stable.png (round 1): same pixel size, same ground line. This cell is the walk cell widened by 8 px each side, so drawing an action frame at (walk x - 8, walk y) keeps the anchor in place.",
+   "placement": {
+    "strum_down": {
+     "size": [
+      29,
+      42
+     ],
+     "lock": "head",
+     "head_match_iou": 0.83,
+     "head_top_row": 3,
+     "walk_head_top_row": 4
+    },
+    "strum_left": {
+     "size": [
+      25,
+      41
+     ],
+     "lock": "head",
+     "head_match_iou": 0.83,
+     "head_top_row": 4,
+     "walk_head_top_row": 4
+    },
+    "strum_right": {
+     "size": [
+      28,
+      41
+     ],
+     "lock": "head",
+     "head_match_iou": 0.8,
+     "head_top_row": 4,
+     "walk_head_top_row": 4
+    },
+    "strum_up": {
+     "size": [
+      28,
+      42
+     ],
+     "lock": "head",
+     "head_match_iou": 0.81,
+     "head_top_row": 3,
+     "walk_head_top_row": 4
+    },
+    "dash_down": {
+     "size": [
+      26,
+      39
+     ],
+     "lock": "head",
+     "head_match_iou": 0.79,
+     "head_top_row": 6,
+     "walk_head_top_row": 4
+    },
+    "dash_left": {
+     "size": [
+      36,
+      36
+     ],
+     "lock": "head",
+     "head_match_iou": 0.76,
+     "head_top_row": 9,
+     "walk_head_top_row": 4
+    },
+    "dash_right": {
+     "size": [
+      36,
+      36
+     ],
+     "lock": "head",
+     "head_match_iou": 0.7,
+     "head_top_row": 9,
+     "walk_head_top_row": 4
+    },
+    "dash_up": {
+     "size": [
+      27,
+      40
+     ],
+     "lock": "head",
+     "head_match_iou": 0.76,
+     "head_top_row": 5,
+     "walk_head_top_row": 4
+    },
+    "guard_down": {
+     "size": [
+      31,
+      40
+     ],
+     "lock": "head",
+     "head_match_iou": 0.86,
+     "head_top_row": 5,
+     "walk_head_top_row": 4
+    },
+    "guard_left": {
+     "size": [
+      30,
+      39
+     ],
+     "lock": "head",
+     "head_match_iou": 0.84,
+     "head_top_row": 6,
+     "walk_head_top_row": 4
+    },
+    "guard_right": {
+     "size": [
+      31,
+      39
+     ],
+     "lock": "head",
+     "head_match_iou": 0.8,
+     "head_top_row": 6,
+     "walk_head_top_row": 4
+    },
+    "guard_up": {
+     "size": [
+      30,
+      40
+     ],
+     "lock": "head",
+     "head_match_iou": 0.83,
+     "head_top_row": 5,
+     "walk_head_top_row": 4
+    },
+    "hurt": {
+     "size": [
+      32,
+      39
+     ],
+     "lock": "feet"
+    },
+    "down": {
+     "size": [
+      43,
+      19
+     ],
+     "lock": "body centre"
+    },
+    "getup": {
+     "size": [
+      32,
+      33
+     ],
+     "lock": "body centre"
+    },
+    "cheer": {
+     "size": [
+      33,
+      40
+     ],
+     "lock": "feet",
+     "head_match_iou": 0.61,
+     "head_top_row": 5,
+     "walk_head_top_row": 4
+    }
+   },
+   "notes": "Rows: strum, dash, beard guard (columns down, left, right, up), then hurt, knocked down, getting up, cheer. One frame per pose: any in-between frames are for the hand pass. Strum and guard frames are locked in x to the head of the matching walk stand frame where the head match is good; every frame has its lowest pixel on the ground line."
+  },
+  "monsters_small.png": {
+   "size": [
+    96,
+    120
+   ],
+   "frame": [
+    48,
+    40
+   ],
+   "columns": 2,
+   "rows": 3,
+   "scale": 1,
+   "anchor": [
+    24,
+    39
+   ],
+   "order": "row-major",
+   "frames": [
+    "amp_ghost_a",
+    "amp_ghost_b",
+    "ear_worm_a",
+    "ear_worm_b",
+    "clip_bat_a",
+    "clip_bat_b"
+   ],
+   "sprite_size_px": {
+    "amp_ghost_a": [
+     30,
+     38
+    ],
+    "amp_ghost_b": [
+     30,
+     37
+    ],
+    "ear_worm_a": [
+     29,
+     31
+    ],
+    "ear_worm_b": [
+     29,
+     26
+    ],
+    "clip_bat_a": [
+     42,
+     24
+    ],
+    "clip_bat_b": [
+     36,
+     23
+    ]
+   },
+   "monsters": {
+    "amp_ghost": {
+     "frames": [
+      0,
+      1
+     ],
+     "fps": 3
+    },
+    "ear_worm": {
+     "frames": [
+      2,
+      3
+     ],
+     "fps": 3
+    },
+    "clip_bat": {
+     "frames": [
+      4,
+      5
+     ],
+     "fps": 3
+    }
+   },
+   "notes": "Map versions of the three round 1 battle monsters, two frames each (rows: amp ghost, headphone worm, clipped-wing bat). Bottom-centred. The bat hovers: lift it a few pixels and give it a shadow in the engine."
+  },
+  "props.png": {
+   "size": [
+    352,
+    264
+   ],
+   "frame": [
+    88,
+    88
+   ],
+   "columns": 4,
+   "rows": 3,
+   "scale": 1,
+   "anchor": [
+    44,
+    87
+   ],
+   "order": "row-major",
+   "frames": [
+    "tree_a",
+    "tree_b",
+    "street_lamp",
+    "fence",
+    "bench",
+    "amp_stack",
+    "road_cases",
+    "flower_planter",
+    "neon_sign",
+    "barrel",
+    "bush",
+    "mossy_rock"
+   ],
+   "sprite_size_px": {
+    "tree_a": [
+     83,
+     82
+    ],
+    "tree_b": [
+     64,
+     83
+    ],
+    "street_lamp": [
+     28,
+     56
+    ],
+    "fence": [
+     44,
+     21
+    ],
+    "bench": [
+     40,
+     23
+    ],
+    "amp_stack": [
+     33,
+     31
+    ],
+    "road_cases": [
+     39,
+     30
+    ],
+    "flower_planter": [
+     36,
+     26
+    ],
+    "neon_sign": [
+     31,
+     41
+    ],
+    "barrel": [
+     26,
+     25
+    ],
+    "bush": [
+     29,
+     24
+    ],
+    "mossy_rock": [
+     34,
+     19
+    ]
+   },
+   "notes": "Each prop is bottom-centred in its cell (anchor = middle of its base). Sort by anchor y with characters so Dana can walk behind the tall ones."
+  },
+  "buildings2.png": {
+   "size": [
+    384,
+    240
+   ],
+   "frame": [
+    128,
+    120
+   ],
+   "columns": 3,
+   "rows": 2,
+   "scale": 1,
+   "anchor": [
+    64,
+    119
+   ],
+   "order": "row-major",
+   "frames": [
+    "cottage",
+    "tall_house",
+    "cafe",
+    "recording_studio",
+    "clock_tower",
+    "bandstand"
+   ],
+   "sprite_size_px": {
+    "cottage": [
+     78,
+     91
+    ],
+    "tall_house": [
+     76,
+     106
+    ],
+    "cafe": [
+     98,
+     95
+    ],
+    "recording_studio": [
+     90,
+     80
+    ],
+    "clock_tower": [
+     57,
+     115
+    ],
+    "bandstand": [
+     92,
+     94
+    ]
+   },
+   "notes": "Six more buildings, same cell size, anchor and draw scale as round 1 buildings.png (bottom-centred, scale 1 on ground drawn at scale 2). Blank signs and a clock face with hands and no numerals: no lettering. Drawn by Astra in a more detailed variant that Dana appears to have picked in the chat; round 1 buildings are a little plainer."
+  },
+  "town_big.png": {
+   "size": [
+    912,
+    920
+   ],
+   "frame": [
+    912,
+    920
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "scale": 2,
+   "frames": [
+    "town_big"
+   ],
+   "world_size_px": [
+    1824,
+    1840
+   ],
+   "screens": [
+    5.2,
+    5.2
+   ],
+   "mask": "town_big_mask.png",
+   "mask_legend": {
+    "255": "walkable: land, paths, plazas, boardwalks, jetties, bridge decks",
+    "0": "water (sea and the two ponds)",
+    "128": "tall dark grass: none on this map"
+   },
+   "mask_note": "Derived by colour and corrected by eye. It marks ground, not obstacles: shoreline rocks, reeds and bushes are still white, and buildings and props add their own collision.",
+   "islands": {
+    "main_island": {
+     "rect": [
+      70,
+      311,
+      457,
+      566
+     ]
+    },
+    "pier_island": {
+     "rect": [
+      14,
+      650,
+      397,
+      906
+     ]
+    },
+    "garden_island": {
+     "rect": [
+      502,
+      321,
+      888,
+      577
+     ]
+    },
+    "hill_island": {
+     "rect": [
+      507,
+      14,
+      894,
+      270
+     ]
+    }
+   },
+   "bridges": [
+    {
+     "name": "main_island_to_garden_island",
+     "direction": "horizontal",
+     "sections": 2,
+     "rect": [
+      431,
+      417,
+      526,
+      439
+     ],
+     "walk_rect": [
+      431,
+      420,
+      526,
+      435
+     ],
+     "joins": [
+      "main_island",
+      "garden_island"
+     ]
+    },
+    {
+     "name": "hill_island_to_garden_island",
+     "direction": "vertical",
+     "sections": 2,
+     "rect": [
+      677,
+      246,
+      700,
+      345
+     ],
+     "walk_rect": [
+      680,
+      246,
+      697,
+      345
+     ],
+     "joins": [
+      "hill_island",
+      "garden_island"
+     ]
+    },
+    {
+     "name": "main_island_to_pier_island",
+     "direction": "vertical",
+     "sections": 3,
+     "rect": [
+      211,
+      548,
+      234,
+      694
+     ],
+     "walk_rect": [
+      214,
+      548,
+      231,
+      694
+     ],
+     "joins": [
+      "main_island",
+      "pier_island"
+     ]
+    }
+   ],
+   "clearings": [
+    {
+     "name": "main_nw",
+     "island": "main_island",
+     "rect": [
+      118,
+      347,
+      198,
+      391
+     ],
+     "size": "large",
+     "suggested_building": "venue"
+    },
+    {
+     "name": "main_n",
+     "island": "main_island",
+     "rect": [
+      262,
+      349,
+      308,
+      383
+     ],
+     "size": "medium",
+     "suggested_building": "record_store"
+    },
+    {
+     "name": "main_ne",
+     "island": "main_island",
+     "rect": [
+      380,
+      349,
+      412,
+      371
+     ],
+     "size": "small",
+     "suggested_building": "clock_tower"
+    },
+    {
+     "name": "main_w",
+     "island": "main_island",
+     "rect": [
+      110,
+      423,
+      154,
+      461
+     ],
+     "size": "medium",
+     "suggested_building": "cafe"
+    },
+    {
+     "name": "main_s",
+     "island": "main_island",
+     "rect": [
+      242,
+      491,
+      320,
+      529
+     ],
+     "size": "large",
+     "suggested_building": "gear_shop"
+    },
+    {
+     "name": "main_se",
+     "island": "main_island",
+     "rect": [
+      358,
+      481,
+      392,
+      503
+     ],
+     "size": "small",
+     "suggested_building": null
+    },
+    {
+     "name": "pier_w",
+     "island": "pier_island",
+     "rect": [
+      84,
+      726,
+      169,
+      776
+     ],
+     "size": "large",
+     "suggested_building": "rehearsal_room"
+    },
+    {
+     "name": "pier_ne",
+     "island": "pier_island",
+     "rect": [
+      272,
+      716,
+      326,
+      750
+     ],
+     "size": "medium",
+     "suggested_building": "merch_stall"
+    },
+    {
+     "name": "pier_e",
+     "island": "pier_island",
+     "rect": [
+      314,
+      764,
+      348,
+      790
+     ],
+     "size": "small",
+     "suggested_building": null
+    },
+    {
+     "name": "garden_nw",
+     "island": "garden_island",
+     "rect": [
+      594,
+      369,
+      646,
+      405
+     ],
+     "size": "medium",
+     "suggested_building": "tall_house"
+    },
+    {
+     "name": "garden_sw",
+     "island": "garden_island",
+     "rect": [
+      566,
+      439,
+      612,
+      469
+     ],
+     "size": "small",
+     "suggested_building": null
+    },
+    {
+     "name": "garden_e",
+     "island": "garden_island",
+     "rect": [
+      770,
+      389,
+      846,
+      447
+     ],
+     "size": "large",
+     "suggested_building": "recording_studio"
+    },
+    {
+     "name": "hill_w",
+     "island": "hill_island",
+     "rect": [
+      567,
+      86,
+      633,
+      126
+     ],
+     "size": "medium",
+     "suggested_building": "cottage"
+    },
+    {
+     "name": "hill_e",
+     "island": "hill_island",
+     "rect": [
+      785,
+      146,
+      825,
+      176
+     ],
+     "size": "small",
+     "suggested_building": null
+    }
+   ],
+   "clearings_note": "rect = x0, y0, x1, y1 in town_big.png pixels, read off the image by eye. Stand a building with its anchor (bottom centre) on the middle of the clearing, about 4 px above its lower edge. Clearings with no suggested building are spare.",
+   "places": {
+    "plaza": {
+     "island": "main_island",
+     "rect": [
+      306,
+      395,
+      378,
+      459
+     ],
+     "note": "round blue-grey paved plaza, off-centre to the east of the main island; keep it open"
+    },
+    "stone_circle": {
+     "island": "hill_island",
+     "rect": [
+      669,
+      98,
+      729,
+      156
+     ],
+     "suggested_building": "bandstand",
+     "note": "round stone bandstand base in the middle of the hill island lawn"
+    },
+    "garden_yard": {
+     "island": "garden_island",
+     "rect": [
+      710,
+      427,
+      786,
+      479
+     ],
+     "suggested_building": "tour_van",
+     "note": "paved yard above the garden island boardwalk: the tour van parks here"
+    },
+    "pier_yard": {
+     "island": "pier_island",
+     "rect": [
+      236,
+      768,
+      286,
+      802
+     ],
+     "note": "small paved yard above the pier boardwalk: market stalls, road cases, barrels"
+    },
+    "pond": {
+     "island": "main_island",
+     "rect": [
+      188,
+      407,
+      250,
+      447
+     ],
+     "note": "water, not walkable"
+    },
+    "garden_pond": {
+     "island": "garden_island",
+     "rect": [
+      692,
+      383,
+      752,
+      407
+     ],
+     "note": "water, not walkable"
+    },
+    "jetties": [
+     [
+      127,
+      820,
+      150,
+      855
+     ],
+     [
+      276,
+      820,
+      300,
+      855
+     ],
+     [
+      637,
+      493,
+      660,
+      529
+     ],
+     [
+      756,
+      493,
+      780,
+      529
+     ]
+    ]
+   },
+   "start": {
+    "at": [
+     698,
+     471
+    ],
+    "facing": "down",
+    "note": "On the path beside the paved yard of the garden island, next to the parked tour van."
+   },
+   "mockup_placement_world_px": {
+    "buildings": {
+     "venue": [
+      316,
+      774
+     ],
+     "record_store": [
+      570,
+      758
+     ],
+     "clock_tower": [
+      792,
+      734
+     ],
+     "cafe": [
+      264,
+      914
+     ],
+     "gear_shop": [
+      562,
+      1050
+     ],
+     "rehearsal_room": [
+      253,
+      1544
+     ],
+     "merch_stall": [
+      598,
+      1492
+     ],
+     "tall_house": [
+      1240,
+      802
+     ],
+     "recording_studio": [
+      1616,
+      886
+     ],
+     "cottage": [
+      1200,
+      244
+     ],
+     "bandstand": [
+      1398,
+      286
+     ],
+     "tour_van": [
+      1496,
+      934
+     ]
+    },
+    "props": [
+     {
+      "prop": "tree_b",
+      "at": [
+       440,
+       746
+      ]
+     },
+     {
+      "prop": "tree_b",
+      "at": [
+       852,
+       1014
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       436,
+       814
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       604,
+       922
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       364,
+       942
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       776,
+       830
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       584,
+       886
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       740,
+       942
+      ]
+     },
+     {
+      "prop": "flower_planter",
+      "at": [
+       200,
+       886
+      ]
+     },
+     {
+      "prop": "flower_planter",
+      "at": [
+       332,
+       898
+      ]
+     },
+     {
+      "prop": "amp_stack",
+      "at": [
+       416,
+       790
+      ]
+     },
+     {
+      "prop": "neon_sign",
+      "at": [
+       632,
+       778
+      ]
+     },
+     {
+      "prop": "road_cases",
+      "at": [
+       740,
+       1002
+      ]
+     },
+     {
+      "prop": "barrel",
+      "at": [
+       784,
+       1002
+      ]
+     },
+     {
+      "prop": "bush",
+      "at": [
+       532,
+       938
+      ]
+     },
+     {
+      "prop": "mossy_rock",
+      "at": [
+       264,
+       822
+      ]
+     },
+     {
+      "prop": "barrel",
+      "at": [
+       652,
+       1576
+      ]
+     },
+     {
+      "prop": "road_cases",
+      "at": [
+       680,
+       1572
+      ]
+     },
+     {
+      "prop": "barrel",
+      "at": [
+       500,
+       1596
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       380,
+       1600
+      ]
+     },
+     {
+      "prop": "tree_b",
+      "at": [
+       380,
+       1468
+      ]
+     },
+     {
+      "prop": "fence",
+      "at": [
+       144,
+       1584
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       596,
+       1596
+      ]
+     },
+     {
+      "prop": "amp_stack",
+      "at": [
+       152,
+       1524
+      ]
+     },
+     {
+      "prop": "tree_a",
+      "at": [
+       1124,
+       826
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       1304,
+       834
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       1304,
+       942
+      ]
+     },
+     {
+      "prop": "road_cases",
+      "at": [
+       1164,
+       934
+      ]
+     },
+     {
+      "prop": "barrel",
+      "at": [
+       1204,
+       934
+      ]
+     },
+     {
+      "prop": "flower_planter",
+      "at": [
+       1528,
+       762
+      ]
+     },
+     {
+      "prop": "neon_sign",
+      "at": [
+       1508,
+       842
+      ]
+     },
+     {
+      "prop": "tree_a",
+      "at": [
+       1206,
+       128
+      ]
+     },
+     {
+      "prop": "tree_b",
+      "at": [
+       1294,
+       100
+      ]
+     },
+     {
+      "prop": "tree_a",
+      "at": [
+       1514,
+       116
+      ]
+     },
+     {
+      "prop": "tree_b",
+      "at": [
+       1118,
+       328
+      ]
+     },
+     {
+      "prop": "tree_a",
+      "at": [
+       1234,
+       408
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       1314,
+       328
+      ]
+     },
+     {
+      "prop": "bench",
+      "at": [
+       1494,
+       220
+      ]
+     },
+     {
+      "prop": "street_lamp",
+      "at": [
+       1486,
+       284
+      ]
+     },
+     {
+      "prop": "fence",
+      "at": [
+       1614,
+       356
+      ]
+     },
+     {
+      "prop": "flower_planter",
+      "at": [
+       1606,
+       284
+      ]
+     },
+     {
+      "prop": "bush",
+      "at": [
+       1554,
+       388
+      ]
+     }
+    ]
+   },
+   "built_from": "Four generated island grounds (main, pier, garden, hill) on a canvas of open water quilted from the generated water, joined by three bridges made from bridge_sections.png. Coastlines are the generated pixels, unchanged. The garden island is the second variant ChatGPT returned for the pier island request.",
+   "notes": "One painted map, not a tileset. Lay the collision grid from the mask; do not cut it into tiles."
+  },
+  "ground_river.png": {
+   "size": [
+    329,
+    214
+   ],
+   "frame": [
+    329,
+    214
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "scale": 2,
+   "frames": [
+    "river_road"
+   ],
+   "tile_px_in_image": 13.7,
+   "where": {
+    "path": "enters at the left edge (y 50-70), boardwalk x 80-130 y 72-90, bridge x 136-164 y 104-132, dirt then boardwalk along y 133-147, leaves at the right edge (y 133-147)",
+    "water": "river enters at the left edge y 105-140, runs to the bridge, then up and right (x 145-329, y 40-110), leaving at the right edge y 40-70",
+    "tall_grass": [
+     [
+      130,
+      0,
+      290,
+      55
+     ],
+     [
+      0,
+      140,
+      80,
+      200
+     ],
+     [
+      100,
+      150,
+      200,
+      214
+     ]
+    ],
+    "clearings": [
+     [
+      30,
+      20,
+      110,
+      60
+     ],
+     [
+      215,
+      150,
+      300,
+      200
+     ]
+    ]
+   },
+   "where_note": "Rough rectangles (x0, y0, x1, y1) read by eye. No mask was made for this ground.",
+   "notes": "Single painted map. The path runs edge to edge. The bridge was turned a quarter turn by script (see fixes)."
+  },
+  "ground_alley.png": {
+   "size": [
+    390,
+    257
+   ],
+   "frame": [
+    390,
+    257
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "scale": 2,
+   "frames": [
+    "back_streets"
+   ],
+   "tile_px_in_image": 16,
+   "where": {
+    "path": "wet asphalt street across the whole width, y 99-160, lane line at y 129; brick alley north x 178-212 (y 0-99); brick alley south x 175-208 (y 160-257); the cracked concrete yards are walkable too",
+    "water": "puddles only (shallow, walkable)",
+    "tall_grass": [
+     [
+      10,
+      8,
+      132,
+      76
+     ],
+     [
+      254,
+      5,
+      381,
+      74
+     ],
+     [
+      10,
+      174,
+      99,
+      235
+     ],
+     [
+      256,
+      179,
+      381,
+      250
+     ]
+    ]
+   },
+   "where_note": "Rough rectangles (x0, y0, x1, y1) read by eye. No mask was made for this ground.",
+   "notes": "Single painted map. Neon reflections are baked in as cyan, magenta-pink, violet and one gold pool. Lane lines are plain dashes, no lettering or arrows."
+  },
+  "road_landmarks.png": {
+   "rects": {
+    "pond": [
+     17,
+     11,
+     150,
+     121,
+     75,
+     60
+    ],
+    "stone_ring": [
+     199,
+     3,
+     154,
+     137,
+     77,
+     68
+    ],
+    "ruined_stage": [
+     379,
+     2,
+     161,
+     139,
+     80,
+     69
+    ],
+    "campfire": [
+     568,
+     9,
+     151,
+     126,
+     75,
+     63
+    ],
+    "fallen_speaker": [
+     14,
+     147,
+     156,
+     137,
+     78,
+     68
+    ],
+    "cave_outcrop": [
+     195,
+     148,
+     162,
+     135,
+     81,
+     67
+    ],
+    "flower_meadow": [
+     394,
+     155,
+     132,
+     121,
+     66,
+     60
+    ],
+    "wrecked_bus": [
+     555,
+     151,
+     178,
+     130,
+     89,
+     65
+    ],
+    "stream_bridge": [
+     21,
+     291,
+     142,
+     137,
+     71,
+     68
+    ],
+    "mushroom_lamps": [
+     212,
+     297,
+     128,
+     125,
+     64,
+     62
+    ],
+    "stone_arch": [
+     379,
+     294,
+     161,
+     132,
+     80,
+     66
+    ],
+    "market_stalls": [
+     561,
+     295,
+     166,
+     129,
+     83,
+     64
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_nature.png": {
+   "rects": {
+    "pine_tall": [
+     20,
+     1,
+     71,
+     110,
+     35,
+     110
+    ],
+    "oak_wide": [
+     115,
+     4,
+     105,
+     107,
+     52,
+     107
+    ],
+    "dead_tree": [
+     241,
+     11,
+     78,
+     100,
+     39,
+     100
+    ],
+    "boulder_big": [
+     361,
+     75,
+     61,
+     36,
+     30,
+     36
+    ],
+    "fallen_log": [
+     466,
+     80,
+     76,
+     31,
+     38,
+     31
+    ],
+    "reeds": [
+     33,
+     181,
+     45,
+     42,
+     22,
+     42
+    ],
+    "tree_a": [
+     126,
+     141,
+     83,
+     82,
+     41,
+     82
+    ],
+    "tree_b": [
+     248,
+     140,
+     64,
+     83,
+     32,
+     83
+    ],
+    "bush": [
+     377,
+     199,
+     29,
+     24,
+     14,
+     24
+    ],
+    "mossy_rock": [
+     487,
+     204,
+     34,
+     19,
+     17,
+     19
+    ],
+    "street_lamp": [
+     42,
+     279,
+     28,
+     56,
+     14,
+     56
+    ],
+    "fence": [
+     146,
+     314,
+     44,
+     21,
+     22,
+     21
+    ],
+    "barrel": [
+     267,
+     310,
+     26,
+     25,
+     13,
+     25
+    ],
+    "amp_stack": [
+     375,
+     304,
+     33,
+     31,
+     16,
+     31
+    ],
+    "road_cases": [
+     484,
+     305,
+     39,
+     30,
+     19,
+     30
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_details.png": {
+   "rects": {
+    "flowers_red": [
+     7,
+     13,
+     25,
+     18,
+     12,
+     18
+    ],
+    "flowers_yellow": [
+     48,
+     13,
+     24,
+     18,
+     12,
+     18
+    ],
+    "flowers_violet": [
+     87,
+     11,
+     25,
+     20,
+     12,
+     20
+    ],
+    "flowers_white": [
+     127,
+     13,
+     25,
+     18,
+     12,
+     18
+    ],
+    "weeds": [
+     167,
+     9,
+     26,
+     22,
+     13,
+     22
+    ],
+    "mushrooms_small": [
+     208,
+     14,
+     24,
+     17,
+     12,
+     17
+    ],
+    "pebbles": [
+     249,
+     18,
+     21,
+     13,
+     10,
+     13
+    ],
+    "tree_stump": [
+     285,
+     12,
+     29,
+     19,
+     14,
+     19
+    ],
+    "puddle": [
+     7,
+     50,
+     25,
+     13,
+     12,
+     13
+    ],
+    "coiled_cable": [
+     47,
+     45,
+     26,
+     18,
+     13,
+     18
+    ],
+    "broken_drumstick": [
+     88,
+     54,
+     24,
+     9,
+     12,
+     9
+    ],
+    "guitar_pick": [
+     134,
+     54,
+     11,
+     9,
+     5,
+     9
+    ],
+    "cracked_cymbal": [
+     167,
+     45,
+     26,
+     18,
+     13,
+     18
+    ],
+    "lantern_post": [
+     209,
+     38,
+     22,
+     25,
+     11,
+     25
+    ],
+    "signpost_blank": [
+     249,
+     39,
+     21,
+     24,
+     10,
+     24
+    ],
+    "fence_piece": [
+     284,
+     46,
+     32,
+     17,
+     16,
+     17
+    ],
+    "fence_broken": [
+     3,
+     79,
+     33,
+     16,
+     16,
+     16
+    ],
+    "torn_flyer": [
+     50,
+     78,
+     20,
+     17,
+     10,
+     17
+    ],
+    "firefly_jar": [
+     92,
+     75,
+     15,
+     20,
+     7,
+     20
+    ],
+    "speaker_cone": [
+     127,
+     74,
+     26,
+     21,
+     13,
+     21
+    ],
+    "tripwire": [
+     163,
+     83,
+     33,
+     12,
+     16,
+     12
+    ],
+    "feedback_patch": [
+     206,
+     83,
+     27,
+     12,
+     13,
+     12
+    ],
+    "cabinet_wheeled": [
+     248,
+     67,
+     23,
+     28,
+     11,
+     28
+    ],
+    "generator": [
+     286,
+     72,
+     28,
+     23,
+     14,
+     23
+    ],
+    "dead_amp": [
+     6,
+     103,
+     27,
+     24,
+     13,
+     24
+    ],
+    "plate_up": [
+     47,
+     110,
+     25,
+     17,
+     12,
+     17
+    ],
+    "plate_down": [
+     88,
+     113,
+     24,
+     14,
+     12,
+     14
+    ],
+    "gate_closed": [
+     122,
+     109,
+     35,
+     18,
+     17,
+     18
+    ],
+    "gate_open": [
+     162,
+     107,
+     36,
+     20,
+     18,
+     20
+    ],
+    "pebbles_tufts": [
+     208,
+     114,
+     23,
+     13,
+     11,
+     13
+    ],
+    "stone_patch_a": [
+     0,
+     128,
+     78,
+     44,
+     39,
+     44
+    ],
+    "stone_patch_b": [
+     90,
+     128,
+     40,
+     55,
+     20,
+     55
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_crossings.png": {
+   "rects": {
+    "bridge_h": [
+     2,
+     2,
+     134,
+     69,
+     67,
+     34
+    ],
+    "bridge_v": [
+     140,
+     2,
+     56,
+     132,
+     28,
+     66
+    ],
+    "route_gate": [
+     200,
+     2,
+     112,
+     92,
+     56,
+     92
+    ],
+    "ford_h": [
+     2,
+     138,
+     151,
+     49,
+     75,
+     24
+    ],
+    "ford_v": [
+     157,
+     138,
+     49,
+     151,
+     24,
+     75
+    ],
+    "stone_1": [
+     210,
+     138,
+     36,
+     27,
+     18,
+     13
+    ],
+    "stone_2": [
+     250,
+     138,
+     24,
+     21,
+     12,
+     10
+    ],
+    "stone_3": [
+     278,
+     138,
+     23,
+     22,
+     11,
+     11
+    ],
+    "stone_4": [
+     305,
+     138,
+     26,
+     24,
+     13,
+     12
+    ],
+    "stone_5": [
+     335,
+     138,
+     20,
+     19,
+     10,
+     9
+    ],
+    "stone_6": [
+     359,
+     138,
+     29,
+     24,
+     14,
+     12
+    ],
+    "stone_7": [
+     392,
+     138,
+     36,
+     23,
+     18,
+     11
+    ],
+    "stone_8": [
+     2,
+     293,
+     34,
+     21,
+     17,
+     10
+    ],
+    "stone_9": [
+     40,
+     293,
+     32,
+     20,
+     16,
+     10
+    ],
+    "stone_10": [
+     76,
+     293,
+     34,
+     21,
+     17,
+     10
+    ],
+    "stone_11": [
+     114,
+     293,
+     29,
+     19,
+     14,
+     9
+    ],
+    "stone_12": [
+     147,
+     293,
+     35,
+     25,
+     17,
+     12
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_venue.png": {
+   "rects": {
+    "venue_forecourt": [
+     0,
+     0,
+     488,
+     321,
+     244,
+     160
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_tiles.png": {
+   "rects": {
+    "grass": [
+     0,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "grass_b": [
+     64,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "grass_c": [
+     128,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "grass_d": [
+     192,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "tall_grass": [
+     256,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "dirt": [
+     320,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "stone": [
+     384,
+     0,
+     63,
+     63,
+     0,
+     0
+    ],
+    "water": [
+     448,
+     0,
+     64,
+     64,
+     0,
+     0
+    ],
+    "sand": [
+     512,
+     0,
+     64,
+     64,
+     0,
+     0
+    ]
+   },
+   "kit": "out4b"
+  },
+  "road_anim.png": {
+   "rects": {
+    "campfire_0": [
+     2,
+     2,
+     45,
+     51,
+     22,
+     51
+    ],
+    "campfire_1": [
+     49,
+     2,
+     45,
+     51,
+     22,
+     51
+    ],
+    "campfire_2": [
+     96,
+     2,
+     45,
+     51,
+     22,
+     51
+    ],
+    "campfire_3": [
+     143,
+     2,
+     45,
+     51,
+     22,
+     51
+    ],
+    "mushroom_glow_0": [
+     2,
+     55,
+     33,
+     32,
+     16,
+     32
+    ],
+    "mushroom_glow_1": [
+     37,
+     55,
+     33,
+     32,
+     16,
+     32
+    ],
+    "mushroom_glow_2": [
+     72,
+     55,
+     33,
+     32,
+     16,
+     32
+    ],
+    "mushroom_glow_3": [
+     107,
+     55,
+     33,
+     32,
+     16,
+     32
+    ],
+    "water_sparkle_0": [
+     2,
+     89,
+     32,
+     19,
+     16,
+     9
+    ],
+    "water_sparkle_1": [
+     36,
+     89,
+     32,
+     19,
+     16,
+     9
+    ],
+    "water_sparkle_2": [
+     70,
+     89,
+     32,
+     19,
+     16,
+     9
+    ],
+    "water_sparkle_3": [
+     104,
+     89,
+     32,
+     19,
+     16,
+     9
+    ],
+    "fireflies_0": [
+     2,
+     110,
+     19,
+     17,
+     9,
+     8
+    ],
+    "fireflies_1": [
+     23,
+     110,
+     19,
+     17,
+     9,
+     8
+    ],
+    "fireflies_2": [
+     44,
+     110,
+     19,
+     17,
+     9,
+     8
+    ],
+    "fireflies_3": [
+     65,
+     110,
+     19,
+     17,
+     9,
+     8
+    ],
+    "lantern_0": [
+     2,
+     129,
+     24,
+     26,
+     12,
+     26
+    ],
+    "lantern_1": [
+     28,
+     129,
+     24,
+     26,
+     12,
+     26
+    ],
+    "lantern_2": [
+     54,
+     129,
+     24,
+     26,
+     12,
+     26
+    ],
+    "lantern_3": [
+     80,
+     129,
+     24,
+     26,
+     12,
+     26
+    ],
+    "grass_clump_0": [
+     2,
+     157,
+     33,
+     24,
+     16,
+     24
+    ],
+    "grass_clump_1": [
+     37,
+     157,
+     33,
+     24,
+     16,
+     24
+    ],
+    "grass_clump_2": [
+     72,
+     157,
+     33,
+     24,
+     16,
+     24
+    ],
+    "grass_clump_3": [
+     107,
+     157,
+     33,
+     24,
+     16,
+     24
+    ],
+    "sound_wave_0": [
+     2,
+     183,
+     20,
+     29,
+     0,
+     14
+    ],
+    "sound_wave_1": [
+     24,
+     183,
+     20,
+     29,
+     0,
+     14
+    ],
+    "sound_wave_2": [
+     46,
+     183,
+     20,
+     29,
+     0,
+     14
+    ],
+    "sound_wave_3": [
+     68,
+     183,
+     20,
+     29,
+     0,
+     14
+    ],
+    "speaker_stack_0": [
+     2,
+     214,
+     27,
+     41,
+     13,
+     41
+    ],
+    "speaker_stack_1": [
+     31,
+     214,
+     27,
+     41,
+     13,
+     41
+    ],
+    "speaker_stack_2": [
+     60,
+     214,
+     27,
+     41,
+     13,
+     41
+    ],
+    "speaker_stack_3": [
+     89,
+     214,
+     27,
+     41,
+     13,
+     41
+    ],
+    "water_tile_0": [
+     2,
+     257,
+     64,
+     64,
+     0,
+     0
+    ],
+    "water_tile_1": [
+     68,
+     257,
+     64,
+     64,
+     0,
+     0
+    ],
+    "water_tile_2": [
+     134,
+     257,
+     64,
+     64,
+     0,
+     0
+    ],
+    "water_tile_3": [
+     200,
+     257,
+     64,
+     64,
+     0,
+     0
+    ],
+    "tall_grass_tile_0": [
+     2,
+     323,
+     64,
+     64,
+     0,
+     0
+    ],
+    "tall_grass_tile_1": [
+     68,
+     323,
+     64,
+     64,
+     0,
+     0
+    ],
+    "tall_grass_tile_2": [
+     134,
+     323,
+     64,
+     64,
+     0,
+     0
+    ],
+    "tall_grass_tile_3": [
+     200,
+     323,
+     64,
+     64,
+     0,
+     0
+    ],
+    "pine_tall_sway_0": [
+     2,
+     389,
+     73,
+     110,
+     36,
+     110
+    ],
+    "pine_tall_sway_1": [
+     77,
+     389,
+     73,
+     110,
+     36,
+     110
+    ],
+    "pine_tall_sway_2": [
+     152,
+     389,
+     73,
+     110,
+     36,
+     110
+    ],
+    "pine_tall_sway_3": [
+     227,
+     389,
+     73,
+     110,
+     36,
+     110
+    ],
+    "oak_wide_sway_0": [
+     2,
+     501,
+     107,
+     107,
+     53,
+     107
+    ],
+    "oak_wide_sway_1": [
+     111,
+     501,
+     107,
+     107,
+     53,
+     107
+    ],
+    "oak_wide_sway_2": [
+     220,
+     501,
+     107,
+     107,
+     53,
+     107
+    ],
+    "oak_wide_sway_3": [
+     329,
+     501,
+     107,
+     107,
+     53,
+     107
+    ],
+    "tree_a_sway_0": [
+     2,
+     610,
+     85,
+     82,
+     42,
+     82
+    ],
+    "tree_a_sway_1": [
+     89,
+     610,
+     85,
+     82,
+     42,
+     82
+    ],
+    "tree_a_sway_2": [
+     176,
+     610,
+     85,
+     82,
+     42,
+     82
+    ],
+    "tree_a_sway_3": [
+     263,
+     610,
+     85,
+     82,
+     42,
+     82
+    ],
+    "tree_b_sway_0": [
+     2,
+     694,
+     66,
+     83,
+     33,
+     83
+    ],
+    "tree_b_sway_1": [
+     70,
+     694,
+     66,
+     83,
+     33,
+     83
+    ],
+    "tree_b_sway_2": [
+     138,
+     694,
+     66,
+     83,
+     33,
+     83
+    ],
+    "tree_b_sway_3": [
+     206,
+     694,
+     66,
+     83,
+     33,
+     83
+    ],
+    "mushroom_lamps_glow_0": [
+     2,
+     779,
+     128,
+     125,
+     0,
+     0
+    ],
+    "mushroom_lamps_glow_1": [
+     132,
+     779,
+     128,
+     125,
+     0,
+     0
+    ],
+    "mushroom_lamps_glow_2": [
+     262,
+     779,
+     128,
+     125,
+     0,
+     0
+    ],
+    "mushroom_lamps_glow_3": [
+     392,
+     779,
+     128,
+     125,
+     0,
+     0
+    ]
+   },
+   "kit": "out4b"
+  },
+  "npc_town_a.png": {
+   "size": [
+    320,
+    192
+   ],
+   "frame": [
+    40,
+    48
+   ],
+   "columns": 8,
+   "rows": 4,
+   "anchor": [
+    20,
+    45
+   ],
+   "frames": [
+    "gaff_idle_1",
+    "gaff_idle_2",
+    "gaff_talk_1",
+    "gaff_talk_2",
+    "deebee_sit_1",
+    "deebee_sit_2",
+    "deebee_nod_1",
+    "deebee_nod_2",
+    "oldfret_idle_1",
+    "oldfret_idle_2",
+    "bundle_fold_1",
+    "bundle_fold_2",
+    "tock_idle_1",
+    "tock_idle_2",
+    "tock_watch_1",
+    "tock_watch_2",
+    "nan_idle_1",
+    "nan_idle_2",
+    "nan_walk_down_1",
+    "nan_walk_down_2",
+    "nan_walk_left_1",
+    "nan_walk_left_2",
+    "nan_walk_right_1",
+    "nan_walk_right_2",
+    "nan_walk_up_1",
+    "nan_walk_up_2",
+    "velvet_idle_1",
+    "velvet_idle_2",
+    "mug_sip_1",
+    "mug_sip_2",
+    "tiny_strum_1",
+    "tiny_strum_2"
+   ],
+   "animations": {
+    "gaff_idle": {
+     "frames": [
+      "gaff_idle_1",
+      "gaff_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "gaff_talk": {
+     "frames": [
+      "gaff_talk_1",
+      "gaff_talk_2"
+     ],
+     "ms": [
+      180,
+      180
+     ]
+    },
+    "deebee_sit": {
+     "frames": [
+      "deebee_sit_1",
+      "deebee_sit_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "deebee_nod": {
+     "frames": [
+      "deebee_nod_1",
+      "deebee_nod_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ],
+     "note": "nod_1 on the beat"
+    },
+    "oldfret_idle": {
+     "frames": [
+      "oldfret_idle_1",
+      "oldfret_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "bundle_fold": {
+     "frames": [
+      "bundle_fold_1",
+      "bundle_fold_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ]
+    },
+    "tock_idle": {
+     "frames": [
+      "tock_idle_1",
+      "tock_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "tock_watch": {
+     "frames": [
+      "tock_watch_1",
+      "tock_watch_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "nan_idle": {
+     "frames": [
+      "nan_idle_1",
+      "nan_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "nan_walk_down": {
+     "frames": [
+      "nan_walk_down_1",
+      "nan_walk_down_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_left": {
+     "frames": [
+      "nan_walk_left_1",
+      "nan_walk_left_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_right": {
+     "frames": [
+      "nan_walk_right_1",
+      "nan_walk_right_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "nan_walk_up": {
+     "frames": [
+      "nan_walk_up_1",
+      "nan_walk_up_2"
+     ],
+     "ms": [
+      260,
+      260
+     ]
+    },
+    "velvet_idle": {
+     "frames": [
+      "velvet_idle_1",
+      "velvet_idle_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "mug_sip": {
+     "frames": [
+      "mug_sip_1",
+      "mug_sip_2"
+     ],
+     "ms": [
+      1875,
+      625
+     ],
+     "note": "sip on beat 1"
+    },
+    "tiny_strum": {
+     "frames": [
+      "tiny_strum_1",
+      "tiny_strum_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ]
+    }
+   },
+   "notes": "Town NPCs at the fan's scale (~4.8 raw px per art px, adults 40-43 px tall, feet on row 45 as in fan_walk_stable.png). Cells are 40 x 48, not the 32 x 32 of world-life.md: people at the fan's height do not fit 32 x 32. Includes three of the next set (Velvet, Mug, Tiny). Old Fret and Bundle follow the round 6 shopkeeper portraits. Invented people.",
+   "copied_from": "/home/claude/art/out7/npc_town_a.png"
+  },
+  "critters_a.png": {
+   "size": [
+    160,
+    64
+   ],
+   "frame": [
+    20,
+    16
+   ],
+   "columns": 8,
+   "rows": 4,
+   "anchor": [
+    10,
+    15
+   ],
+   "frames": [
+    "moth_1",
+    "moth_2",
+    "moth_3",
+    "moth_4",
+    "bird_perch_1",
+    "bird_perch_2",
+    "bird_hop",
+    "bird_fly_1",
+    "bird_fly_2",
+    "frog_sit_1",
+    "frog_sit_2",
+    "frog_jump",
+    "cat_walk_1",
+    "cat_walk_2",
+    "cat_walk_3",
+    "cat_walk_4",
+    "cat_sit_1",
+    "cat_sit_2",
+    "cat_sleep_1",
+    "cat_sleep_2",
+    "owl_left",
+    "owl_centre",
+    "owl_right",
+    "rabbit_sit_1",
+    "rabbit_sit_2",
+    "rabbit_hop_1",
+    "rabbit_hop_2",
+    "bat_1",
+    "bat_2",
+    "fish_jump_1",
+    "fish_jump_2"
+   ],
+   "animations": {
+    "moth_flap": {
+     "frames": [
+      "moth_1",
+      "moth_2",
+      "moth_3",
+      "moth_4"
+     ],
+     "ms": [
+      90,
+      90,
+      90,
+      90
+     ]
+    },
+    "bird_perch": {
+     "frames": [
+      "bird_perch_1",
+      "bird_perch_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "bird_hop": {
+     "frames": [
+      "bird_hop"
+     ],
+     "ms": [
+      200
+     ]
+    },
+    "bird_fly": {
+     "frames": [
+      "bird_fly_1",
+      "bird_fly_2"
+     ],
+     "ms": [
+      110,
+      110
+     ]
+    },
+    "frog_sit": {
+     "frames": [
+      "frog_sit_1",
+      "frog_sit_2"
+     ],
+     "ms": [
+      "beat",
+      "beat"
+     ],
+     "note": "croak frame (puffed, sit_1) on beats 1 and 3"
+    },
+    "frog_jump": {
+     "frames": [
+      "frog_jump"
+     ],
+     "ms": [
+      250
+     ]
+    },
+    "cat_walk_right": {
+     "frames": [
+      "cat_walk_1",
+      "cat_walk_2",
+      "cat_walk_3",
+      "cat_walk_4"
+     ],
+     "ms": [
+      140,
+      140,
+      140,
+      140
+     ],
+     "note": "mirror for left"
+    },
+    "cat_sit": {
+     "frames": [
+      "cat_sit_1",
+      "cat_sit_2"
+     ],
+     "ms": [
+      1250,
+      300
+     ]
+    },
+    "cat_sleep": {
+     "frames": [
+      "cat_sleep_1",
+      "cat_sleep_2"
+     ],
+     "ms": [
+      1250,
+      1250
+     ]
+    },
+    "owl_look": {
+     "frames": [
+      "owl_left",
+      "owl_centre",
+      "owl_right"
+     ],
+     "ms": [
+      "follow player"
+     ],
+     "note": "pick by player x"
+    },
+    "rabbit_sit": {
+     "frames": [
+      "rabbit_sit_1",
+      "rabbit_sit_2"
+     ],
+     "ms": [
+      1875,
+      250
+     ]
+    },
+    "rabbit_hop": {
+     "frames": [
+      "rabbit_hop_1",
+      "rabbit_hop_2"
+     ],
+     "ms": [
+      120,
+      120
+     ]
+    },
+    "bat_fly": {
+     "frames": [
+      "bat_1",
+      "bat_2"
+     ],
+     "ms": [
+      100,
+      100
+     ]
+    },
+    "fish_jump": {
+     "frames": [
+      "fish_jump_1",
+      "fish_jump_2"
+     ],
+     "ms": [
+      180,
+      220
+     ]
+    }
+   },
+   "copied_from": "out7/critters_a.png"
+  },
+  "sky_nebula.png": {
+   "size": [
+    352,
+    122
+   ],
+   "frame": [
+    352,
+    61
+   ],
+   "columns": 1,
+   "rows": 2,
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": [
+    "nebula_lilac_thin",
+    "nebula_blue_broad"
+   ],
+   "animations": {},
+   "copied_from": "out7/sky_nebula.png"
+  },
+  "sky_moon_phases.png": {
+   "size": [
+    512,
+    64
+   ],
+   "frame": [
+    64,
+    64
+   ],
+   "columns": 8,
+   "rows": 1,
+   "anchor": [
+    32,
+    32
+   ],
+   "frames": [
+    "new",
+    "waxing_crescent",
+    "first_quarter",
+    "waxing_gibbous",
+    "full",
+    "waning_gibbous",
+    "last_quarter",
+    "waning_crescent"
+   ],
+   "animations": {},
+   "copied_from": "out7/sky_moon_phases.png"
+  }
+ },
+ "palette": {
+  "count": 48,
+  "from_cover": [
+   "#140b47",
+   "#200f32",
+   "#321468",
+   "#512139",
+   "#3e148c",
+   "#562257",
+   "#4a28c4",
+   "#74327b",
+   "#803156",
+   "#5c4476",
+   "#7a1bb0",
+   "#744c39",
+   "#9f394b",
+   "#bc4b44",
+   "#cf2ca5",
+   "#a86974",
+   "#b16e27",
+   "#587df3",
+   "#e0623e",
+   "#f37a26",
+   "#ec9a65",
+   "#f9a42c",
+   "#f6d6a3",
+   "#fee056"
+  ],
+  "added_for_dana": [
+   "#150738",
+   "#21044b",
+   "#4a284b",
+   "#690d3f",
+   "#4b3373",
+   "#8c0d3e",
+   "#6f5e91",
+   "#a55061",
+   "#ca756a",
+   "#a4879f",
+   "#ed7a62",
+   "#f9b67f"
+  ],
+  "added_for_monsters_and_scenery": [
+   "#1a0767",
+   "#381656",
+   "#2d315d",
+   "#632780",
+   "#80346e",
+   "#a43968",
+   "#cf4b58",
+   "#858c74",
+   "#c48bed",
+   "#ee8d4b",
+   "#f8c350",
+   "#bce6f3"
+  ]
+ },
+ "previews_not_for_the_game": [
+  "contact_sheet.png",
+  "walk_preview.png",
+  "scene_mockup.png",
+  "battle_mockup.png",
+  "palette.png"
+ ]
+}

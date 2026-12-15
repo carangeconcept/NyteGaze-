@@ -1,0 +1,154 @@
+{
+ "format": 3,
+ "about": "Starting values for the boss stage: one skill card per bar, played with swipes. kits holds each character's cards (only Dana's are designed); the hero's name, family, health and energy come from characters.json. Every number here is meant to be tuned in playtests.",
+ "hype": {
+  "max": 100,
+  "perfect": 6,
+  "good": 2
+ },
+ "energy": {
+  "perfect": 3,
+  "good": 1
+ },
+ "press": {
+  "critical": 1.5
+ },
+ "kits": {
+  "dana": {
+   "cardOrder": [
+    "strum",
+    "clap",
+    "ring"
+   ],
+   "cards": {
+    "strum": {
+     "name": "Open Strum",
+     "icon": "strum",
+     "why": "Steady damage",
+     "cost": 15,
+     "damage": 10,
+     "marks": [
+      {
+       "beat": 0,
+       "type": "swipe",
+       "dir": "down"
+      },
+      {
+       "beat": 1,
+       "type": "swipe",
+       "dir": "up"
+      },
+      {
+       "beat": 2,
+       "type": "swipe",
+       "dir": "down"
+      },
+      {
+       "beat": 3,
+       "type": "swipe",
+       "dir": "up"
+      }
+     ]
+    },
+    "clap": {
+     "name": "Clap Along",
+     "icon": "clap",
+     "why": "Refills energy",
+     "cost": 0,
+     "damage": 6,
+     "hype": 10,
+     "energy": 14,
+     "mutes": true,
+     "marks": [
+      {
+       "beat": 1,
+       "type": "tap"
+      },
+      {
+       "beat": 3,
+       "type": "tap"
+      }
+     ]
+    },
+    "ring": {
+     "name": "Let It Ring",
+     "icon": "chord",
+     "why": "One huge hit",
+     "cost": 35,
+     "damage": 64,
+     "marks": [
+      {
+       "beat": 0,
+       "type": "hold",
+       "end": 3
+      }
+     ]
+    }
+   },
+   "finisher": {
+    "name": "Everybody Now",
+    "icon": "crowd",
+    "why": "Crowd joins in!",
+    "damage": 20,
+    "heal": 4,
+    "marks": [
+     {
+      "beat": 0,
+      "type": "swipe",
+      "dir": "down"
+     },
+     {
+      "beat": 1,
+      "type": "swipe",
+      "dir": "up"
+     },
+     {
+      "beat": 2,
+      "type": "swipe",
+      "dir": "down"
+     },
+     {
+      "beat": 3,
+      "type": "swipe",
+      "dir": "up"
+     }
+    ]
+   }
+  }
+ },
+ "bosses": {
+  "headliner": {
+   "name": "Feedback Wraith",
+   "title": "The headliner",
+   "monster": "amp_ghost",
+   "family": "NOISE",
+   "stamina": 360,
+   "attack": 12,
+   "scale": 2,
+   "sink": 8,
+   "twist": "feedback",
+   "feedback": 0.2,
+   "intro": "It soaks up your sound and squeals it back. Dodge its waves.",
+   "phases": [
+    {
+     "bpm": 100,
+     "attacks": 1
+    },
+    {
+     "bpm": 112,
+     "attacks": 2,
+     "line": "The Wraith turns it up. Faster now, and two waves a bar!"
+    },
+    {
+     "bpm": 124,
+     "attacks": 2,
+     "line": "It is howling now. Last push: the fastest yet!"
+    }
+   ],
+   "after": [
+    "The Feedback Wraith fades back into tune. The crowd wants more.",
+    "Drummer's is yours tonight. The river road is open."
+   ]
+  }
+ }
+}

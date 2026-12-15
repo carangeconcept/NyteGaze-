@@ -1,0 +1,1754 @@
+{
+ "format": 1,
+ "about": "Written by dev/copy_art.py from the terrain kit's atlas (out4b): what the route generator and its drawing need to know about each piece. Boxes are in piece pixels. Do not edit by hand: change the kit or dev/copy_art.py.",
+ "kit": "out4b",
+ "cell": 32,
+ "sheets": {
+  "tiles": "regions/first-stop/road/tiles.png",
+  "edges": "regions/first-stop/road/edges.png",
+  "edges_mask": "regions/first-stop/road/edges_mask.png",
+  "landmarks": "regions/first-stop/road/landmarks.png",
+  "nature": "regions/first-stop/road/nature.png",
+  "details": "regions/first-stop/road/details.png",
+  "crossings": "regions/first-stop/road/crossings.png",
+  "venue": "regions/first-stop/road/venue.png",
+  "anim": "regions/first-stop/road/anim.png",
+  "grass_tones": "regions/first-stop/road/grass_tones.png"
+ },
+ "tiles": {
+  "grass": [
+   0,
+   0,
+   64,
+   64
+  ],
+  "grass_b": [
+   64,
+   0,
+   64,
+   64
+  ],
+  "grass_c": [
+   128,
+   0,
+   64,
+   64
+  ],
+  "grass_d": [
+   192,
+   0,
+   64,
+   64
+  ],
+  "tall_grass": [
+   256,
+   0,
+   64,
+   64
+  ],
+  "dirt": [
+   320,
+   0,
+   64,
+   64
+  ],
+  "stone": [
+   384,
+   0,
+   63,
+   63
+  ],
+  "water": [
+   448,
+   0,
+   64,
+   64
+  ],
+  "sand": [
+   512,
+   0,
+   64,
+   64
+  ]
+ },
+ "edges": {
+  "dirt": {
+   "top": {
+    "frame": [
+     0,
+     0,
+     62,
+     20
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   },
+   "bottom": {
+    "frame": [
+     64,
+     0,
+     100,
+     19
+    ],
+    "base": 10,
+    "out": 9,
+    "in": 10
+   },
+   "left": {
+    "frame": [
+     166,
+     0,
+     20,
+     44
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   },
+   "right": {
+    "frame": [
+     188,
+     0,
+     20,
+     72
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   }
+  },
+  "water": {
+   "top": {
+    "frame": [
+     0,
+     74,
+     60,
+     25
+    ],
+    "base": 12,
+    "out": 12,
+    "in": 13
+   },
+   "bottom": {
+    "frame": [
+     62,
+     74,
+     96,
+     19
+    ],
+    "base": 13,
+    "out": 6,
+    "in": 13
+   },
+   "left": {
+    "frame": [
+     160,
+     74,
+     25,
+     42
+    ],
+    "base": 12,
+    "out": 12,
+    "in": 13
+   },
+   "right": {
+    "frame": [
+     187,
+     74,
+     23,
+     74
+    ],
+    "base": 13,
+    "out": 10,
+    "in": 13
+   }
+  },
+  "tall": {
+   "top": {
+    "frame": [
+     0,
+     150,
+     72,
+     24
+    ],
+    "base": 12,
+    "out": 12,
+    "in": 12
+   },
+   "bottom": {
+    "frame": [
+     74,
+     150,
+     114,
+     18
+    ],
+    "base": 12,
+    "out": 6,
+    "in": 12
+   },
+   "left": {
+    "frame": [
+     190,
+     150,
+     24,
+     46
+    ],
+    "base": 12,
+    "out": 12,
+    "in": 12
+   },
+   "right": {
+    "frame": [
+     216,
+     150,
+     22,
+     84
+    ],
+    "base": 12,
+    "out": 10,
+    "in": 12
+   }
+  },
+  "stone": {
+   "top": {
+    "frame": [
+     0,
+     236,
+     70,
+     20
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   },
+   "bottom": {
+    "frame": [
+     72,
+     236,
+     104,
+     18
+    ],
+    "base": 10,
+    "out": 8,
+    "in": 10
+   },
+   "left": {
+    "frame": [
+     178,
+     236,
+     20,
+     46
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   },
+   "right": {
+    "frame": [
+     200,
+     236,
+     20,
+     76
+    ],
+    "base": 10,
+    "out": 10,
+    "in": 10
+   }
+  }
+ },
+ "landmarks": {
+  "pond": {
+   "size": [
+    150,
+    121
+   ],
+   "blocks": [
+    [
+     38,
+     34,
+     126,
+     98
+    ]
+   ],
+   "water": [
+    [
+     38,
+     34,
+     126,
+     98
+    ]
+   ],
+   "layer": "ground",
+   "approach": [
+    75,
+    114
+   ]
+  },
+  "stone_ring": {
+   "size": [
+    154,
+    137
+   ],
+   "blocks": [
+    [
+     70,
+     2,
+     98,
+     48
+    ],
+    [
+     36,
+     24,
+     60,
+     62
+    ],
+    [
+     112,
+     24,
+     136,
+     62
+    ],
+    [
+     28,
+     60,
+     54,
+     100
+    ],
+    [
+     118,
+     58,
+     144,
+     100
+    ],
+    [
+     72,
+     86,
+     100,
+     122
+    ]
+   ],
+   "spot": [
+    58,
+    54,
+    112,
+    92
+   ],
+   "layer": "ground",
+   "approach": [
+    63,
+    114
+   ]
+  },
+  "ruined_stage": {
+   "size": [
+    161,
+    139
+   ],
+   "blocks": [
+    [
+     30,
+     6,
+     146,
+     112
+    ]
+   ],
+   "spot": [
+    66,
+    112,
+    100,
+    130
+   ],
+   "layer": "ground",
+   "approach": [
+    83,
+    134
+   ]
+  },
+  "campfire": {
+   "size": [
+    151,
+    126
+   ],
+   "blocks": [
+    [
+     60,
+     40,
+     100,
+     78
+    ],
+    [
+     22,
+     36,
+     58,
+     64
+    ],
+    [
+     108,
+     36,
+     142,
+     64
+    ],
+    [
+     60,
+     92,
+     106,
+     110
+    ]
+   ],
+   "spot": [
+    100,
+    66,
+    124,
+    90
+   ],
+   "layer": "ground",
+   "animation": {
+    "name": "campfire",
+    "at": [
+     80,
+     86
+    ],
+    "note": "draw the campfire animation with its anchor (bottom centre) at this point of the piece"
+   },
+   "approach": [
+    112,
+    80
+   ]
+  },
+  "fallen_speaker": {
+   "size": [
+    156,
+    137
+   ],
+   "blocks": [
+    [
+     40,
+     4,
+     134,
+     106
+    ]
+   ],
+   "layer": "ground",
+   "approach": [
+    84,
+    122
+   ]
+  },
+  "cave_outcrop": {
+   "size": [
+    162,
+    135
+   ],
+   "blocks": [
+    [
+     34,
+     4,
+     148,
+     92
+    ]
+   ],
+   "spot": [
+    78,
+    88,
+    106,
+    102
+   ],
+   "layer": "ground",
+   "approach": [
+    92,
+    110
+   ]
+  },
+  "flower_meadow": {
+   "size": [
+    132,
+    121
+   ],
+   "blocks": [
+    [
+     38,
+     44,
+     64,
+     62
+    ],
+    [
+     70,
+     94,
+     102,
+     112
+    ]
+   ],
+   "layer": "ground",
+   "approach": [
+    66,
+    84
+   ]
+  },
+  "wrecked_bus": {
+   "size": [
+    178,
+    130
+   ],
+   "blocks": [
+    [
+     20,
+     6,
+     172,
+     106
+    ]
+   ],
+   "layer": "ground",
+   "approach": [
+    96,
+    120
+   ]
+  },
+  "stream_bridge": {
+   "size": [
+    142,
+    137
+   ],
+   "blocks": [
+    [
+     44,
+     6,
+     112,
+     56
+    ],
+    [
+     32,
+     92,
+     104,
+     136
+    ]
+   ],
+   "spot": [
+    38,
+    58,
+    116,
+    90
+   ],
+   "water": [
+    [
+     44,
+     6,
+     112,
+     56
+    ],
+    [
+     32,
+     92,
+     104,
+     136
+    ]
+   ],
+   "layer": "ground",
+   "approach": [
+    28,
+    74
+   ]
+  },
+  "mushroom_lamps": {
+   "size": [
+    128,
+    125
+   ],
+   "blocks": [
+    [
+     38,
+     8,
+     98,
+     62
+    ],
+    [
+     14,
+     44,
+     56,
+     88
+    ],
+    [
+     84,
+     58,
+     130,
+     100
+    ]
+   ],
+   "layer": "ground",
+   "animation": {
+    "name": "mushroom_lamps_glow",
+    "at": [
+     0,
+     0
+    ],
+    "note": "overlay frames the size of the piece: draw the current frame over it"
+   },
+   "approach": [
+    64,
+    110
+   ]
+  },
+  "stone_arch": {
+   "size": [
+    161,
+    132
+   ],
+   "blocks": [
+    [
+     24,
+     8,
+     70,
+     98
+    ],
+    [
+     108,
+     8,
+     154,
+     100
+    ]
+   ],
+   "spot": [
+    70,
+    56,
+    108,
+    100
+   ],
+   "layer": "ground",
+   "approach": [
+    89,
+    110
+   ]
+  },
+  "market_stalls": {
+   "size": [
+    166,
+    129
+   ],
+   "blocks": [
+    [
+     46,
+     2,
+     120,
+     64
+    ],
+    [
+     8,
+     58,
+     64,
+     114
+    ],
+    [
+     98,
+     56,
+     162,
+     110
+    ]
+   ],
+   "spot": [
+    66,
+    66,
+    98,
+    112
+   ],
+   "layer": "ground",
+   "approach": [
+    82,
+    118
+   ]
+  }
+ },
+ "nature": {
+  "pine_tall": {
+   "size": [
+    71,
+    110
+   ],
+   "block": [
+    26,
+    96,
+    48,
+    110
+   ],
+   "layer": "sorted"
+  },
+  "oak_wide": {
+   "size": [
+    105,
+    107
+   ],
+   "block": [
+    38,
+    92,
+    72,
+    107
+   ],
+   "layer": "sorted"
+  },
+  "dead_tree": {
+   "size": [
+    78,
+    100
+   ],
+   "block": [
+    24,
+    86,
+    54,
+    100
+   ],
+   "layer": "sorted"
+  },
+  "boulder_big": {
+   "size": [
+    61,
+    36
+   ],
+   "block": [
+    8,
+    12,
+    54,
+    36
+   ],
+   "layer": "sorted"
+  },
+  "fallen_log": {
+   "size": [
+    76,
+    31
+   ],
+   "block": [
+    6,
+    10,
+    70,
+    30
+   ],
+   "layer": "sorted"
+  },
+  "reeds": {
+   "size": [
+    45,
+    42
+   ],
+   "layer": "sorted"
+  },
+  "tree_a": {
+   "size": [
+    83,
+    82
+   ],
+   "block": [
+    29,
+    68,
+    53,
+    82
+   ],
+   "layer": "sorted"
+  },
+  "tree_b": {
+   "size": [
+    64,
+    83
+   ],
+   "block": [
+    20,
+    69,
+    44,
+    83
+   ],
+   "layer": "sorted"
+  },
+  "bush": {
+   "size": [
+    29,
+    24
+   ],
+   "block": [
+    2,
+    10,
+    26,
+    24
+   ],
+   "layer": "sorted"
+  },
+  "mossy_rock": {
+   "size": [
+    34,
+    19
+   ],
+   "block": [
+    5,
+    5,
+    29,
+    19
+   ],
+   "layer": "sorted"
+  },
+  "street_lamp": {
+   "size": [
+    28,
+    56
+   ],
+   "block": [
+    2,
+    42,
+    26,
+    56
+   ],
+   "layer": "sorted"
+  },
+  "fence": {
+   "size": [
+    44,
+    21
+   ],
+   "block": [
+    10,
+    7,
+    34,
+    21
+   ],
+   "layer": "sorted"
+  },
+  "barrel": {
+   "size": [
+    26,
+    25
+   ],
+   "block": [
+    1,
+    11,
+    25,
+    25
+   ],
+   "layer": "sorted"
+  },
+  "amp_stack": {
+   "size": [
+    33,
+    31
+   ],
+   "block": [
+    4,
+    17,
+    28,
+    31
+   ],
+   "layer": "sorted"
+  },
+  "road_cases": {
+   "size": [
+    39,
+    30
+   ],
+   "block": [
+    7,
+    16,
+    31,
+    30
+   ],
+   "layer": "sorted"
+  }
+ },
+ "details": {
+  "flowers_red": {
+   "size": [
+    25,
+    18
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "flowers"
+  },
+  "flowers_yellow": {
+   "size": [
+    24,
+    18
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "flowers"
+  },
+  "flowers_violet": {
+   "size": [
+    25,
+    20
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "flowers"
+  },
+  "flowers_white": {
+   "size": [
+    25,
+    18
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "flowers"
+  },
+  "weeds": {
+   "size": [
+    26,
+    22
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "natural"
+  },
+  "mushrooms_small": {
+   "size": [
+    24,
+    17
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "natural"
+  },
+  "pebbles": {
+   "size": [
+    21,
+    13
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "natural"
+  },
+  "tree_stump": {
+   "size": [
+    29,
+    19
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "natural"
+  },
+  "puddle": {
+   "size": [
+    25,
+    13
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "coiled_cable": {
+   "size": [
+    26,
+    18
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "broken_drumstick": {
+   "size": [
+    24,
+    9
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "guitar_pick": {
+   "size": [
+    11,
+    9
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "cracked_cymbal": {
+   "size": [
+    26,
+    18
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "lantern_post": {
+   "size": [
+    22,
+    25
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "posts"
+  },
+  "signpost_blank": {
+   "size": [
+    21,
+    24
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "posts"
+  },
+  "fence_piece": {
+   "size": [
+    32,
+    17
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "posts"
+  },
+  "fence_broken": {
+   "size": [
+    33,
+    16
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "posts"
+  },
+  "torn_flyer": {
+   "size": [
+    20,
+    17
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "firefly_jar": {
+   "size": [
+    15,
+    20
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "posts"
+  },
+  "speaker_cone": {
+   "size": [
+    26,
+    21
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "stage_litter"
+  },
+  "tripwire": {
+   "size": [
+    33,
+    12
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "feedback_patch": {
+   "size": [
+    27,
+    12
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "cabinet_wheeled": {
+   "size": [
+    23,
+    28
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "mechanic"
+  },
+  "generator": {
+   "size": [
+    28,
+    23
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "mechanic"
+  },
+  "dead_amp": {
+   "size": [
+    27,
+    24
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "mechanic"
+  },
+  "plate_up": {
+   "size": [
+    25,
+    17
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "plate_down": {
+   "size": [
+    24,
+    14
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "gate_closed": {
+   "size": [
+    35,
+    18
+   ],
+   "layer": "sorted",
+   "blocks_cell": true,
+   "group": "mechanic"
+  },
+  "gate_open": {
+   "size": [
+    36,
+    20
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "mechanic"
+  },
+  "pebbles_tufts": {
+   "size": [
+    23,
+    13
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "natural"
+  },
+  "stone_patch_a": {
+   "size": [
+    78,
+    44
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "ground_patch"
+  },
+  "stone_patch_b": {
+   "size": [
+    40,
+    55
+   ],
+   "layer": "ground",
+   "blocks_cell": false,
+   "group": "ground_patch"
+  }
+ },
+ "crossings": {
+  "bridge_h": {
+   "size": [
+    134,
+    69
+   ],
+   "walk": [
+    10,
+    22,
+    124,
+    52
+   ],
+   "layer": "ground"
+  },
+  "bridge_v": {
+   "size": [
+    56,
+    132
+   ],
+   "walk": [
+    12,
+    8,
+    44,
+    124
+   ],
+   "layer": "ground"
+  },
+  "route_gate": {
+   "size": [
+    112,
+    92
+   ],
+   "blocks": [
+    [
+     4,
+     60,
+     22,
+     92
+    ],
+    [
+     90,
+     60,
+     108,
+     92
+    ]
+   ],
+   "walk": [
+    22,
+    40,
+    90,
+    92
+   ],
+   "layer": "sorted"
+  },
+  "ford_h": {
+   "size": [
+    151,
+    49
+   ],
+   "layer": "ground"
+  },
+  "ford_v": {
+   "size": [
+    49,
+    151
+   ],
+   "layer": "ground"
+  },
+  "stone_1": {
+   "size": [
+    36,
+    27
+   ],
+   "layer": "ground"
+  },
+  "stone_2": {
+   "size": [
+    24,
+    21
+   ],
+   "layer": "ground"
+  },
+  "stone_3": {
+   "size": [
+    23,
+    22
+   ],
+   "layer": "ground"
+  },
+  "stone_4": {
+   "size": [
+    26,
+    24
+   ],
+   "layer": "ground"
+  },
+  "stone_5": {
+   "size": [
+    20,
+    19
+   ],
+   "layer": "ground"
+  },
+  "stone_6": {
+   "size": [
+    29,
+    24
+   ],
+   "layer": "ground"
+  },
+  "stone_7": {
+   "size": [
+    36,
+    23
+   ],
+   "layer": "ground"
+  },
+  "stone_8": {
+   "size": [
+    34,
+    21
+   ],
+   "layer": "ground"
+  },
+  "stone_9": {
+   "size": [
+    32,
+    20
+   ],
+   "layer": "ground"
+  },
+  "stone_10": {
+   "size": [
+    34,
+    21
+   ],
+   "layer": "ground"
+  },
+  "stone_11": {
+   "size": [
+    29,
+    19
+   ],
+   "layer": "ground"
+  },
+  "stone_12": {
+   "size": [
+    35,
+    25
+   ],
+   "layer": "ground"
+  }
+ },
+ "anim": {
+  "campfire": {
+   "frames": 4,
+   "ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "size": [
+    45,
+    51
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "mushroom_glow": {
+   "frames": 4,
+   "ms": [
+    250,
+    250,
+    250,
+    250
+   ],
+   "size": [
+    33,
+    32
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "water_sparkle": {
+   "frames": 4,
+   "ms": [
+    250,
+    250,
+    250,
+    250
+   ],
+   "size": [
+    32,
+    19
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "fireflies": {
+   "frames": 4,
+   "ms": [
+    250,
+    250,
+    250,
+    250
+   ],
+   "size": [
+    19,
+    17
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "lantern": {
+   "frames": 4,
+   "ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "size": [
+    24,
+    26
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "grass_clump": {
+   "frames": 4,
+   "ms": [
+    500,
+    500,
+    500,
+    500
+   ],
+   "size": [
+    33,
+    24
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "sound_wave": {
+   "frames": 4,
+   "ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "size": [
+    20,
+    29
+   ],
+   "loop": false,
+   "tile": null
+  },
+  "speaker_stack": {
+   "frames": 4,
+   "ms": [
+    1600,
+    100,
+    200,
+    100
+   ],
+   "size": [
+    27,
+    41
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "water_tile": {
+   "frames": 4,
+   "ms": [
+    250,
+    250,
+    250,
+    250
+   ],
+   "size": [
+    64,
+    64
+   ],
+   "loop": true,
+   "tile": [
+    [
+     2,
+     257,
+     64,
+     64
+    ],
+    [
+     68,
+     257,
+     64,
+     64
+    ],
+    [
+     134,
+     257,
+     64,
+     64
+    ],
+    [
+     200,
+     257,
+     64,
+     64
+    ]
+   ]
+  },
+  "tall_grass_tile": {
+   "frames": 4,
+   "ms": [
+    500,
+    500,
+    500,
+    500
+   ],
+   "size": [
+    64,
+    64
+   ],
+   "loop": true,
+   "tile": [
+    [
+     2,
+     323,
+     64,
+     64
+    ],
+    [
+     68,
+     323,
+     64,
+     64
+    ],
+    [
+     134,
+     323,
+     64,
+     64
+    ],
+    [
+     200,
+     323,
+     64,
+     64
+    ]
+   ]
+  },
+  "pine_tall_sway": {
+   "frames": 4,
+   "ms": [
+    700,
+    300,
+    700,
+    300
+   ],
+   "size": [
+    73,
+    110
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "oak_wide_sway": {
+   "frames": 4,
+   "ms": [
+    700,
+    300,
+    700,
+    300
+   ],
+   "size": [
+    107,
+    107
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "tree_a_sway": {
+   "frames": 4,
+   "ms": [
+    700,
+    300,
+    700,
+    300
+   ],
+   "size": [
+    85,
+    82
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "tree_b_sway": {
+   "frames": 4,
+   "ms": [
+    700,
+    300,
+    700,
+    300
+   ],
+   "size": [
+    66,
+    83
+   ],
+   "loop": true,
+   "tile": null
+  },
+  "mushroom_lamps_glow": {
+   "frames": 4,
+   "ms": [
+    250,
+    250,
+    250,
+    250
+   ],
+   "size": [
+    128,
+    125
+   ],
+   "loop": true,
+   "tile": null
+  }
+ },
+ "venue": {
+  "size": [
+   488,
+   321
+  ],
+  "blocks": [
+   [
+    118,
+    0,
+    380,
+    152
+   ],
+   [
+    72,
+    60,
+    98,
+    126
+   ],
+   [
+    28,
+    120,
+    106,
+    190
+   ],
+   [
+    100,
+    148,
+    196,
+    210
+   ],
+   [
+    112,
+    196,
+    168,
+    258
+   ],
+   [
+    78,
+    200,
+    100,
+    266
+   ],
+   [
+    344,
+    206,
+    370,
+    280
+   ],
+   [
+    400,
+    60,
+    426,
+    126
+   ],
+   [
+    360,
+    108,
+    394,
+    158
+   ],
+   [
+    384,
+    125,
+    462,
+    224
+   ],
+   [
+    440,
+    185,
+    478,
+    224
+   ],
+   [
+    28,
+    198,
+    64,
+    224
+   ],
+   [
+    58,
+    246,
+    84,
+    264
+   ],
+   [
+    418,
+    230,
+    448,
+    256
+   ]
+  ],
+  "layer": "ground",
+  "door": [
+   226,
+   150,
+   268,
+   168
+  ],
+  "approach": [
+   236,
+   300
+  ],
+  "yard": [
+   110,
+   150,
+   400,
+   300
+  ],
+  "anchor": [
+   244,
+   160
+  ]
+ },
+ "tones": {
+  "grass_light": [
+   0,
+   0,
+   64,
+   64
+  ],
+  "grass_b_light": [
+   64,
+   0,
+   64,
+   64
+  ],
+  "grass_c_light": [
+   128,
+   0,
+   64,
+   64
+  ],
+  "grass_d_light": [
+   192,
+   0,
+   64,
+   64
+  ],
+  "grass_shade": [
+   256,
+   0,
+   64,
+   64
+  ],
+  "grass_b_shade": [
+   320,
+   0,
+   64,
+   64
+  ],
+  "grass_c_shade": [
+   384,
+   0,
+   64,
+   64
+  ],
+  "grass_d_shade": [
+   448,
+   0,
+   64,
+   64
+  ]
+ },
+ "lawn": {
+  "tone_cells": [
+   150,
+   52
+  ],
+  "tone_mix": [
+   0.65,
+   0.35
+  ],
+  "light_above": 0.56,
+  "shade_below": 0.415,
+  "shade_near_cover": 0.3,
+  "cover_reach_px": 28,
+  "dither": 0.1,
+  "wobble": 0.06,
+  "tufts_per_100_cells": 11,
+  "tuft_min_gap_px": 34,
+  "flower_groups_per_screen": 1.5,
+  "flower_singles_per_screen": 0.7
+ }
+}

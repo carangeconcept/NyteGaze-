@@ -117,6 +117,14 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .row{display:flex;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pill{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--cyan)}
+/* Home games share the Skull Arcade card. Only the new RPG gets the launch badge. */
+#rpgEntry{overflow:visible;margin-top:10px;filter:drop-shadow(0 0 5px #ffc654a6) drop-shadow(0 0 10px #b37aff66)}
+#rpgEntry .newgame{position:absolute;top:-24px;left:12px;padding:4px 11px;border-radius:999px;background:linear-gradient(#fff3bb,#ffc34e);color:#2a1040;font:900 11px/1.15 Outfit,sans-serif;letter-spacing:.09em;box-shadow:0 0 12px #ffbf548c;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  #rpgEntry .newgame{animation:rpgFloat 2.6s ease-in-out infinite}
+  @keyframes rpgFloat{50%{transform:translateY(-3px)}}
+}
+@media(max-width:375px){#rpgEntry{gap:8px}#rpgEntry b{font-size:20px}#rpgEntry .go{padding:0 12px}}
 .tap{transition:transform .15s}.tap:active{transform:scale(.97)}
 
 /* hero */
@@ -609,6 +617,12 @@ details.howto summary::-webkit-details-marker{display:none}
         <div class="fcell"><div class="card tap trackcell" id="homeTrackCell" style="cursor:pointer"><div class="lbl">LATEST DROP</div><div id="homeTrack"></div><div class="muted" style="font-size:12px">Tap to play · more in Media</div></div></div>
       </div>
       <div class="fdots" id="freshDots"><i class="on"></i><i></i></div>
+      <button type="button" id="rpgEntry" class="card tap qarcade" aria-label="Play NYTEGAZE RPG, new game">
+        <span class="newgame">✦ NEW GAME</span>
+        <img class="ico" src="img/icons/f-guitar.webp" alt="">
+        <span class="tx"><b>NYTEGAZE RPG</b><small>Play solo or with friends</small></span>
+        <span class="go">PLAY</span>
+      </button>
       <h2 class="hs"><img class="hstk" src="img/icons/band.webp" alt="" decoding="async">The Band</h2>
       <div class="bandstrip" id="bandStrip"></div>
       <h2 class="hs"><img class="hstk" src="img/icons/signal.webp" alt="" decoding="async">Follow the signal</h2>
@@ -1984,7 +1998,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-151";
+const APP_BUILD="2026.12.15-152";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2028,6 +2042,7 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 </script>
 <script src="shards.js?v=25" defer></script>
 <script src="arcade.js?v=4" defer></script>
+<script src="rpg.js?v=1" defer></script>
 <script src="live.js?v=8" defer></script>
 <script src="help.js?v=4" defer></script>
 <script src="welcome.js?v=36" defer></script>

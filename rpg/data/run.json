@@ -1,0 +1,367 @@
+{
+ "format": 1,
+ "about": "The rules of one run: Loudness and the waves it calls, tonight's crowd, what the venue pays, the tour streak, what a knock-out costs, and how the numbers stretch for two to four players. From studio/design/route-mechanics.json and member-kits.json; starting values. Seconds unless a name says otherwise. The money is Nytecoin, the game's own: a number in the save that never touches the fan app and is never Moonshards.",
+ "coin": {
+  "name": "Nytecoin"
+ },
+ "loudness": {
+  "word": "Loudness",
+  "max": 100,
+  "levels": [
+   {
+    "id": "quiet",
+    "name": "Quiet",
+    "from": 0,
+    "pause": 10
+   },
+   {
+    "id": "heard",
+    "name": "Heard",
+    "from": 25,
+    "pause": 7
+   },
+   {
+    "id": "loud",
+    "name": "Loud",
+    "from": 50,
+    "pause": 5
+   },
+   {
+    "id": "roaring",
+    "name": "Roaring",
+    "from": 75,
+    "pause": 3
+   }
+  ],
+  "fall": 2,
+  "fallAfter": 1.5,
+  "flowers": 2,
+  "everybody": 25,
+  "feedbackPatch": 5,
+  "teach": [
+   "Loud brings bigger waves, and a bigger crowd.",
+   "Stop playing and it goes quiet again."
+  ],
+  "explain": "Loudness: every note you play turns it up. Rest and it falls.",
+  "explain2": "Louder brings bigger waves, and a bigger crowd for the show."
+ },
+ "waves": {
+  "first": 4,
+  "gapBeats": 0.5,
+  "clear": 2,
+  "long": 14,
+  "safeSeconds": 40,
+  "safe": [
+   "ear_worm",
+   "ear_worm"
+  ],
+  "standIn": {
+   "skip_beat": "clip_bat",
+   "mud_mix": "amp_ghost"
+  },
+  "bands": {
+   "A": {
+    "quiet": [
+     [
+      "ear_worm",
+      "ear_worm"
+     ]
+    ],
+    "heard": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat"
+     ]
+    ],
+    "loud": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat"
+     ]
+    ],
+    "roaring": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "clip_bat",
+      "ear_worm"
+     ]
+    ]
+   },
+   "B": {
+    "quiet": [
+     [
+      "ear_worm",
+      "clip_bat"
+     ],
+     [
+      "ear_worm",
+      "amp_ghost"
+     ]
+    ],
+    "heard": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "amp_ghost"
+     ],
+     [
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "ear_worm"
+     ]
+    ],
+    "loud": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "amp_ghost",
+      "skip_beat",
+      "skip_beat"
+     ]
+    ],
+    "roaring": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost",
+      "skip_beat",
+      "skip_beat"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost",
+      "mud_mix"
+     ]
+    ]
+   },
+   "C": {
+    "quiet": [
+     [
+      "ear_worm",
+      "clip_bat",
+      "amp_ghost"
+     ],
+     [
+      "clip_bat",
+      "clip_bat",
+      "ear_worm"
+     ]
+    ],
+    "heard": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost"
+     ],
+     [
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "skip_beat"
+     ]
+    ],
+    "loud": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost",
+      "mud_mix"
+     ],
+     [
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "skip_beat",
+      "skip_beat",
+      "skip_beat"
+     ]
+    ],
+    "roaring": [
+     [
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost",
+      "skip_beat",
+      "skip_beat",
+      "mud_mix"
+     ],
+     [
+      "ear_worm",
+      "ear_worm",
+      "ear_worm",
+      "clip_bat",
+      "clip_bat",
+      "clip_bat",
+      "amp_ghost",
+      "amp_ghost",
+      "amp_ghost"
+     ]
+    ]
+   }
+  }
+ },
+ "crowd": {
+  "perRetune": 1,
+  "money": 2,
+  "cap": 90,
+  "doorMoney": 1,
+  "showFee": 60,
+  "tiers": [
+   {
+    "id": "empty",
+    "name": "Empty room",
+    "from": 0,
+    "hype": 0,
+    "fee": 1.0
+   },
+   {
+    "id": "half",
+    "name": "Half house",
+    "from": 30,
+    "hype": 25,
+    "fee": 1.25
+   },
+   {
+    "id": "full",
+    "name": "Full house",
+    "from": 60,
+    "hype": 50,
+    "fee": 1.5
+   },
+   {
+    "id": "packed",
+    "name": "Packed",
+    "from": 90,
+    "hype": 75,
+    "fee": 2.0
+   }
+  ],
+  "teach": "Everyone you retune comes to the show.",
+  "packed": "The house is packed. Go and play!"
+ },
+ "streak": [
+  0.0,
+  0.1,
+  0.2,
+  0.3
+ ],
+ "knockOut": {
+  "title": "Short set",
+  "doorShare": 0.5,
+  "dropShare": 0.25,
+  "tips": {
+   "roaring": "Stop playing for a moment and the wild goes quiet.",
+   "amp_ghost": "Guard turns a Wraith's wave round.",
+   "clip_bat": "A Clipper shows its line first. Step off it.",
+   "feedback_patch": "Dash across a humming patch.",
+   "late": "It gets late after six minutes. Head for the venue.",
+   "default": "The campfire gives one full rest. Find it."
+  }
+ },
+ "farmCheck": {
+  "town_seconds": 20,
+  "end_screen_seconds": 15,
+  "safe_start_seconds": 40,
+  "safe_start_retunes": 4,
+  "yard_boss_payout_seconds": 150,
+  "paper_pace_retunes_per_minute": 25,
+  "engine_ceiling_retunes_per_minute": 50,
+  "streak": 0
+ },
+ "coop": [
+  {
+   "players": 1,
+   "wave": 1.0,
+   "health": 1.0,
+   "awake": 9,
+   "loud": 1.0,
+   "tiers": 1.0,
+   "boss": 1.0
+  },
+  {
+   "players": 2,
+   "wave": 1.5,
+   "health": 1.2,
+   "awake": 12,
+   "loud": 0.6,
+   "tiers": 1.5,
+   "boss": 1.8
+  },
+  {
+   "players": 3,
+   "wave": 2.0,
+   "health": 1.4,
+   "awake": 14,
+   "loud": 0.45,
+   "tiers": 2.0,
+   "boss": 2.6
+  },
+  {
+   "players": 4,
+   "wave": 2.5,
+   "health": 1.6,
+   "awake": 16,
+   "loud": 0.35,
+   "tiers": 2.5,
+   "boss": 3.4
+  }
+ ]
+}
