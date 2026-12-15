@@ -2272,7 +2272,7 @@ function makeCtext(env){
       if(fighting&&was!=null&&h>was&&!p.down&&S.mode!=="pc"&&S.scene!=="battle") addNum({ x:p.x, y:p.y-56, text:"+"+(h-was), kind:"heal", seat:p.seat, onPlayer:true }); }
     /* the log: a tap on it opens the last eight lines; a tap on the open log closes it */
     if(open){ open.t++; if(open.t>60*8||!logShown()) open=null; }
-    if(box&&box.vis&&S.taps&&S.taps.length&&S.mode==="walk"){   /* on the boss stage a tap is a Clap Along: the log there is read-only */ const r=box, hit=S.taps.find(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y-6&&t.y<r.y+r.h+6);
+    if(!env.pickingCard()&&box&&box.vis&&S.taps&&S.taps.length&&S.mode==="walk"){   /* on the boss stage a tap is a Clap Along: the log there is read-only */ const r=box, hit=S.taps.find(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y-6&&t.y<r.y+r.h+6);
       if(hit){ S.taps=S.taps.filter(t=>t!==hit); if(open){ open=null; SND.menuBack&&SND.menuBack(); } else { open={t:0}; SND.menuSelect&&SND.menuSelect(); } } } }
   const logShown=()=>!!S.set.clog&&S.scene!=="title"&&!S.text&&(S.scene==="battle"?!!S.battle&&(S.mode==="battle"):S.mode==="walk"||S.mode==="ko");
 
@@ -2406,7 +2406,7 @@ function makeCtext(env){
     for(const t of (S.taps||[])){ for(const k of keysOf(n.lower)){ const r=keyRect(k); if(t.x>=r.x&&t.x<r.x+r.w+2&&t.y>=r.y&&t.y<r.y+r.h+2){ press(k); return; } } } }
   function drawName(g){ const n=name; if(!n) return; const motionOk=motion(), rise=motionOk&&n.t<8?Math.round((1-easeOut(n.t/8))*12):0; g.save(); if(rise) g.translate(0,rise);
     g.globalAlpha=.6; g.fillStyle=C.ink; g.fillRect(0,0,SCREEN,SCREEN); g.globalAlpha=1;
-    kBigPanel(g,C.rim); kTitleBar(g,"SCREEN NAME",n.text.length+" of "+CT_NAME_MAX,C.dim);
+    kBigPanel(g,C.rim); kTitleBar(g,"USERNAME",n.text.length+" of "+CT_NAME_MAX,C.dim);
     /* the name as it will show in the log, in a well; the cursor blinks on the beat */
     const nx=GX, ny=44, nudge=n.nudge%2&&motionOk?1:0; kWell(g,nx+nudge,ny,GW*10-2,40);
     const shown=n.text.length?n.text:"", k=3, tx=nx+10+nudge;
@@ -2419,7 +2419,7 @@ function makeCtext(env){
       const col=on?C.gold:kk.ch==="done"?C.star:C.text;
       if(kk.ch===" "){ const mx=r.x+Math.round(r.w/2), my=r.y+17; g.fillStyle=col; g.fillRect(mx-12,my,24,2); g.fillRect(mx-12,my-5,2,5); g.fillRect(mx+10,my-5,2,5); }   // the space bar: a mark, not a word too wide for its key
       else { const lw=tw(kk.label); put(g,kk.label,Math.round(r.x+(r.w-lw)/2),r.y+7,col); } }
-    const hint=input.mode()==="touch"?"Letters, numbers and spaces. Shown in your combat log.":"Type it, or use the arrows. Enter: done. Esc: cancel.";
+    const hint=input.mode()==="touch"?"Shown to other players. Use a nickname.":"Type it, or use the arrows. Enter: done. Esc: cancel.";
     wrapText(hint,300,TS).slice(0,2).forEach((l,i)=>put(g,l,GX,GY+5*GH+10+i*18,C.dim));
     g.restore(); }
 
@@ -2974,7 +2974,7 @@ function makeWorld(env){
   const me=()=>S.players[S.local], kit=p=>CHARS[p.char];
   const calm=()=>({ flash:S.set.lessFlash||reduced(), shake:S.set.lessShake||reduced(), motion:reduced() });
   const SND=audio.S, fx=makeFx(calm);
-  const CT=makeCtext({ S, vproj, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:()=>save() });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
+  const CT=makeCtext({ S, pickingCard:()=>EN&&EN.cardOpen(), vproj, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:saveName });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
   const tapHit=r=>S.taps.some(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h);
   /* setlist hook: the Setlist (63-setlist.js, 64-setlist-screen.js): rules, the songs in a fight, the screen */
   const SL=makeSetlist({ S, data, audio, clock, calm, me, fx, input, player:me, sheet:n=>sheet(n), openChar:van=>PC.openChar(0,van?{fromVan:true}:{}),   /* NOTES #16: Back from the Talents tab */ toast:(t,gold,now)=>toast(t,gold,now), save:()=>save(), wallet:()=>wallet(), spendTo:v=>PC.spendTo(v),
@@ -3054,7 +3054,7 @@ function makeWorld(env){
   const HUD=makeHud({ S, data, sheet, input, audio, clock, calm, me, kit, R, CB, PC, PK, pickups:data.pickups, fight:()=>fight, map:()=>map, wallet:()=>wallet(), talents:hooks.talents||(()=>({ free:talentPts(), open:()=>{ if(S.mode==="walk"&&!threat()) openTalents("walk"); } })),   /* NOTES #16 + hud-2: the medallion shows the points and opens the tab (never mid-wave) */ skillInfo:hooks.skillInfo||null });   /* hud hook: the in-play display (66-hud.js) */
   PC.hudFloor=()=>HUD.floor();   /* hud hook: the top of the bottom band is the display's now (captions, the quest line and the combat log sit above it) */
   /* social hook: partner arrows, text chat, voice chat and open rooms (58-social.js), made before the room so it can sit on the room's socket */
-  const SOC=makeSocial({ S, me, input, audio, clock, fight, calm, SND, CHARS, toast:(t,gold,now)=>toast(t,gold,now), camera:()=>camera(), keepOut:cam=>keepOut(cam), co:()=>CO,
+  const SOC=makeSocial({ S, vproj, me, input, audio, clock, fight, calm, SND, CHARS, toast:(t,gold,now)=>toast(t,gold,now), camera:()=>camera(), keepOut:cam=>keepOut(cam), co:()=>CO,
     captions:cam=>{ const L=layoutCaptions(cam); return { strip:L.strip, banner:L.banner, track:L.track, chip:L.chip, hype:S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, meter:S.meter?{x:MBOX.x,y:MBOX.y,w:MBOX.w,h:MBOX.h+12}:null, floor:HUD.floor(), zones:()=>HUD.zones(), hud:S.meter?MBOX.y+MBOX.h+4:46 }; } });
   /* coop hook: playing together (57-coop.js). Everything it needs from the world, and nothing more. */
   CO=makeCoop({ S, data, input, audio, clock, fight, me, sources, makePlayer, CHARS, fx, calm, SND, toast:(t,gold,now)=>toast(t,gold,now), map:()=>map, canPlay, playAs:id=>{ playAs(id); save(); }, openAsk:(t,o,b)=>openAsk(t,o,b),
@@ -3105,7 +3105,7 @@ function makeWorld(env){
     const m=areas.get(WORLD.start); refit(p); place(m,m.start.x,m.start.y,m.start.facing); S.loaded="start"; }
   /* Saved constantly, because the app reloads itself. A reload on the boss stage lands at the stage door, before it began.
      A run in progress is saved whole (its seed, crowd, pick-ups and Loudness), so closing the app never ends it. */
-  function save(){ S.sinceSave=0; if(!map||S.fresh) return false; if(EN&&S.en) return false;   /* endless hook: the Encore is not saved; a reload lands at the van as before it */ const p=me(), run=S.run?RUN_KEYS.concat("wave","packed").reduce((o,k)=>{ if(S.run[k]!=null) o[k]=typeof S.run[k]==="number"?Math.round(S.run[k]*10)/10:S.run[k]; return o; },{}):null;
+  function save(){ S.sinceSave=0; if(!map||S.fresh||(S.scene==="title"&&!canResume())) return false; if(EN&&S.en) return false;   /* endless hook: the Encore is not saved; a reload lands at the van as before it */ const p=me(), run=S.run?RUN_KEYS.concat("wave","packed").reduce((o,k)=>{ if(S.run[k]!=null) o[k]=typeof S.run[k]==="number"?Math.round(S.run[k]*10)/10:S.run[k]; return o; },{}):null;
     return saves.write({ pos:{room:map.id,px:Math.round(p.x),py:Math.round(p.y),facing:p.facing}, playMs:Math.round(S.play*STEP_MS), set:Object.assign({},S.set), char:p.char,
       hp:Math.max(1,Math.round(p.hp)), energy:Math.round(p.energy), hype:S.hype, retuned:S.retuned, quests:Object.keys(S.qdone), flags:Object.keys(S.flags), seen:Object.keys(S.seen), coach:S.coach, bossTut:S.bossTut,
       money:S.money, streak:S.streak, runs:S.runs, seed:S.seedBase, run, town:{day:S.town.day,got:S.town.got.slice(),caches:(S.town.caches||[]).slice()}, prog:PC.out(), npc:npcs.save(), mm:MM.out(), sl:SL.out(), ctl:input.binds.out() }); }   /* keys hook: ctl */   /* setlist hook: sl */   /* phase C hook; map hook: mm, the fog of a road run */
@@ -3164,12 +3164,31 @@ function makeWorld(env){
   function music(){ audio.play(map.music,.3); if(CO) CO.anchor(); }   /* coop hook: beat 0 on the room's start */
 
   /* ----- title ----- */
+  const nameButton={x:36,y:188,w:280,h:38};
+  const titleButtons=[{x:12,y:294,w:158,h:46},{x:182,y:294,w:158,h:46}];
+  const canResume=()=>S.loaded==="save"||!!S.title.resume;
+  const titleChoice=()=>S.title.choice==null?Number(canResume()):S.title.choice;
   function stepTitle(){ S.title.t++;
-    if(input.took("a")||S.taps.length){ audio.unlock(); SND.ok(); S.fresh=false; const first=!S.seen.intro&&Array.isArray(WORLD.intro)&&WORLD.intro.length&&S.loaded==="start";
+    if(input.took("up")||input.took("down")){ S.title.edit=!S.title.edit; SND.move(); }
+    if(input.took("left")||input.took("right")){ S.title.edit=false; if(canResume()){ S.title.choice=1-titleChoice(); SND.move(); } }
+    if(!input.took("a")&&!S.taps.length) return;
+    audio.unlock();
+    if(tapHit(nameButton)||(!S.taps.length&&S.title.edit)){ S.title.edit=false; CT.openName(); return; }
+    const hit=titleButtons.findIndex(tapHit);
+    // Tapping the artwork always takes the safe default.
+    const pick=hit>=0?hit:S.taps.length?Number(canResume()):titleChoice();
+    if(pick&&!canResume()){ SND.no(); S.title.note=S.title.t+100; return; }
+    if(!pick&&canResume()){
+      S.title.choice=1;
+      openAsk("Replace your saved game on this device? Your settings will stay.",[{label:"Cancel",fn:null},{label:"New Game",fn:()=>startOver(false,true)}],"title");
+      return;
+    }
+    SND.ok(); beginGame(); }
+  function beginGame(){ S.fresh=false; const first=!S.seen.intro&&Array.isArray(WORLD.intro)&&WORLD.intro.length&&S.loaded==="start";
       /* cutscene hook: The Night Note plays first when its art is there; it tells the same story as the narrator's opening words,
          so after it the first quest's banner follows at once. Without it (or with its art missing) the narrator speaks, as before. */
       const go=narrate=>fadeTo(()=>{ S.scene="town"; music(); if(!first) S.banner={t:0,text:map.name}; },"walk",first?()=>{ S.seen.intro=true; if(!narrate){ UI.give(activeQuest()); return; } openText((ONBD.intro||WORLD.intro).map(text=>({who:"narrator",text})),()=>{ UI.give(activeQuest()); });   /* the area name shows once the quest banner is away (it is stepped only on the map) */ }:null);
-      if(!nightOpening.open(first,()=>go(false))) go(true); } }   /* onboarding hook: the narrator, then the first quest's banner */
+      if(!nightOpening.open(first,()=>go(false))) go(true); }   /* onboarding hook: the narrator, then the first quest's banner */
 
   /* ----- runs: leave town, cross the wild, play the venue, get paid, wake at the van -----
      The pay is Nytecoin, the game's own money: a number in the save. It is never the fan app's Moonshards and nothing here touches the app's wallet. */
@@ -3300,12 +3319,15 @@ function makeWorld(env){
     else if(rec.dir) walk(p,rec.dir,mine); else { p.walking=false; p.walkT=0; if(rec.face) p.facing=rec.face; } }
   function stepWalk(){ const p=me();
     if(S.banner&&++S.banner.t>=BANNER_STEPS) S.banner=null;
-    if(MM.walk()) return;   /* map hook: map keys, the pinch, taps on the minimap (never A, a door or a strum) */
-    if(tapHit(QBTN)){ openLog(); return; }
-    if(!(EN&&EN.cardOpen())&&tapMeter()) return;   /* endless hook: a level-up card takes taps first */
-    if(tapHit(HUD.medTap)&&HUD.openMed()) return;   /* hud hook: the level medallion opens the Setlist (a free slot) or the character screen */
-    { const tr=layoutCaptions(camera()).track; if(tr&&tapHit({x:tr.x,y:tr.y-11,w:tr.w,h:44})){ openLog(); return; } }
-    const hypeTap=S.hype>=CB.hype.max&&tapHit(HYPE_BTN), rec=sources[p.seat].read(), t=facingThing();
+    const picking=EN&&EN.cardOpen();
+    if(!picking){
+      if(MM.walk()) return;   /* map hook: map keys, the pinch, taps on the minimap (never A, a door or a strum) */
+      if(tapHit(QBTN)){ openLog(); return; }
+      if(tapMeter()) return;   /* endless hook: a level-up card takes taps first */
+      if(tapHit(HUD.medTap)&&HUD.openMed()) return;   /* hud hook: the level medallion opens the Setlist (a free slot) or the character screen */
+      { const tr=layoutCaptions(camera()).track; if(tr&&tapHit({x:tr.x,y:tr.y-11,w:tr.w,h:44})){ openLog(); return; } }
+    }
+    const hypeTap=!picking&&S.hype>=CB.hype.max&&tapHit(HYPE_BTN), rec=sources[p.seat].read(), t=facingThing();
     SL.step(); SL.watch();   /* setlist hook: the songs' effects, "New talent point!" */
     PC.stepLevel(); if(PC.frozen(rec)) return; PC.stepRun(rec); if(S.mode!=="walk") return;   /* phase C hook: the level-up's hit-stop, potions, buffs */
     if(hypeTap) rec.press.e=0;
@@ -3456,12 +3478,19 @@ function makeWorld(env){
      put back to a brand-new one, so the title, the opening words, the first quest and every lesson play again. With "Erase
      everything" every key the game owns goes, options and calibration with it; otherwise the options are kept and written
      back alone. Nothing is saved again until the new game has begun, so a reload in between cannot bring the old one back. */
-  function startOver(all){ if(CO) CO.leave();   /* coop hook */ const keep=Object.assign({},S.set); saves.wipe(); if(all) saves.wipeAll(); S.set=all?Object.assign({},SETTINGS_DEFAULT):keep; npcs.reset();   /* npc hook */ if(all) input.binds.load(null);   /* keys hook: "Erase everything" takes the bindings too */
-    if(!all) saves.write({pos:{room:WORLD.start,px:-1,py:-1,facing:"down"},set:Object.assign({},S.set),ctl:input.binds.out()});      // the options alone: a place nobody can stand, so loading it starts a new game
+  function saveOptions(){ return saves.write({pos:{room:WORLD.start,px:-1,py:-1,facing:"down"},set:Object.assign({},S.set),ctl:input.binds.out()}); }
+  function saveName(){
+    if(S.scene!=="title") return save();
+    if(!canResume()) return saveOptions();
+    // Preserve the validated position and the rest of the loaded game.
+    return save();
+  }
+  function startOver(all,begin=false){ if(CO) CO.leave();   /* coop hook */ const keep=Object.assign({},S.set); saves.wipe(); if(all) saves.wipeAll(); S.set=all?Object.assign({},SETTINGS_DEFAULT):keep; npcs.reset();   /* npc hook */ if(all) input.binds.load(null);   /* keys hook: "Erase everything" takes the bindings too */
+    if(!all) saveOptions();      // the options alone: a place nobody can stand, so loading it starts a new game
     S.players=[makePlayer(0,firstChar)]; S.local=0; S.char=firstChar; sources.length=1; S.run=null; S.hype=S.shown=0; S.money=0; S.streak=0; S.runs=0; if(env.reseed) S.seedBase=(env.reseed()>>>0)||1; S.ko=0;
     S.text=S.menu=S.calib=S.log=S.how=S.card=S.banner=S.coins=S.qflash=S.told=S.saved=null; S.toasts=[]; S.town={day:-1,got:[],caches:[]}; S.caches=null; S.fly=[]; S.play=0; S.retuned=0; S.qdone={}; S.qnew=false; S.flags=S.flags["painted-wild"]?{"painted-wild":true}:{}; S.seen={}; S.making=null; S.hold=false; gen=null; S.coach=0; S.bossTut=false; S.loaded="start"; S.fresh=true;
     PC.load(null); SL.load(null); /* setlist hook */ S.exitHold=null; S.exitDenied=false;   /* integration: levels, gear, potions and records start again too */
-    audio.play(null); fadeTo(()=>{ const m=areas.get(WORLD.start); S.battle=null; refit(me()); rest(me()); place(m,m.start.x,m.start.y,m.start.facing); S.scene="title"; S.title={t:0}; },"title"); }
+    audio.play(null); fadeTo(()=>{ const m=areas.get(WORLD.start); S.battle=null; refit(me()); rest(me()); place(m,m.start.x,m.start.y,m.start.facing); S.scene="title"; S.title={t:0}; },"title",begin?beginGame:null); }
   /* leaving a run from the menu counts as a knock-out, so quitting at 1 health is no way round it */
   function quitRun(){ S.menu=null; S.text=null; if(S.run) S.run.cause="quit"; toVan(false); }
   function stepMenu(){ const m=S.menu, items=menuItems(), L=menuRows(); m.t++; if(m.nudge>0) m.nudge--; if(m.pop>0) m.pop--;
@@ -3498,7 +3527,7 @@ function makeWorld(env){
     else if(id==="endrun") openAsk("End tonight's run? It counts as a short set: no show fee, and a quarter of what you picked up is dropped.",[{label:"Keep playing",fn:null},{label:"End the run",fn:quitRun}],"menu");
     else if(id==="close"){ save(); SND.menuBack();
       if(hooks.close) setTimeout(hooks.close,0);
-      else { S.menu=null; S.text=null; audio.play(null); fadeTo(()=>{ S.battle=null; S.scene="title"; S.title={t:TITLE_PAN_STEPS}; },"title"); } } }
+      else { S.menu=null; S.text=null; audio.play(null); fadeTo(()=>{ S.battle=null; S.scene="title"; S.title={t:TITLE_PAN_STEPS,resume:true}; },"title"); } } }
   /* The phone's own Back button (Android). It never leaves the game by surprise: on the map, in a text box or on the
      stage it opens the pause menu; in the pause menu it resumes; on any other panel it is B. Only on the title does the
      game say "not mine", so the loader can close the layer. */
@@ -3966,17 +3995,22 @@ function makeWorld(env){
     { const R0=T.road, off=((Math.floor(-R0.drift*sec)%R0.period)+R0.period)%R0.period; for(let x=-off;x<SCREEN;x+=R0.period) g.drawImage(I.title_road,x,R0.pos[1]); }
     { const V=T.van, f=still?0:Math.floor(t*STEP_MS/V.ms[0])%V.frames; g.drawImage(I.title_van,f*V.frame[0],0,V.frame[0],V.frame[1],V.pos[0],V.pos[1]+(V.frame_dy[f]|0),V.frame[0],V.frame[1]); }
     const drop=still?1:easeBack(clamp((t-20)/34,0,1)), ly=Math.round(lerp(-160,T.logo[1],drop)); if(still||t>20) g.drawImage(I.title_logo,T.logo[0],ly);
-    if(still||t>60){ const P=T.prompt, k2=still?1:easeOut(clamp((t-60)/12,0,1)), w=P[2]-P[0], h=P[3]-P[1], y=Math.round(lerp(SCREEN+4,P[1],k2));
-      panel(g,P[0],y,w,h,C.rimHi); putMid(g,"Tap to start",(P[0]+P[2])/2,y+Math.round((h-16)/2),C.text);
-      const bob=still?0:Math.floor(t/26)%2, ax=(P[0]+P[2])>>1; g.fillStyle=C.ink; g.fillRect(ax-8,y-12+bob,16,8); g.fillStyle=C.text; g.fillRect(ax-6,y-10+bob,12,2); g.fillRect(ax-4,y-8+bob,8,2); g.fillRect(ax-2,y-6+bob,4,2); } }
+    drawTitleButtons(g); }
+  function drawTitleButtons(g){
+    const b=nameButton, name=CT.nameOf();
+    panel(g,b.x,b.y,b.w,b.h,S.title.edit?C.gold:C.rimHi);
+    putMid(g,name==="Fan"?"Choose username":name+"  Edit",SCREEN/2,b.y+11,S.title.edit?C.gold:C.text);
+    titleButtons.forEach((r,i)=>{
+      const on=!S.title.edit&&titleChoice()===i, locked=i===1&&!canResume(), col=on?C.gold:locked?C.dim:C.text;
+      panel(g,r.x,r.y,r.w,r.h,on?C.gold:C.rim);
+      putMid(g,i?(S.title.note>S.title.t?"No save yet":"Load Game"):"New Game",r.x+r.w/2,r.y+15,col);
+    }); }
   const title8=()=>!!(T8&&img&&["title_sky","title_stars","title_const","title_planet","title_moon","title_scene","title_road","title_van","title_logo"].every(n=>img[n]));
   function drawTitle(g){ if(title8()){ drawTitle8(g); return; } const t=S.title.t, k=reduced()?1:easeOut(t/TITLE_PAN_STEPS), pan=Math.round(lerp(70,176,k)), cover=img&&img.cover;
     g.fillStyle=C.night; g.fillRect(0,0,SCREEN,SCREEN); if(cover) g.drawImage(cover,0,-pan);
     const drop=reduced()?1:easeBack((t-TITLE_PAN_STEPS*.55)/26), ty=Math.round(lerp(-44,12,drop));
     if(t>TITLE_PAN_STEPS*.55||reduced()) putMid(g,"NYTEGAZE",SCREEN/2,ty,C.text,4,true);
-    if(t>TITLE_PAN_STEPS||reduced()){ const k2=reduced()?1:easeOut((t-TITLE_PAN_STEPS)/10), w=tw("Tap to start")+32, x=(SCREEN-w)>>1, y=Math.round(lerp(SCREEN+4,SCREEN-40,k2));
-      panel(g,x,y,w,32,C.rimHi); put(g,"Tap to start",x+16,y+7,C.text);
-      const bob=reduced()?0:Math.floor(t/26)%2; g.fillStyle=C.ink; g.fillRect(SCREEN/2-8,y-12+bob,16,8); g.fillStyle=C.text; g.fillRect(SCREEN/2-6,y-10+bob,12,2); g.fillRect(SCREEN/2-4,y-8+bob,8,2); g.fillRect(SCREEN/2-2,y-6+bob,4,2); } }
+    drawTitleButtons(g); }
   function drawWipe(g){ const k=S.wipe.n/WIPE_STEPS;
     if(reduced()){ g.globalAlpha=clamp(k,0,1); g.fillStyle=C.ink; g.fillRect(0,0,SCREEN,SCREEN); g.globalAlpha=1; return; }
     const bands=8, bh=SCREEN/bands, w=Math.round(easeIn(Math.min(1,k*1.08))*SCREEN); g.fillStyle=C.ink;
@@ -3995,6 +4029,7 @@ function makeWorld(env){
       drawHud(g); SOC.drawWorld(g,cam);   /* social hook: partners' name plates, edge arrows, chat feed */ MM.drawHud(g); MM.drawViewLabel(g); if(!(EN&&EN.cardOpen())) drawToasts(g,cam);   /* endless hook: no caption over a level-up card */ if(!S.toasts.length) UI.drawHint(g,cam); { const L=layoutCaptions(cam); UI.drawBanner(g,cam,L.track||L.trackAt); UI.drawStamp(g,cam); } drawBox(g,cam);   /* onboarding hook: hint chip, quest banner and stamp, dialogue; map hook: the minimap */
       if(S.mode==="ko"&&S.ko>24) putMid(g,"Out of tune...",SCREEN/2,150,C.text,TS,true); }
     CT.draw(g,cam);   /* ctext hook */
+    if(EN&&EN.cardOpen()) EN.drawCard(g);   /* keep combat messages behind the choice */
     SOC.drawTop(g);   /* social hook: the quick-chat pad and the chat box */
     if(S.wipe) drawWipe(g);
     if(S.card&&S.mode==="card") drawCard(g);
@@ -6657,17 +6692,30 @@ function makeSocial(c){
 
   /* ----- drawing on the map: partners' name plates, edge arrows, the chat feed ----- */
   function drawWorld(g,cam){ const t0=perfNow(); try{ drawWorld1(g,cam); }finally{ prof("draw",t0); } }
-  function drawWorld1(g,cam){ arrows=[]; if(!on()) return; const K=c.keepOut(cam), KG={x:K.x-6,y:K.y-6,w:K.w+12,h:K.h+12}, p=me(), rm=calm().motion, beat=fight.beatT?fight.beatT():99, puls=!rm&&beat<5?2:0;
+  function drawWorld1(g,cam){
+    arrows=[];
+    const view=c.vproj(cam), hero=me(), localName=on()?nameOf(mySeat):myName();
+    const labels=[];
+    function tag(nm,sx,sy,col,ghost,talk,lv,above=56){
+      const w=textWidth(nm,1)+(talk?22:8), h=talk?16:12;
+      const r={x:clamp(sx-(w>>1),2,SCREEN-2-w),y:Math.round(sy-above*view.s)-h,w,h};
+      for(const other of labels) if(socOver(r,other)) r.y=other.y-h-1;
+      if(r.y<1) return;
+      labels.push(r);
+      g.save(); g.globalAlpha=ghost?.45:.9; g.fillStyle=C.ink; g.fillRect(r.x,r.y,w,h);
+      put(g,nm,r.x+4,r.y+(talk?4:2),col,1);
+      if(talk) socBars(g,r.x+w-15,r.y+14,lv,C.gold,step0,calm().motion);
+      g.restore();
+    }
+    tag(localName,view.x(hero.x),view.y(hero.y),on()?look(mySeat).color:C.gold,false,false,0);
+    if(!on()) return; const K=c.keepOut(cam), KG={x:K.x-6,y:K.y-6,w:K.w+12,h:K.h+12}, p=me(), rm=calm().motion, beat=fight.beatT?fight.beatT():99, puls=!rm&&beat<5?2:0;
     /* the arrows keep inside the band the captions leave free (the strip, the quest line and the banner win) */
     const Cp=c.captions(cam), caps=[Cp.strip,Cp.banner,Cp.track].filter(Boolean), chips={x:SCREEN-70,y:84,w:70,h:18*partners().length+2}, avoidL=[KG,...caps,Cp.meter,chips].filter(Boolean);
     let bt=70, bb=SCREEN-18; for(const r of caps){ if(r.y>SCREEN/2) bb=Math.min(bb,r.y-14); else bt=Math.max(bt,r.y+r.h+14); }
-    const box={l:18,t:bt,r:SCREEN-18,b:Math.max(bt+40,bb)}, ox=Math.round(p.x-cam.x), oy=Math.round(p.y-18-cam.y);
-    for(const s of partners()){ const q=playerOf(s); if(!q) continue; const L=look(s), sx=Math.round(q.x-cam.x), sy=Math.round(q.y-cam.y), nm=nameOf(s), talk=speaking(s), lv=(V.peers.get(s)||{}).level||0;
+    const box={l:18,t:bt,r:SCREEN-18,b:Math.max(bt+40,bb)}, ox=view.x(p.x), oy=view.y(p.y-18);
+    for(const s of partners()){ const q=playerOf(s); if(!q) continue; const L=look(s), sx=view.x(q.x), sy=view.y(q.y), nm=nameOf(s), talk=speaking(s), lv=(V.peers.get(s)||{}).level||0;
       if(sx>-4&&sx<SCREEN+4&&sy>10&&sy-44<SCREEN-6){
-        /* on screen: a small name plate above the partner's badge, never over the player's beat ring */
-        const w=tw(nm)+(talk?24:12), r={x:clamp(sx-(w>>1),2,SCREEN-2-w),y:Math.max(2,sy-98),w,h:20};
-        if(!socOver(r,KG)){ g.globalAlpha=q.ghost?.45:1; g.fillStyle=C.ink; g.globalAlpha*=.72; g.fillRect(r.x,r.y,r.w,r.h); g.globalAlpha=q.ghost?.45:1; g.fillStyle=L.color; g.fillRect(r.x,r.y+r.h-2,r.w,2);
-          put(g,nm,r.x+6,r.y+2,L.color); if(talk) socBars(g,r.x+r.w-15,r.y+16,lv,C.gold,step0,rm); g.globalAlpha=1; }
+        tag(nm,sx,sy,L.color,q.ghost,talk,lv,q.down?94:73);
         continue; }
       /* off screen: an arrow at the edge in their colour, their shape on a badge, their name and how far, in tiles */
       const A=socArrow(sx,sy-24,ox,oy,box), ux=Math.cos(A.ang), uy=Math.sin(A.ang), tiles=Math.max(1,Math.round(Math.hypot(q.x-p.x,q.y-p.y)/TILE));
@@ -6979,7 +7027,8 @@ function makeSocialDom(ctl,stage,keysEl,get){
 
 /* ===== 59-cutscene.js ===== */
 /* The Night Note. Story timing belongs to night_note.json and the engine's musical clock. */
-SETTINGS_DEFAULT.dailyOpening=true;
+// Old saves defaulted dailyOpening to true. Only show a daily short after an explicit opt-in.
+SETTINGS_DEFAULT.dailyReplay=false;
 
 const NIGHT_NOTE_DIR="data/cutscene/";
 const NIGHT_NOTE_SKIP={x:268,y:12,w:72,h:40};
@@ -7306,11 +7355,11 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
     const delta=input.took("down")?1:input.took("up")?-1:0;
     const i=tapped>=0?tapped:(m.i+delta+items.length)%items.length;
     const id=items[i].id, act=input.took("a")||tapped>=0;
-    const change=id==="dailyOpening"&&(act||input.took("left")||input.took("right"));
+    const change=id==="dailyReplay"&&(act||input.took("left")||input.took("right"));
     if(!change&&(id!=="opening"||!act)) return false;
     m.i=i;
     audio.S.ok();
-    if(change){ S.set.dailyOpening=!S.set.dailyOpening; m.pop=6; save(); }
+    if(change){ S.set.dailyReplay=!S.set.dailyReplay; m.pop=6; save(); }
     else start("replay",dayNow(),music);
     input.endStep();
     return true;
@@ -7322,14 +7371,14 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
       const rows=items.slice();
       /* A stage pause keeps its musical clock. Replay is offered from the town and road menus. */
       if(S.menu.back!=="battle") rows.splice(-1,0,{id:"opening",label:"Opening"});
-      rows.splice(-1,0,{id:"dailyOpening",label:"Daily opening: "+(S.set.dailyOpening?"On":"Off")});
+      rows.splice(-1,0,{id:"dailyReplay",label:"Daily opening: "+(S.set.dailyReplay?"On":"Off")});
       return rows;
     },
     open(first,next){
       if(!assets.available) return false;
       const day=dayNow();
       if(first&&!S.seen[NIGHT_NOTE_SEEN]) start("first",day,next);
-      else if(S.loaded==="save"&&S.set.dailyOpening&&!S.run&&!(S.runs>0&&S.streak===0)&&!S.seen[NIGHT_NOTE_DAY+day])
+      else if(S.loaded==="save"&&S.set.dailyReplay&&!S.run&&!(S.runs>0&&S.streak===0)&&!S.seen[NIGHT_NOTE_DAY+day])
         start("daily",day,next);
       else return false;
       return true;
@@ -7583,7 +7632,7 @@ function makeEndless(env){
     if(r.queued) return;
     if(r.phase==="wait"){ if(!clock.going()) return; r.wonder++; if(peersHere()||r.wonder>60*6){ const at=bn()+E.waves.first; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:1,pl:S.players.length,lvl:0,seats:seatList()}); } return; }
     if(r.phase==="rest"){ const since=(secs()-r.restAt)/beatSec(), done=since>=E.waves.breatherBeats&&pendingPicks()===0, late=since>=E.waves.breatherBeats+E.waves.pickWaitBeats;
-      if(done||late){ const at=bn()+2; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:r.n+1,pl:S.players.length,lvl:S.run?loudLevel(R,S.run.loud):0,seats:seatList()}); } return; }
+      if(done||(late&&(!r.solo||!card))){ const at=bn()+2; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:r.n+1,pl:S.players.length,lvl:S.run?loudLevel(R,S.run.loud):0,seats:seatList()}); } return; }
     if(r.phase==="fight"){ const left=W.left>0||f.queued("spawn"), alive=f.alive();
       if(!left&&alive===0){ const at=bn()+1; r.queued={k:"en_rest",at}; share(at,{k:"en_rest",n:r.n,song:enSong(E,r.n+1)}); return; }
       if(bn()>=r.waveBeat+enF(E.waves.maxBars,r.n)*4){ const at=bn()+2; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:r.n+1,pl:S.players.length,lvl:S.run?loudLevel(R,S.run.loud):0,seats:seatList(),rush:1}); } } }
@@ -7614,7 +7663,8 @@ function makeEndless(env){
     if(k==="en_hi"){ r.names[e.s]=String(e.nm||"").slice(0,16); r.ranks=r.ranks||{}; r.ranks[e.s]=clamp(e.rk|0,0,E.rank.steps.length-1); return; }
     if(k==="en_end"){ return; } }
   function applyWave(e){ const r=S.en, f=F(), W=f.wave(); if(!W||e.n<=r.n) return; r.queued=null;
-    if(card){ pickCard(card.i,true); }   /* the set goes on: an open card takes the card under the cursor */
+    // In co-op the band moves on. Unconfirmed points carry over to the next breather.
+    card=null;
     if(r.n===0){ r.stats.t0=secs(); r.seats=e.seats&&e.seats.length?e.seats.slice():seatList(); }
     r.n=e.n; r.pl=e.pl||S.players.length; r.phase="fight"; r.waveBeat=e.beat; r.waveSec=secs(); r.stats.waves=r.n; S.run.wave=r.n;
     const plan=enPlan(E,R,CB,r.seed,e.n,r.pl,e.lvl|0); r.plans[e.n]=plan; for(const m of plan.list) r.planIdx=r.planIdx||{}, r.planIdx[m.id]=m;
@@ -7688,12 +7738,15 @@ function makeEndless(env){
   function inputHook(p,rec){ const r=S.en; if(!r||!r.on) return; p.enE=p.energy;
     if(card){ const tk=n=>n in rec.press; if(input.took("left")||(rec.dir==="left"&&!card.held)){ card.i=(card.i+card.opts.length-1)%card.opts.length; SND.menuMove(); }
       else if(input.took("right")||(rec.dir==="right"&&!card.held)){ card.i=(card.i+1)%card.opts.length; SND.menuMove(); }
-      card.held=!!rec.dir; let pick=tk("a")&&card.t>8?card.i:-1; for(const t of S.taps){ card.rects.forEach((q,i)=>{ if(kHit(q,t)) pick=i; }); }
-      rec.dir=null; rec.press={}; rec.face=null; if(pick>=0&&card.t>8) pickCard(pick,false); return; }
+      card.held=!!rec.dir;
+      const tap=S.taps[0], preview=tap?card.rects.findIndex(q=>kHit(q,tap)):-1;
+      if(preview>=0){ card.i=preview; SND.menuMove(); }
+      const choose=tap?card.choose&&kHit(card.choose,tap):tk("a");
+      rec.dir=null; rec.press={}; rec.face=null; S.taps.length=0; if(choose&&card.t>8) pickCard(card.i); return; }
     if(duetReady()&&("e" in rec.press||S.taps.some(t=>kHit(DUET_BTN(),t)))){ delete rec.press.e; S.taps.length=0; callDuet(); } }
   function openCard(){ const r=S.en; if(card||pendingMine()<=0) return; S.toasts.length=0; const s=mySeat(), taken={}; for(const x of r.picks[s]||[]) taken[x.u]=(taken[x.u]||0)+1;
     const opts=enOffer(E,r.seed,s,Math.max((r.picks[s]||[]).length,r.mySent|0),taken,r.seats.length); if(!opts.length){ return; } card={opts,i:1%opts.length,t:0,rects:[],level:(r.picks[s]||[]).length+2,held:true}; SND.ok(); }
-  function pickCard(i,auto){ const r=S.en; if(!card) return; const u=card.opts[i]; card=null; SND.menuSelect(); r.mySent=Math.max(r.mySent|0,(r.picks[mySeat()]||[]).length)+1; share(now1(),{k:"en_pick",s:mySeat(),u,l:r.mySent+1,auto:auto?1:0}); }
+  function pickCard(i){ const r=S.en; if(!card) return; const u=card.opts[i]; card=null; SND.menuSelect(); r.mySent=Math.max(r.mySent|0,(r.picks[mySeat()]||[]).length)+1; share(now1(),{k:"en_pick",s:mySeat(),u,l:r.mySent+1,auto:0}); }
   /* ----- the Duet: both meters full, one press, it lands on the next beat round everyone ----- */
   function readyCheck(){ const r=S.en, full=r.meter>=E.combos.duet.max; if(full!==!!r.ready[mySeat()]) share(now1(),{k:"en_ready",s:mySeat(),v:full?1:0}); }
   function duetReady(){ const r=S.en; if(!r||!r.on||r.phase==="wait"||r.duetDue) return false; const ups=S.players.filter(p=>!p.down); return ups.length>0&&ups.every(p=>r.ready[rsOf(p)]); }
@@ -7937,7 +7990,7 @@ function makeEndless(env){
   function trackLine(){ return null; }   /* the wave line (top right) and the level chip say it all; the strip under them is left for the headliner */
   function drawHud(g){ const r=S.en; if(!r||!r.ar||S.scene!=="town") return; const still=calm().motion, K=env.keepOut();
     /* the level: phase C's bottom band, in the same style, showing the Encore's own level (the story level is hidden here) */
-    if(card){ drawCard(g,K); return; }   /* the card stands alone: nothing of the bottom band shows through it */
+    if(card) return;   /* the card stands alone: nothing of the bottom band shows through it */
     const L=enLevel(E,r.xp), fw=Math.round(350*L.into/L.need), fresh=pendingMine()>0&&!card;
     g.fillStyle=C.ink; g.fillRect(0,345,352,7); g.fillStyle=C.well; g.fillRect(1,347,350,4); g.fillStyle=C.gold; g.fillRect(1,347,fw,4);
     { const t="Lv "+r.lvl, w=kNumW(t)+16+(fresh?16:0), bl=fresh&&!still&&(S.t>>4)%2; kShadow(g,2,321,w,23); kPanel(g,2,321,w,25,fresh?C.gold:C.rimDim); kNum(g,t,10,327,fresh?C.gold:C.text); if(fresh) mark(g,"diamond",w-6,333,4,bl?C.white:C.gold); }
@@ -7950,19 +8003,19 @@ function makeEndless(env){
     /* the banner: wave, breather, headliner, Duet; kept clear of the player */
     if(banner&&banner.t<130&&!card&&!(env.co()&&env.co().bannerOn())){ const k=banner.t, w=Math.max(kHeadW(banner.text,21)+24,banner.sub?textWidth(banner.sub,TS)+24:0), h=banner.sub?58:36, below=K.y+K.h+8, above=K.y-h-8, y0=below+h<=262?below:above>=100?above:100, x0=Math.round(SCREEN/2-w/2), pop=still?0:Math.max(0,6-k);
       g.globalAlpha=k>110?Math.max(0,1-(k-110)/20):1; kPanel(g,x0-pop,y0-pop,w+pop*2,h+pop*2,k<6&&!calm().flash?C.gold:C.rimHi); kHeadMid(g,banner.text,SCREEN/2,y0+7,banner.color||C.gold,21); if(banner.sub) putMid(g,banner.sub,SCREEN/2,y0+36,C.text); g.globalAlpha=1; }
-    if(card) drawCard(g,K); }
-  /* the level-up card: a block 140 pixels tall, below the player (or above when the player stands low), so the beat ring
-     stays in sight. Three cards side by side, each with its kind's shape and colour (stat circle lilac, move diamond gold,
-     duo square cyan) and its name; under them, what the chosen one does, in one or two lines. */
-  function drawCard(g,K){ const c=card, n=c.opts.length, H=140, top=K.y+K.h+6<=SCREEN-H?false:true, y0=top?6:Math.max(K.y+K.h+6,SCREEN-H-4), still=calm().motion, b=bf(), pulse=still?0:Math.max(0,1-(b%1)*3), w=106, gap=6, x0=Math.round((SCREEN-n*w-(n-1)*gap)/2);
-    g.fillStyle=C.ink; g.globalAlpha=.86; g.fillRect(0,y0,SCREEN,H); g.globalAlpha=1; g.fillStyle=C.gold; g.fillRect(0,y0,SCREEN,1); g.fillRect(0,y0+H-1,SCREEN,1);
-    kHeadMid(g,"LEVEL "+(S.en?S.en.lvl:"")+"! PICK ONE",SCREEN/2,y0+4,C.gold,14);
+  }
+  /* Fixed touch targets while comparing cards, even if the player or camera moves. */
+  function drawCard(g){ const c=card, n=c.opts.length, H=204, y0=(SCREEN-H)/2, still=calm().motion, b=bf(), pulse=still?0:Math.max(0,1-(b%1)*3), w=106, gap=6, x0=Math.round((SCREEN-n*w-(n-1)*gap)/2);
+    g.fillStyle=C.ink; g.fillRect(0,y0,SCREEN,H); g.globalAlpha=1; g.fillStyle=C.gold; g.fillRect(0,y0,SCREEN,1); g.fillRect(0,y0+H-1,SCREEN,1);
+    kHeadMid(g,"LEVEL "+(S.en?S.en.lvl:"")+"! TAP TO PREVIEW",SCREEN/2,y0+4,C.gold,14);
     c.rects=[]; c.opts.forEach((id,i)=>{ const u=U(id), sel=i===c.i, rise=still?8:Math.max(0,Math.min(8,c.t*2-i*3)), x=x0+i*(w+gap), y=y0+24+(8-rise)-(sel?2:0), ch=66, col=E.cards.colors[u.kind];
       c.rects.push({x,y:y0+20,w,h:ch+8}); if(rise<=0) return; g.globalAlpha=rise/8;
       kPanel(g,x,y,w,ch,sel?C.gold:C.rim); if(sel&&pulse>0){ g.globalAlpha=pulse*.6; frameRect(g,x-2,y-2,w+4,ch+4,C.gold,2); g.globalAlpha=rise/8; }
       mark(g,E.cards.shapes[u.kind],x+12,y+12,5,col); put(g,E.cards.names[u.kind],x+22,y+6,col,1); const have=upOf(mySeat(),id); if(have) kPutR(g,"x"+(have+1),x+w-6,y+4,C.dim,1);
       wrapText(u.name,w-10,TS).slice(0,2).forEach((l,j)=>put(g,l,x+6,y+22+j*16,sel?C.gold:C.white)); g.globalAlpha=1; });
-    const u=U(c.opts[c.i]); if(u) wrapText(u.text,SCREEN-24,TS).slice(0,2).forEach((l,j)=>putMid(g,l,SCREEN/2,y0+98+j*17,C.text)); }
+    const u=U(c.opts[c.i]); if(u) wrapText(u.text,SCREEN-24,TS).slice(0,3).forEach((l,j)=>putMid(g,l,SCREEN/2,y0+98+j*17,C.text));
+    const r=c.choose={x:94,y:y0+154,w:164,h:42};
+    kPanel(g,r.x,r.y,r.w,r.h,C.gold); putMid(g,"A  Choose",SCREEN/2,r.y+13,C.gold); }
   /* the run's end */
   function render(g){ if(S.mode==="encore_end"&&ui) drawEnd(g); if(S.mode==="encore_board"&&board) drawBoard(g); }
   function drawEnd(g){ const u=ui, r=S.en, o=u.o, t=u.t, still=calm().motion; kBigPanel(g,C.rim); kHeadMid(g,E.lines.over,SCREEN/2,12,C.gold,21);
@@ -8005,13 +8058,13 @@ function makeEndless(env){
       chests:r.chests.map(c=>({i:c.i,x:c.x,y:c.y,open:!!c.open})), pks:r.pks.map(q=>({i:q.i,kind:q.kind,x:q.x,y:q.y,got:!!q.got})), coins:r.coins.filter(c=>!c.got).length, purse:r.purse, fuse:Object.assign({},r.fuse), booms:r.booms.length,
       meter:r.meter, ready:Object.assign({},r.ready), duets:r.duetN, cue:r.cue, combos:r.combos+r.cue, retunes:r.stats.retunes, dmg:Object.assign({},r.stats.dmg), hurt:r.stats.hurt, hashes:Object.assign({},r.hashes), planSig:Object.assign({},r.planSig),
       wave:W?{n:W.n,phase:W.phase,left:W.left,size:W.size}:null, alive:F().alive(), cap:awakeCap(), ended:r.ended, score:r.score, scored:r.scored, paid:r.paid, banner:banner?banner.text:null, hud:hudLine(), duetReady:duetReady() }; }
-  const test={ start:(seed,o)=>start(seed>>>0||1,Object.assign({solo:true,test:true},o||{})), state, leave:()=>leave(false), pick:i=>{ if(card) pickCard(i==null?card.i:i,false); return !!card; }, card:()=>card?{opts:card.opts.slice(),i:card.i,rects:card.rects}:null,
+  const test={ start:(seed,o)=>start(seed>>>0||1,Object.assign({solo:true,test:true},o||{})), state, leave:()=>leave(false), pick:i=>{ if(card) pickCard(i==null?card.i:i); return !!card; }, card:()=>card?{opts:card.opts.slice(),i:card.i,rects:card.rects,choose:card.choose}:null,
     xp:n=>{ share(now1(),{k:"en_xp",n}); },   /* shared, like everything that moves experience */ wave:n=>{ if(!host()) return false; const at=bn()+1; S.en.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:n||S.en.n+1,pl:S.players.length,lvl:0,seats:seatList()}); return true; },
     rest:()=>{ const at=bn()+1; share(at,{k:"en_rest",n:S.en.n,song:enSong(E,S.en.n+1)}); },
     jump:n=>{ if(!host()) return false; const r=S.en, a1=bn()+1, a2=bn()+4; r.queued={k:"en_wave",at:a2}; share(a1,{k:"en_rest",n:r.n,song:enSong(E,n)}); share(a2,{k:"en_wave",n,pl:S.players.length,lvl:0,seats:seatList()}); return true; },   /* the checks: straight to wave n, with its song */ meter:v=>{ S.en.meter=v; readyCheck(); }, duet:()=>{ if(duetReady()){ callDuet(); return true; } return false; },
     fuse:i=>share(now1(),{k:"en_fuse",i}), chest:i=>share(now1(),{k:"en_chest",i,s:mySeat()}), take:i=>share(now1(),{k:"en_pk",i,s:mySeat()}), board:()=>openBoard(S.mode), hash:n=>S.en&&S.en.hashes[n], over:()=>finish(), ko,
     arena:()=>S.en&&S.en.ar, beat:()=>bn(), trapState:()=>{ const r=S.en; if(!r||!r.ar) return null; const b=bn(), bfr=bf(); return r.ar.traps.map(t=>({type:t.type,on:trapOn(t.type),door:t.type==="trapdoor"?enDoor(T.trapdoor,t,b):null,cab:t.type==="cabinet"?enCab(t,T.cabinet.periodBeats,Math.floor(bfr)):null,spot:t.type==="spotlight"?enSpot(T.spotlight,t,Math.floor(bfr)):null,fuse:r.fuse[t.id]!=null?r.fuse[t.id]:null,gone:r.gone[t.id]||0})); } };
-  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, render, hudLine, trackLine, song, camera, target, ko, over:finish, onScored,
+  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, drawCard, render, hudLine, trackLine, song, camera, target, ko, over:finish, onScored,
     stepEnd, stepBoard, openBoard, boardOn:()=>!!board, cardOpen:()=>!!card, leave, state, test, hash:n=>S.en&&S.en.hashes[n], ownWaves:()=>active(), modes:EN_MODES, name:()=>myName() };
 }
 
