@@ -1,0 +1,210 @@
+{
+ "format": 2,
+ "about": "The first night, as a chain of short steps. title: the short line on the game screen. why: one line of reason, shown when the step begins and in the quest log. goal types: loud (tonight's Loudness reaches a level while the step is on), flag (a thing done once), enter (an area), retune (count, lifetime), seen (a lesson shown), crowd (tonight's crowd; 'or' names a flag that also completes it), boss, runs. where: what the guide arrow leads to in town (an area's way out, a thing, or a townsperson by 'npc', which wins when they are there); on the road it always leads to the venue. 'painted' is the older chain, used only when a tester switches the painted areas on. Shown as quests (the first night's banner, tracker and stamp): objective (plain words beside the count), icon (a frame of a sheet, a townsperson's face by 'npc', the Loudness meter by 'meter', or an interface arrow by 'arrow'), reward (one line on the completed stamp), giver (who says the lines in onboarding.json 'give' before the banner).",
+ "quests": [
+  {
+   "id": "van",
+   "title": "Find the roadie",
+   "why": "He's by the van. He knows what happened to the band.",
+   "goal": {
+    "type": "flag",
+    "flag": "van-talk"
+   },
+   "where": {
+    "area": "first-stop",
+    "npc": "gaff",
+    "thing": "van"
+   },
+   "objective": "Talk to Gaff",
+   "icon": {
+    "npc": "gaff"
+   },
+   "reward": "Tonight's plan"
+  },
+  {
+   "id": "ferry",
+   "title": "Take the ferry",
+   "why": "Monsters only come out where it's wild. The town is safe.",
+   "goal": {
+    "type": "enter",
+    "area": "road"
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Take the ferry",
+   "icon": {
+    "arrow": "down"
+   },
+   "reward": "Out into the wild"
+  },
+  {
+   "id": "sound-check",
+   "title": "Sound check",
+   "why": "Hit one in time with the beat and it retunes.",
+   "goal": {
+    "type": "retune",
+    "count": 3
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Retune monsters",
+   "icon": {
+    "sheet": "monsters_small",
+    "frame": "ear_worm_a"
+   },
+   "reward": "3 fans in the crowd",
+   "giver": "deebee"
+  },
+  {
+   "id": "loudness",
+   "title": "Turn it up",
+   "why": "Louder brings bigger waves, and a bigger crowd.",
+   "goal": {
+    "type": "loud",
+    "level": 1
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Strum until HEARD",
+   "icon": {
+    "meter": true
+   },
+   "reward": "Bigger waves, bigger crowd",
+   "giver": "deebee"
+  },
+  {
+   "id": "house",
+   "title": "Fill the house",
+   "why": "Everyone you retune comes to the show.",
+   "goal": {
+    "type": "crowd",
+    "count": 30,
+    "or": "at-door"
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Crowd",
+   "icon": {
+    "sheet": "icons",
+    "frame": "everybody_now_crowd"
+   },
+   "reward": "Half house: a head start on stage",
+   "giver": "deebee"
+  },
+  {
+   "id": "door",
+   "title": "Get to the venue",
+   "why": "A fuller house gives you a head start on stage.",
+   "goal": {
+    "type": "flag",
+    "flag": "at-door"
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Reach the venue",
+   "icon": {
+    "arrow": "up"
+   },
+   "reward": "Showtime",
+   "giver": "deebee"
+  },
+  {
+   "id": "show",
+   "title": "Play the show",
+   "why": "Beat the thing that took the stage.",
+   "goal": {
+    "type": "boss",
+    "boss": "headliner"
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Win the show",
+   "icon": {
+    "sheet": "icons",
+    "frame": "let_it_ring_guitar"
+   },
+   "reward": "The show fee"
+  },
+  {
+   "id": "paid",
+   "title": "Get paid",
+   "why": "Door money and a show fee, in Nytecoin.",
+   "goal": {
+    "type": "flag",
+    "flag": "paid"
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Collect your pay",
+   "icon": {
+    "sheet": "ui_icons2",
+    "frame": "nytecoin"
+   },
+   "reward": "Nytecoin"
+  },
+  {
+   "id": "again",
+   "title": "Go again",
+   "why": "Every night is a new road and a harder crowd.",
+   "goal": {
+    "type": "runs",
+    "count": 2
+   },
+   "where": {
+    "area": "road"
+   },
+   "objective": "Play another night",
+   "icon": {
+    "arrow": "right"
+   },
+   "reward": "A new road",
+   "giver": "gaff"
+  }
+ ],
+ "painted": [
+  {
+   "id": "sound-check",
+   "title": "Sound check",
+   "text": "Retune 10 monsters. The ferry is by the van.",
+   "goal": {
+    "type": "retune",
+    "count": 10
+   },
+   "where": {
+    "area": "back-streets"
+   }
+  },
+  {
+   "id": "doors",
+   "title": "Doors at eight",
+   "text": "Go to the stage door at Drummer's.",
+   "goal": {
+    "type": "boss",
+    "boss": "headliner"
+   },
+   "where": {
+    "area": "first-stop",
+    "thing": "boss"
+   }
+  },
+  {
+   "id": "river",
+   "title": "Take the river road",
+   "text": "Take the ferry from the far pier.",
+   "goal": {
+    "type": "enter",
+    "area": "river-road"
+   },
+   "where": {
+    "area": "river-road"
+   }
+  }
+ ]
+}

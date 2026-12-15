@@ -1,0 +1,1060 @@
+{
+ "format": 1,
+ "about": "Written by dev/copy_art9.py from the round 9 animation art. Do not edit by hand.",
+ "done": true,
+ "images": {
+  "a9_dana_walk6": "ui9/dana_walk6.png",
+  "a9_dana_actions_anim": "ui9/dana_actions_anim.png",
+  "a9_dana_idle": "ui9/dana_idle.png",
+  "a9_fan_walk6": "ui9/fan_walk6.png",
+  "a9_fan_clap": "ui9/fan_clap.png",
+  "a9_fan_idle": "ui9/fan_idle.png"
+ },
+ "atlas": {
+  "a9_dana_walk6.png": {
+   "size": [
+    192,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 6,
+   "anchor": [
+    16,
+    45
+   ],
+   "frames": [
+    "down_contact_a",
+    "down_down_a",
+    "down_passing_a",
+    "down_contact_b",
+    "down_down_b",
+    "down_passing_b",
+    "left_contact_a",
+    "left_down_a",
+    "left_passing_a",
+    "left_contact_b",
+    "left_down_b",
+    "left_passing_b",
+    "right_contact_a",
+    "right_down_a",
+    "right_passing_a",
+    "right_contact_b",
+    "right_down_b",
+    "right_passing_b",
+    "up_contact_a",
+    "up_down_a",
+    "up_passing_a",
+    "up_contact_b",
+    "up_down_b",
+    "up_passing_b"
+   ]
+  },
+  "a9_dana_actions_anim.png": {
+   "size": [
+    240,
+    864
+   ],
+   "frame": [
+    48,
+    48
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    45
+   ],
+   "frames": [
+    "strum_down_0",
+    "strum_down_1",
+    "strum_down_2",
+    "strum_down_3",
+    "strum_down_4",
+    "strum_left_0",
+    "strum_left_1",
+    "strum_left_2",
+    "strum_left_3",
+    "strum_left_4",
+    "strum_right_0",
+    "strum_right_1",
+    "strum_right_2",
+    "strum_right_3",
+    "strum_right_4",
+    "strum_up_0",
+    "strum_up_1",
+    "strum_up_2",
+    "strum_up_3",
+    "strum_up_4",
+    "power_down_0",
+    "power_down_1",
+    "power_down_2",
+    "power_down_3",
+    "power_down_4",
+    "power_left_0",
+    "power_left_1",
+    "power_left_2",
+    "power_left_3",
+    "power_left_4",
+    "power_right_0",
+    "power_right_1",
+    "power_right_2",
+    "power_right_3",
+    "power_right_4",
+    "power_up_0",
+    "power_up_1",
+    "power_up_2",
+    "power_up_3",
+    "power_up_4",
+    "dash_down_0",
+    "dash_down_1",
+    "dash_down_2",
+    "dash_down_3",
+    "dash_down_4",
+    "dash_left_0",
+    "dash_left_1",
+    "dash_left_2",
+    "dash_left_3",
+    "dash_left_4",
+    "dash_right_0",
+    "dash_right_1",
+    "dash_right_2",
+    "dash_right_3",
+    "dash_right_4",
+    "dash_up_0",
+    "dash_up_1",
+    "dash_up_2",
+    "dash_up_3",
+    "dash_up_4",
+    "guard_down_0",
+    "guard_down_1",
+    "guard_down_2",
+    "guard_down_3",
+    "guard_down_4",
+    "guard_left_0",
+    "guard_left_1",
+    "guard_left_2",
+    "guard_left_3",
+    "guard_left_4",
+    "guard_right_0",
+    "guard_right_1",
+    "guard_right_2",
+    "guard_right_3",
+    "guard_right_4",
+    "guard_up_0",
+    "guard_up_1",
+    "guard_up_2",
+    "guard_up_3",
+    "guard_up_4",
+    "hurt_flinch",
+    "hurt_recoil",
+    "cheer_fist",
+    "cheer_guitar_up",
+    "cheer_arm_up",
+    "knock_falling",
+    "knock_lying",
+    "getup_knee",
+    "getup_rising",
+    "getup_standing"
+   ]
+  },
+  "a9_dana_idle.png": {
+   "size": [
+    64,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 2,
+   "anchor": [
+    16,
+    45
+   ],
+   "frames": [
+    "down_rest",
+    "down_inhale",
+    "left_rest",
+    "left_inhale",
+    "right_rest",
+    "right_inhale",
+    "up_rest",
+    "up_inhale"
+   ]
+  },
+  "a9_fan_walk6.png": {
+   "size": [
+    192,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 6,
+   "anchor": [
+    16,
+    45
+   ],
+   "frames": [
+    "down_contact_a",
+    "down_down_a",
+    "down_passing_a",
+    "down_contact_b",
+    "down_down_b",
+    "down_passing_b",
+    "left_contact_a",
+    "left_down_a",
+    "left_passing_a",
+    "left_contact_b",
+    "left_down_b",
+    "left_passing_b",
+    "right_contact_a",
+    "right_down_a",
+    "right_passing_a",
+    "right_contact_b",
+    "right_down_b",
+    "right_passing_b",
+    "up_contact_a",
+    "up_down_a",
+    "up_passing_a",
+    "up_contact_b",
+    "up_down_b",
+    "up_passing_b"
+   ]
+  },
+  "a9_fan_clap.png": {
+   "size": [
+    192,
+    192
+   ],
+   "frame": [
+    48,
+    48
+   ],
+   "columns": 4,
+   "anchor": [
+    24,
+    45
+   ],
+   "frames": [
+    "clap_down_apart",
+    "clap_down_clap",
+    "clap_down_ring",
+    "clap_down_settle",
+    "clap_left_apart",
+    "clap_left_clap",
+    "clap_left_ring",
+    "clap_left_settle",
+    "clap_right_apart",
+    "clap_right_clap",
+    "clap_right_ring",
+    "clap_right_settle",
+    "clap_up_apart",
+    "clap_up_clap",
+    "clap_up_ring",
+    "clap_up_settle"
+   ]
+  },
+  "a9_fan_idle.png": {
+   "size": [
+    64,
+    192
+   ],
+   "frame": [
+    32,
+    48
+   ],
+   "columns": 2,
+   "anchor": [
+    16,
+    45
+   ],
+   "frames": [
+    "down_rest",
+    "down_inhale",
+    "left_rest",
+    "left_inhale",
+    "right_rest",
+    "right_inhale",
+    "up_rest",
+    "up_inhale"
+   ]
+  }
+ },
+ "anims": {
+  "dana": {
+   "walkSheet": "a9_dana_walk6",
+   "walk": {
+    "down": [
+     "down_contact_a",
+     "down_down_a",
+     "down_passing_a",
+     "down_contact_b",
+     "down_down_b",
+     "down_passing_b"
+    ],
+    "left": [
+     "left_contact_a",
+     "left_down_a",
+     "left_passing_a",
+     "left_contact_b",
+     "left_down_b",
+     "left_passing_b"
+    ],
+    "right": [
+     "right_contact_a",
+     "right_down_a",
+     "right_passing_a",
+     "right_contact_b",
+     "right_down_b",
+     "right_passing_b"
+    ],
+    "up": [
+     "up_contact_a",
+     "up_down_a",
+     "up_passing_a",
+     "up_contact_b",
+     "up_down_b",
+     "up_passing_b"
+    ]
+   },
+   "stride": 13.32,
+   "start": 1,
+   "idleSheet": "a9_dana_idle",
+   "idle": {
+    "down": {
+     "frames": [
+      "down_rest",
+      "down_inhale",
+      "down_inhale",
+      "down_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "left": {
+     "frames": [
+      "left_rest",
+      "left_inhale",
+      "left_inhale",
+      "left_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "right": {
+     "frames": [
+      "right_rest",
+      "right_inhale",
+      "right_inhale",
+      "right_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "up": {
+     "frames": [
+      "up_rest",
+      "up_inhale",
+      "up_inhale",
+      "up_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    }
+   },
+   "actSheet": "a9_dana_actions_anim",
+   "act": {
+    "a": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "strum_down_0",
+        "strum_down_1",
+        "strum_down_2",
+        "strum_down_3",
+        "strum_down_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "left": {
+       "frames": [
+        "strum_left_0",
+        "strum_left_1",
+        "strum_left_2",
+        "strum_left_3",
+        "strum_left_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "right": {
+       "frames": [
+        "strum_right_0",
+        "strum_right_1",
+        "strum_right_2",
+        "strum_right_3",
+        "strum_right_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "up": {
+       "frames": [
+        "strum_up_0",
+        "strum_up_1",
+        "strum_up_2",
+        "strum_up_3",
+        "strum_up_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      }
+     }
+    },
+    "chord": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "power_down_0",
+        "power_down_1",
+        "power_down_2",
+        "power_down_3",
+        "power_down_4"
+       ],
+       "ms": [
+        469,
+        156,
+        156,
+        234,
+        234
+       ],
+       "beats": [
+        0.75,
+        0.25,
+        0.25,
+        0.375,
+        0.375
+       ],
+       "hit": 2
+      },
+      "left": {
+       "frames": [
+        "power_left_0",
+        "power_left_1",
+        "power_left_2",
+        "power_left_3",
+        "power_left_4"
+       ],
+       "ms": [
+        469,
+        156,
+        156,
+        234,
+        234
+       ],
+       "beats": [
+        0.75,
+        0.25,
+        0.25,
+        0.375,
+        0.375
+       ],
+       "hit": 2
+      },
+      "right": {
+       "frames": [
+        "power_right_0",
+        "power_right_1",
+        "power_right_2",
+        "power_right_3",
+        "power_right_4"
+       ],
+       "ms": [
+        469,
+        156,
+        156,
+        234,
+        234
+       ],
+       "beats": [
+        0.75,
+        0.25,
+        0.25,
+        0.375,
+        0.375
+       ],
+       "hit": 2
+      },
+      "up": {
+       "frames": [
+        "power_up_0",
+        "power_up_1",
+        "power_up_2",
+        "power_up_3",
+        "power_up_4"
+       ],
+       "ms": [
+        469,
+        156,
+        156,
+        234,
+        234
+       ],
+       "beats": [
+        0.75,
+        0.25,
+        0.25,
+        0.375,
+        0.375
+       ],
+       "hit": 2
+      }
+     }
+    },
+    "dash": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "dash_down_0",
+        "dash_down_1",
+        "dash_down_2",
+        "dash_down_3",
+        "dash_down_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "left": {
+       "frames": [
+        "dash_left_0",
+        "dash_left_1",
+        "dash_left_2",
+        "dash_left_3",
+        "dash_left_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "right": {
+       "frames": [
+        "dash_right_0",
+        "dash_right_1",
+        "dash_right_2",
+        "dash_right_3",
+        "dash_right_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "up": {
+       "frames": [
+        "dash_up_0",
+        "dash_up_1",
+        "dash_up_2",
+        "dash_up_3",
+        "dash_up_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      }
+     },
+     "hold": "dash"
+    },
+    "guard": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "guard_down_0",
+        "guard_down_1",
+        "guard_down_2",
+        "guard_down_3",
+        "guard_down_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "left": {
+       "frames": [
+        "guard_left_0",
+        "guard_left_1",
+        "guard_left_2",
+        "guard_left_3",
+        "guard_left_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "right": {
+       "frames": [
+        "guard_right_0",
+        "guard_right_1",
+        "guard_right_2",
+        "guard_right_3",
+        "guard_right_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "up": {
+       "frames": [
+        "guard_up_0",
+        "guard_up_1",
+        "guard_up_2",
+        "guard_up_3",
+        "guard_up_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      }
+     },
+     "hold": "guard"
+    }
+   },
+   "hurt": {
+    "frames": [
+     "hurt_flinch",
+     "hurt_recoil"
+    ],
+    "ms": [
+     78,
+     234
+    ]
+   },
+   "down": {
+    "frames": [
+     "knock_falling",
+     "knock_lying"
+    ],
+    "ms": [
+     156,
+     625
+    ],
+    "holdLast": true
+   }
+  },
+  "fan": {
+   "walkSheet": "a9_fan_walk6",
+   "walk": {
+    "down": [
+     "down_contact_a",
+     "down_down_a",
+     "down_passing_a",
+     "down_contact_b",
+     "down_down_b",
+     "down_passing_b"
+    ],
+    "left": [
+     "left_contact_a",
+     "left_down_a",
+     "left_passing_a",
+     "left_contact_b",
+     "left_down_b",
+     "left_passing_b"
+    ],
+    "right": [
+     "right_contact_a",
+     "right_down_a",
+     "right_passing_a",
+     "right_contact_b",
+     "right_down_b",
+     "right_passing_b"
+    ],
+    "up": [
+     "up_contact_a",
+     "up_down_a",
+     "up_passing_a",
+     "up_contact_b",
+     "up_down_b",
+     "up_passing_b"
+    ]
+   },
+   "stride": 12.21,
+   "start": 1,
+   "idleSheet": "a9_fan_idle",
+   "idle": {
+    "down": {
+     "frames": [
+      "down_rest",
+      "down_inhale",
+      "down_inhale",
+      "down_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "left": {
+     "frames": [
+      "left_rest",
+      "left_inhale",
+      "left_inhale",
+      "left_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "right": {
+     "frames": [
+      "right_rest",
+      "right_inhale",
+      "right_inhale",
+      "right_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    },
+    "up": {
+     "frames": [
+      "up_rest",
+      "up_inhale",
+      "up_inhale",
+      "up_rest"
+     ],
+     "beats": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "ms": [
+      625,
+      625,
+      625,
+      625
+     ]
+    }
+   },
+   "act": {
+    "a": {
+     "sheet": "a9_fan_clap",
+     "byFacing": {
+      "down": {
+       "frames": [
+        "clap_down_apart",
+        "clap_down_clap",
+        "clap_down_ring",
+        "clap_down_settle"
+       ],
+       "ms": [
+        312,
+        78,
+        156,
+        78
+       ],
+       "beats": [
+        0.5,
+        0.125,
+        0.25,
+        0.125
+       ],
+       "hit": 1
+      },
+      "left": {
+       "frames": [
+        "clap_left_apart",
+        "clap_left_clap",
+        "clap_left_ring",
+        "clap_left_settle"
+       ],
+       "ms": [
+        312,
+        78,
+        156,
+        78
+       ],
+       "beats": [
+        0.5,
+        0.125,
+        0.25,
+        0.125
+       ],
+       "hit": 1
+      },
+      "right": {
+       "frames": [
+        "clap_right_apart",
+        "clap_right_clap",
+        "clap_right_ring",
+        "clap_right_settle"
+       ],
+       "ms": [
+        312,
+        78,
+        156,
+        78
+       ],
+       "beats": [
+        0.5,
+        0.125,
+        0.25,
+        0.125
+       ],
+       "hit": 1
+      },
+      "up": {
+       "frames": [
+        "clap_up_apart",
+        "clap_up_clap",
+        "clap_up_ring",
+        "clap_up_settle"
+       ],
+       "ms": [
+        312,
+        78,
+        156,
+        78
+       ],
+       "beats": [
+        0.5,
+        0.125,
+        0.25,
+        0.125
+       ],
+       "hit": 1
+      }
+     }
+    }
+   },
+   "dressAs": {
+    "a9_fan_walk6": "fan5_fan_walk_stable:{f}_stand",
+    "a9_fan_idle": "fan5_fan_walk_stable:{f}_stand",
+    "a9_fan_clap": "fan5_fan_actions:clap_b_{f}"
+   },
+   "warning": "Look A DRIFTED in this round: a high curly bun instead of the round curly puff, lighter hair and skin, cargo trousers. Self-consistent with fan_clap.png and fan_idle.png, NOT with fan_actions.png / gear_layers.png (round 5). Band decision."
+  }
+ }
+}

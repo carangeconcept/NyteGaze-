@@ -1,0 +1,13 @@
+{
+  "about": "Road pick-ups (studio/design/pickups.md). Starting values: change one at a time and write down why. beats: how long an effect lasts; weight: how often the kind is dealt after one of each.",
+  "kinds": {
+    "pick":    { "piece": "guitar_pick",      "name": "Lucky Pick",             "line": "Lucky Pick! Fast feet.",            "beats": 8,  "speed": 1.45, "weight": 3 },
+    "stick":   { "piece": "broken_drumstick", "name": "Half a Stick",           "line": "Half a Stick: 3 hits in time.",     "beats": 16, "hits": 3,     "weight": 2 },
+    "cable":   { "piece": "coiled_cable",     "name": "Someone Else's Cable",   "line": "Fresh cable. Quieter now.",         "drop": 15, "weight": 2, "no": "Already quiet." },
+    "cymbal":  { "piece": "cracked_cymbal",   "name": "Crash (Slightly Used)",  "line": "Crash!",                            "radius": 96, "push": 9, "stunBeats": 1, "weight": 2, "no": "Nothing to crash." },
+    "jar":     { "piece": "firefly_jar",      "name": "Jar of Fireflies",       "line": "Fireflies! Follow the glints.",     "beats": 16, "reach": 1400, "weight": 1 }
+  },
+  "order": ["pick", "stick", "cable", "cymbal", "jar"],
+  "route": { "min": 6, "max": 10, "pxPerPickup": 700, "apart": 260, "fromCoin": 40, "fromCache": 60, "fromStart": 200, "fromDoor": 150, "offMain": [48, 72], "reach": 15 },
+  "town": 0
+}

@@ -1,0 +1,138 @@
+{
+ "id": "night_note",
+ "bpm": 96,
+ "beat_s": 0.625,
+ "bar_s": 2.5,
+ "total_beats": 64,
+ "total_s": 40,
+ "skip": "B or Skip tap, one-beat fade",
+ "replay": "Menu > Extras > Opening",
+ "band_shown": {
+  "dana": "himself: bare foot on dashboard, cap brim, beard in profile, orange",
+  "naya": "lilac silhouette in van window with shape tag",
+  "augie": "teal silhouette with shape tag",
+  "josh": "pink silhouette with shape tag",
+  "drummer": "dark seat tagged ???, stick count-in only"
+ },
+ "shots": [
+  {
+   "n": 1,
+   "screen": "Whole night sky, nebula, planets, real moon phase, eight faint emblem constellations",
+   "camera": "slow tilt down to a dark island",
+   "line": "Somewhere between gigs.",
+   "beats": 12,
+   "seconds": 7.5,
+   "sound": "pad swell, bell on each beat 1, wind",
+   "handoff": "tilt ends on coast road",
+   "start_beat": 0
+  },
+  {
+   "n": 2,
+   "screen": "Tour van small on coast road under huge sky; windows glow in four colours and one dark",
+   "camera": "side-on, van left to right, sky parallax",
+   "line": "Gig tonight. Venue's across the island.",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "engine hum, muffled rehearsal tape",
+   "handoff": "match cut on van window",
+   "start_beat": 12
+  },
+  {
+   "n": 3,
+   "screen": "Cab side view: Dana's bare foot taps dashboard on the beat, cap brim and beard in profile, glowing stereo; lilac, teal, pink silhouettes with shape tags; dark seat tagged ???",
+   "camera": "still, slow push in on stereo",
+   "line": "Dana: Turn it up.",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "tape louder and clear; stick count-in from dark seat",
+   "handoff": "push-in ends on windscreen sky",
+   "start_beat": 20
+  },
+  {
+   "n": 4,
+   "screen": "Through windscreen: one star grows, gold sound-wave ring round it",
+   "camera": "locked off",
+   "line": "Is that star getting closer?",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "star hums the root note rising; tape warps",
+   "handoff": "star fills frame and bursts on beat 1",
+   "start_beat": 28
+  },
+  {
+   "n": 5,
+   "screen": "Star bursts into gold sparks; three panels: speaker, sleeping bird, puddle each twist into a monster with lilac eyes",
+   "camera": "wide, then three panels one per beat",
+   "line": "It fell into every sound on the island.",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "chord shatters into bent notes; short feedback squeal",
+   "handoff": "three monsters turn heads the same way",
+   "start_beat": 36
+  },
+  {
+   "n": 6,
+   "screen": "Top-down: lilac eyes in the grass turn to the van's glowing stereo and stream at it; van brakes at town gate, lights and music die",
+   "camera": "top-down pull back; hard cut to black",
+   "line": "And they love a loud band.",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "growls in rhythm, tape stops dead, one beat of silence",
+   "handoff": "town lamps fade up",
+   "start_beat": 44
+  },
+  {
+   "n": 7,
+   "screen": "Town gate: van stopped, monsters held off by lamps; the fan walks in with ticket and phone light; Gaff by the van",
+   "camera": "real game camera",
+   "line": "Gaff: Band's stuck. Every note they play brings more.",
+   "beats": 8,
+   "seconds": 5.0,
+   "sound": "crickets, lamp buzz, distant growls, quiet town theme",
+   "handoff": "Gaff turns to the fan",
+   "start_beat": 52
+  },
+  {
+   "n": 8,
+   "screen": "Gaff points across the island; luna moth constellation dark above the far venue",
+   "camera": "small pan up to sky and back",
+   "line": "Gaff: Retune them and they join the crowd. Be the crowd.",
+   "beats": 4,
+   "seconds": 2.5,
+   "sound": "town theme comes in on beat 1",
+   "handoff": "control to player; quest line appears",
+   "start_beat": 60
+  }
+ ],
+ "first_quest": {
+  "text": "Get to the Moth Room by showtime. Crowd 0 / 30",
+  "crowd_target": 30,
+  "venue_name_working": "The Moth Room"
+ },
+ "daily_short": {
+  "enabled": true,
+  "beats": 16,
+  "seconds": 10,
+  "once_per_day": true,
+  "never_before_retry": true,
+  "card": "Night {n}. Tonight: {condition}.",
+  "shows": [
+   "real moon phase",
+   "relit constellations",
+   "tonight's condition",
+   "night number",
+   "quest line"
+  ]
+ },
+ "plates": {
+  "1": "shot1_sky_island",
+  "2": "shot2_van_coast_road",
+  "3": "shot3_van_cab",
+  "4": "shot4_windscreen_star",
+  "5": "shot5_star_burst",
+  "6": "shot6_eyes_town_gate",
+  "7": "the real town map (game camera)",
+  "8": "the real town map, small pan to the sky"
+ },
+ "status": "storyboard proposed by the game designer; art not approved by the band"
+}

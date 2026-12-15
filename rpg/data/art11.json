@@ -1,0 +1,1984 @@
+{
+ "format": 1,
+ "about": "Written by dev/copy_art11.py from the round 11 action art and dev/split_body.py. Do not edit by hand.",
+ "done": true,
+ "images": {
+  "a11_dana_actions11": "ui11/dana_actions11.png",
+  "a11_dana_power11": "ui11/dana_power11.png",
+  "a11_fan_actions11": "ui11/fan_actions11.png",
+  "a11_dana_actions11_back": "ui11/dana_actions11_back.png",
+  "a11_dana_power11_back": "ui11/dana_power11_back.png",
+  "a11_fan_clap_torso": "ui11/fan_clap_torso.png",
+  "a11_fan_actions11_torso": "ui11/fan_actions11_torso.png",
+  "a11_fan_join": "ui11/fan_join.png",
+  "a11_dana_actions11_torso": "ui11/dana_actions11_torso.png",
+  "a11_dana_join": "ui11/dana_join.png",
+  "a11_talent_icons": "ui11/talent_icons.png",
+  "a11_crowd_wall": "ui11/crowd_wall11.png"
+ },
+ "atlas": {
+  "a11_dana_actions11.png": {
+   "size": [
+    240,
+    1248
+   ],
+   "frame": [
+    48,
+    52
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    49
+   ],
+   "frames": [
+    "strum_down_0",
+    "strum_down_1",
+    "strum_down_2",
+    "strum_down_3",
+    "strum_down_4",
+    "strum_left_0",
+    "strum_left_1",
+    "strum_left_2",
+    "strum_left_3",
+    "strum_left_4",
+    "strum_right_0",
+    "strum_right_1",
+    "strum_right_2",
+    "strum_right_3",
+    "strum_right_4",
+    "strum_up_0",
+    "strum_up_1",
+    "strum_up_2",
+    "strum_up_3",
+    "strum_up_4",
+    "dash_down_0",
+    "dash_down_1",
+    "dash_down_2",
+    "dash_down_3",
+    "dash_down_4",
+    "dash_left_0",
+    "dash_left_1",
+    "dash_left_2",
+    "dash_left_3",
+    "dash_left_4",
+    "dash_right_0",
+    "dash_right_1",
+    "dash_right_2",
+    "dash_right_3",
+    "dash_right_4",
+    "dash_up_0",
+    "dash_up_1",
+    "dash_up_2",
+    "dash_up_3",
+    "dash_up_4",
+    "guard_down_0",
+    "guard_down_1",
+    "guard_down_2",
+    "guard_down_3",
+    "guard_down_4",
+    "guard_left_0",
+    "guard_left_1",
+    "guard_left_2",
+    "guard_left_3",
+    "guard_left_4",
+    "guard_right_0",
+    "guard_right_1",
+    "guard_right_2",
+    "guard_right_3",
+    "guard_right_4",
+    "guard_up_0",
+    "guard_up_1",
+    "guard_up_2",
+    "guard_up_3",
+    "guard_up_4",
+    "swing_down_0",
+    "swing_down_1",
+    "swing_down_2",
+    "swing_down_3",
+    "swing_down_4",
+    "swing_left_0",
+    "swing_left_1",
+    "swing_left_2",
+    "swing_left_3",
+    "swing_left_4",
+    "swing_right_0",
+    "swing_right_1",
+    "swing_right_2",
+    "swing_right_3",
+    "swing_right_4",
+    "swing_up_0",
+    "swing_up_1",
+    "swing_up_2",
+    "swing_up_3",
+    "swing_up_4",
+    "hurt_cheer_down_0",
+    "hurt_cheer_down_1",
+    "hurt_cheer_down_2",
+    "hurt_cheer_down_3",
+    "hurt_cheer_down_4",
+    "hurt_cheer_left_0",
+    "hurt_cheer_left_1",
+    "hurt_cheer_left_2",
+    "hurt_cheer_left_3",
+    "hurt_cheer_left_4",
+    "hurt_cheer_right_0",
+    "hurt_cheer_right_1",
+    "hurt_cheer_right_2",
+    "hurt_cheer_right_3",
+    "hurt_cheer_right_4",
+    "hurt_cheer_up_0",
+    "hurt_cheer_up_1",
+    "hurt_cheer_up_2",
+    "hurt_cheer_up_3",
+    "hurt_cheer_up_4",
+    "knockdown_getup_down_0",
+    "knockdown_getup_down_1",
+    "knockdown_getup_down_2",
+    "knockdown_getup_down_3",
+    "knockdown_getup_down_4",
+    "knockdown_getup_left_0",
+    "knockdown_getup_left_1",
+    "knockdown_getup_left_2",
+    "knockdown_getup_left_3",
+    "knockdown_getup_left_4",
+    "knockdown_getup_right_0",
+    "knockdown_getup_right_1",
+    "knockdown_getup_right_2",
+    "knockdown_getup_right_3",
+    "knockdown_getup_right_4",
+    "knockdown_getup_up_0",
+    "knockdown_getup_up_1",
+    "knockdown_getup_up_2",
+    "knockdown_getup_up_3",
+    "knockdown_getup_up_4"
+   ]
+  },
+  "a11_dana_power11.png": {
+   "size": [
+    432,
+    208
+   ],
+   "frame": [
+    72,
+    52
+   ],
+   "columns": 6,
+   "anchor": [
+    36,
+    49
+   ],
+   "frames": [
+    "power_down_0",
+    "power_down_1",
+    "power_down_2",
+    "power_down_3",
+    "power_down_4",
+    "power_down_5",
+    "power_left_0",
+    "power_left_1",
+    "power_left_2",
+    "power_left_3",
+    "power_left_4",
+    "power_left_5",
+    "power_right_0",
+    "power_right_1",
+    "power_right_2",
+    "power_right_3",
+    "power_right_4",
+    "power_right_5",
+    "power_up_0",
+    "power_up_1",
+    "power_up_2",
+    "power_up_3",
+    "power_up_4",
+    "power_up_5"
+   ]
+  },
+  "a11_fan_actions11.png": {
+   "size": [
+    240,
+    260
+   ],
+   "frame": [
+    48,
+    52
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    49
+   ],
+   "frames": [
+    "sing_down",
+    "phone_down",
+    "hurt_down",
+    "getup_down",
+    "cheer_down",
+    "sing_left",
+    "phone_left",
+    "hurt_left",
+    "getup_left",
+    "cheer_left",
+    "sing_right",
+    "phone_right",
+    "hurt_right",
+    "getup_right",
+    "cheer_right",
+    "sing_up",
+    "phone_up",
+    "hurt_up",
+    "getup_up",
+    "cheer_up",
+    "down_lying",
+    "surf_a",
+    "surf_b",
+    "",
+    ""
+   ]
+  },
+  "a11_dana_actions11_back.png": {
+   "size": [
+    240,
+    1248
+   ],
+   "frame": [
+    48,
+    52
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    49
+   ],
+   "frames": [
+    "strum_down_0",
+    "strum_down_1",
+    "strum_down_2",
+    "strum_down_3",
+    "strum_down_4",
+    "strum_left_0",
+    "strum_left_1",
+    "strum_left_2",
+    "strum_left_3",
+    "strum_left_4",
+    "strum_right_0",
+    "strum_right_1",
+    "strum_right_2",
+    "strum_right_3",
+    "strum_right_4",
+    "strum_up_0",
+    "strum_up_1",
+    "strum_up_2",
+    "strum_up_3",
+    "strum_up_4",
+    "dash_down_0",
+    "dash_down_1",
+    "dash_down_2",
+    "dash_down_3",
+    "dash_down_4",
+    "dash_left_0",
+    "dash_left_1",
+    "dash_left_2",
+    "dash_left_3",
+    "dash_left_4",
+    "dash_right_0",
+    "dash_right_1",
+    "dash_right_2",
+    "dash_right_3",
+    "dash_right_4",
+    "dash_up_0",
+    "dash_up_1",
+    "dash_up_2",
+    "dash_up_3",
+    "dash_up_4",
+    "guard_down_0",
+    "guard_down_1",
+    "guard_down_2",
+    "guard_down_3",
+    "guard_down_4",
+    "guard_left_0",
+    "guard_left_1",
+    "guard_left_2",
+    "guard_left_3",
+    "guard_left_4",
+    "guard_right_0",
+    "guard_right_1",
+    "guard_right_2",
+    "guard_right_3",
+    "guard_right_4",
+    "guard_up_0",
+    "guard_up_1",
+    "guard_up_2",
+    "guard_up_3",
+    "guard_up_4",
+    "swing_down_0",
+    "swing_down_1",
+    "swing_down_2",
+    "swing_down_3",
+    "swing_down_4",
+    "swing_left_0",
+    "swing_left_1",
+    "swing_left_2",
+    "swing_left_3",
+    "swing_left_4",
+    "swing_right_0",
+    "swing_right_1",
+    "swing_right_2",
+    "swing_right_3",
+    "swing_right_4",
+    "swing_up_0",
+    "swing_up_1",
+    "swing_up_2",
+    "swing_up_3",
+    "swing_up_4",
+    "hurt_cheer_down_0",
+    "hurt_cheer_down_1",
+    "hurt_cheer_down_2",
+    "hurt_cheer_down_3",
+    "hurt_cheer_down_4",
+    "hurt_cheer_left_0",
+    "hurt_cheer_left_1",
+    "hurt_cheer_left_2",
+    "hurt_cheer_left_3",
+    "hurt_cheer_left_4",
+    "hurt_cheer_right_0",
+    "hurt_cheer_right_1",
+    "hurt_cheer_right_2",
+    "hurt_cheer_right_3",
+    "hurt_cheer_right_4",
+    "hurt_cheer_up_0",
+    "hurt_cheer_up_1",
+    "hurt_cheer_up_2",
+    "hurt_cheer_up_3",
+    "hurt_cheer_up_4",
+    "knockdown_getup_down_0",
+    "knockdown_getup_down_1",
+    "knockdown_getup_down_2",
+    "knockdown_getup_down_3",
+    "knockdown_getup_down_4",
+    "knockdown_getup_left_0",
+    "knockdown_getup_left_1",
+    "knockdown_getup_left_2",
+    "knockdown_getup_left_3",
+    "knockdown_getup_left_4",
+    "knockdown_getup_right_0",
+    "knockdown_getup_right_1",
+    "knockdown_getup_right_2",
+    "knockdown_getup_right_3",
+    "knockdown_getup_right_4",
+    "knockdown_getup_up_0",
+    "knockdown_getup_up_1",
+    "knockdown_getup_up_2",
+    "knockdown_getup_up_3",
+    "knockdown_getup_up_4"
+   ]
+  },
+  "a11_dana_power11_back.png": {
+   "size": [
+    432,
+    208
+   ],
+   "frame": [
+    72,
+    52
+   ],
+   "columns": 6,
+   "anchor": [
+    36,
+    49
+   ],
+   "frames": [
+    "power_down_0",
+    "power_down_1",
+    "power_down_2",
+    "power_down_3",
+    "power_down_4",
+    "power_down_5",
+    "power_left_0",
+    "power_left_1",
+    "power_left_2",
+    "power_left_3",
+    "power_left_4",
+    "power_left_5",
+    "power_right_0",
+    "power_right_1",
+    "power_right_2",
+    "power_right_3",
+    "power_right_4",
+    "power_right_5",
+    "power_up_0",
+    "power_up_1",
+    "power_up_2",
+    "power_up_3",
+    "power_up_4",
+    "power_up_5"
+   ]
+  },
+  "a11_fan_clap_torso.png": {
+   "size": [
+    192,
+    192
+   ],
+   "frame": [
+    48,
+    48
+   ],
+   "columns": 4,
+   "anchor": [
+    24,
+    45
+   ],
+   "frames": [
+    "clap_down_apart",
+    "clap_down_clap",
+    "clap_down_ring",
+    "clap_down_settle",
+    "clap_left_apart",
+    "clap_left_clap",
+    "clap_left_ring",
+    "clap_left_settle",
+    "clap_right_apart",
+    "clap_right_clap",
+    "clap_right_ring",
+    "clap_right_settle",
+    "clap_up_apart",
+    "clap_up_clap",
+    "clap_up_ring",
+    "clap_up_settle"
+   ]
+  },
+  "a11_fan_actions11_torso.png": {
+   "size": [
+    240,
+    260
+   ],
+   "frame": [
+    48,
+    52
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    49
+   ],
+   "frames": [
+    "sing_down",
+    "phone_down",
+    "hurt_down",
+    "getup_down",
+    "cheer_down",
+    "sing_left",
+    "phone_left",
+    "hurt_left",
+    "getup_left",
+    "cheer_left",
+    "sing_right",
+    "phone_right",
+    "hurt_right",
+    "getup_right",
+    "cheer_right",
+    "sing_up",
+    "phone_up",
+    "hurt_up",
+    "getup_up",
+    "cheer_up",
+    "down_lying",
+    "surf_a",
+    "surf_b",
+    "",
+    ""
+   ]
+  },
+  "a11_fan_join.png": {
+   "size": [
+    416,
+    144
+   ],
+   "frame": [
+    26,
+    16
+   ],
+   "columns": 16,
+   "anchor": [
+    12,
+    16
+   ],
+   "frames": [
+    "clap_down_apart@down_contact_a",
+    "clap_down_apart@down_contact_b",
+    "clap_down_apart@down_down_a",
+    "clap_down_apart@down_down_b",
+    "clap_down_apart@down_passing_a",
+    "clap_down_apart@down_passing_b",
+    "clap_down_clap@down_contact_a",
+    "clap_down_clap@down_contact_b",
+    "clap_down_clap@down_down_a",
+    "clap_down_clap@down_down_b",
+    "clap_down_clap@down_passing_a",
+    "clap_down_clap@down_passing_b",
+    "clap_down_ring@down_contact_a",
+    "clap_down_ring@down_contact_b",
+    "clap_down_ring@down_down_a",
+    "clap_down_ring@down_down_b",
+    "clap_down_ring@down_passing_a",
+    "clap_down_ring@down_passing_b",
+    "clap_down_settle@down_contact_a",
+    "clap_down_settle@down_contact_b",
+    "clap_down_settle@down_down_a",
+    "clap_down_settle@down_down_b",
+    "clap_down_settle@down_passing_a",
+    "clap_down_settle@down_passing_b",
+    "clap_left_apart@left_contact_a",
+    "clap_left_apart@left_contact_b",
+    "clap_left_apart@left_down_a",
+    "clap_left_apart@left_down_b",
+    "clap_left_apart@left_passing_a",
+    "clap_left_apart@left_passing_b",
+    "clap_left_clap@left_contact_a",
+    "clap_left_clap@left_contact_b",
+    "clap_left_clap@left_down_a",
+    "clap_left_clap@left_down_b",
+    "clap_left_clap@left_passing_a",
+    "clap_left_clap@left_passing_b",
+    "clap_left_ring@left_contact_a",
+    "clap_left_ring@left_contact_b",
+    "clap_left_ring@left_down_a",
+    "clap_left_ring@left_down_b",
+    "clap_left_ring@left_passing_a",
+    "clap_left_ring@left_passing_b",
+    "clap_left_settle@left_contact_a",
+    "clap_left_settle@left_contact_b",
+    "clap_left_settle@left_down_a",
+    "clap_left_settle@left_down_b",
+    "clap_left_settle@left_passing_a",
+    "clap_left_settle@left_passing_b",
+    "clap_right_apart@right_contact_a",
+    "clap_right_apart@right_contact_b",
+    "clap_right_apart@right_down_a",
+    "clap_right_apart@right_down_b",
+    "clap_right_apart@right_passing_a",
+    "clap_right_apart@right_passing_b",
+    "clap_right_clap@right_contact_a",
+    "clap_right_clap@right_contact_b",
+    "clap_right_clap@right_down_a",
+    "clap_right_clap@right_down_b",
+    "clap_right_clap@right_passing_a",
+    "clap_right_clap@right_passing_b",
+    "clap_right_ring@right_contact_a",
+    "clap_right_ring@right_contact_b",
+    "clap_right_ring@right_down_a",
+    "clap_right_ring@right_down_b",
+    "clap_right_ring@right_passing_a",
+    "clap_right_ring@right_passing_b",
+    "clap_right_settle@right_contact_a",
+    "clap_right_settle@right_contact_b",
+    "clap_right_settle@right_down_a",
+    "clap_right_settle@right_down_b",
+    "clap_right_settle@right_passing_a",
+    "clap_right_settle@right_passing_b",
+    "clap_up_apart@up_contact_a",
+    "clap_up_apart@up_contact_b",
+    "clap_up_apart@up_down_a",
+    "clap_up_apart@up_down_b",
+    "clap_up_apart@up_passing_a",
+    "clap_up_apart@up_passing_b",
+    "clap_up_clap@up_contact_a",
+    "clap_up_clap@up_contact_b",
+    "clap_up_clap@up_down_a",
+    "clap_up_clap@up_down_b",
+    "clap_up_clap@up_passing_a",
+    "clap_up_clap@up_passing_b",
+    "clap_up_ring@up_contact_a",
+    "clap_up_ring@up_contact_b",
+    "clap_up_ring@up_down_a",
+    "clap_up_ring@up_down_b",
+    "clap_up_ring@up_passing_a",
+    "clap_up_ring@up_passing_b",
+    "clap_up_settle@up_contact_a",
+    "clap_up_settle@up_contact_b",
+    "clap_up_settle@up_down_a",
+    "clap_up_settle@up_down_b",
+    "clap_up_settle@up_passing_a",
+    "clap_up_settle@up_passing_b",
+    "phone_down@down_contact_a",
+    "phone_down@down_contact_b",
+    "phone_down@down_down_a",
+    "phone_down@down_down_b",
+    "phone_down@down_passing_a",
+    "phone_down@down_passing_b",
+    "phone_left@left_contact_a",
+    "phone_left@left_contact_b",
+    "phone_left@left_down_a",
+    "phone_left@left_down_b",
+    "phone_left@left_passing_a",
+    "phone_left@left_passing_b",
+    "phone_right@right_contact_a",
+    "phone_right@right_contact_b",
+    "phone_right@right_down_a",
+    "phone_right@right_down_b",
+    "phone_right@right_passing_a",
+    "phone_right@right_passing_b",
+    "phone_up@up_contact_a",
+    "phone_up@up_contact_b",
+    "phone_up@up_down_a",
+    "phone_up@up_down_b",
+    "phone_up@up_passing_a",
+    "phone_up@up_passing_b",
+    "sing_down@down_contact_a",
+    "sing_down@down_contact_b",
+    "sing_down@down_down_a",
+    "sing_down@down_down_b",
+    "sing_down@down_passing_a",
+    "sing_down@down_passing_b",
+    "sing_left@left_contact_a",
+    "sing_left@left_contact_b",
+    "sing_left@left_down_a",
+    "sing_left@left_down_b",
+    "sing_left@left_passing_a",
+    "sing_left@left_passing_b",
+    "sing_right@right_contact_a",
+    "sing_right@right_contact_b",
+    "sing_right@right_down_a",
+    "sing_right@right_down_b",
+    "sing_right@right_passing_a",
+    "sing_right@right_passing_b",
+    "sing_up@up_contact_a",
+    "sing_up@up_contact_b",
+    "sing_up@up_down_a",
+    "sing_up@up_down_b",
+    "sing_up@up_passing_a",
+    "sing_up@up_passing_b"
+   ]
+  },
+  "a11_dana_actions11_torso.png": {
+   "size": [
+    240,
+    1248
+   ],
+   "frame": [
+    48,
+    52
+   ],
+   "columns": 5,
+   "anchor": [
+    24,
+    49
+   ],
+   "frames": [
+    "strum_down_0",
+    "strum_down_1",
+    "strum_down_2",
+    "strum_down_3",
+    "strum_down_4",
+    "strum_left_0",
+    "strum_left_1",
+    "strum_left_2",
+    "strum_left_3",
+    "strum_left_4",
+    "strum_right_0",
+    "strum_right_1",
+    "strum_right_2",
+    "strum_right_3",
+    "strum_right_4",
+    "strum_up_0",
+    "strum_up_1",
+    "strum_up_2",
+    "strum_up_3",
+    "strum_up_4",
+    "dash_down_0",
+    "dash_down_1",
+    "dash_down_2",
+    "dash_down_3",
+    "dash_down_4",
+    "dash_left_0",
+    "dash_left_1",
+    "dash_left_2",
+    "dash_left_3",
+    "dash_left_4",
+    "dash_right_0",
+    "dash_right_1",
+    "dash_right_2",
+    "dash_right_3",
+    "dash_right_4",
+    "dash_up_0",
+    "dash_up_1",
+    "dash_up_2",
+    "dash_up_3",
+    "dash_up_4",
+    "guard_down_0",
+    "guard_down_1",
+    "guard_down_2",
+    "guard_down_3",
+    "guard_down_4",
+    "guard_left_0",
+    "guard_left_1",
+    "guard_left_2",
+    "guard_left_3",
+    "guard_left_4",
+    "guard_right_0",
+    "guard_right_1",
+    "guard_right_2",
+    "guard_right_3",
+    "guard_right_4",
+    "guard_up_0",
+    "guard_up_1",
+    "guard_up_2",
+    "guard_up_3",
+    "guard_up_4",
+    "swing_down_0",
+    "swing_down_1",
+    "swing_down_2",
+    "swing_down_3",
+    "swing_down_4",
+    "swing_left_0",
+    "swing_left_1",
+    "swing_left_2",
+    "swing_left_3",
+    "swing_left_4",
+    "swing_right_0",
+    "swing_right_1",
+    "swing_right_2",
+    "swing_right_3",
+    "swing_right_4",
+    "swing_up_0",
+    "swing_up_1",
+    "swing_up_2",
+    "swing_up_3",
+    "swing_up_4",
+    "hurt_cheer_down_0",
+    "hurt_cheer_down_1",
+    "hurt_cheer_down_2",
+    "hurt_cheer_down_3",
+    "hurt_cheer_down_4",
+    "hurt_cheer_left_0",
+    "hurt_cheer_left_1",
+    "hurt_cheer_left_2",
+    "hurt_cheer_left_3",
+    "hurt_cheer_left_4",
+    "hurt_cheer_right_0",
+    "hurt_cheer_right_1",
+    "hurt_cheer_right_2",
+    "hurt_cheer_right_3",
+    "hurt_cheer_right_4",
+    "hurt_cheer_up_0",
+    "hurt_cheer_up_1",
+    "hurt_cheer_up_2",
+    "hurt_cheer_up_3",
+    "hurt_cheer_up_4",
+    "knockdown_getup_down_0",
+    "knockdown_getup_down_1",
+    "knockdown_getup_down_2",
+    "knockdown_getup_down_3",
+    "knockdown_getup_down_4",
+    "knockdown_getup_left_0",
+    "knockdown_getup_left_1",
+    "knockdown_getup_left_2",
+    "knockdown_getup_left_3",
+    "knockdown_getup_left_4",
+    "knockdown_getup_right_0",
+    "knockdown_getup_right_1",
+    "knockdown_getup_right_2",
+    "knockdown_getup_right_3",
+    "knockdown_getup_right_4",
+    "knockdown_getup_up_0",
+    "knockdown_getup_up_1",
+    "knockdown_getup_up_2",
+    "knockdown_getup_up_3",
+    "knockdown_getup_up_4"
+   ]
+  },
+  "a11_dana_join.png": {
+   "size": [
+    336,
+    96
+   ],
+   "frame": [
+    21,
+    12
+   ],
+   "columns": 16,
+   "anchor": [
+    10,
+    12
+   ],
+   "frames": [
+    "strum_down_0@down_contact_a",
+    "strum_down_0@down_contact_b",
+    "strum_down_0@down_down_a",
+    "strum_down_0@down_down_b",
+    "strum_down_0@down_passing_a",
+    "strum_down_0@down_passing_b",
+    "strum_down_1@down_contact_a",
+    "strum_down_1@down_contact_b",
+    "strum_down_1@down_down_a",
+    "strum_down_1@down_down_b",
+    "strum_down_1@down_passing_a",
+    "strum_down_1@down_passing_b",
+    "strum_down_2@down_contact_a",
+    "strum_down_2@down_contact_b",
+    "strum_down_2@down_down_a",
+    "strum_down_2@down_down_b",
+    "strum_down_2@down_passing_a",
+    "strum_down_2@down_passing_b",
+    "strum_down_3@down_contact_a",
+    "strum_down_3@down_contact_b",
+    "strum_down_3@down_down_a",
+    "strum_down_3@down_down_b",
+    "strum_down_3@down_passing_a",
+    "strum_down_3@down_passing_b",
+    "strum_down_4@down_contact_a",
+    "strum_down_4@down_contact_b",
+    "strum_down_4@down_down_a",
+    "strum_down_4@down_down_b",
+    "strum_down_4@down_passing_a",
+    "strum_down_4@down_passing_b",
+    "strum_left_0@left_contact_a",
+    "strum_left_0@left_contact_b",
+    "strum_left_0@left_down_a",
+    "strum_left_0@left_down_b",
+    "strum_left_0@left_passing_a",
+    "strum_left_0@left_passing_b",
+    "strum_left_1@left_contact_a",
+    "strum_left_1@left_contact_b",
+    "strum_left_1@left_down_a",
+    "strum_left_1@left_down_b",
+    "strum_left_1@left_passing_a",
+    "strum_left_1@left_passing_b",
+    "strum_left_2@left_contact_a",
+    "strum_left_2@left_contact_b",
+    "strum_left_2@left_down_a",
+    "strum_left_2@left_down_b",
+    "strum_left_2@left_passing_a",
+    "strum_left_2@left_passing_b",
+    "strum_left_3@left_contact_a",
+    "strum_left_3@left_contact_b",
+    "strum_left_3@left_down_a",
+    "strum_left_3@left_down_b",
+    "strum_left_3@left_passing_a",
+    "strum_left_3@left_passing_b",
+    "strum_left_4@left_contact_a",
+    "strum_left_4@left_contact_b",
+    "strum_left_4@left_down_a",
+    "strum_left_4@left_down_b",
+    "strum_left_4@left_passing_a",
+    "strum_left_4@left_passing_b",
+    "strum_right_0@right_contact_a",
+    "strum_right_0@right_contact_b",
+    "strum_right_0@right_down_a",
+    "strum_right_0@right_down_b",
+    "strum_right_0@right_passing_a",
+    "strum_right_0@right_passing_b",
+    "strum_right_1@right_contact_a",
+    "strum_right_1@right_contact_b",
+    "strum_right_1@right_down_a",
+    "strum_right_1@right_down_b",
+    "strum_right_1@right_passing_a",
+    "strum_right_1@right_passing_b",
+    "strum_right_2@right_contact_a",
+    "strum_right_2@right_contact_b",
+    "strum_right_2@right_down_a",
+    "strum_right_2@right_down_b",
+    "strum_right_2@right_passing_a",
+    "strum_right_2@right_passing_b",
+    "strum_right_3@right_contact_a",
+    "strum_right_3@right_contact_b",
+    "strum_right_3@right_down_a",
+    "strum_right_3@right_down_b",
+    "strum_right_3@right_passing_a",
+    "strum_right_3@right_passing_b",
+    "strum_right_4@right_contact_a",
+    "strum_right_4@right_contact_b",
+    "strum_right_4@right_down_a",
+    "strum_right_4@right_down_b",
+    "strum_right_4@right_passing_a",
+    "strum_right_4@right_passing_b",
+    "strum_up_0@up_contact_a",
+    "strum_up_0@up_contact_b",
+    "strum_up_0@up_down_a",
+    "strum_up_0@up_down_b",
+    "strum_up_0@up_passing_a",
+    "strum_up_0@up_passing_b",
+    "strum_up_1@up_contact_a",
+    "strum_up_1@up_contact_b",
+    "strum_up_1@up_down_a",
+    "strum_up_1@up_down_b",
+    "strum_up_1@up_passing_a",
+    "strum_up_1@up_passing_b",
+    "strum_up_2@up_contact_a",
+    "strum_up_2@up_contact_b",
+    "strum_up_2@up_down_a",
+    "strum_up_2@up_down_b",
+    "strum_up_2@up_passing_a",
+    "strum_up_2@up_passing_b",
+    "strum_up_3@up_contact_a",
+    "strum_up_3@up_contact_b",
+    "strum_up_3@up_down_a",
+    "strum_up_3@up_down_b",
+    "strum_up_3@up_passing_a",
+    "strum_up_3@up_passing_b",
+    "strum_up_4@up_contact_a",
+    "strum_up_4@up_contact_b",
+    "strum_up_4@up_down_a",
+    "strum_up_4@up_down_b",
+    "strum_up_4@up_passing_a",
+    "strum_up_4@up_passing_b"
+   ]
+  },
+  "a11_talent_icons.png": {
+   "size": [
+    360,
+    120
+   ],
+   "frame": [
+    40,
+    40
+   ],
+   "columns": 9,
+   "anchor": [
+    20,
+    20
+   ],
+   "frames": [
+    "tl_fan_loud_1",
+    "tl_loud_2",
+    "tl_fan_loud_3",
+    "tl_fan_loud_4",
+    "tl_fan_loud_5",
+    "tl_dana_loud_1",
+    "tl_dana_loud_3",
+    "tl_dana_loud_4",
+    "tl_dana_loud_5",
+    "tl_tight_1",
+    "tl_fan_tight_2",
+    "tl_tight_3",
+    "tl_fan_tight_4",
+    "tl_tight_5",
+    "tl_dana_tight_2",
+    "tl_dana_tight_4",
+    "_blank_16",
+    "_blank_17",
+    "tl_crowd_1",
+    "tl_crowd_2",
+    "tl_fan_crowd_3",
+    "tl_crowd_4",
+    "tl_crowd_5",
+    "tl_dana_crowd_3",
+    "_blank_24",
+    "_blank_25",
+    "_blank_26"
+   ]
+  },
+  "a11_crowd_wall.png": {
+   "size": [
+    192,
+    576
+   ],
+   "frame": [
+    48,
+    48
+   ],
+   "columns": 4,
+   "anchor": [
+    24,
+    45
+   ],
+   "frames": [
+    "crowd_a_right_0",
+    "crowd_a_right_1",
+    "crowd_a_right_2",
+    "crowd_a_right_3",
+    "crowd_b_right_0",
+    "crowd_b_right_1",
+    "crowd_b_right_2",
+    "crowd_b_right_3",
+    "crowd_c_right_0",
+    "crowd_c_right_1",
+    "crowd_c_right_2",
+    "crowd_c_right_3",
+    "crowd_d_right_0",
+    "crowd_d_right_1",
+    "crowd_d_right_2",
+    "crowd_d_right_3",
+    "crowd_e_right_0",
+    "crowd_e_right_1",
+    "crowd_e_right_2",
+    "crowd_e_right_3",
+    "crowd_f_right_0",
+    "crowd_f_right_1",
+    "crowd_f_right_2",
+    "crowd_f_right_3",
+    "crowd_a_left_0",
+    "crowd_a_left_1",
+    "crowd_a_left_2",
+    "crowd_a_left_3",
+    "crowd_b_left_0",
+    "crowd_b_left_1",
+    "crowd_b_left_2",
+    "crowd_b_left_3",
+    "crowd_c_left_0",
+    "crowd_c_left_1",
+    "crowd_c_left_2",
+    "crowd_c_left_3",
+    "crowd_d_left_0",
+    "crowd_d_left_1",
+    "crowd_d_left_2",
+    "crowd_d_left_3",
+    "crowd_e_left_0",
+    "crowd_e_left_1",
+    "crowd_e_left_2",
+    "crowd_e_left_3",
+    "crowd_f_left_0",
+    "crowd_f_left_1",
+    "crowd_f_left_2",
+    "crowd_f_left_3"
+   ]
+  }
+ },
+ "anims": {
+  "fan": {
+   "act": {
+    "sing": {
+     "sheet": "a11_fan_actions11",
+     "byFacing": {
+      "down": {
+       "frames": [
+        "sing_down"
+       ],
+       "ms": [
+        420
+       ]
+      },
+      "left": {
+       "frames": [
+        "sing_left"
+       ],
+       "ms": [
+        420
+       ]
+      },
+      "right": {
+       "frames": [
+        "sing_right"
+       ],
+       "ms": [
+        420
+       ]
+      },
+      "up": {
+       "frames": [
+        "sing_up"
+       ],
+       "ms": [
+        420
+       ]
+      }
+     }
+    },
+    "light": {
+     "sheet": "a11_fan_actions11",
+     "byFacing": {
+      "down": {
+       "frames": [
+        "phone_down"
+       ],
+       "ms": [
+        400
+       ]
+      },
+      "left": {
+       "frames": [
+        "phone_left"
+       ],
+       "ms": [
+        400
+       ]
+      },
+      "right": {
+       "frames": [
+        "phone_right"
+       ],
+       "ms": [
+        400
+       ]
+      },
+      "up": {
+       "frames": [
+        "phone_up"
+       ],
+       "ms": [
+        400
+       ]
+      }
+     }
+    },
+    "surf": {
+     "sheet": "a11_fan_actions11",
+     "frames": [
+      "surf_a",
+      "surf_b"
+     ],
+     "ms": [
+      312,
+      312
+     ],
+     "hold": "dash",
+     "loop": true
+    }
+   },
+   "hurt": {
+    "sheet": "a11_fan_actions11",
+    "frames": [
+     "hurt_down"
+    ],
+    "ms": [
+     312
+    ]
+   },
+   "down": {
+    "sheet": "a11_fan_actions11",
+    "frames": [
+     "down_lying"
+    ],
+    "ms": [
+     1000
+    ],
+    "holdLast": true
+   },
+   "dressAs": {
+    "a11_fan_actions11": {
+     "sing_down": "fan5_fan_actions:sing_down",
+     "sing_left": "fan5_fan_actions:sing_left",
+     "sing_right": "fan5_fan_actions:sing_right",
+     "sing_up": "fan5_fan_actions:sing_up",
+     "phone_down": "fan5_fan_actions:phone_down",
+     "phone_left": "fan5_fan_actions:phone_left",
+     "phone_right": "fan5_fan_actions:phone_right",
+     "phone_up": "fan5_fan_actions:phone_up"
+    },
+    "a11_fan_clap_torso": "fan5_fan_actions:clap_b_{f}",
+    "a11_fan_actions11_torso": {
+     "sing_down": "fan5_fan_actions:sing_down",
+     "sing_left": "fan5_fan_actions:sing_left",
+     "sing_right": "fan5_fan_actions:sing_right",
+     "sing_up": "fan5_fan_actions:sing_up",
+     "phone_down": "fan5_fan_actions:phone_down",
+     "phone_left": "fan5_fan_actions:phone_left",
+     "phone_right": "fan5_fan_actions:phone_right",
+     "phone_up": "fan5_fan_actions:phone_up"
+    }
+   },
+   "split": {
+    "walkWaist": {
+     "down": -15,
+     "left": -14,
+     "right": -15,
+     "up": -16
+    },
+    "walkWaistFrames": {
+     "down_down_a": -14,
+     "down_passing_a": -16,
+     "down_down_b": -14,
+     "left_contact_a": -15,
+     "left_passing_a": -15,
+     "left_down_b": -13,
+     "left_passing_b": -15,
+     "right_down_a": -13,
+     "right_passing_a": -16,
+     "right_down_b": -13,
+     "right_passing_b": -17,
+     "up_contact_a": -17,
+     "up_down_a": -14,
+     "up_down_b": -15
+    },
+    "walkHip": {
+     "down_contact_a": -4,
+     "down_down_a": -4,
+     "down_passing_a": -4,
+     "down_contact_b": -2,
+     "down_down_b": -2,
+     "down_passing_b": -2,
+     "left_contact_a": -2,
+     "left_down_a": -2,
+     "left_passing_a": -2,
+     "left_contact_b": -2,
+     "left_down_b": -2,
+     "left_passing_b": -4,
+     "right_contact_a": 2,
+     "right_down_a": 0,
+     "right_passing_a": 1,
+     "right_contact_b": 2,
+     "right_down_b": 1,
+     "right_passing_b": 5,
+     "up_contact_a": 0,
+     "up_down_a": 0,
+     "up_passing_a": 0,
+     "up_contact_b": -1,
+     "up_down_b": 0,
+     "up_passing_b": 1
+    },
+    "facing": "attack",
+    "sheets": {
+     "a9_fan_clap": {
+      "torso": "a11_fan_clap_torso",
+      "waist": {
+       "down": -14,
+       "left": -14,
+       "right": -15,
+       "up": -14
+      },
+      "waistFrames": {
+       "clap_down_clap": -13,
+       "clap_down_ring": -13,
+       "clap_left_ring": -15,
+       "clap_left_settle": -13,
+       "clap_right_apart": -14,
+       "clap_up_apart": -13,
+       "clap_up_settle": -15
+      },
+      "hip": {
+       "clap_down_apart": -2,
+       "clap_down_clap": -2,
+       "clap_down_ring": -2,
+       "clap_down_settle": -4,
+       "clap_left_apart": -3,
+       "clap_left_clap": -4,
+       "clap_left_ring": -4,
+       "clap_left_settle": -3,
+       "clap_right_apart": 1,
+       "clap_right_clap": 1,
+       "clap_right_ring": 2,
+       "clap_right_settle": 1,
+       "clap_up_apart": 0,
+       "clap_up_clap": -1,
+       "clap_up_ring": 0,
+       "clap_up_settle": 0
+      }
+     },
+     "a11_fan_actions11": {
+      "torso": "a11_fan_actions11_torso",
+      "waist": {
+       "down": -15,
+       "left": -14,
+       "right": -15,
+       "up": -14
+      },
+      "waistFrames": {
+       "sing_down": -14,
+       "phone_down": -16,
+       "sing_left": -15,
+       "sing_up": -15
+      },
+      "hip": {
+       "sing_down": -2,
+       "phone_down": -4,
+       "sing_left": -3,
+       "phone_left": -6,
+       "sing_right": 5,
+       "phone_right": 4,
+       "sing_up": 0,
+       "phone_up": 0
+      }
+     }
+    },
+    "moves": {
+     "a": {
+      "split": true,
+      "why": "Clap: upright, feet planted"
+     },
+     "sing": {
+      "split": true,
+      "why": "Sing It Back: upright, one hand at the mouth"
+     },
+     "light": {
+      "split": true,
+      "why": "Phone Light: upright, the phone held up; the beam follows the torso's facing"
+     },
+     "surf": {
+      "split": false,
+      "why": "Crowd Surf: carried overhead, the body is horizontal"
+     },
+     "mosh": {
+      "split": false,
+      "slow": 0.5,
+      "why": "Mosh (kits-2, slice-05 decision): a shove that lunges 24 px; the whole body commits to it, so it stays full-body (walking legs under a lunge read as a stroll). Stand-in frames: the Clap's"
+     },
+     "light_go": {
+      "split": true,
+      "why": "Phone Light released (kits-2): the phone's frames, upright; the beam follows the torso's facing"
+     },
+     "hurt": {
+      "split": false,
+      "why": "hurt: a recoil pose while knocked back"
+     },
+     "down": {
+      "split": false,
+      "why": "knocked down: lying"
+     }
+    },
+    "palette": {
+     "legs": [
+      "#381656",
+      "#562257",
+      "#5d2669",
+      "#74266c",
+      "#80346e",
+      "#8c0f51",
+      "#9e2871",
+      "#cf2b46"
+     ],
+     "shared": [
+      "#01022d",
+      "#080221",
+      "#0f0350",
+      "#131e29",
+      "#140b47",
+      "#150738",
+      "#1a0767",
+      "#200f32",
+      "#21044b",
+      "#2c0926",
+      "#391a50",
+      "#8c0d3e"
+     ]
+    },
+    "join": "a11_fan_join"
+   }
+  },
+  "dana": {
+   "actSheet": "a11_dana_actions11",
+   "act": {
+    "a": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "strum_down_0",
+        "strum_down_1",
+        "strum_down_2",
+        "strum_down_3",
+        "strum_down_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "left": {
+       "frames": [
+        "strum_left_0",
+        "strum_left_1",
+        "strum_left_2",
+        "strum_left_3",
+        "strum_left_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "right": {
+       "frames": [
+        "strum_right_0",
+        "strum_right_1",
+        "strum_right_2",
+        "strum_right_3",
+        "strum_right_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      },
+      "up": {
+       "frames": [
+        "strum_up_0",
+        "strum_up_1",
+        "strum_up_2",
+        "strum_up_3",
+        "strum_up_4"
+       ],
+       "ms": [
+        234,
+        78,
+        78,
+        117,
+        117
+       ],
+       "beats": [
+        0.375,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+       ],
+       "hit": 2
+      }
+     }
+    },
+    "chord": {
+     "sheet": "a11_dana_power11",
+     "byFacing": {
+      "down": {
+       "frames": [
+        "power_down_0",
+        "power_down_1",
+        "power_down_2",
+        "power_down_3",
+        "power_down_4",
+        "power_down_5"
+       ],
+       "ms": [
+        156,
+        312,
+        156,
+        78,
+        234,
+        312
+       ],
+       "beats": [
+        0.25,
+        0.5,
+        0.25,
+        0.125,
+        0.375,
+        0.5
+       ],
+       "hit": 3
+      },
+      "left": {
+       "frames": [
+        "power_left_0",
+        "power_left_1",
+        "power_left_2",
+        "power_left_3",
+        "power_left_4",
+        "power_left_5"
+       ],
+       "ms": [
+        156,
+        312,
+        156,
+        78,
+        234,
+        312
+       ],
+       "beats": [
+        0.25,
+        0.5,
+        0.25,
+        0.125,
+        0.375,
+        0.5
+       ],
+       "hit": 3
+      },
+      "right": {
+       "frames": [
+        "power_right_0",
+        "power_right_1",
+        "power_right_2",
+        "power_right_3",
+        "power_right_4",
+        "power_right_5"
+       ],
+       "ms": [
+        156,
+        312,
+        156,
+        78,
+        234,
+        312
+       ],
+       "beats": [
+        0.25,
+        0.5,
+        0.25,
+        0.125,
+        0.375,
+        0.5
+       ],
+       "hit": 3
+      },
+      "up": {
+       "frames": [
+        "power_up_0",
+        "power_up_1",
+        "power_up_2",
+        "power_up_3",
+        "power_up_4",
+        "power_up_5"
+       ],
+       "ms": [
+        156,
+        312,
+        156,
+        78,
+        234,
+        312
+       ],
+       "beats": [
+        0.25,
+        0.5,
+        0.25,
+        0.125,
+        0.375,
+        0.5
+       ],
+       "hit": 3
+      }
+     }
+    },
+    "dash": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "dash_down_0",
+        "dash_down_1",
+        "dash_down_2",
+        "dash_down_3",
+        "dash_down_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "left": {
+       "frames": [
+        "dash_left_0",
+        "dash_left_1",
+        "dash_left_2",
+        "dash_left_3",
+        "dash_left_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "right": {
+       "frames": [
+        "dash_right_0",
+        "dash_right_1",
+        "dash_right_2",
+        "dash_right_3",
+        "dash_right_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      },
+      "up": {
+       "frames": [
+        "dash_up_0",
+        "dash_up_1",
+        "dash_up_2",
+        "dash_up_3",
+        "dash_up_4"
+       ],
+       "ms": [
+        156,
+        78,
+        156,
+        78,
+        156
+       ],
+       "beats": [
+        0.25,
+        0.125,
+        0.25,
+        0.125,
+        0.25
+       ],
+       "hit": 2,
+       "holdAt": 2
+      }
+     },
+     "hold": "dash"
+    },
+    "guard": {
+     "byFacing": {
+      "down": {
+       "frames": [
+        "guard_down_0",
+        "guard_down_1",
+        "guard_down_2",
+        "guard_down_3",
+        "guard_down_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "left": {
+       "frames": [
+        "guard_left_0",
+        "guard_left_1",
+        "guard_left_2",
+        "guard_left_3",
+        "guard_left_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "right": {
+       "frames": [
+        "guard_right_0",
+        "guard_right_1",
+        "guard_right_2",
+        "guard_right_3",
+        "guard_right_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      },
+      "up": {
+       "frames": [
+        "guard_up_0",
+        "guard_up_1",
+        "guard_up_2",
+        "guard_up_3",
+        "guard_up_4"
+       ],
+       "ms": [
+        78,
+        78,
+        312,
+        78,
+        78
+       ],
+       "beats": [
+        0.125,
+        0.125,
+        0.5,
+        0.125,
+        0.125
+       ],
+       "holdAt": 2
+      }
+     },
+     "hold": "guard"
+    }
+   },
+   "hurt": {
+    "frames": [
+     "hurt_cheer_down_0",
+     "hurt_cheer_down_1"
+    ],
+    "ms": [
+     78,
+     234
+    ]
+   },
+   "down": {
+    "frames": [
+     "knockdown_getup_down_0",
+     "knockdown_getup_down_1"
+    ],
+    "ms": [
+     156,
+     1000
+    ],
+    "holdLast": true
+   },
+   "behind": {
+    "a11_dana_actions11": {
+     "sheet": "a11_dana_actions11_back",
+     "frames": [
+      "dash_up_2",
+      "dash_up_3",
+      "guard_up_2",
+      "guard_up_3",
+      "guard_up_4",
+      "hurt_cheer_up_3",
+      "strum_up_2",
+      "strum_up_3"
+     ]
+    },
+    "a11_dana_power11": {
+     "sheet": "a11_dana_power11_back",
+     "frames": [
+      "power_up_3",
+      "power_up_4"
+     ]
+    }
+   },
+   "split": {
+    "walkWaist": {
+     "down": -12,
+     "left": -10,
+     "right": -11,
+     "up": -12
+    },
+    "walkWaistFrames": {
+     "down_contact_a": -13,
+     "down_down_a": -11,
+     "down_passing_a": -13,
+     "down_passing_b": -13,
+     "left_contact_a": -11,
+     "left_down_a": -11,
+     "left_contact_b": -11,
+     "right_contact_a": -12,
+     "right_down_a": -10,
+     "right_down_b": -10,
+     "right_passing_b": -12,
+     "up_down_a": -10,
+     "up_contact_b": -13,
+     "up_down_b": -11
+    },
+    "walkHip": {
+     "down_contact_a": 0,
+     "down_down_a": -1,
+     "down_passing_a": -1,
+     "down_contact_b": 1,
+     "down_down_b": 0,
+     "down_passing_b": 0,
+     "left_contact_a": 1,
+     "left_down_a": 0,
+     "left_passing_a": 0,
+     "left_contact_b": 1,
+     "left_down_b": 1,
+     "left_passing_b": 1,
+     "right_contact_a": -1,
+     "right_down_a": -1,
+     "right_passing_a": -2,
+     "right_contact_b": -1,
+     "right_down_b": 0,
+     "right_passing_b": -2,
+     "up_contact_a": -2,
+     "up_down_a": -2,
+     "up_passing_a": -2,
+     "up_contact_b": -2,
+     "up_down_b": -2,
+     "up_passing_b": -2
+    },
+    "facing": "attack",
+    "sheets": {
+     "a11_dana_actions11": {
+      "torso": "a11_dana_actions11_torso",
+      "waist": {
+       "down": -10,
+       "left": -9,
+       "right": -11,
+       "up": -12
+      },
+      "waistFrames": {
+       "strum_down_0": -12,
+       "strum_down_1": -11,
+       "strum_down_4": -9,
+       "strum_left_0": -10,
+       "strum_right_0": -10,
+       "strum_right_1": -12,
+       "strum_right_3": -10,
+       "strum_right_4": -13,
+       "strum_up_2": -13,
+       "strum_up_3": -14
+      },
+      "hip": {
+       "strum_down_0": 2,
+       "strum_down_1": 3,
+       "strum_down_2": 3,
+       "strum_down_3": 3,
+       "strum_down_4": 1,
+       "strum_left_0": 2,
+       "strum_left_1": 2,
+       "strum_left_2": 1,
+       "strum_left_3": 2,
+       "strum_left_4": 1,
+       "strum_right_0": 0,
+       "strum_right_1": 1,
+       "strum_right_2": 0,
+       "strum_right_3": 1,
+       "strum_right_4": 0,
+       "strum_up_0": -2,
+       "strum_up_1": -2,
+       "strum_up_2": -2,
+       "strum_up_3": -2,
+       "strum_up_4": -2
+      }
+     }
+    },
+    "moves": {
+     "a": {
+      "split": true,
+      "why": "Strum: upright, feet planted, both hands on the guitar"
+     },
+     "chord": {
+      "split": false,
+      "slow": 0.35,
+      "why": "Power Chord: knee lift on frames 1-2, stomp crouch on 3-4; only the first and last frames stand, and switching between split and full mid-move pops"
+     },
+     "dash": {
+      "split": false,
+      "why": "Barefoot Dash: the dash carries the body itself (crouch, launch, airborne)"
+     },
+     "guard": {
+      "split": false,
+      "slow": 0.5,
+      "why": "Beard Guard: braced stance, knees bent"
+     },
+     "hurt": {
+      "split": false,
+      "why": "hurt: a recoil pose while knocked back"
+     },
+     "down": {
+      "split": false,
+      "why": "knocked down: lying"
+     },
+     "ring": {
+      "split": false,
+      "why": "Power Chord charging (kits-2): rooted while it charges, the knees bent for the stomp"
+     },
+     "ring_go": {
+      "split": false,
+      "slow": 0.35,
+      "why": "Power Chord released (kits-2): the round 9 power frames' knee lift and stomp, as the Power Chord"
+     },
+     "stomp": {
+      "split": false,
+      "slow": 0.5,
+      "why": "Barefoot Stomp (kits-2): the Beard Guard's braced frames, knees bent"
+     }
+    },
+    "palette": {
+     "legs": [
+      "#15205c",
+      "#261a5c",
+      "#2d315d",
+      "#4b3373",
+      "#5c4476",
+      "#6263a4",
+      "#6f5e91",
+      "#806f92",
+      "#a4879f"
+     ],
+     "shared": [
+      "#01022d",
+      "#01144b",
+      "#021a39",
+      "#100e62",
+      "#131e29",
+      "#140b47",
+      "#150738",
+      "#1a0767",
+      "#200f32",
+      "#21044b",
+      "#4a284b",
+      "#562257",
+      "#690d3f",
+      "#8c0d3e"
+     ]
+    },
+    "join": "a11_dana_join"
+   }
+  }
+ }
+}

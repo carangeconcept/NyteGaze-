@@ -1,0 +1,700 @@
+{
+ "format": 1,
+ "about": "Levels, gear, potions and the three town shops (phase C). Copied from studio/design/progression.json (14 December 2026) with the pacing multipliers below. Starting values: edit freely. The rules in words: studio/design/progression.md and studio/ui/progression/spec.md.",
+ "coin": {
+  "name": "Nytecoin"
+ },
+ "pacing": {
+  "about": "Dana (14 December): level 10 at about 15 runs, not 30. The numbers in this file are the designer's originals; the engine multiplies them by the active profile. Switch 'use' to 'designed' to get the original pacing back. Potions keep their price: they are bought every run, and run pay is unchanged.",
+  "use": "fast",
+  "profiles": {
+   "designed": {
+    "xp_needed": 1,
+    "gear_price": 1,
+    "record_price": 1,
+    "potion_price": 1
+   },
+   "fast": {
+    "xp_needed": 0.48,
+    "gear_price": 0.5,
+    "record_price": 0.5,
+    "potion_price": 1
+   }
+  }
+ },
+ "stats": {
+  "names": [
+   "Health",
+   "Energy",
+   "Power",
+   "Speed"
+  ],
+  "keys": [
+   "health",
+   "energy",
+   "power",
+   "speed"
+  ],
+  "speed_bonus_cap": 10
+ },
+ "levels": {
+  "cap": 10,
+  "to_next_per_level": 100,
+  "per_level": {
+   "health": 3,
+   "energy": 1,
+   "power": 1
+  },
+  "xp": {
+   "retune": 1,
+   "stop": 10,
+   "finished": 50
+  },
+  "milestones": {
+   "3": {
+    "text": "Skill 1: better in time now",
+    "dana": "Power Chord: better in time now",
+    "fan": "Sing It Back: better in time now"
+   },
+   "5": {
+    "text": "Your passive grows",
+    "dana": "Shred grows",
+    "dana2": "A second stack",
+    "fan": "Front Row grows",
+    "fan2": "8 hype a hit in time"
+   },
+   "7": {
+    "text": "Skills 2 and 3: better in time now",
+    "dana": "Dash and Guard: better in time"
+   },
+   "10": {
+    "text": "Your passive is at full strength",
+    "dana": "Shred is full",
+    "dana2": "A third stack",
+    "fan": "Front Row is full",
+    "fan2": "10 hype a hit in time"
+   }
+  },
+  "after_cap": {
+   "every": 500,
+   "gives": "a free potion at the merch table"
+  }
+ },
+ "slots": {
+  "fan": [
+   "Sign",
+   "Jacket",
+   "Lucky item"
+  ],
+  "band": [
+   "Instrument",
+   "Rig",
+   "Lucky item"
+  ],
+  "bag_labels_fan": [
+   "Sign",
+   "Jacket",
+   "Lucky"
+  ],
+  "bag_labels_band": [
+   "Instr.",
+   "Rig",
+   "Lucky"
+  ],
+  "instrument_word": {
+   "fan": "Sign",
+   "dana": "Guitar",
+   "augie": "Guitar",
+   "naya": "Mic",
+   "josh": "Bass"
+  },
+  "ui_art": [
+   "slot_sign",
+   "slot_jacket",
+   "slot_lucky"
+  ],
+  "ui_art_band": [
+   "slot_instrument",
+   "slot_rig",
+   "slot_lucky"
+  ],
+  "unowned_art": [
+   "sign_unowned",
+   "jacket_unowned",
+   "lucky_unowned"
+  ]
+ },
+ "tiers": [
+  "",
+  "Garage",
+  "Club",
+  "Headliner"
+ ],
+ "items": [
+  {
+   "id": 1,
+   "slot": 0,
+   "tier": 1,
+   "name": "Yard Sale Sign",
+   "short": "Yard Sale Sign",
+   "stats": {
+    "power": 4
+   },
+   "perk": null,
+   "source": "gear shop",
+   "price": 300,
+   "art": "yard_sale_sign",
+   "band_name": "Yard Sale {instrument}"
+  },
+  {
+   "id": 2,
+   "slot": 0,
+   "tier": 2,
+   "name": "Borrowed, Never Returned",
+   "short": "Borrowed Sign",
+   "stats": {
+    "power": 6,
+    "speed": 3
+   },
+   "perk": null,
+   "source": "the sixth bus stash you open",
+   "price": null,
+   "art": "borrowed_never_returned"
+  },
+  {
+   "id": 3,
+   "slot": 0,
+   "tier": 2,
+   "name": "Stage-Ready",
+   "short": "Stage-Ready Sign",
+   "stats": {
+    "power": 8,
+    "energy": 5
+   },
+   "perk": null,
+   "source": "gear shop, second delivery",
+   "price": 1000,
+   "art": "stage_ready_sign",
+   "band_name": "Stage-Ready {instrument}"
+  },
+  {
+   "id": 4,
+   "slot": 0,
+   "tier": 3,
+   "name": "Signature",
+   "short": "Signature Sign",
+   "stats": {
+    "power": 12,
+    "energy": 6
+   },
+   "perk": "sustain",
+   "source": "first venue clear on night 5",
+   "price": null,
+   "art": "signature"
+  },
+  {
+   "id": 5,
+   "slot": 1,
+   "tier": 1,
+   "name": "Thrift Store Jacket",
+   "short": "Thrift Jacket",
+   "stats": {
+    "health": 10
+   },
+   "perk": null,
+   "source": "gear shop",
+   "price": 250,
+   "art": "thrift_store_jacket",
+   "band_name": "Lunchbox Amp"
+  },
+  {
+   "id": 6,
+   "slot": 1,
+   "tier": 1,
+   "name": "Jacket with Too Many Zips",
+   "short": "Zip Jacket",
+   "stats": {
+    "energy": 10,
+    "power": 2
+   },
+   "perk": null,
+   "source": "gear shop",
+   "price": 300,
+   "art": "jacket_with_too_many_zips",
+   "band_name": "Taped-Up Fuzz Box"
+  },
+  {
+   "id": 7,
+   "slot": 1,
+   "tier": 2,
+   "name": "Battle Jacket",
+   "short": "Battle Jacket",
+   "stats": {
+    "health": 20,
+    "power": 4
+   },
+   "perk": null,
+   "source": "gear shop, second delivery",
+   "price": 1100,
+   "art": "battle_jacket",
+   "band_name": "The Fridge"
+  },
+  {
+   "id": 8,
+   "slot": 1,
+   "tier": 2,
+   "name": "Rain Poncho",
+   "short": "Rain Poncho",
+   "stats": {
+    "energy": 14,
+    "speed": 3
+   },
+   "perk": "quiet_cable",
+   "source": "the first Stone scale you solve",
+   "price": null,
+   "art": "rain_poncho",
+   "band_name": "Wobble Pedal"
+  },
+  {
+   "id": 9,
+   "slot": 1,
+   "tier": 3,
+   "name": "Tour Jacket",
+   "short": "Tour Jacket",
+   "stats": {
+    "health": 25,
+    "energy": 10
+   },
+   "perk": "headroom",
+   "source": "the ninth bus stash you open, on night 5 or higher",
+   "price": null,
+   "art": "tour_jacket",
+   "band_name": "Wall of Stacks"
+  },
+  {
+   "id": 10,
+   "slot": 2,
+   "tier": 1,
+   "name": "Expired Backstage Pass",
+   "short": "Backstage Pass",
+   "stats": {
+    "health": 8,
+    "speed": 2
+   },
+   "perk": null,
+   "source": "your first venue clear",
+   "price": null,
+   "art": "expired_backstage_pass"
+  },
+  {
+   "id": 11,
+   "slot": 2,
+   "tier": 1,
+   "name": "Bent Lucky Pick",
+   "short": "Bent Lucky Pick",
+   "stats": {
+    "speed": 3,
+    "power": 1
+   },
+   "perk": null,
+   "source": "gear shop",
+   "price": 200,
+   "art": "bent_lucky_pick"
+  },
+  {
+   "id": 12,
+   "slot": 2,
+   "tier": 2,
+   "name": "Laminate from a Festival That Never Happened",
+   "short": "Festival Laminate",
+   "stats": {
+    "health": 12,
+    "speed": 4
+   },
+   "perk": null,
+   "source": "gear shop, second delivery",
+   "price": 1000,
+   "art": "laminate_from_a_festival_that_never_happened"
+  },
+  {
+   "id": 13,
+   "slot": 2,
+   "tier": 2,
+   "name": "Van Air Freshener (Pine, Allegedly)",
+   "short": "Van Air Freshener",
+   "stats": {
+    "energy": 10,
+    "speed": 3
+   },
+   "perk": "deep_pockets",
+   "source": "the third bus stash you open",
+   "price": null,
+   "art": "van_air_freshener"
+  },
+  {
+   "id": 14,
+   "slot": 2,
+   "tier": 3,
+   "name": "Moth in a Jar",
+   "short": "Moth in a Jar",
+   "stats": {
+    "power": 5,
+    "speed": 4,
+    "health": 10
+   },
+   "perk": "moth_luck",
+   "source": "solve all four kinds of puzzle",
+   "price": null,
+   "art": "moth_in_a_jar"
+  }
+ ],
+ "perks": {
+  "sustain": {
+   "name": "Sustain",
+   "does": "A basic hit in time gives 9 energy.",
+   "effect": {
+    "sustain": 2
+   }
+  },
+  "quiet_cable": {
+   "name": "Quiet Cable",
+   "does": "Your basic attack is 1 quieter.",
+   "effect": {
+    "quiet": 1
+   }
+  },
+  "headroom": {
+   "name": "Headroom",
+   "does": "Loudness falls a quarter faster.",
+   "effect": {
+    "fall": 1.25
+   }
+  },
+  "deep_pockets": {
+   "name": "Deep Pockets",
+   "does": "Each quick slot holds one more.",
+   "effect": {
+    "pockets": 1
+   }
+  },
+  "moth_luck": {
+   "name": "Moth Luck",
+   "does": "Door money is a tenth higher.",
+   "effect": {
+    "door": 1.1
+   }
+  }
+ },
+ "potions": {
+  "quick_slots": 2,
+  "per_slot": 3,
+  "per_slot_spare_pick": 1,
+  "rest_seconds": 5,
+  "cooler_max": 9,
+  "list": [
+   {
+    "id": 1,
+    "name": "Hot Cheatos",
+    "does": "40 health, at once.",
+    "health": 40,
+    "price": 20,
+    "short": "Hot Cheatos",
+    "art": "hot_cheatos",
+    "pop": "+40"
+   },
+   {
+    "id": 2,
+    "name": "Green Room Coffee",
+    "does": "Energy to full.",
+    "energy": "full",
+    "price": 20,
+    "short": "Green Room Coffee",
+    "art": "green_room_coffee",
+    "pop": "Energy full"
+   },
+   {
+    "id": 3,
+    "name": "Fresh Strings",
+    "does": "A quarter more Power for 30 seconds.",
+    "power_multiplier": 1.25,
+    "seconds": 30,
+    "price": 35,
+    "short": "Fresh Strings",
+    "art": "fresh_strings",
+    "pop": "Power up"
+   },
+   {
+    "id": 4,
+    "name": "Gas Station Gummies",
+    "does": "A fifth more Speed for 20 seconds.",
+    "speed_multiplier": 1.2,
+    "seconds": 20,
+    "price": 25,
+    "short": "Station Gummies",
+    "art": "gas_station_gummies",
+    "pop": "Speed up"
+   },
+   {
+    "id": 5,
+    "name": "Squishy Earplugs",
+    "does": "Loudness drops two levels.",
+    "loudness": -50,
+    "price": 25,
+    "short": "Squishy Earplugs",
+    "art": "squishy_earplugs",
+    "pop": "Quiet"
+   },
+   {
+    "id": 6,
+    "name": "Spare Pick",
+    "does": "Forgives one knock-out.",
+    "revive_health": 30,
+    "price": 60,
+    "short": "Spare Pick",
+    "art": "spare_pick",
+    "pop": "Spare Pick!"
+   }
+  ],
+  "road_multiplier": 1.5,
+  "buffs": {
+   "3": {
+    "power": 1.25,
+    "seconds": 30
+   },
+   "4": {
+    "speed": 1.2,
+    "seconds": 20
+   }
+  }
+ },
+ "shops": {
+  "doors": {
+   "gear_shop": "gear",
+   "merch_stall": "merch",
+   "record_store": "record"
+  },
+  "gear": {
+   "name": "GEAR SHOP",
+   "tint": "#f37a26",
+   "keeper": "gear_shop",
+   "say": "Loud is good. Louder costs extra.",
+   "sold": "Wear it loud.",
+   "poor": "Come back with more.",
+   "bye": "Play it loud out there.",
+   "deliveries": [
+    {
+     "from_level": 1,
+     "items": [
+      1,
+      5,
+      6,
+      11
+     ]
+    },
+    {
+     "from_level": 4,
+     "items": [
+      3,
+      7,
+      12
+     ]
+    }
+   ]
+  },
+  "merch": {
+   "name": "MERCH TABLE",
+   "tint": "#cf2ca5",
+   "keeper": "merch_table",
+   "say": "Snacks, strings, coffee. Cash only.",
+   "sold": "Good choice.",
+   "poor": "Come back with more.",
+   "bye": "Stay hydrated."
+  },
+  "record": {
+   "name": "RECORD STORE",
+   "tint": "#587df3",
+   "keeper": "record_store",
+   "say": "One record a run. Choose well.",
+   "sold": "That one's a keeper.",
+   "poor": "Come back with more.",
+   "bye": "Spin it loud.",
+   "opens_at_level": 3,
+   "closed": [
+    "RECORD STORE. New and used.",
+    "A sign in the window: Open to players of level 3 and up."
+   ],
+   "records": [
+    {
+     "id": 1,
+     "name": "Play It Loud",
+     "price": 500,
+     "plus": "Every retune pays 3, not 2.",
+     "minus": "You start at Loud. Loudness never falls below Heard.",
+     "art": "play_it_loud",
+     "short": "Play It Loud",
+     "wired": true
+    },
+    {
+     "id": 2,
+     "name": "Lullaby for Monsters",
+     "price": 500,
+     "plus": "Loudness falls twice as fast.",
+     "minus": "Door money is a quarter lower.",
+     "art": "lullaby_for_monsters",
+     "short": "Monster Lullaby",
+     "wired": true
+    },
+    {
+     "id": 3,
+     "name": "Clap Track",
+     "price": 800,
+     "plus": "Hype builds half again as fast.",
+     "minus": "Everybody Now adds 50 Loudness.",
+     "art": "clap_track",
+     "short": "Clap Track",
+     "wired": true
+    },
+    {
+     "id": 4,
+     "name": "The Long Version",
+     "price": 800,
+     "plus": "It gets late two minutes later.",
+     "minus": "Each pause after a wave is a second shorter.",
+     "art": "the_long_version",
+     "short": "The Long Version",
+     "wired": false
+    },
+    {
+     "id": 5,
+     "name": "Thin and Fast",
+     "price": 1200,
+     "plus": "A fifth more Power.",
+     "minus": "30 less Health.",
+     "art": "thin_and_fast",
+     "short": "Thin and Fast",
+     "wired": true
+    },
+    {
+     "id": 6,
+     "name": "The B-Side",
+     "price": 1200,
+     "plus": "All four rotating stops, not two.",
+     "minus": "Half again as many hazards.",
+     "art": "the_b_side",
+     "short": "The B-Side",
+     "wired": false
+    }
+   ],
+   "call_ahead": {
+    "price": 150,
+    "from_night": 2,
+    "wired": false
+   }
+  },
+  "road": {
+   "name": "ROAD MERCHANT",
+   "tint": "#cf2ca5",
+   "keeper": "merch_table",
+   "say": "Road prices. Half again, and worth it.",
+   "sold": "Drink it before they hear you.",
+   "poor": "Not enough on you.",
+   "bye": "Stay quiet out there.",
+   "about": "The wandering merchant at the market stalls on every route. Potions at potions.road_multiplier times the price. Uses the merch table's keeper picture until it has its own."
+  }
+ },
+ "coop": {
+  "about": "How the engine measures the size of a set of bonuses.",
+  "power": 1,
+  "speed": 1,
+  "energy": 0.5,
+  "health": 0.3333
+ },
+ "coop_room_points_per_level": 7,
+ "save": {
+  "about": "The progress object in the save (key 'prog'), in the designer's short shape. Money stays in the save's own 'money' key (phase A)."
+ },
+ "looks": {
+  "coming_soon": [
+   "Held item",
+   "Outfit",
+   "Charm",
+   "Effects",
+   "Badge"
+  ],
+  "line": "Looks only. Never a number.",
+  "soon": "Coming soon"
+ },
+ "start": {
+  "fan": {
+   "cooler": [
+    2,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "quick": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  "other": {
+   "cooler": [
+    2,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "quick": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  }
+ },
+ "first_clear_item": 10,
+ "simulate": {
+  "about": "The pacing check's assumptions (dev/check_logic.js), from progression.json's pacing.assumes.",
+  "runs": [
+   {
+    "pay": 220,
+    "xp": 110
+   },
+   {
+    "pay": 280,
+    "xp": 130
+   }
+  ],
+  "normal": {
+   "pay": 346,
+   "xp": 150
+  },
+  "streak": [
+   0,
+   16,
+   32,
+   49
+  ],
+  "potion_spend_from_run": 3,
+  "potion_spend": 40,
+  "runs_per_day": 2
+ },
+ "dress": {
+  "about": "Which character is drawn in layers on the Character screen, and from which sheet: the look's own idle sheet (gear attach points are borrowed from the round 5 frame named in the anim's dressAs). Dana has none: his own guitar always shows.",
+  "fan": "a9_fan_idle"
+ }
+}

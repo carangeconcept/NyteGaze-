@@ -1,0 +1,242 @@
+{
+ "format": 1,
+ "about": "The first night: who speaks, how they sound, what they say, and the hints. The band can edit every line here. Rules: short lines; each line carries at most one instruction, and the joke never hides it. speakers: name (null for the narrator), colour (the name plate and accent), voice (the blip each typed letter makes: wave, f in Hz, spread in semitones, vol), face (a crop of the speaker's own frame on the townspeople's sheet, drawn at 2x in the portrait well: sheet, frame, talk frames, crop [x, y, w, h] inside the cell), radio (they speak over the walkie-talkie: a key-up click and a 'on the radio' tag). intro: the opening words, said by the narrator. give: what the quest giver says before a quest's banner shows, by quest id. lessons: the hint chips, one at a time, each with the button it lights; a lesson with 'skill' (0, 1 or 2) teaches the player's own skill in that slot, and {name} and {why} are read from the character's kit, so the fan and Dana are each taught their own moves (the keys chord, dash and guard are kept so older saves remember what was taught). grace: the first knock-out of the first night is caught once. Gaff's first words are his 'first' lines in npcs.json (he says them when you talk to him); the ferry's banner follows them.",
+ "balance": {
+  "about": "Two first-night balance choices. Dana decided (14 December 2026): firstRoadHalfDamage off (the first night's road hits as hard as any other), graceKnockout on (the first knock-out of the first night is caught once: Gaff hauls the player up at half health). Set either to true or false here. The night is made fair by its shape instead: see firstNight.",
+  "firstRoadHalfDamage": false,
+  "graceKnockout": true
+ },
+ "firstNight": {
+  "about": "The first night's road, played alone, while the guided steps are on (sound check to the venue door). No damage is halved (Dana). Instead: waves: sizes caps each wave in turn (wave 1, 2, ... ; the last number holds after that); least: the fewest in each wave while the house fills (a quiet plan is filled up with its own kinds); doorSize: the cap while walking to the venue door; kindFrom: a kind first comes in that wave, and before it an Earworm (standIn) comes in its place; gapBeats: beats between monsters of one wave (the road's own is 0.5); clear: a wave is over when this many or fewer are left (the road's own is 2; 0 means cleared); longSeconds: how long before a wave is over even if it is not cleared (the road's own is 14); maxAwake: the most monsters awake at once (the rest wait off screen); pauseSeconds: the rest after a wave, in place of the road's own (3 to 10 seconds by Loudness). tellBeats: a crawler that reaches you winds up first (a gold '!' and a shiver) and bites on that many beats after the beat just gone, only if it is still on you (2: there is always one whole beat to answer it in time). monsters: the first night's pace for some kinds (speed: times their own; rest: steps a Clipper waits between swoops, its own is 50; every: steps between a Wraith's shots, its own is 170; aim: steps a Clipper shivers before it dives, its own is 36; only: the one move in which it can hurt (a Clipper only in its dive, never by bumping into you); touch would set a bite's damage, and is left out on purpose). waveHeal: health back when a wave is over. topUp: health is filled to this percent when 'Fill the house' starts (Dee Bee's water, once a night). Starting values, tuned with the scripted new player (dev/check_onb.js, ONB_TUNE=1 prints the numbers). meet: the first time a kind is on screen, the hint with that key names its tell and the answer (it goes when the kind is gone, or after meetSteps). houseAt: while the house fills, the arrow leads to this far along the main way (0 the gate, 1 the venue door), at least houseClear pixels from the campfire and the hazards; the door is pointed at when the house is full.",
+  "waves": {
+   "sizes": [
+    2,
+    2,
+    3,
+    3,
+    3,
+    4
+   ],
+   "kindFrom": {
+    "clip_bat": 3,
+    "amp_ghost": 5,
+    "skip_beat": 7,
+    "mud_mix": 7
+   },
+   "standIn": "ear_worm",
+   "gapBeats": 2,
+   "longSeconds": 30,
+   "pauseSeconds": 4,
+   "doorSize": 4,
+   "clear": 1,
+   "maxAwake": 4,
+   "least": [
+    2,
+    2,
+    3,
+    3,
+    3
+   ]
+  },
+  "tellBeats": 2,
+  "monsters": {
+   "clip_bat": {
+    "rest": 90,
+    "aim": 45,
+    "only": "swoop"
+   }
+  },
+  "waveHeal": 3,
+  "topUp": 100,
+  "meet": {
+   "clip_bat": "clip",
+   "amp_ghost": "wraith"
+  },
+  "meetSteps": 420,
+  "houseAt": 0.5,
+  "houseClear": 120
+ },
+ "speakers": {
+  "narrator": {
+   "name": null,
+   "colour": "#f6d6a3",
+   "voice": {
+    "wave": "sine",
+    "f": 330,
+    "spread": 0.6,
+    "vol": 0.03,
+    "dur": 0.045
+   }
+  },
+  "gaff": {
+   "name": "Gaff",
+   "role": "Roadie",
+   "colour": "#ff9a5a",
+   "voice": {
+    "wave": "square",
+    "f": 150,
+    "spread": 1,
+    "vol": 0.02
+   },
+   "face": {
+    "sheet": "npc_town_a",
+    "frame": "gaff_idle_1",
+    "talk": [
+     "gaff_talk_1",
+     "gaff_talk_2"
+    ],
+    "crop": [
+     10,
+     3,
+     20,
+     20
+    ]
+   }
+  },
+  "deebee": {
+   "name": "Dee Bee",
+   "role": "Sound desk",
+   "colour": "#ffb43c",
+   "radio": true,
+   "voice": {
+    "wave": "triangle",
+    "f": 620,
+    "spread": 1.4,
+    "vol": 0.03
+   },
+   "face": {
+    "sheet": "npc_town_a",
+    "frame": "deebee_sit_1",
+    "talk": [
+     "deebee_nod_1",
+     "deebee_nod_2"
+    ],
+    "crop": [
+     9,
+     6,
+     22,
+     22
+    ]
+   }
+  }
+ },
+ "intro": [
+  "Tonight a star fell on the island. It landed in every sound.",
+  "Now the sounds are alive. They love anything loud. Bad news for a band.",
+  "The band is stuck out at the Moth Room. Every note they play brings more.",
+  "But hit one in time with the music and it retunes. Then it joins the crowd.",
+  "You are a fan with a ticket. Start with Gaff, the roadie. He's by the van."
+ ],
+ "give": {
+  "van": [],
+  "ferry": [],
+  "sound-check": [
+   {
+    "who": "deebee",
+    "text": "Dee Bee, sound desk. You're on my walkie. Lucky you."
+   },
+   {
+    "who": "deebee",
+    "text": "Sound check. One's coming. Slow one. Can't hurt you much."
+   },
+   {
+    "who": "deebee",
+    "text": "When the ring round you closes, press A. On the beat. That retunes it."
+   }
+  ],
+  "loudness": [
+   {
+    "who": "deebee",
+    "text": "Three for three. My levels are weeping with joy."
+   },
+   {
+    "who": "deebee",
+    "text": "Now turn it up. Strum with A until the meter says HEARD."
+   }
+  ],
+  "house": [
+   {
+    "who": "deebee",
+    "text": "They heard you! Louder means bigger waves. And a bigger crowd."
+   },
+   {
+    "who": "deebee",
+    "text": "Here, water. You're topped up."
+   },
+   {
+    "who": "deebee",
+    "text": "Stop playing and it calms down. Now fill the house: thirty, please."
+   }
+  ],
+  "door": [
+   {
+    "who": "deebee",
+    "text": "Thirty! That's a half house. I'm almost smiling."
+   },
+   {
+    "who": "deebee",
+    "text": "Get to the venue door. Follow the arrow. Don't stop for autographs."
+   }
+  ],
+  "show": [],
+  "paid": [],
+  "again": [
+   {
+    "who": "gaff",
+    "text": "You got paid? Nobody gets paid. Take the ferry and do it again."
+   }
+  ]
+ },
+ "lessons": {
+  "ferry": {
+   "text": "Keep holding the way to board.",
+   "button": "dir"
+  },
+  "ring": {
+   "text": "The ring closes on every beat. Press A as it closes.",
+   "button": "a"
+  },
+  "again": {
+   "text": "Close. Wait for the ring to close, then A.",
+   "button": "a"
+  },
+  "loud": {
+   "text": "Strum with A. Watch the meter rise.",
+   "button": "a"
+  },
+  "chord": {
+   "skill": 0,
+   "text": "{name}: {why}",
+   "button": "b"
+  },
+  "dash": {
+   "skill": 1,
+   "text": "{name}: {why}",
+   "button": "c"
+  },
+  "guard": {
+   "skill": 2,
+   "text": "{name}: {why}",
+   "button": "d"
+  },
+  "everybody": {
+   "text": "The crowd's ready. Tap Everybody Now!",
+   "button": "e"
+  },
+  "clip": {
+   "text": "A Clipper shivers, then dives. Dodge, then hit it!",
+   "button": "dir"
+  },
+  "wraith": {
+   "text": "A Wraith shoots slow rings. Strum to pop them.",
+   "button": "a"
+  }
+ },
+ "grace": [
+  {
+   "who": "gaff",
+   "text": "Up you get. First nights are rough. Back off when they swarm you."
+  }
+ ],
+ "radioTag": "on the walkie"
+}

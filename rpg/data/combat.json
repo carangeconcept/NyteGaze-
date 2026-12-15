@@ -1,0 +1,78 @@
+{
+ "format": 2,
+ "about": "Starting values for the real-time fighting on the map: the beat window, hype, statuses and the monsters. Who the player is (stats, attack, skills) lives in characters.json; Loudness, waves and pay live in run.json. Steps are sixtieths of a second; distances are game pixels. Every number is meant to be tuned in playtests.",
+ "beat": {
+  "window": 100,
+  "wide": 150
+ },
+ "hype": {
+  "max": 100,
+  "retune": 4,
+  "everybody": {
+   "name": "Everybody Now",
+   "damage": 80
+  }
+ },
+ "status": {
+  "shredded": {
+   "name": "Shredded",
+   "damage": 3,
+   "beats": 4,
+   "max": 3
+  },
+  "lit": {
+   "name": "Lit",
+   "taken": 1.25
+  }
+ },
+ "stagger": {
+  "about": "Dana, 15 Dec 2026: 'the holding the strumming or spamming it seems overpowered ... I can't get hurt'. A stagger is a hit's push back and its cancelling of a Clipper's aim or swoop. A monster staggered 'hits' times within 'window' steps braces: for 'braced' steps more hits still do damage but push nothing and cancel nothing. A hit in time always staggers (time_breaks): playing on the beat keeps control. Shred ticks and the fan's held stream never stagger.",
+  "hits": 3,
+  "window": 60,
+  "braced": 60,
+  "time_breaks": true,
+  "word": "Braced!"
+ },
+ "monsters": {
+  "ear_worm": {
+   "name": "Earworm",
+   "family": "VOICE",
+   "hp": 20,
+   "speed": 0.9,
+   "touch": 8,
+   "behave": "crawl"
+  },
+  "clip_bat": {
+   "name": "Clipper",
+   "family": "NOISE",
+   "hp": 14,
+   "speed": 1.8,
+   "touch": 10,
+   "behave": "swoop",
+   "range": 118,
+   "aim": 36,
+   "swoop": 4.2,
+   "swoopSteps": 58,
+   "rest": 50,
+   "lift": 14
+  },
+  "amp_ghost": {
+   "name": "Feedback Wraith",
+   "family": "NOISE",
+   "hp": 30,
+   "speed": 0.9,
+   "touch": 5,
+   "behave": "shoot",
+   "near": 85,
+   "far": 135,
+   "every": 170,
+   "charge": 36,
+   "lift": 4,
+   "wave": {
+    "speed": 1.5,
+    "damage": 9,
+    "life": 230
+   }
+  }
+ }
+}

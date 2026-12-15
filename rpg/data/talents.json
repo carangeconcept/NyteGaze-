@@ -1,0 +1,734 @@
+{
+ "format": 1,
+ "about": "The Setlist (working name): songs taken with setlist slots. From /home/claude/studio/design/talents.json (14 December 2026). The band edits numbers here. 'line' is the screen's one-line effect (two lines at most at Normal), 'brief' is the Large-text line (18 characters or fewer), 'short' is the Large-text name. 'built': false shows the song as coming soon.",
+ "names": {
+  "screen": "TALENTS",
+  "point": "talent point",
+  "node": "talent",
+  "closer": "the fifth song of a branch",
+  "status": "Dana, 14 December 2026: the Setlist is now Talents; a song is a talent; a slot is a talent point",
+  "new_slot": "New talent point!"
+ },
+ "slots": {
+  "per_level": 1,
+  "levels": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "from_finds": [
+   {
+    "id": "first_support_act",
+    "what": "beat your first support act"
+   },
+   {
+    "id": "first_dare",
+    "what": "finish your first dare"
+   },
+   {
+    "id": "bus_stash_7",
+    "what": "open your seventh bus stash"
+   }
+  ],
+  "total_region_1": 12,
+  "cost_to_fill_tree": 18
+ },
+ "milestones": "kept automatic as in progression.json (levels 3, 5, 7, 10); not part of the Setlist",
+ "branches": [
+  {
+   "id": "loud",
+   "name": "Loud",
+   "shape": "triangle",
+   "color": "#f0705a"
+  },
+  {
+   "id": "tight",
+   "name": "Tight",
+   "shape": "diamond",
+   "color": "#8fa8ff"
+  },
+  {
+   "id": "crowd",
+   "name": "Crowd",
+   "shape": "circle",
+   "color": "#7fd9a0"
+  }
+ ],
+ "cost_songs_1_to_4": 1,
+ "cost_closer": 2,
+ "cell_px": 24,
+ "rewrite": {
+  "where": "at the van, in town",
+  "during_a_run": false,
+  "free_per_day": 1,
+  "day": "the app's UTC day key",
+  "cost_after": 100,
+  "currency": "Nytecoin",
+  "refund": "all slots",
+  "status": "approved by Dana, 14 December 2026"
+ },
+ "never_for_sale": "no slot, song or rewrite from Moonshards or real money; cosmetics may change a song's look, never its numbers or shape",
+ "coop": {
+  "songs_kept": true,
+  "damage_from": "eased or lifted Power (room level)",
+  "no_stacking": [
+   "crowd_2",
+   "crowd_4 once a bar per room",
+   "crowd_5 is once per player per run"
+  ]
+ },
+ "songs": {
+  "fan": [
+   {
+    "id": "loud_1",
+    "branch": "loud",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Pass It Down the Row",
+    "effect": "A Clap in time that hits a monster jumps to the nearest other monster 1.5 to 4 cells away for the same damage.",
+    "numbers": {
+     "jumps": 1,
+     "min_cells": 1.5,
+     "max_cells": 4,
+     "damage": "same as the Clap in time (18 at Power 100)",
+     "jump_delay_beats": 0.5,
+     "loudness_added": 0,
+     "jumps_trigger_other_songs": false
+    },
+    "short": "Pass It Down",
+    "line": "A Clap in time also hits the next monster, half a beat later.",
+    "brief": "Claps jump on",
+    "glyph": "zig",
+    "built": true,
+    "reads": "gold zig-zag line; a second, smaller clap half a beat later, a step higher"
+   },
+   {
+    "id": "loud_2",
+    "branch": "loud",
+    "tier": 2,
+    "cost": 1,
+    "requires": "loud_1",
+    "name": "Feedback Loop",
+    "effect": "While Loudness is Loud or Roaring, every monster you retune bursts.",
+    "numbers": {
+     "active_from_loudness": "loud",
+     "burst_damage": 6,
+     "burst_radius_cells": 1,
+     "burst_sets_off_burst": false
+    },
+    "short": "Feedback Loop",
+    "line": "While Loud or Roaring, what you retune bursts: 6 to all near.",
+    "brief": "Retunes burst",
+    "glyph": "loop",
+    "built": true,
+    "reads": "small jagged ring; short amp squeal in key, cut on the next beat"
+   },
+   {
+    "id": "loud_3",
+    "branch": "loud",
+    "tier": 3,
+    "cost": 1,
+    "requires": "loud_2",
+    "name": "Mosh Wake",
+    "effect": "Crowd Surf leaves its path stamping.",
+    "numbers": {
+     "beats": 4,
+     "damage_per_beat": 4
+    },
+    "short": "Mosh Wake",
+    "line": "Crowd Surf leaves its path stamping: 4 a beat for 4 beats.",
+    "brief": "Surf path stamps",
+    "glyph": "feet",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "strip of stamping feet fading a step a beat; a thud each beat"
+   },
+   {
+    "id": "loud_4",
+    "branch": "loud",
+    "tier": 4,
+    "cost": 1,
+    "requires": "loud_3",
+    "name": "Heard It in the Back",
+    "effect": "The bounce jumps two more times.",
+    "numbers": {
+     "extra_jumps": 2,
+     "extra_jump_damage": 9,
+     "same_monster_twice": false,
+     "max_cells_per_jump": 4
+    },
+    "short": "Heard in the Back",
+    "line": "The bounce jumps two more times, 9 each.",
+    "brief": "Three jumps",
+    "glyph": "zig2",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "the zig-zag carries on, thinner each jump; each clap a step higher"
+   },
+   {
+    "id": "loud_5",
+    "branch": "loud",
+    "tier": 5,
+    "cost": 2,
+    "requires": "loud_4",
+    "name": "Blow the Fuse",
+    "effect": "At Roaring, your next Clap in time blows the fuse and Loudness drops to Loud.",
+    "numbers": {
+     "damage": 30,
+     "radius_cells": 2.5,
+     "loudness_set_to": 50,
+     "once_every_bars": 8
+    },
+    "short": "Blow the Fuse",
+    "line": "At Roaring, a Clap in time hits 30 all round. Loudness drops.",
+    "brief": "Roaring blast",
+    "glyph": "bolt",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "wide white-gold ring, never a screen flash; one big low hit, music top layer out for one beat"
+   },
+   {
+    "id": "tight_1",
+    "branch": "tight",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Say It Twice",
+    "effect": "Every fourth hit in time in a row repeats on the next beat at half damage.",
+    "numbers": {
+     "every_nth_in_time": 4,
+     "echo_damage_share": 0.5,
+     "miss_resets": true,
+     "echo_counts_toward_streak": false
+    },
+    "short": "Say It Twice",
+    "line": "Every 4th hit in time in a row repeats a beat later, at half.",
+    "brief": "4th hit echoes",
+    "glyph": "echo",
+    "built": true,
+    "reads": "lilac outline of the fan claps again; a softer copy of the clap"
+   },
+   {
+    "id": "tight_2",
+    "branch": "tight",
+    "tier": 2,
+    "cost": 1,
+    "requires": "tight_1",
+    "name": "Locked In",
+    "effect": "Eight hits in time in a row give a shield that stops the next hit.",
+    "numbers": {
+     "streak_needed": 8,
+     "hits_blocked": 1,
+     "lasts_bars": 4,
+     "miss_resets": true
+    },
+    "short": "Locked In",
+    "line": "Eight hits in time in a row: a shield stops the next hit.",
+    "brief": "8 in a row: shield",
+    "glyph": "shield",
+    "built": true,
+    "reads": "thin gold DIAMOND outline round the fan (never a circle); cymbal swell to the beat; glass tick when it breaks"
+   },
+   {
+    "id": "tight_3",
+    "branch": "tight",
+    "tier": 3,
+    "cost": 1,
+    "requires": "tight_2",
+    "name": "Quick Turnaround",
+    "effect": "Each Clap in time takes time off your other skills' waits.",
+    "numbers": {
+     "seconds_off": 0.5,
+     "max_per_beat": 1
+    },
+    "short": "Quick Turnaround",
+    "line": "Each Clap in time takes half a second off your skills' waits.",
+    "brief": "Faster skills",
+    "glyph": "clock",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "cooldown sweeps jump forward; a tiny tick"
+   },
+   {
+    "id": "tight_4",
+    "branch": "tight",
+    "tier": 4,
+    "cost": 1,
+    "requires": "tight_3",
+    "name": "The Downbeat Hits Different",
+    "effect": "A Clap in time on beat one does triple damage, not double.",
+    "numbers": {
+     "beat": 1,
+     "multiplier": 3
+    },
+    "short": "Downbeat",
+    "line": "A Clap in time on beat one of the bar does triple damage.",
+    "brief": "Beat one x3",
+    "glyph": "one",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "bigger impact frame on beat one; a kick drum under the clap"
+   },
+   {
+    "id": "tight_5",
+    "branch": "tight",
+    "tier": 5,
+    "cost": 2,
+    "requires": "tight_4",
+    "name": "Four on the Floor",
+    "effect": "A bar with all four beats hit in time makes your next skill free, with half its wait.",
+    "numbers": {
+     "in_time_beats_in_bar": 4,
+     "energy_cost": 0,
+     "cooldown_share": 0.5,
+     "once_every_bars": 4
+    },
+    "short": "Four on the Floor",
+    "line": "A whole bar in time: your next skill is free, with half its wait.",
+    "brief": "Free skill",
+    "glyph": "four",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
+   },
+   {
+    "id": "crowd_1",
+    "branch": "crowd",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Grabby Hands",
+    "effect": "Nytecoin on the ground near you flies to you.",
+    "numbers": {
+     "radius_cells": 3
+    },
+    "short": "Grabby Hands",
+    "line": "Nytecoin on the ground within 3 cells flies to you.",
+    "brief": "Coins fly to you",
+    "glyph": "hand",
+    "built": true,
+    "reads": "coins arc in with a trail; chime rises with each coin in a row"
+   },
+   {
+    "id": "crowd_2",
+    "branch": "crowd",
+    "tier": 2,
+    "cost": 1,
+    "requires": "crowd_1",
+    "name": "Everybody, Louder!",
+    "effect": "Everybody Now also heals and refills every player.",
+    "numbers": {
+     "health": 20,
+     "energy": 20,
+     "stacks_in_room": false
+    },
+    "short": "Everybody Louder!",
+    "line": "Everybody Now also gives every player 20 health and 20 energy.",
+    "brief": "+20 health, energy",
+    "glyph": "plus",
+    "built": true,
+    "reads": "plus sign on everyone; the crowd roar swells"
+   },
+   {
+    "id": "crowd_3",
+    "branch": "crowd",
+    "tier": 3,
+    "cost": 1,
+    "requires": "crowd_2",
+    "name": "Lighters Up",
+    "effect": "A monster retuned while Lit adds 2 to the crowd instead of 1.",
+    "numbers": {
+     "crowd_per_lit_retune": 2,
+     "max_extra_crowd_per_run": 15
+    },
+    "short": "Lighters Up",
+    "line": "A Lit monster you retune adds 2 to the crowd, not 1.",
+    "brief": "Lit: 2 crowd",
+    "glyph": "flame",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "small flame icon pops above it; a cheer"
+   },
+   {
+    "id": "crowd_4",
+    "branch": "crowd",
+    "tier": 4,
+    "cost": 1,
+    "requires": "crowd_3",
+    "name": "Wall of Death",
+    "effect": "Every 10th retune, the crowd behind you splits into two lines that charge in from both sides on beat one and meet at you; every monster in their path takes damage and is pushed out of it.",
+    "numbers": {
+     "every_retunes": 10,
+     "on_beat": 1,
+     "path": "a band 2 cells tall along the player's row, full screen width",
+     "damage": 12,
+     "push_cells": 1,
+     "once_every_bars": 4,
+     "room_max_per_bar": 1,
+     "can_be_hurt": false,
+     "party_member": false,
+     "faceless": true,
+     "its_retunes_burst": false,
+     "its_retunes_bounce": false,
+     "its_retunes_count_toward_next": false,
+     "its_retunes_count_toward_streak": false
+    },
+    "short": "Wall of Death",
+    "line": "Every 10th retune, the crowd charges in from both sides.",
+    "brief": "Crowd charge",
+    "glyph": "wall",
+    "built": true,
+    "reads": "two lines of faceless figures in crowd colours, drawn under the interface; a crowd roar on beat one; reduced motion: a quick slide, no shake; reduce-flashing: the impact as an outline"
+   },
+   {
+    "id": "crowd_5",
+    "branch": "crowd",
+    "tier": 5,
+    "cost": 2,
+    "requires": "crowd_4",
+    "name": "One More Song!",
+    "effect": "Once a run, a knock-out stands you back up.",
+    "numbers": {
+     "health_share": 0.5,
+     "crowd_cost": 15,
+     "per_run": 1,
+     "order": "before the Spare Pick",
+     "coop": "stands you up at once"
+    },
+    "short": "One More Song!",
+    "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
+    "brief": "Get back up",
+    "glyph": "encore",
+    "built": false,
+    "soon": "Waits for the Spare Pick.",
+    "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
+   }
+  ],
+  "dana": [
+   {
+    "id": "loud_1",
+    "branch": "loud",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Arc Strum",
+    "effect": "A Strum in time arcs to the nearest other monster within 4 cells for 20 and carries a Shred stack.",
+    "numbers": {
+     "jumps": 1,
+     "max_cells": 4,
+     "damage": 20,
+     "shred_stacks": 1
+    },
+    "short": "Arc Strum",
+    "line": "A Strum in time arcs to the next monster for 20, with Shred.",
+    "brief": "Strums arc on",
+    "glyph": "arc",
+    "built": true
+   },
+   {
+    "id": "loud_2",
+    "branch": "loud",
+    "tier": 2,
+    "cost": 1,
+    "requires": "loud_1",
+    "name": "Feedback Loop",
+    "effect": "While Loudness is Loud or Roaring, every monster you retune bursts.",
+    "numbers": {
+     "active_from_loudness": "loud",
+     "burst_damage": 6,
+     "burst_radius_cells": 1,
+     "burst_sets_off_burst": false
+    },
+    "short": "Feedback Loop",
+    "line": "While Loud or Roaring, what you retune bursts: 6 to all near.",
+    "brief": "Retunes burst",
+    "glyph": "loop",
+    "built": true,
+    "reads": "small jagged ring; short amp squeal in key, cut on the next beat"
+   },
+   {
+    "id": "loud_3",
+    "branch": "loud",
+    "tier": 3,
+    "cost": 1,
+    "requires": "loud_2",
+    "name": "Hot Feet",
+    "effect": "Barefoot Dash leaves its footprints burning.",
+    "numbers": {
+     "beats": 4,
+     "damage_per_beat": 4
+    },
+    "short": "Hot Feet",
+    "line": "Barefoot Dash leaves its footprints burning: 4 a beat.",
+    "brief": "Burning steps",
+    "glyph": "feet",
+    "built": false,
+    "soon": "Coming soon."
+   },
+   {
+    "id": "loud_4",
+    "branch": "loud",
+    "tier": 4,
+    "cost": 1,
+    "requires": "loud_3",
+    "name": "Jumper Cables",
+    "effect": "The arc jumps two more times.",
+    "numbers": {
+     "extra_jumps": 2,
+     "extra_jump_damage": 10,
+     "same_monster_twice": false
+    },
+    "short": "Jumper Cables",
+    "line": "The bounce jumps two more times, 9 each.",
+    "brief": "Three arcs",
+    "glyph": "zig2",
+    "built": false,
+    "soon": "Coming soon."
+   },
+   {
+    "id": "loud_5",
+    "branch": "loud",
+    "tier": 5,
+    "cost": 2,
+    "requires": "loud_4",
+    "name": "Too Much Amp",
+    "effect": "At Roaring, the next Power Chord in time fires three bolts in a fan and drops Loudness to Loud.",
+    "numbers": {
+     "bolts": 3,
+     "loudness_set_to": 50,
+     "once_every_bars": 8
+    },
+    "short": "Too Much Amp",
+    "line": "At Roaring, a Power Chord in time fires three bolts.",
+    "brief": "Three bolts",
+    "glyph": "bolt",
+    "built": false,
+    "soon": "Coming soon."
+   },
+   {
+    "id": "tight_1",
+    "branch": "tight",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Say It Twice",
+    "effect": "Every fourth hit in time in a row repeats on the next beat at half damage.",
+    "numbers": {
+     "every_nth_in_time": 4,
+     "echo_damage_share": 0.5,
+     "miss_resets": true,
+     "echo_counts_toward_streak": false
+    },
+    "short": "Say It Twice",
+    "line": "Every 4th Strum in time in a row repeats a beat later, at half.",
+    "brief": "4th hit echoes",
+    "glyph": "echo",
+    "built": true,
+    "reads": "lilac outline of the fan claps again; a softer copy of the clap"
+   },
+   {
+    "id": "tight_2",
+    "branch": "tight",
+    "tier": 2,
+    "cost": 1,
+    "requires": "tight_1",
+    "name": "The Beard Knows",
+    "effect": "Eight Strums in time in a row: Beard Guard goes up by itself on the next hit.",
+    "numbers": {
+     "streak_needed": 8,
+     "lasts_bars": 4
+    },
+    "short": "The Beard Knows",
+    "line": "Eight Strums in time in a row: Beard Guard goes up by itself.",
+    "brief": "8 in a row: guard",
+    "glyph": "shield",
+    "built": true
+   },
+   {
+    "id": "tight_3",
+    "branch": "tight",
+    "tier": 3,
+    "cost": 1,
+    "requires": "tight_2",
+    "name": "Quick Turnaround",
+    "effect": "Each Clap in time takes time off your other skills' waits.",
+    "numbers": {
+     "seconds_off": 0.5,
+     "max_per_beat": 1
+    },
+    "short": "Quick Turnaround",
+    "line": "Each Strum in time takes half a second off your skills' waits.",
+    "brief": "Faster skills",
+    "glyph": "clock",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "cooldown sweeps jump forward; a tiny tick"
+   },
+   {
+    "id": "tight_4",
+    "branch": "tight",
+    "tier": 4,
+    "cost": 1,
+    "requires": "tight_3",
+    "name": "Razor Pick",
+    "effect": "A Strum in time on beat one adds two Shred stacks.",
+    "numbers": {
+     "beat": 1,
+     "shred_stacks": 2,
+     "stack_cap": "unchanged (passive)"
+    },
+    "short": "Razor Pick",
+    "line": "A Strum in time on beat one adds two Shred stacks.",
+    "brief": "Beat one: Shred",
+    "glyph": "one",
+    "built": false,
+    "soon": "Coming soon."
+   },
+   {
+    "id": "tight_5",
+    "branch": "tight",
+    "tier": 5,
+    "cost": 2,
+    "requires": "tight_4",
+    "name": "Four on the Floor",
+    "effect": "A bar with all four beats hit in time makes your next skill free, with half its wait.",
+    "numbers": {
+     "in_time_beats_in_bar": 4,
+     "energy_cost": 0,
+     "cooldown_share": 0.5,
+     "once_every_bars": 4
+    },
+    "short": "Four on the Floor",
+    "line": "A whole bar in time: your next skill is free, with half its wait.",
+    "brief": "Free skill",
+    "glyph": "four",
+    "built": false,
+    "soon": "Coming soon.",
+    "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
+   },
+   {
+    "id": "crowd_1",
+    "branch": "crowd",
+    "tier": 1,
+    "cost": 1,
+    "requires": null,
+    "name": "Grabby Hands",
+    "effect": "Nytecoin on the ground near you flies to you.",
+    "numbers": {
+     "radius_cells": 3
+    },
+    "short": "Grabby Hands",
+    "line": "Nytecoin on the ground within 3 cells flies to you.",
+    "brief": "Coins fly to you",
+    "glyph": "hand",
+    "built": true,
+    "reads": "coins arc in with a trail; chime rises with each coin in a row"
+   },
+   {
+    "id": "crowd_2",
+    "branch": "crowd",
+    "tier": 2,
+    "cost": 1,
+    "requires": "crowd_1",
+    "name": "Everybody, Louder!",
+    "effect": "Everybody Now also heals and refills every player.",
+    "numbers": {
+     "health": 20,
+     "energy": 20,
+     "stacks_in_room": false
+    },
+    "short": "Everybody Louder!",
+    "line": "Everybody Now also gives every player 20 health and 20 energy.",
+    "brief": "+20 health, energy",
+    "glyph": "plus",
+    "built": true,
+    "reads": "plus sign on everyone; the crowd roar swells"
+   },
+   {
+    "id": "crowd_3",
+    "branch": "crowd",
+    "tier": 3,
+    "cost": 1,
+    "requires": "crowd_2",
+    "name": "Shred for the Crowd",
+    "effect": "A monster retuned while Shredded adds 2 crowd instead of 1.",
+    "numbers": {
+     "crowd_per_retune": 2,
+     "max_extra_crowd_per_run": 15
+    },
+    "short": "Shred for Crowd",
+    "line": "A Shredded monster you retune adds 2 to the crowd, not 1.",
+    "brief": "Shred: 2 crowd",
+    "glyph": "flame",
+    "built": false,
+    "soon": "Coming soon."
+   },
+   {
+    "id": "crowd_4",
+    "branch": "crowd",
+    "tier": 4,
+    "cost": 1,
+    "requires": "crowd_3",
+    "name": "Wall of Death",
+    "effect": "Every 10th retune, the crowd behind you splits into two lines that charge in from both sides on beat one and meet at you; every monster in their path takes damage and is pushed out of it.",
+    "numbers": {
+     "every_retunes": 10,
+     "on_beat": 1,
+     "path": "a band 2 cells tall along the player's row, full screen width",
+     "damage": 12,
+     "push_cells": 1,
+     "once_every_bars": 4,
+     "room_max_per_bar": 1,
+     "can_be_hurt": false,
+     "party_member": false,
+     "faceless": true,
+     "its_retunes_burst": false,
+     "its_retunes_bounce": false,
+     "its_retunes_count_toward_next": false,
+     "its_retunes_count_toward_streak": false
+    },
+    "short": "Wall of Death",
+    "line": "Every 10th retune, the crowd charges in from both sides.",
+    "brief": "Crowd charge",
+    "glyph": "wall",
+    "built": true,
+    "reads": "two lines of faceless figures in crowd colours, drawn under the interface; a crowd roar on beat one; reduced motion: a quick slide, no shake; reduce-flashing: the impact as an outline"
+   },
+   {
+    "id": "crowd_5",
+    "branch": "crowd",
+    "tier": 5,
+    "cost": 2,
+    "requires": "crowd_4",
+    "name": "One More Song!",
+    "effect": "Once a run, a knock-out stands you back up.",
+    "numbers": {
+     "health_share": 0.5,
+     "crowd_cost": 15,
+     "per_run": 1,
+     "order": "before the Spare Pick",
+     "coop": "stands you up at once"
+    },
+    "short": "One More Song!",
+    "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
+    "brief": "Get back up",
+    "glyph": "encore",
+    "built": false,
+    "soon": "Waits for the Spare Pick.",
+    "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
+   }
+  ]
+ },
+ "decided": [
+  "Dana's songs stay as written for now",
+  "one free rewrite a day, then 100 Nytecoin",
+  "Bring a Friend replaced by Wall of Death (fan and Dana, Crowd song 4)"
+ ]
+}

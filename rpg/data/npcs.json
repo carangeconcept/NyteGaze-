@@ -1,0 +1,376 @@
+{
+ "format": 1,
+ "about": "The townspeople (studio/design/world-life.md section 2). Invented people with joke names; never like a real person. Each one: area and where they stand (at: [x, y] in world pixels, feet), behaviour (stand, sit, sleep, or wander along 'loop', a closed list of corners joined by straight lines), the frames they use from the sheet (anims: names in the atlas's 'animations'; 'alt' plays now and then instead of idle; 'still' is the frame held while the player stands near), what they say, and what talking does afterwards (shop: calls openShop(id); board: opens the Gig Board; flag: sets a flag, the first time). Lines: 'first' is said in full at the first meeting; then the first set in 'sets' whose 'when' holds is said in full the first time it is reached, and one line a talk after that. when: after (a flag, such as the first boss beaten), best (best crowd on one night, at least), level (the player's level, at most). Positions are checked by node dev/check_npc.js: on open ground, solid, never on a door, a sign, an exit or the only way.",
+ "sheet": "npc_town_a",
+ "cue": {
+  "draw": "bubble",
+  "about": "something new to say: a small gold speech bubble with '!' over their head, drawn as interface (it replaced the half-size quest-log sticker, which read poorly)"
+ },
+ "npcs": [
+  {
+   "id": "gaff",
+   "name": "Gaff",
+   "area": "first-stop",
+   "at": [
+    1402,
+    974
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "gaff_idle",
+    "talk": "gaff_talk"
+   },
+   "flag": "van-talk",
+   "first": [
+    "Oh good. A fan. You're the only one not hiding.",
+    "A star fell. Now every sound on this island bites. Including my kettle.",
+    "The band's at the Moth Room. One note and the whole island shows up.",
+    "So it's on you. The ferry's at the end of the jetty. Hold the way to board."
+   ],
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "Same island, new night. It never plays the same twice."
+     ]
+    },
+    {
+     "say": [
+      "Out there it's wild. In here it's just me and the cat.",
+      "Quiet's safe. Loud's a crowd. Your call.",
+      "Get knocked out and we limp home on half pay. Again."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deebee",
+   "name": "Dee Bee",
+   "area": "first-stop",
+   "at": [
+    1450,
+    318
+   ],
+   "behaviour": "sit",
+   "anims": {
+    "idle": "deebee_sit",
+    "alt": "deebee_nod"
+   },
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "Packed house means a packed wallet. Just saying."
+     ]
+    },
+    {
+     "say": [
+      "Every note you play, they hear. Every single one.",
+      "See the meter? More bars, bigger waves. I didn't make the rules.",
+      "Stop playing, it all calms down. Flowers help. Don't ask me why."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oldfret",
+   "name": "Old Fret",
+   "area": "first-stop",
+   "at": [
+    616,
+    1066
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "oldfret_idle"
+   },
+   "shop": "gear",
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "New delivery. Club gear, for club players."
+     ]
+    },
+    {
+     "say": [
+      "Garage gear today. Better stuff comes when you do.",
+      "No refunds. It's a gear shop, not a library."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bundle",
+   "name": "Bundle",
+   "area": "first-stop",
+   "at": [
+    650,
+    1508
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "bundle_fold"
+   },
+   "shop": "merch",
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "Sold three shirts tonight. Personal best."
+     ]
+    },
+    {
+     "say": [
+      "Two quick slots, one tap, all full.",
+      "Merch keeps a band alive. And you."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tock",
+   "name": "Tock",
+   "area": "first-stop",
+   "at": [
+    760,
+    766
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "tock_idle",
+    "alt": "tock_watch"
+   },
+   "board": true,
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "The moth stars are back. Look up."
+     ]
+    },
+    {
+     "say": [
+      "Help wanted. The board's full and I'm old.",
+      "Showtime waits for nobody. Except me."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nan",
+   "name": "Nan Mothball",
+   "area": "first-stop",
+   "at": [
+    692,
+    812
+   ],
+   "behaviour": "wander",
+   "loop": [
+    [
+     692,
+     812
+    ],
+    [
+     692,
+     860
+    ],
+    [
+     644,
+     860
+    ],
+    [
+     644,
+     812
+    ]
+   ],
+   "pause": [
+    90,
+    150
+   ],
+   "anims": {
+    "idle": "nan_idle",
+    "walk": "nan_walk"
+   },
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "The moths came back the night you played."
+     ]
+    },
+    {
+     "say": [
+      "Moths love a lamp. So do I."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "velvet",
+   "name": "Velvet",
+   "area": "first-stop",
+   "at": [
+    360,
+    800
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "velvet_idle"
+   },
+   "sets": [
+    {
+     "when": {
+      "best": 90
+     },
+     "say": [
+      "Packed. You're on the list for life."
+     ]
+    },
+    {
+     "when": {
+      "best": 60
+     },
+     "say": [
+      "Full house. They're talking about you."
+     ]
+    },
+    {
+     "when": {
+      "best": 30
+     },
+     "say": [
+      "Half house? Not bad."
+     ]
+    },
+    {
+     "when": {
+      "level": 2
+     },
+     "say": [
+      "Not tonight, kid."
+     ]
+    },
+    {
+     "say": [
+      "Still not tonight. Bring a crowd first."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mug",
+   "name": "Mug",
+   "area": "first-stop",
+   "at": [
+    314,
+    938
+   ],
+   "behaviour": "sit",
+   "anims": {
+    "idle": "mug_sip"
+   },
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "I slept through your show. Heard it was loud."
+     ]
+    },
+    {
+     "say": [
+      "The campfire's the only quiet out there. Don't play near it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tiny",
+   "name": "Tiny",
+   "area": "first-stop",
+   "at": [
+    1350,
+    312
+   ],
+   "behaviour": "stand",
+   "anims": {
+    "idle": "tiny_strum",
+    "still": "tiny_strum_1"
+   },
+   "shy": 44,
+   "sets": [
+    {
+     "when": {
+      "after": "headliner"
+     },
+     "say": [
+      "I'm starting a band. You can be the crowd."
+     ]
+    },
+    {
+     "say": [
+      "On the beat hits twice as hard. Everybody knows that."
+     ]
+    }
+   ]
+  }
+ ],
+ "board": {
+  "title": "TOCK'S GIG BOARD",
+  "about": "Side quests on the Gig Board. Rewards are Nytecoin only (never Moonshards or Stardust). goal: retuned (monsters retuned, all time), best (best crowd on one night), streak (best tour streak: shows in a row without a Short set). Paid once, by Tock, when the goal is met. Gigs and rewards are proposals: the design names the board but not its gigs.",
+  "gigs": [
+   {
+    "id": "noise",
+    "title": "Noise complaint",
+    "text": "Retune 25 monsters, over any nights.",
+    "goal": {
+     "type": "retuned",
+     "count": 25
+    },
+    "reward": 40
+   },
+   {
+    "id": "halls",
+    "title": "Fill the hall",
+    "text": "Get 60 in the crowd on one night: a full house.",
+    "goal": {
+     "type": "best",
+     "count": 60
+    },
+    "reward": 100
+   },
+   {
+    "id": "tour",
+    "title": "On tour",
+    "text": "Play two shows in a row without a Short set.",
+    "goal": {
+     "type": "streak",
+     "count": 2
+    },
+    "reward": 80
+   }
+  ]
+ },
+ "route": {
+  "about": "Not built this round: no townspeople on generated roads. The design's three (Swap at the working stall, a lost fan on a spur, Hum by a campfire or flowers) need art that does not exist yet and hooks in 53-roadside.js and routeScatter. Listed in docs/tech.md 14.4.",
+  "later": [
+   "swap",
+   "lost_fan",
+   "hum"
+  ]
+ }
+}

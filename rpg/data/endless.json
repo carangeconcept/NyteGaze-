@@ -1,0 +1,736 @@
+{
+  "format": 1,
+  "about": "Endless Encore: the co-op endless mode (studio/design/endless.md). Every number is a starting value: change one at a time after a playtest and write down why. Read by src/engine/60-endless.js. Formulas written [a, b, c] mean a + b x (wave - 1), capped at c.",
+  "name": "Endless Encore",
+  "short": "Encore",
+  "arena": {
+    "size": [
+      960,
+      864
+    ],
+    "minOpen": 0.42,
+    "margin": 96,
+    "types": [
+      {
+        "id": "footbridge",
+        "name": "The Footbridge",
+        "at": "bridge"
+      },
+      {
+        "id": "campfire",
+        "name": "Campfire Clearing",
+        "at": "campfire"
+      },
+      {
+        "id": "venue_lot",
+        "name": "The Venue Lot",
+        "at": "venue"
+      },
+      {
+        "id": "stone_ring",
+        "name": "The Stone Ring",
+        "at": "stone_ring"
+      },
+      {
+        "id": "ruined_stage",
+        "name": "The Ruined Stage",
+        "at": "ruined_stage"
+      }
+    ],
+    "portals": 6,
+    "lootSpots": 26,
+    "music": "wild"
+  },
+  "monsters": {
+    "snapback": {
+      "name": "Snapback",
+      "family": "STRINGS",
+      "hp": 12,
+      "speed": 1.55,
+      "touch": 7,
+      "behave": "crawl",
+      "art": "ear_worm",
+      "tint": "#ff7a1a",
+      "about": "A snapped string. Fast, frail, comes in swarms."
+    },
+    "skip_beat": {
+      "name": "Skipbeat",
+      "family": "RHYTHM",
+      "hp": 12,
+      "speed": 0,
+      "touch": 9,
+      "behave": "hop",
+      "hop": 30,
+      "lunge": 54,
+      "art": "ear_worm",
+      "tint": "#3ea6ff",
+      "about": "A record that skips. Moves only on the beat; lunges on beat one. (route-mechanics.md)"
+    },
+    "mud_mix": {
+      "name": "Mudmix",
+      "family": "LOWEND",
+      "hp": 70,
+      "speed": 0.45,
+      "touch": 12,
+      "behave": "slam",
+      "every": 8,
+      "ring": 64,
+      "ringDamage": 16,
+      "art": "amp_ghost",
+      "tint": "#ff5fa8",
+      "big": true,
+      "about": "A muddy mix. Slow and tough; every second bar a shock ring grows round it for a bar, then hits. (route-mechanics.md)"
+    }
+  },
+  "xp": {
+    "ear_worm": 2,
+    "clip_bat": 2,
+    "amp_ghost": 3,
+    "snapback": 1,
+    "skip_beat": 2,
+    "mud_mix": 6,
+    "elite": 3,
+    "boss": 40
+  },
+  "levels": {
+    "first": 10,
+    "step": 6
+  },
+  "elites": {
+    "from": 4,
+    "chance": [
+      0.05,
+      0.012,
+      0.4
+    ],
+    "mods": {
+      "amped": {
+        "name": "Amped",
+        "hp": 2.2,
+        "big": true,
+        "mark": "square"
+      },
+      "tempo": {
+        "name": "Tempo",
+        "hp": 1.3,
+        "speed": 1.5,
+        "mark": "diamond"
+      },
+      "spiky": {
+        "name": "Distorted",
+        "hp": 1.5,
+        "touch": 1.6,
+        "mark": "burst"
+      }
+    }
+  },
+  "bosses": {
+    "every": 5,
+    "list": [
+      {
+        "id": "feedback_monarch",
+        "name": "Feedback Monarch",
+        "base": "amp_ghost",
+        "behave": "boss_ring",
+        "hp": 14,
+        "shots": 10,
+        "everyBeats": 8,
+        "shotSpeed": 1.3,
+        "shotDamage": 10
+      },
+      {
+        "id": "mud_mountain",
+        "name": "Mudmix Mountain",
+        "base": "mud_mix",
+        "behave": "slam",
+        "hp": 5,
+        "every": 4,
+        "ring": 96,
+        "ringDamage": 18
+      },
+      {
+        "id": "the_scratch",
+        "name": "The Scratch",
+        "base": "skip_beat",
+        "behave": "hop",
+        "hp": 22,
+        "hop": 40,
+        "lunge": 90
+      }
+    ],
+    "escort": 0.5,
+    "grow": 0.35
+  },
+  "waves": {
+    "count": [
+      4,
+      0.8,
+      30
+    ],
+    "first": 4,
+    "unlock": {
+      "ear_worm": 1,
+      "clip_bat": 2,
+      "snapback": 3,
+      "amp_ghost": 4,
+      "skip_beat": 6,
+      "mud_mix": 9
+    },
+    "weights": {
+      "ear_worm": 5,
+      "clip_bat": 3,
+      "snapback": 4,
+      "amp_ghost": 2,
+      "skip_beat": 3,
+      "mud_mix": 1
+    },
+    "hpPerWave": 0.07,
+    "gapBeats": [
+      1,
+      -0.03,
+      0.25
+    ],
+    "maxBars": [
+      10,
+      0.25,
+      16
+    ],
+    "awake": [
+      10,
+      0.6,
+      24
+    ],
+    "clutter": {
+      "monsters": 26,
+      "shots": 30,
+      "fx": 90
+    },
+    "breatherBeats": 8,
+    "pickWaitBeats": 12,
+    "loudExtra": 1
+  },
+  "songs": {
+    "every": 4,
+    "list": [
+      {
+        "name": "Opening Track",
+        "bpm": 120,
+        "traps": [
+          "stack",
+          "patch"
+        ]
+      },
+      {
+        "name": "Deep Cut",
+        "bpm": 126,
+        "traps": [
+          "stack",
+          "patch",
+          "cabinet",
+          "barrel"
+        ]
+      },
+      {
+        "name": "The Single",
+        "bpm": 132,
+        "traps": [
+          "stack",
+          "patch",
+          "cabinet",
+          "barrel",
+          "spotlight",
+          "trapdoor"
+        ]
+      },
+      {
+        "name": "B-Side Riot",
+        "bpm": 138,
+        "traps": [
+          "stack",
+          "patch",
+          "cabinet",
+          "barrel",
+          "spotlight",
+          "trapdoor",
+          "surge"
+        ]
+      },
+      {
+        "name": "The Big Finish",
+        "bpm": 144,
+        "traps": [
+          "stack",
+          "patch",
+          "cabinet",
+          "barrel",
+          "spotlight",
+          "trapdoor",
+          "surge"
+        ],
+        "double": true
+      },
+      {
+        "name": "Feedback Forever",
+        "bpm": 150,
+        "traps": [
+          "stack",
+          "patch",
+          "cabinet",
+          "barrel",
+          "spotlight",
+          "trapdoor",
+          "surge"
+        ],
+        "double": true
+      }
+    ]
+  },
+  "traps": {
+    "stack": {
+      "name": "Wave Stack",
+      "count": 2,
+      "lane": [
+        3,
+        4
+      ],
+      "everyBars": 2,
+      "push": 64,
+      "hurt": 4,
+      "monster": 8,
+      "stunBeats": 2,
+      "line": "Speaker stacks blast on beat one. Step out of the lane."
+    },
+    "patch": {
+      "name": "Feedback Floor",
+      "count": 2,
+      "cells": 2,
+      "hurt": 6,
+      "monster": 10,
+      "line": "Feedback floors bite on beat three."
+    },
+    "cabinet": {
+      "name": "Rolling Cabinet",
+      "count": 1,
+      "track": 5,
+      "periodBeats": 8,
+      "hurt": 10,
+      "monster": 14,
+      "line": "The cabinet rolls on the beat. Mind the rails."
+    },
+    "barrel": {
+      "name": "Blown Amp",
+      "count": 4,
+      "fuseBeats": 2,
+      "radius": 72,
+      "monster": 40,
+      "hurt": 10,
+      "stunBeats": 2,
+      "backBars": 16,
+      "line": "Hit a blown amp: it goes up two beats later."
+    },
+    "trapdoor": {
+      "name": "Trapdoor",
+      "count": 2,
+      "cells": 2,
+      "cycle": 16,
+      "crack": 10,
+      "open": 12,
+      "hurt": 8,
+      "monster": 12,
+      "line": "Cracks in the stage: off it before it drops."
+    },
+    "spotlight": {
+      "name": "Spotlight",
+      "count": 1,
+      "radius": 48,
+      "periodBeats": 32,
+      "damage": 1.5,
+      "hype": 2,
+      "line": "Stand in the spotlight: hits count half again."
+    },
+    "surge": {
+      "name": "Crowd Surge",
+      "everyBars": 8,
+      "band": 96,
+      "beats": 2,
+      "push": 5,
+      "monster": 6,
+      "line": "Crowd surge! Arrows show where it runs."
+    }
+  },
+  "loot": {
+    "chestEvery": 2,
+    "chestMax": 3,
+    "pickups": 2,
+    "pickupMax": 5,
+    "pickupBars": 24,
+    "coins": [
+      3,
+      5
+    ],
+    "coinValue": 1,
+    "chest": {
+      "xp": 0.34,
+      "heal": 20,
+      "coins": [
+        4,
+        7
+      ]
+    }
+  },
+  "pickups": {
+    "about": "The road pick-ups (branch pickups, data/pickups.json, studio/design/pickups.md) with the same names, pieces and numbers, plus two for the arena. Half a Stick needs the pickups branch's in-time hook in 52-fight act(): until that branch is merged it is not dealt here.",
+    "kinds": {
+      "pick": {
+        "piece": "guitar_pick",
+        "name": "Lucky Pick",
+        "line": "Lucky Pick! Fast feet.",
+        "beats": 8,
+        "speed": 1.45,
+        "weight": 3
+      },
+      "cable": {
+        "piece": "coiled_cable",
+        "name": "Someone Else's Cable",
+        "line": "Fresh cable. Quieter now.",
+        "drop": 15,
+        "weight": 2
+      },
+      "cymbal": {
+        "piece": "cracked_cymbal",
+        "name": "Crash (Slightly Used)",
+        "line": "Crash!",
+        "radius": 96,
+        "push": 9,
+        "stunBeats": 1,
+        "weight": 2
+      },
+      "jar": {
+        "piece": "firefly_jar",
+        "name": "Jar of Fireflies",
+        "line": "Fireflies! Follow the glints.",
+        "beats": 16,
+        "weight": 1
+      },
+      "heart": {
+        "icon": "heart",
+        "name": "Fresh Strings",
+        "line": "Fresh strings: +30 health.",
+        "heal": 30,
+        "weight": 3
+      },
+      "bolt": {
+        "icon": "bolt",
+        "name": "Spare Battery",
+        "line": "Spare battery: energy full.",
+        "energy": 100,
+        "weight": 2
+      },
+      "stick": {
+        "piece": "broken_drumstick",
+        "name": "Half a Stick",
+        "line": "Half a Stick: 3 hits in time.",
+        "beats": 16,
+        "hits": 3,
+        "weight": 0,
+        "needs": "pickups branch act() hook"
+      }
+    }
+  },
+  "upgrades": [
+    {
+      "id": "amp_up",
+      "kind": "stat",
+      "name": "Bigger Amp",
+      "text": "Your hits do 15% more.",
+      "max": 5,
+      "power": 0.15
+    },
+    {
+      "id": "road_legs",
+      "kind": "stat",
+      "name": "Road Legs",
+      "text": "20 more health, and 20 back now.",
+      "max": 5,
+      "health": 20
+    },
+    {
+      "id": "quick_hands",
+      "kind": "stat",
+      "name": "Quick Hands",
+      "text": "A comes back 20% faster.",
+      "max": 3,
+      "cooldown": 0.2
+    },
+    {
+      "id": "fresh_batteries",
+      "kind": "stat",
+      "name": "Fresh Batteries",
+      "text": "Energy comes back 50% faster.",
+      "max": 3,
+      "regen": 0.5
+    },
+    {
+      "id": "light_feet",
+      "kind": "stat",
+      "name": "Light Feet",
+      "text": "Walk 10% faster.",
+      "max": 3,
+      "speed": 0.1
+    },
+    {
+      "id": "thick_skin",
+      "kind": "stat",
+      "name": "Thick Skin",
+      "text": "Take 12% less damage.",
+      "max": 3,
+      "armor": 0.12
+    },
+    {
+      "id": "aftershock",
+      "kind": "move",
+      "name": "Aftershock",
+      "text": "In-time A rings out: 6 to all near you.",
+      "max": 2,
+      "radius": 44,
+      "damage": 6
+    },
+    {
+      "id": "applause",
+      "kind": "move",
+      "name": "Applause",
+      "text": "Every monster you retune: 2 health back.",
+      "max": 3,
+      "heal": 2
+    },
+    {
+      "id": "overdrive",
+      "kind": "move",
+      "name": "Overdrive",
+      "text": "Skills cost a quarter less energy.",
+      "max": 2,
+      "refund": 0.25
+    },
+    {
+      "id": "feedback_burst",
+      "kind": "move",
+      "name": "Feedback Burst",
+      "text": "Your retunes burst: 8 to all near them.",
+      "max": 2,
+      "radius": 40,
+      "damage": 8
+    },
+    {
+      "id": "second_wind",
+      "kind": "move",
+      "name": "Second Wind",
+      "text": "Once a wave, a knock-out leaves you on 1.",
+      "max": 1
+    },
+    {
+      "id": "stage_presence",
+      "kind": "move",
+      "name": "Stage Presence",
+      "text": "Pick-ups last half again as long.",
+      "max": 1,
+      "longer": 0.5
+    },
+    {
+      "id": "tag_team",
+      "kind": "duo",
+      "name": "Tag Team",
+      "text": "Hit what your partner just hit: +40%.",
+      "max": 2,
+      "bonus": 0.4,
+      "beats": 1
+    },
+    {
+      "id": "harmony_line",
+      "kind": "duo",
+      "name": "Harmony Line",
+      "text": "Near your partner, both take 25% less.",
+      "max": 1,
+      "reach": 96,
+      "armor": 0.25
+    },
+    {
+      "id": "backing_vocals",
+      "kind": "duo",
+      "name": "Backing Vocals",
+      "text": "Near you, your partner heals 2 a beat.",
+      "max": 2,
+      "reach": 96,
+      "heal": 2
+    },
+    {
+      "id": "quick_pickup",
+      "kind": "duo",
+      "name": "Quick Pick-Up",
+      "text": "Get a partner up in 2 beats, at 60 health.",
+      "max": 1,
+      "beats": 2,
+      "health": 60
+    },
+    {
+      "id": "big_cue",
+      "kind": "duo",
+      "name": "Big Cue",
+      "text": "What you stun takes x3 from partner skills.",
+      "max": 1,
+      "mul": 3
+    },
+    {
+      "id": "duet_training",
+      "kind": "duo",
+      "name": "Duet Training",
+      "text": "Your Duet meter fills 50% faster.",
+      "max": 2,
+      "fill": 0.5
+    }
+  ],
+  "cards": {
+    "offer": 3,
+    "colors": {
+      "stat": "#c9b8ff",
+      "move": "#ffe28a",
+      "duo": "#7fe3ff"
+    },
+    "shapes": {
+      "stat": "circle",
+      "move": "diamond",
+      "duo": "square"
+    },
+    "names": {
+      "stat": "STAT",
+      "move": "MOVE",
+      "duo": "DUO"
+    }
+  },
+  "combos": {
+    "cue": {
+      "name": "CUE AND HIT",
+      "mul": 2,
+      "color": "#7fe3ff",
+      "about": "A monster stunned by one player takes double from another player's skill while it is stunned."
+    },
+    "duet": {
+      "name": "DUET",
+      "color": "#ffe28a",
+      "max": 100,
+      "inTime": 4,
+      "retune": 6,
+      "radius": 150,
+      "damage": 60,
+      "heal": 25,
+      "stunBeats": 2,
+      "about": "Each player has a Duet meter. When everyone standing has a full meter, either player calls the Duet: it lands on the next beat round both of them."
+    }
+  },
+  "revive": {
+    "beats": 4,
+    "health": 40,
+    "crowdLift": 25,
+    "about": "Hold A by a partner who is down for a bar. Between waves, the crowd lifts anyone down back up with 25 health."
+  },
+  "pay": {
+    "proposal": false,
+    "perWave": 1,
+    "from": 3,
+    "runCap": 25,
+    "dayCap": 60,
+    "about": "Decided by Dana (14 December 2026): 25 Nytecoin a run at most, 60 a day. Nytecoin only, smaller than a story night (about 150 to 280 with the road's pick-ups), so the story stays the main earner. Never Moonshards or Stardust."
+  },
+  "rank": {
+    "about": "Cosmetics only. Points: one per wave survived, summed over every run.",
+    "steps": [
+      {
+        "points": 0,
+        "name": "Wallflower"
+      },
+      {
+        "points": 25,
+        "name": "Dancer",
+        "unlock": "Lilac ring under your marker in the Encore",
+        "ring": "#c9b8ff"
+      },
+      {
+        "points": 75,
+        "name": "Mosher",
+        "unlock": "Orange ring",
+        "ring": "#ff7a1a"
+      },
+      {
+        "points": 150,
+        "name": "Stage Diver",
+        "unlock": "Cyan ring with sparks",
+        "ring": "#7fe3ff",
+        "sparks": true
+      },
+      {
+        "points": 300,
+        "name": "Front Row Legend",
+        "unlock": "Gold ring with sparks",
+        "ring": "#ffe28a",
+        "sparks": true
+      },
+      {
+        "points": 600,
+        "name": "House Band",
+        "unlock": "Gold crown on your name on the score sheet",
+        "ring": "#ffe28a",
+        "sparks": true
+      }
+    ]
+  },
+  "score": {
+    "wave": 1000,
+    "retune": 10,
+    "combo": 50,
+    "second": 1,
+    "secondsCap": 7200,
+    "about": "score = 1000 x waves reached + 10 x monsters retuned + 50 x combos + 1 x seconds survived (at most 2 hours). The server works it out from what it saw; a phone's own number is only checked against it."
+  },
+  "board": {
+    "size": 10,
+    "about": "Kept on the room server (server/scores.mjs). Two boards: live and test. Dana, 14 December 2026, approved in principle: 500 Stardust for holding #1 for a calendar month. NOT BUILT: needs an anti-cheat review and a drafted SQL file for the fan app's database first; the board only keeps who held #1 and since when."
+  },
+  "names": {
+    "about": "A fan with no screen name from the app gets a handle made from their save's seed. The app may pass its own (mount option name).",
+    "first": [
+      "Lilac",
+      "Night",
+      "Gold",
+      "Velvet",
+      "Static",
+      "Neon",
+      "Silver",
+      "Moon",
+      "Ember",
+      "Frost",
+      "Raven",
+      "Echo"
+    ],
+    "second": [
+      "Moth",
+      "Riff",
+      "Owl",
+      "Comet",
+      "Fox",
+      "Drum",
+      "Wolf",
+      "Crow",
+      "Pick",
+      "Lark",
+      "Spark",
+      "Ghost"
+    ]
+  },
+  "lines": {
+    "start": "Endless Encore. Stay up. Keep playing.",
+    "rest": "Breather! Grab the loot.",
+    "song": "Song change",
+    "boss": "Headliner incoming!",
+    "lift": "The crowd lifts you back up.",
+    "over": "THE ENCORE ENDS"
+  }
+}
