@@ -2009,9 +2009,8 @@ function drawTurned(g,sh,f,x,y,dir,ax,ay,k){ if(!sh||!sh.img) return; const i=sh
    Every word the old effects layer popped (In time!, Bonk!, +pay...) goes through the same placement, so nothing that
    floats can overlap anything else that floats.
 
-   The log. Bottom middle, above the controls, never over the beat ring or the player (it fades to a ghost while the
-   player stands behind it): one short line per event, newest at the bottom, three lines, older lines fade. A line is the
-   player's chip (their colour AND their shape), the move, how many times (repeats within a moment batch into one line:
+   The log. Two compact lines at bottom right. Hide them if the player or another display needs the space.
+   Each line shows the player's chip (colour and shape), the move and the count (repeats batch into one line:
    "Clap x6   84") and the damage, gold when any of it landed on the beat. A knock-out reads "<screen name> retuned
    <Monster>!". Co-op lines carry each player's name. Tap the log to see the last eight lines; More options can hide it.
 
@@ -2028,7 +2027,7 @@ const CT_NAME_MAX=12, CT_NAME_DEFAULT="Fan";
 const CT_MAX=16;                 // numbers on screen at once
 const CT_LIFE=54, CT_TICK_LIFE=40, CT_WORD_LIFE=50;
 const CT_MERGE=90;               // steps within which the same move by the same player batches into one log line
-const CT_SHOW=3, CT_FADE_AFTER=300, CT_HISTORY=30, CT_OPEN_LINES=8, CT_LINE_H=18;
+const CT_SHOW=2, CT_FADE_AFTER=300, CT_HISTORY=30, CT_OPEN_LINES=8, CT_LINE_H=18;
 const CT_HEAL="#8fe39b", CT_GREY="#8f7fb8", CT_LILAC="#c9b8ff";
 
 /* a screen name as it is kept: letters, numbers and single spaces, at most 12, never empty */
@@ -2095,7 +2094,7 @@ function makeCtext(env){
   const me=()=>S.players[S.local], kitOf=p=>CHARS[p.char];
   const motion=()=>!calm().motion, flashOk=()=>!calm().flash;
   const LOG=makeCtLog();
-  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, logX=null, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, open=null, ghost=1, box=null, logY=null, logW=150, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
+  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, open=null, ghost=1, box=null, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
   const nameOf=p=>p?(p.seat===S.local?ctName(S.set.name):ctName(p.name||("Player "+(p.seat+1)))):ctName(S.set.name);
   const coop=()=>S.players.length>1;
   const local=seat=>seat===S.local||seat==null||seat<0;
@@ -2290,14 +2289,14 @@ function makeCtext(env){
     else if(n.mark==="notes") ctNotes(g,x+img.w+5,y+Math.round(img.h/2),CT_LILAC);
     else if(n.mark==="bar") ctBar(g,x+img.w+5,y+Math.round(img.h/2),CT_GREY);
     g.globalAlpha=1; }
-  /* where the log sits: bottom middle, above whatever else lives at the bottom */
+  /* where the log sits: bottom right, above whatever else lives at the bottom */
   let botMemo=null;
   function logBottom(cam){ const key=S.t+"|"+(cam?cam.x+","+cam.y:"b"); if(botMemo&&botMemo.key===key) return botMemo.v; const v=logBottomNow(cam); botMemo={key,v}; return v; }
   function logBottomNow(cam){ if(S.scene==="battle"){ const nr=battleNote(); return nr?nr.y-3:SCREEN-4; }
     let b=env.floor?env.floor():SCREEN-34; if(env.hypeBtn&&env.hypeBtn()) b=Math.min(b,env.hypeBtn().y-4);
     /* the caption strip and the quest line stay where they are and the log sits above them; the area's name (index 1) does not
        hold its place against the log: it bows out early (drawLog), as it does for a number */
-    if(env.captions) env.captions(cam).forEach((r,i)=>{ if(i!==1&&r&&r.y>SCREEN/2&&r.x<176+130&&r.x+r.w>176-130) b=Math.min(b,r.y-3); });
+    if(env.captions) env.captions(cam).forEach((r,i)=>{ if(i!==1&&r&&r.y>SCREEN/2&&r.x+r.w>SCREEN-144) b=Math.min(b,r.y-3); });
     return b; }
   /* a caption at the bottom (a lesson, a quest step): the log shrinks to its newest line while it is up */
   const captionLow=cam=>{ const c=env.captions?env.captions(cam):[]; return !!(c[0]&&c[0].y>SCREEN/2); };
@@ -2309,35 +2308,43 @@ function makeCtext(env){
     const all=LOG.list(), t=S.t, opened=!!open;
     let rows=opened?all.slice(-CT_OPEN_LINES):all.slice(-(S.scene!=="battle"&&captionLow(cam)?1:CT_SHOW)).filter(e=>t-e.u<CT_FADE_AFTER+40);
     if(opened){ const mb=S.scene!=="battle"&&env.meterBox&&env.meterBox(), top=S.scene==="battle"?LANE_Y+LANE_H+4:Math.max(66,mb?mb.y+mb.h+14:0), fitN=Math.max(CT_SHOW,Math.floor((logBottom(cam)-top-8-24)/CT_LINE_H)); rows=rows.slice(-fitN); }   // the open log stops under the display and the meter
-    if(!rows.length){ logY=null; return; }
+    if(!rows.length) return;
     const parts=rows.map(lineParts), padX=8, chipW=14;
     let want=0; parts.forEach((pp,i)=>{ want=Math.max(want,chipW+tw(pp.left)+(pp.cnt?tw(pp.cnt)+2:0)+(pp.right?kNumW(pp.right)+(rows[i].star?16:0)+6:rows[i].star?12:0)); });
-    const maxW=opened?SCREEN-16:276; want=clamp(Math.ceil((want+padX*2)/8)*8,152,maxW); logW=want;                                   // whole steps of 8, so each line's picture is reused
-    const head=opened?24:0, h=rows.length*CT_LINE_H+8+head, bot=logBottom(cam), w=Math.round(logW);
-    const yT=bot-h; logY=logY==null||!motion()?yT:logY+(yT-logY)*.3; const y=Math.round(logY);
-    /* bottom middle; if the player stands where it would be, it slides aside to clear them, and only if it cannot does it fade to a ghost */
-    const K=S.scene!=="battle"&&env.keepOut?env.keepOut(cam):null, mid=Math.round((SCREEN-w)/2), on=xx=>!!K&&K.x-4<xx+w&&xx<K.x+K.w+4&&K.y<y+h&&y<K.y+K.h;
-    let xT=mid; if(on(mid)){ const r=K.x+K.w+6, l=K.x-6-w; xT=r+w<=SCREEN-4?r:l>=4?l:mid; }
-    logX=logX==null||!motion()?xT:logX+(xT-logX)*.3; if(Math.abs(logX-xT)<1) logX=xT; const x=Math.round(logX);
-    box={ x, y, w, h, vis:true };
+    // Cache rows at full resolution for the expanded history. The live feed uses half-size pixels.
+    const scale=opened?1:.5, rowW=clamp(Math.ceil((want+padX*2)/8)*8,152,opened?SCREEN-16:276);
+    const head=opened?24:0, h=(rows.length*CT_LINE_H+8)*scale+head, w=rowW*scale;
+    const x=opened?Math.round((SCREEN-w)/2):SCREEN-w-4, y=logBottom(cam)-h;
+    const bounds={x,y,w,h,vis:true};
+    if(!opened&&S.scene!=="battle"){
+      if(env.keepOut&&hitR(bounds,env.keepOut(cam))) return;
+      if(banned(cam).some(r=>hitR(bounds,r))) return;
+      if(cam&&env.vproj){
+        const proj=env.vproj(cam), k=proj.s;
+        const covered=(p,r,h)=>hitR(bounds,{x:proj.x(p.x)-r*k,y:proj.y(p.y)-h*k,w:2*r*k,h:(h+5)*k});
+        if(S.players.some(p=>p&&covered(p,18,52))) return;
+        if(fight&&fight.mons().some(m=>!m.dead&&!m.asleep&&covered(m,22,42))) return;
+      }
+      if(nums.some(n=>n.t<n.life-8&&hitR(sweep(n,cam),bounds))) return;
+    }
+    box=bounds;
     if(S.banner&&S.scene!=="battle"&&env.captions){ const bn=env.captions(cam)[1]; if(bn&&hitR(bn,box)) S.banner.t=Math.max(S.banner.t,BANNER_STEPS-12); }   // the area's name gives way to the log
     /* the log rose (a caption came in under it): a number in its way leaves at once, so the two never sit on each other */
     for(const n of nums){ if(n.t<n.life-8&&hitR(sweep(n,cam),box)) n.t=n.life-8; }
-    const behind=on(x);
+    const behind=opened&&env.keepOut&&hitR(box,env.keepOut(cam));
     ghost+=((behind?.4:1)-ghost)*(motion()?.25:1);
     g.globalAlpha=ghost*(opened?.94:.8); g.fillStyle=C.ink; g.fillRect(x+1,y,w-2,h); g.fillRect(x,y+1,w,h-2); g.globalAlpha=ghost;
     /* the rim steps one shade brighter on each beat, two on the first of the bar */
     const bn=S.scene==="battle"?null:fight&&fight.beat(), bt=fight?fight.beatT():99, lvl=bn==null||!S.fight||!S.fight.wave?0:bt<6?(((bn%4)+4)%4===0?2:1):0;
     const rim=opened?C.rim:lvl===2?C.rimHi:lvl===1?C.rim:C.rimDim; g.fillStyle=rim; g.fillRect(x+2,y,w-4,1); g.fillRect(x+2,y+h-1,w-4,1); g.fillRect(x,y+2,1,h-4); g.fillRect(x+w-1,y+2,1,h-4);
     if(opened){ kHead(g,"COMBAT LOG",x+padX,y+6,C.text,14); const hint="tap to close", hw=tw(hint); if(kHeadW("COMBAT LOG",14)+hw+padX*2+12<=w) put(g,hint,x+w-padX-hw,y+5,C.dim); else { const h2="tap"; put(g,h2,x+w-padX-tw(h2),y+5,C.dim); } g.fillStyle=C.rimDim; g.fillRect(x+4,y+head-2,w-8,1); }
-    rows.forEach((e,i)=>{ const pp=parts[i], newest=i===rows.length-1, age=t-e.u, ly0=y+4+head+i*CT_LINE_H;
+    rows.forEach((e,i)=>{ const pp=parts[i], newest=i===rows.length-1, age=t-e.u, ly0=y+head+(4+i*CT_LINE_H)*scale;
       let a=opened?1:newest?1:i===rows.length-2?.82:.64; if(!opened&&age>CT_FADE_AFTER) a*=Math.max(0,1-(age-CT_FADE_AFTER)/40);
-      const born=t-e.t, slide=motion()&&born<8&&newest&&!opened?Math.round((1-easeOut(born/8))*8):0, bump=motion()&&t-e.bump<5&&!opened?-1:0;
-      g.globalAlpha=ghost*a*(slide?1-slide/10:1);
+      g.globalAlpha=ghost*a;
       /* each line is drawn once into its own picture and redrawn only when it changes */
-      const sig=[e.kind,pp.left,pp.cnt||"",pp.right,e.col,e.shape,!!e.star,!!e.crit,!!e.dot,e.who||"",w].join("|");
-      let pic=CT_ROWS.get(sig); if(!pic){ pic=document.createElement("canvas"); pic.width=w; pic.height=CT_LINE_H+2; const pg=pic.getContext("2d"); if(pg&&pg.drawImage) row(pg,e,pp,0,0,w); CT_ROWS.set(sig,pic); if(CT_ROWS.size>40) CT_ROWS.delete(CT_ROWS.keys().next().value); }
-      g.drawImage(pic,x,ly0+slide+bump); });
+      const sig=[e.kind,pp.left,pp.cnt||"",pp.right,e.col,e.shape,!!e.star,!!e.crit,!!e.dot,e.who||"",rowW].join("|");
+      let pic=CT_ROWS.get(sig); if(!pic){ pic=document.createElement("canvas"); pic.width=rowW; pic.height=CT_LINE_H+2; const pg=pic.getContext("2d"); if(pg&&pg.drawImage) row(pg,e,pp,0,0,rowW); CT_ROWS.set(sig,pic); if(CT_ROWS.size>40) CT_ROWS.delete(CT_ROWS.keys().next().value); }
+      g.drawImage(pic,x,ly0,w,pic.height*scale); });
     g.globalAlpha=1; }
   /* one line of the log, drawn at x,ly in a box w wide */
   function row(g,e,pp,x,ly,w){ const padX=8, chipW=14;
@@ -2715,11 +2722,27 @@ function makeOnb(o){
         if(sh.rects){ const r=sh.rects[ic.frame]; g.drawImage(sh.img,r[0],r[1],r[2],r[3],Math.round(cx-r[2]*k/2),Math.round(cy-r[3]*k/2),Math.round(r[2]*k),Math.round(r[3]*k)); }
         else { const i=sh.index[ic.frame]; g.drawImage(sh.img,(i%sh.cols)*fw,Math.floor(i/sh.cols)*fh,fw,fh,Math.round(cx-fw*k/2),Math.round(cy-fh*k/2),Math.round(fw*k),Math.round(fh*k)); } } } }
   /* the tracker: always on screen in the top right corner (bottom right when the player is up there). Gold bar, icon, objective, count. */
-  function trackSize(){ const q=o.activeQuest(); if(!q) return null; const c=countOf(q), ow=textWidth(objective(q),TS), cw=c?kNumW(c,TS)+12:0; return {w:Math.min(SCREEN-8,ow+cw+42),h:28,q,c}; }
+  function trackSize(){ const q=o.activeQuest(); if(!q) return null; const c=countOf(q);
+    if(S.meter&&c){
+      const w=textWidth(objective(q),1)+kNumW(c,1)+42;
+      if(w<=166) return {w:Math.max(126,w),h:28,q,c,compact:true};
+    }
+    const ow=textWidth(objective(q),TS), cw=c?kNumW(c,TS)+12:0; return {w:Math.min(SCREEN-8,ow+cw+42),h:28,q,c}; }
   function trackHidden(){ const q=o.activeQuest(); if(!q) return true; const qb=S.qui.banner; if(qb&&qb.q.id===q.id) return true; if(S.qui.stamp) return true;
     if(S.onbQ.some(i=>i.k==="banner"&&i.id===q.id)) return true; if(S.text&&S.text.screens[S.text.i].who==="narrator") return true; return false; }
   function drawTracker(g,r){ const z=trackSize(); if(!z||!r||trackHidden()) return; const q=z.q;
     const pop=S.qui.pop>0&&!still()?Math.round(easeOut(S.qui.pop/14)*3):0, beatHi=!still()&&beatPhase()<.12, x=r.x, y=r.y, w=r.w, h=r.h;
+    if(z.compact){
+      const p=o.progress(q), len=w-34;
+      g.fillStyle=C.ink; g.globalAlpha=.85; g.fillRect(x,y,w,h); g.globalAlpha=1;
+      frameRect(g,x,y,w,h,beatHi?C.rim:C.rimDim,1);
+      if(q.icon) drawIconOf(g,q.icon,x+14,y+14,18); else drawIcon(g,sheet,"quest",x+14,y+14,18);
+      drawText(g,objective(q),x+27,y+5,C.cream,1);
+      kNumR(g,z.c,x+w-7,y+5,S.qui.pop>0?C.goldHi:C.gold,1);
+      g.fillStyle=C.rimDim; g.fillRect(x+27,y+17,len,4);
+      g.fillStyle=C.gold; g.fillRect(x+27,y+17,Math.round(len*clamp(p.n/p.of,0,1)),4);
+      return;
+    }
     g.fillStyle=C.ink; g.globalAlpha=.8; g.fillRect(x,y,w,h); g.globalAlpha=1; frameRect(g,x,y,w,h,beatHi?C.gold:C.goldDk,1);
     g.fillStyle=C.gold; g.fillRect(x+1,y+1,4,h-2);
     drawIconOf(g,q.icon,x+18,y+h/2,20);
@@ -2951,7 +2974,7 @@ function makeWorld(env){
   const me=()=>S.players[S.local], kit=p=>CHARS[p.char];
   const calm=()=>({ flash:S.set.lessFlash||reduced(), shake:S.set.lessShake||reduced(), motion:reduced() });
   const SND=audio.S, fx=makeFx(calm);
-  const CT=makeCtext({ S, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:()=>save() });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
+  const CT=makeCtext({ S, vproj, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:()=>save() });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
   const tapHit=r=>S.taps.some(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h);
   /* setlist hook: the Setlist (63-setlist.js, 64-setlist-screen.js): rules, the songs in a fight, the screen */
   const SL=makeSetlist({ S, data, audio, clock, calm, me, fx, input, player:me, sheet:n=>sheet(n), openChar:van=>PC.openChar(0,van?{fromVan:true}:{}),   /* NOTES #16: Back from the Talents tab */ toast:(t,gold,now)=>toast(t,gold,now), save:()=>save(), wallet:()=>wallet(), spendTo:v=>PC.spendTo(v),
@@ -3764,24 +3787,16 @@ function makeWorld(env){
     return cam; }
   /* Loudness: one small speaker with four rising bars beside the energy bar. Bars lit = the level, so it reads without colour.
      No number, no second bar, nothing over the beat ring. It pops once when the level changes, and the level's name shows for one bar. */
-  /* ----- the Loudness meter (Dana: "make it a showpiece"), from the round 7 meter sheet; nothing of it is drawn by code
-     except two tiny marks (the peak-hold tick on the rim, the next-wave pips). A cluster under the health box, top left:
-       the speaker cone thumps on every beat (a harder push each zone) and sends sound rings out, faster as it gets louder;
-       the dial's needle jumps when you play and eases back when you rest, with a peak-hold tick; the dial's four zones
-       differ by shape (dots, blocks, bars, flames); the crowd ring round the cone fills toward the next house tier, pops
-       when one joins and flourishes at a new tier; under the dial, the next wave: its size in pips and a beat countdown.
-       Crossing a zone: the zone's own sticker and name for one bar, a one-frame impact (not with reduce flashing), the
-       stinger. At Roaring it rattles (not with reduce shake) and glows gold. Reduced motion: no rattle, a steady glow, the
-       needle still moves. It fades right down whenever the player walks under it. Tap it for two lines on what it means. ----- */
-  const MSH={img:null,white:null}, MET=data.art8&&data.art8.meter, MBOX={x:2,y:46,w:128,h:78}, MRING={x:40,y:84}, MDIAL={x:76,y:56};
-  const MF=n=>{ const i=["cone_rest","cone_push1","cone_push2","cone_push3","dial_frame","peak_tick","crowd_ring_quarter","wave_ring_s","wave_ring_m","wave_ring_l","zone_quiet_dots","zone_heard_blocks","zone_loud_bars","zone_roaring_flames"].indexOf(n); return [(i%7)*56,Math.floor(i/7)*40]; };
+  /* Loudness and the current track share the lower edge of the health plate.
+     The same bounds drive taps, the minimap, captions and combat text. */
+  const MET=data.art8&&data.art8.meter, MBOX=HUD.meterBox;
   const meterOn=()=>!!(MET&&img&&img.meter&&S.run&&map&&map.wild&&S.scene==="town");
-  function stepMeter(){ if(!meterOn()){ S.meter=null; return; } const run=S.run; let M=S.meter; if(!M) M=S.meter={lv:run.loud,peak:run.loud,hold:0,bn:null,thump:99,rings:[],crowd:run.crowd,pop:0,tier:houseTier(R,run.crowd,S.players.length).i,flour:0,zone:null,next:null};
+  function stepMeter(){ if(!meterOn()){ S.meter=null; return; } const run=S.run; let M=S.meter; if(!M) M=S.meter={lv:run.loud,peak:run.loud,hold:0,bn:null,thump:99,crowd:run.crowd,pop:0,tier:houseTier(R,run.crowd,S.players.length).i,flour:0,zone:null,next:null};
     const tgt=run.loud; M.lv+=(tgt-M.lv)*(tgt>M.lv?.45:.07); if(Math.abs(tgt-M.lv)<.05) M.lv=tgt;
     if(M.lv>=M.peak){ M.peak=M.lv; M.hold=90; } else if(M.hold>0) M.hold--; else M.peak=Math.max(M.lv,M.peak-.35);
-    const bn=fight.beat(), lvl=level(); if(bn!==null&&bn!==M.bn){ M.bn=bn; M.thump=0; const every=[4,2,1,1][lvl]; if(((bn%every)+every)%every===0) M.rings.push(0); if(lvl===3) M.rings.push(-14); }
-    M.thump++; M.rings=M.rings.map(r=>r+1).filter(r=>r<26);
-    if(run.crowd>M.crowd){ M.pop=10; const t=houseTier(R,run.crowd,S.players.length).i; if(t>M.tier){ M.flour=40; SND.countTotal(); fx.burst(MRING.x,MRING.y,12,C.gold,2,"square",26); } M.tier=t; } M.crowd=run.crowd; if(M.pop>0) M.pop--; if(M.flour>0) M.flour--;
+    const bn=fight.beat(), lvl=level(); if(bn!==null&&bn!==M.bn){ M.bn=bn; M.thump=0; }
+    M.thump++;
+    if(run.crowd>M.crowd){ M.pop=10; const t=houseTier(R,run.crowd,S.players.length).i; if(t>M.tier){ M.flour=40; SND.countTotal();  } M.tier=t; } M.crowd=run.crowd; if(M.pop>0) M.pop--; if(M.flour>0) M.flour--;
     const ls=fight.levelShow(); if(ls&&ls!==M.ls){ M.ls=ls; M.zone={t:0,lvl:ls.lvl}; } if(M.zone&&++M.zone.t>150) M.zone=null;
     /* the next wave, as the plan would make it at this Loudness (the same plan every phone makes) */
     const W=fight.wave(), nb=fight.nextWave(); if(W&&W.phase==="rest"&&nb!=null&&bn!=null){ const n=(run.wave|0)+1, key=n+":"+lvl; if(!M.next||M.next.key!==key){ let size=0; try{ size=wavePlan(R,CB,run.seed,n,road?road.band():(map.wild.band||"A"),lvl,{safe:false,kinds:map.wild.kinds,players:S.players.length}).length; }catch(_){ size=0; } M.next={key,size}; } M.next.left=nb-bn; }
@@ -3789,36 +3804,12 @@ function makeWorld(env){
   }
   /* a tap on the meter: what it means, in two lines (taken before a tap can strum) */
   function tapMeter(){ if(!S.meter||!tapHit(MBOX)) return false; SND.menuSelect(); toast((R.loudness.explain||"Loudness: playing raises it, resting lets it fall.")+" "+(R.loudness.explain2||""),false,true); return true; }
-  function drawMeter(g){ const M=S.meter; if(!M||!meterOn()) return false; const I=img.meter, lvl=level(), cm=calm(), roar=lvl===3, K=keepOut(camera());
-    const under=K.x<MBOX.x+MBOX.w&&MBOX.x<K.x+K.w&&K.y<MBOX.y+MBOX.h&&MBOX.y<K.y+K.h;
-    const jx=roar&&!cm.shake&&!cm.motion?((S.t>>1)%3)-1:0, jy=roar&&!cm.shake&&!cm.motion?((S.t>>2)%2):0;
-    g.save(); g.globalAlpha=under?.28:1; g.translate(jx,jy);
-    const blit=(n,x,y)=>{ const f=MF(n); g.drawImage(I,f[0],f[1],56,40,Math.round(x),Math.round(y),56,40); };
-    /* a dark well behind it, so it reads on any ground; at Roaring a gold glow (steady when motion is reduced) */
-    g.fillStyle=C.ink; const a0=g.globalAlpha; g.globalAlpha=a0*.5; g.beginPath(); g.arc(MRING.x,MRING.y,36,0,Math.PI*2); g.fill(); if(!M.zone&&M.next&&M.next.left>0) g.fillRect(MDIAL.x+2,MDIAL.y+42,50,18); g.globalAlpha=a0;
-    if(roar){ g.globalAlpha=a0*(cm.motion?.35:.2+.2*Math.abs(Math.sin(S.t/9))); g.fillStyle=C.gold; g.beginPath(); g.arc(MRING.x,MRING.y,38,0,Math.PI*2); g.fill(); g.globalAlpha=a0; }
-    /* sound rings, behind the cone */
-    for(const r of M.rings){ if(r<0) continue; const n=r<8?"wave_ring_s":r<16?"wave_ring_m":"wave_ring_l"; g.globalAlpha=a0*(1-r/26)*.9; blit(n,MRING.x-28,MRING.y-20); } g.globalAlpha=a0;
-    /* the crowd ring: four quarters round the cone; lit ones up to the next tier, the part lit by a wedge */
-    { const h=houseTier(R,S.run.crowd,S.players.length), from=Math.round(R.crowd.tiers[h.i].from*coopRow(R,S.players.length).tiers), frac=h.next?clamp((S.run.crowd-from)/(h.next-from),0,1):1, q=MF("crowd_ring_quarter");
-      for(let i=0;i<4;i++){ const lit=clamp(frac*4-i,0,1); g.save(); g.translate(MRING.x,MRING.y); g.rotate(i*Math.PI/2);
-        g.globalAlpha=a0*.22; g.drawImage(I,q[0],q[1],56,40,-45,-37,56,40);
-        if(lit>0){ g.globalAlpha=a0*(M.flour>0&&!cm.flash&&M.flour%8<4?.6:1); g.beginPath(); g.moveTo(0,0); g.arc(0,0,48,Math.PI,Math.PI+lit*Math.PI/2); g.closePath(); g.clip(); g.drawImage(I,q[0],q[1],56,40,-45,-37,56,40); }
-        g.restore(); } g.globalAlpha=a0; }
-    /* the cone: a push on each beat, harder in each zone */
-    { const push=["cone_push1","cone_push2","cone_push3","cone_push3"][lvl], n=cm.motion?"cone_rest":M.thump<4?push:M.thump<8&&lvl>0?"cone_push1":"cone_rest", pop=M.pop>0&&!cm.motion?(M.pop>6?-1:0):0; blit(n,MRING.x-28,MRING.y-20+pop); }
-    /* the dial, its needle and the peak-hold tick; a one-frame white impact on a zone change */
-    { const imp=M.zone&&M.zone.t<=1&&!cm.flash, f=MF("dial_frame"); if(imp){ if(MSH.img!==I){ MSH.img=I; MSH.white=null; } const wh=whiteOf(MSH); if(wh) g.drawImage(wh,f[0],f[1],56,40,MDIAL.x,MDIAL.y,56,40); else blit("dial_frame",MDIAL.x,MDIAL.y); } else blit("dial_frame",MDIAL.x,MDIAL.y);
-      const px=MDIAL.x+28, py=MDIAL.y+38, ang=v=>(-70+140*clamp(v/R.loudness.max,0,1))*Math.PI/180, t=MF("peak_tick");
-      { const pa=ang(M.peak); g.fillStyle=C.ink; g.fillRect(Math.round(px+Math.sin(pa)*31)-2,Math.round(py-Math.cos(pa)*31)-2,4,4); g.fillStyle=C.gold; g.fillRect(Math.round(px+Math.sin(pa)*31)-1,Math.round(py-Math.cos(pa)*31)-1,2,2); }
-      g.save(); g.translate(px,py); g.rotate(ang(M.lv)); g.drawImage(I,t[0],t[1],56,40,-28,-37,56,40); g.restore(); }
-    /* under the dial: the next wave (pips for its size, a beat countdown), or the zone's sticker and name for one bar */
-    if(M.zone){ const z=["zone_quiet_dots","zone_heard_blocks","zone_loud_bars","zone_roaring_flames"][M.zone.lvl], s0=M.zone.t<6&&!cm.motion?easeBack(M.zone.t/6):1; g.save(); g.translate(MDIAL.x+28,MDIAL.y+52); g.scale(s0,s0); blit(z,-28,-20); g.restore();
-      const nm=R.loudness.levels[M.zone.lvl].name; g.fillStyle=C.ink; g.fillRect(MDIAL.x+28-((nm.length*6+6)>>1),MDIAL.y+66,nm.length*6+6,10); drawText(g,nm.toUpperCase(),MDIAL.x+28-((nm.length*6)>>1),MDIAL.y+67,lvl===3?C.gold:C.text,1); }
-    else if(M.next&&M.next.left!=null&&M.next.left>0){ const x0=MDIAL.x+4, y0=MDIAL.y+44, beat=M.thump<6&&!cm.flash; drawText(g,"NEXT",x0,y0,C.rim,1);
-      for(let i=0;i<Math.min(9,M.next.size);i++){ const x=x0+i*5, y=y0+10; g.fillStyle=C.ink; g.fillRect(x-1,y-1,5,5); g.fillStyle=[C.lilac||C.text,C.text,"#ff9a3c",C.gold][lvl]; g.fillRect(x,y,3,3); }
-      if(M.next.left<=8){ const t=String(M.next.left); g.fillStyle=beat?C.gold:C.text; drawText(g,t,x0+30,y0,beat?C.gold:C.text,1); } }
-    g.restore(); return true; }
+  function drawMeter(g){
+    if(!S.meter||!meterOn()) return false;
+    const song=EN&&EN.active()?EN.song():null;
+    HUD.drawMeter(g,img.meter,MBOX,level(),song,keepOut(camera()));
+    return true;
+  }
   function drawLoud(g){ if(drawMeter(g)) return; if(!S.run||!map.wild) return; const lvl=level(), pop=S.fight.lvlPop>0&&!calm().motion?1:0, x=HUD.right()+4, y=8-pop*2;   /* hud hook: the stand-in speaker sits after the plate and the power-ups */
     g.fillStyle=C.ink; g.globalAlpha=.55; g.fillRect(x-2,4,40,28); g.globalAlpha=1;
     g.fillStyle=C.ink; g.fillRect(x,y+9,6,10); g.fillRect(x+5,y+6,5,16); g.fillStyle=C.text; g.fillRect(x+1,y+10,4,8); g.fillRect(x+6,y+8,2,12); g.fillRect(x+8,y+7,1,14);          // the speaker: a box and a cone
@@ -3832,7 +3823,7 @@ function makeWorld(env){
     drawLoud(g);
     const bx=SCREEN-34, by=4, lit=S.qflash&&!calm().flash&&S.qflash.t%12<6;
     panel(g,bx,by,30,30,lit||S.qnew?C.gold:C.rim); drawIcon(g,sheet,"quest",bx+15,by+15,22);
-    if(EN&&EN.active()){ const L0=EN.hudLine(); if(L0){ const bx=SCREEN-34, by=4; g.fillStyle=C.ink; g.globalAlpha=.55; g.fillRect(bx-tw(L0)-10,by+4,tw(L0)+8,22); g.globalAlpha=1; put(g,L0,bx-tw(L0)-6,by+7,C.text); } EN.drawHud(g); } else HUD.drawBottom(g);   /* hud hook: the level medallion, the experience bar, the buffs; with keys, the skill row and the potions (was: phase C's tab, strip and chips; the crowd and the Nytecoin count are on its top plate) */
+    if(EN&&EN.active()){ const L0=EN.hudLine(); if(L0) HUD.drawWave(g,L0); EN.drawHud(g); } else HUD.drawBottom(g);   /* hud hook: the level medallion, the experience bar, the buffs; with keys, the skill row and the potions (was: phase C's tab, strip and chips; the crowd and the Nytecoin count are on its top plate) */
     if(CO) CO.drawHud(g);   /* coop hook: the room, partners' health, a combo's banner */
     if(S.hype>=CB.hype.max&&S.mode==="walk"){ const b=HYPE_BTN, lift=!calm().motion&&Math.floor(S.t/20)%2?1:0; panel(g,b.x,b.y-lift,b.w,b.h,C.gold,C.well); drawIcon(g,sheet,"crowd",b.x+24,b.y+23-lift,22); { const fn=((kit(me()).finisher||{}).name||"Everybody Now"), lab=tw(fn+"!")<=b.w-50?fn+"!":fn; put(g,lab,b.x+44,b.y+14-lift,C.gold); } } }   /* kits hook: the character's own finisher */
   /* a small arrow for the active quest: at the edge of the screen when the place is out of sight, bobbing over it when it is in view */
@@ -5865,7 +5856,17 @@ function makeCoop(c){
     c.headOut(seed>>>0); }
 
   /* ----- the lobby: from the van in town, "Play together" ----- */
-  function vanAsk(t,rest){ if(!c.canUse()) return false; c.openAsk(on()?"The tour van. Room "+link.code()+".":"The tour van.",[{label:"Rest and gear",fn:rest},{label:on()?"Your room "+link.code():"Play together",fn:openLobby}].concat(!on()&&c.endlessOn&&c.endlessOn()?[{label:"Endless Encore (solo)",fn:encoreAlone}]:[],!on()&&c.devEncore&&c.devEncore()?[{label:"Encore solo (test)",fn:c.encoreSolo}]:[],[{label:"Done",fn:null}])   /* endless hook: the dev switch, testers only */); return true; }
+  function vanAsk(t,rest){ if(!c.canUse()) return false; c.openAsk(on()?"The tour van. Room "+link.code()+".":"The tour van.",[{label:"Rest and gear",fn:rest},{label:on()?"Your room "+link.code():"Play together",fn:openLobby}].concat(!on()&&c.endlessOn&&c.endlessOn()?[{label:"Endless Encore (solo)",fn:pickEncorePlayer}]:[],!on()&&c.devEncore&&c.devEncore()?[{label:"Encore solo (test)",fn:c.encoreSolo}]:[],[{label:"Done",fn:null}])   /* endless hook: the dev switch, testers only */); return true; }
+  // Choose before connecting so both the room witness and the offline fallback use the same player.
+  function pickEncorePlayer(){
+    const ids=charsHere(), current=me().char;
+    if(ids.length<2){ encoreAlone(); return; }
+    const choices=[current,...ids.filter(id=>id!==current)].map(id=>({
+      label:"Play as "+charName(id),
+      fn(){ if(id!==current) c.playAs(id); encoreAlone(); }
+    }));
+    c.openAsk("Endless Encore",choices.concat({label:"Cancel",fn:null}));
+  }
   /* Endless Encore, alone (for every fan). With the game's own web address it is a private room of one, in Endless mode, started at once:
      the room's witness checks the run as it checks any room, so the score can go to the board under the one screen name.
      With no address (the fan app, a file), or no signal, it is played offline: paid the same, no board. The room is left on the way back to town. */
@@ -5879,7 +5880,7 @@ function makeCoop(c){
   function lobbyRows(){ const P=ui.page;
     if(P==="menu") return [{id:"host",label:"Host a room"},{id:"join",label:"Join with a code"},...(SX?[{id:"open",label:"Open rooms"}]:[]),...(c.scores?[{id:"scores",label:"Scores"}]:[]),{id:"back",label:"Back"}];   /* endless hook: High scores */   /* social hook: Open rooms */
     if(P==="room"){ const all=[...peers.values()], ready=!!ui.ready, canStart=isHost()&&all.length>=1&&ready&&all.every(p=>p.ready);
-      return [{id:"char",label:"Play as: "+charName(me().char)+(charsHere().length>1?" >":"")},{id:"ready",label:ready?"Ready!":"Ready?"},{id:"start",label:isHost()?(canStart?"Start!":"Waiting"):"Host starts",off:!canStart},{id:"leave",label:"Leave"}]; }
+      return [{id:"char",label:charsHere().length>1?"Swap: "+charName(me().char)+" >":charName(me().char),off:charsHere().length<2},{id:"ready",label:ready?"Ready!":"Ready?"},{id:"start",label:isHost()?(canStart?"Start!":"Waiting"):"Host starts",off:!canStart},{id:"leave",label:"Leave"}]; }
     if(P==="msg") return [{id:"ok",label:"OK"}];
     if(P==="wait") return [{id:"cancel",label:"Cancel"}];
     return []; }
@@ -6324,7 +6325,7 @@ function makeSkyMirror(o){
    - quick chat: preset lines only, sent as a number, so they need no filter (they still count toward the rate limit);
    - mute (voice), block (both ways, chat and voice, enforced by the server) and report (the room code and message
      numbers go to the band's report log: no names, no text, nothing about anyone);
-   - voice is Off until the player turns it on, and the microphone is never asked for before that;
+   - offer push to talk when a partner joins. Never request the microphone before the player accepts;
    - the host can switch typed chat off for the room, make the room private or open, lock it and remove a player
      (who cannot come back into that room). */
 
@@ -6449,7 +6450,7 @@ function socPrefs(){ let o={}; try{ const raw=localStorage.getItem(SOC_KEY); o=J
   const rnd=n=>{ try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }catch(_){ return Math.floor(Math.random()*n); } };
   if(!cleanKey(o.k)){ let k=""; for(let i=0;i<14;i++) k+="abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]; o.k=k; }
   if(typeof o.prox!=="boolean") o.prox=true; if(typeof o.show!=="boolean") o.show=true; return o; }
-function socSave(o){ try{ localStorage.setItem(SOC_KEY,JSON.stringify({k:o.k,prox:o.prox,show:o.show})); }catch(_){} }
+function socSave(o){ try{ localStorage.setItem(SOC_KEY,JSON.stringify({k:o.k,prox:o.prox,show:o.show,voiceOff:o.voiceOff===true})); }catch(_){} }
 /* where an edge arrow goes: from the origin (the player) toward the target, stopped at the inset box. Pure, for checks. */
 function socArrow(tx,ty,ox,oy,box){ ox=clamp(ox,box.l+1,box.r-1); oy=clamp(oy,box.t+1,box.b-1); const dx=tx-ox, dy=ty-oy;
   if(Math.abs(dx)<1e-6&&Math.abs(dy)<1e-6) return {x:ox,y:box.t,side:"top",ang:-Math.PI/2};
@@ -6579,17 +6580,21 @@ function makeSocial(c){
   function io(){ if(V.io) return V.io; let A=null; try{ A=c.audio.voiceIo?c.audio.voiceIo():null; }catch(_){ A=null; } if(!A||!A.ctx) return null; V.io=A;
     try{ const g=A.ctx.createGain(); g.gain.value=1; g.connect(A.dest); V.sink=g; }catch(_){ V.io=null; return null; } return V.io; }
   function announce(){ tx({t:"xv",m:V.mode}); }
+  function chooseVoice(m){
+    P.voiceOff=m===0; socSave(P); setVoice(m);
+  }
+  let micRequest=0;
   function setVoice(m){ m=[0,1,2].includes(m)?m:0; if(!on()&&m) return;
     if(m===0){ voiceOff(); return; }
     if(V.mic){ V.mode=m; V.status="on"; announce(); connectAll(); return; }
     const md=typeof navigator!=="undefined"&&navigator.mediaDevices;
     if(!md||!md.getUserMedia||typeof RTCPeerConnection==="undefined"){ V.status="nomic"; c.toast("Voice chat is not available in this browser. Text and quick chat still work.",false,true); return; }
-    V.status="asking"; V.want=m;
+    const request=++micRequest; V.status="asking"; V.want=m;
     let p=null; try{ p=md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }catch(_){ p=Promise.reject(); }
-    p.then(stream=>{ if(!on()||V.want!==m){ stream.getTracks().forEach(t=>t.stop()); return; }
+    p.then(stream=>{ if(request!==micRequest||!on()||V.want!==m){ stream.getTracks().forEach(t=>t.stop()); return; }
         V.mic=stream; V.track=stream.getAudioTracks()[0]||null; if(V.track) V.track.enabled=false; V.mode=m; V.status="on"; meter(); askIce(); announce(); connectAll(); try{ SND.roomIn(); }catch(_){} })
-     .catch(()=>{ V.status="denied"; V.mode=0; V.want=0; c.toast("The microphone was blocked, so voice is off. Text and quick chat still work.",false,true); announce(); }); }
-  function voiceOff(quiet){ for(const s of [...V.peers.keys()]) closePeer(s,!quiet); if(V.mic){ try{ V.mic.getTracks().forEach(t=>t.stop()); }catch(_){} }
+     .catch(()=>{ if(request!==micRequest) return; V.status="denied"; V.mode=0; V.want=0; c.toast("The microphone was blocked, so voice is off. Text and quick chat still work.",false,true); announce(); }); }
+  function voiceOff(quiet){ micRequest++; for(const s of [...V.peers.keys()]) closePeer(s,!quiet); if(V.mic){ try{ V.mic.getTracks().forEach(t=>t.stop()); }catch(_){} }
     if(V.meterSrc){ try{ V.meterSrc.disconnect(); }catch(_){} } if(V.meterTrack){ try{ V.meterTrack.stop(); }catch(_){} } V.mic=V.track=V.an=V.meterSrc=V.meterTrack=null; V.want=0; V.sending=false; V.gate=false; V.ptt=false; V.failed.clear();
     const was=V.mode; V.mode=0; if(V.status!=="denied"&&V.status!=="nomic") V.status="off"; duck(false); if(was&&!quiet) announce(); }
   /* the gate listens to a CLONE of the microphone: the track that is sent is disabled between words, and a disabled
@@ -6732,7 +6737,7 @@ function makeSocial(c){
       let pick=tk("a")||tk("left")||tk("right")?u.i:-1; rows.forEach((r,i)=>{ for(const t of taps) if(kHit(rowRect(i),t)) pick=i; });
       if(tk("b")){ if(u.page==="host"){ u.page="main"; u.i=6; SND.menuBack(); } else closePanel(); return; }
       if(pick<0||u.t<4) return; u.i=pick; const id=rows[pick].id, dirL=tk("left");
-      if(id==="voice"){ setVoice((V.mode+(dirL?2:1))%3); SND.menuSelect(); }
+      if(id==="voice"){ chooseVoice((V.mode+(dirL?2:1))%3); SND.menuSelect(); }
       else if(id==="prox"){ P.prox=!P.prox; socSave(P); SND.menuSelect(); }
       else if(id==="show"){ P.show=!P.show; socSave(P); if(!P.show) feed.length=0; SND.menuSelect(); }
       else if(id==="name"){ c.toast("Change your screen name in Options > More options > Screen name.",false,true); SND.menuSelect(); }
@@ -6859,7 +6864,7 @@ function makeSocial(c){
   /* what the shell shows: the buttons, the unread mark, where to lay the hidden text field (game pixels) and its text */
   function view(){ const r=on(); let field=null; if(r&&compose&&chatOn) field=composeLayout().field; else if(r&&wheel){ const L=wheelLayout(); field=L.cells[L.cells.length-1]; }
     const f=focusWant; focusWant=0;
-    return { room:r, unread, open:!!(wheel||compose), voice:V.mode, sending:V.sending, selfMute:V.selfMute, field, compose:!!compose, draft, focus:f, keysHint:r }; }
+    return { room:r, offerVoice:r&&seats.size>1&&P.voiceOff!==true&&!V.mode&&V.status==="off", unread, open:!!(wheel||compose), voice:V.mode, sending:V.sending, selfMute:V.selfMute, field, compose:!!compose, draft, focus:f, keysHint:r }; }
   /* the pause menu's way in, the Back button, and the camera */
   function back(){ if(wheel){ wheel=null; SND.menuBack(); return true; } if(compose){ closeCompose(); SND.menuBack(); return true; } return false; }
   /* a future minimap reads partners from here (no minimap in this build): [{seat, x, y, shape, color, name}] */
@@ -6874,13 +6879,13 @@ function makeSocial(c){
     voice:{ mode:V.mode, status:V.status, mic:!!V.mic, sending:V.sending, level:Math.round(V.level*1000)/1000, ducked:V.ducked, ice:V.ice?V.ice.length:null,
       peers:[...V.peers.values()].map(Q=>({seat:Q.seat,state:Q.state,gain:Q.gain?Math.round(Q.gain.gain.value*1000)/1000:null,target:Q.mix.gain,pan:Q.pan?Math.round(Q.pan.pan.value*1000)/1000:null,level:Math.round(Q.level*1000)/1000,speaking:Q.speaking,audio:!!Q.src})) } });
   const test={ dbg:()=>({an:!!V.an, ctx:V.io?V.io.ctx.state:null, track:V.track?V.track.readyState:null, muted:V.track?V.track.muted:null, enabled:V.track?V.track.enabled:null, lvl:V.an?rms(V.an,V.buf):null}),
-    say:t=>{ draft=t; send(); }, quick:i=>sendQuick(i), voice:m=>setVoice(m), ptt:v=>{ V.ptt=!!v; }, prox:v=>{ P.prox=!!v; socSave(P); }, mute:s=>{ muted.add(s); }, unmute:s=>{ muted.delete(s); }, block:(s,v)=>setBlock(s,v!==false),
+    say:t=>{ draft=t; send(); }, quick:i=>sendQuick(i), voice:m=>chooseVoice(m), ptt:v=>{ V.ptt=!!v; }, prox:v=>{ P.prox=!!v; socSave(P); }, mute:s=>{ muted.add(s); }, unmute:s=>{ muted.delete(s); }, block:(s,v)=>setBlock(s,v!==false),
     report:s=>tx({t:"xp",s,ids:log.filter(m=>m.f===s).map(m=>m.n)}), kick:s=>tx({t:"xk",s}), room:o=>tx(Object.assign({t:"xs"},o)), wheel:openWheel, compose:openCompose, panel:openPanel, pan:startPan, raw:o=>tx(o),
     hostOpen(){ wantOpen=true; }, hostMode(m){ wantMode=cleanMode(m); }, list:()=>list, openList:()=>{ const co=c.co(); co.test.openLobby(); const u=co.test.lobby(); openList(u); }, fetchList,
     /* audio flowing, from the browser's own counters: bytes and energy received from each partner */
     async stats(){ const out={}; for(const Q of V.peers.values()){ try{ const r=await Q.pc.getStats(); r.forEach(x=>{ if(x.type==="inbound-rtp"&&(x.kind==="audio"||x.mediaType==="audio")) out[Q.seat]={bytes:x.bytesReceived||0,packets:x.packetsReceived||0,energy:x.totalAudioEnergy||0,level:x.audioLevel||0}; }); }catch(_){} } return out; } };
   return { mode:()=>roomMode,   /* the room's game mode, "story" or "endless", for the Endless team */
-    socketFor, roomUrl:roomUrlFor, step, drawWorld, drawBattle, drawTop, render, stepPanel, openPanel, inRoom:on, camAim, back, view, domEvent, mapMarks, destroy, state, test,
+    socketFor, roomUrl:roomUrlFor, chooseVoice, step, drawWorld, drawBattle, drawTop, render, stepPanel, openPanel, inRoom:on, camAim, back, view, domEvent, mapMarks, destroy, state, test,
     hostPick, openList, lobby, renderLobby,
     /* a room opened in a given mode, private unless asked (Endless Encore solo: a private room of one). connect is the room's own. */
     hostAs(mode,open,connect){ wantMode=cleanMode(mode); wantOpen=!!open; try{ connect(null); } finally { wantMode="story"; wantOpen=false; } } };
@@ -6898,7 +6903,11 @@ const socialCss=`
 #nqRpg .rg-talk.muted{border-color:#cf4b58;color:#ff9aa4}
 @keyframes rgUnread{from{transform:scale(1)}to{transform:scale(1.25)}}
 #nqRpg .rg-chatin{position:absolute;z-index:3;margin:0;padding:0 6px;border:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;opacity:.01;-webkit-appearance:none;appearance:none}
-#nqRpg .rg-chatin[hidden]{display:none}
+#nqRpg .rg-chatin[hidden],#nqRpg .rg-voice-choice[hidden]{display:none}
+#nqRpg .rg-voice-choice{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(304px,94%);box-sizing:border-box;padding:14px;border:2px solid #9071c2;border-radius:14px;background:#150738;color:#ede6ff;text-align:center;font:14px/1.4 system-ui,sans-serif;pointer-events:auto}
+#nqRpg .rg-voice-choice b{display:block;color:#ffe28a;font-size:17px;margin-bottom:4px}
+#nqRpg .rg-voice-choice button{margin:12px 2px 0;min-height:44px;padding:6px 12px;background:#321858;border:2px solid #947db4;border-radius:10px;color:inherit;font:bold 14px system-ui;touch-action:manipulation}
+#nqRpg .rg-voice-choice button:first-of-type{background:#ffe28a;color:#150738;border-color:#ffe28a}
 @media (prefers-reduced-motion: reduce){#nqRpg .rg-chat.unread i{animation:none}#nqRpg .rg-chat.on,#nqRpg .rg-talk.on{transform:none}}
 `;
 function makeSocialDom(ctl,stage,keysEl,get){
@@ -6908,6 +6917,15 @@ function makeSocialDom(ctl,stage,keysEl,get){
   talk.className="rg-talk"; talk.setAttribute("role","button"); talk.setAttribute("aria-label","Push to talk"); talk.textContent="TALK"; talk.hidden=true;
   inp.className="rg-chatin"; inp.type="text"; inp.maxLength=SOCIAL.maxChars; inp.autocomplete="off"; inp.spellcheck=false; inp.setAttribute("enterkeyhint","send"); inp.setAttribute("aria-label","Chat message"); inp.hidden=true;
   ctl.appendChild(chat); ctl.appendChild(talk); stage.appendChild(inp);
+  const choice=document.createElement("div");
+  choice.className="rg-voice-choice"; choice.hidden=true;
+  choice.setAttribute("role","group"); choice.setAttribute("aria-label","Voice chat");
+  choice.innerHTML="<b>Keep voice chat on?</b>Hold TALK to speak to other players. Your mic stays off until you choose.<br><button type='button'>Keep on</button><button type='button'>Turn off</button>";
+  stage.appendChild(choice);
+  choice.querySelectorAll("button").forEach((button,i)=>button.addEventListener("click",()=>{
+    const s=S(); if(!s||!s.view().offerVoice) return;
+    choice.hidden=true; s.chooseVoice(i===0?1:0);
+  }));
   const keysText=keysEl?keysEl.textContent:"";
   let plan=null, last={}, talkId=null, keyG=false;
   const S=()=>{ try{ return get(); }catch(_){ return null; } };
@@ -6940,6 +6958,7 @@ function makeSocialDom(ctl,stage,keysEl,get){
     chat.style.left=C1[0]+"px"; chat.style.width=C1[1]+"px"; chat.style.top=y+"px"; talk.style.left=T1[0]+"px"; talk.style.width=T1[1]+"px"; talk.style.top=y+"px"; last={}; }
   /* each frame: show what the game says (cheap: only changes touch the page) */
   function sync(){ const s=S(); if(!s) return; const v=s.view(), P=plan, set=(k,val,fn)=>{ if(last[k]!==val){ last[k]=val; fn(val); } };
+    set("offerVoice",v.offerVoice,show=>{ choice.hidden=!show; });
     set("room",v.room,r=>{ chat.hidden=!r; if(keysEl&&keysText) keysEl.textContent=r?keysText.replace(" · Esc: menu"," · T chat · Q quick · G talk · Esc: menu"):keysText; });
     set("unread",v.unread>0&&!v.open,u=>chat.classList.toggle("unread",u)); set("open",v.open,o=>chat.classList.toggle("open",o));
     set("talk",v.room&&v.voice>0,t=>{ talk.hidden=!t; });
@@ -6992,10 +7011,21 @@ function makeNightNoteTimeline(story,clock,daily,cut,complete){
   const total=daily?story.daily_short.beats:story.total_beats;
   let shot=null, skipAt=null, finished=false;
   clock.start(story.bpm);
-  function step(skip){
+  // Seek the storyboard only. Keep the musical clock running for cuts and the exit fade.
+  let offset=0;
+  function step(action){
     if(finished) return null;
-    const now=Math.max(0,clock.beatAt(clock.now()));
-    if(skip&&skipAt===null&&now<total) skipAt=now;
+    const elapsed=Math.max(0,clock.beatAt(clock.now()));
+    let now=elapsed+offset;
+    if(action==="next"&&skipAt===null){
+      // Advance from the shot the player saw, even on the tick of an automatic cut.
+      const end=shot?shot.start_beat+shot.beats:total;
+      if(end<total){
+        offset=end-elapsed;
+        now=end;
+      } else action="skip"; // Final shot or the single daily card.
+    }
+    if(action==="skip"&&skipAt===null&&now<total) skipAt=now;
     if(skipAt===null?now>=total:now-skipAt>=1){
       finished=true;
       complete();
@@ -7238,7 +7268,7 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
       nightNoteSound("cutsceneWhoosh",audio);
       if(shot.n===4) nightNoteSound("nightNote",audio);
     },finish);
-    scene.frame=scene.timeline.step(false);
+    scene.frame=scene.timeline.step();
     if(daily){
       for(const key of Object.keys(S.seen)) if(key.startsWith(NIGHT_NOTE_DAY)) delete S.seen[key];
       S.seen[NIGHT_NOTE_DAY+scene.day]=true;
@@ -7258,7 +7288,7 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
   function skip(){
     if(active.timeline){
       const scene=active;
-      scene.frame=scene.timeline.step(true);
+      scene.frame=scene.timeline.step("skip");
     } else if(active.loadingSkip===null){
       /* Loading can be skipped independently of the network. Use the opening tempo until its data arrive. */
       active.loadingSkip=clock.start(96);
@@ -7309,8 +7339,11 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
       input.pollPad();
       audio.tick();
       const scene=active;
-      if(BUTTONS.some(input.took)||input.gestures().some(e=>e.type==="down")) skip();
-      else if(scene.timeline) scene.frame=scene.timeline.step(false);
+      // A is a press edge. Holding it or pressing it while loading must never skip the opening.
+      if(input.took("a")){
+        if(scene.timeline) scene.frame=scene.timeline.step("next");
+      } else if(BUTTONS.some(input.took)||input.gestures().some(e=>e.type==="down")) skip();
+      else if(scene.timeline) scene.frame=scene.timeline.step();
       if(scene.loadingSkip!==null&&clock.beatAt(clock.now())>=1) finish();
       input.endStep();
     },
@@ -7437,7 +7470,9 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
     if(!best||share>best.share) best={ty,x0,y0,x1,y1,kind,seen,n,share,start:st};
     if(share>=A.minOpen) break; }
   if(!best) return null;
-  const { kind, seen, x0, y0, x1, y1 }=best; for(let i=0;i<kind.length;i++) if(!seen[i]&&kind[i]!==K_BLOCK) kind[i]=K_BLOCK;   /* nothing walkable that cannot be walked to */
+  // Seen marks reachable foot positions for placing traps and loot. Painting it back into
+  // the terrain applies foot clearance twice and seals narrow paths that look open.
+  const { kind, seen, x0, y0, x1, y1 }=best;
   const at=(x,y)=>{ const fx=Math.floor(x/FN), fy=Math.floor(y/FN); return fx>=0&&fy>=0&&fx<FW&&fy<FH&&!!seen[fy*FW+fx]; };
   const clearAt=(x,y,r)=>{ for(let dy=-r;dy<=r;dy+=FN) for(let dx=-r;dx<=r;dx+=FN) if(!at(x+dx,y+dy)) return false; return true; };
   const settle=(x,y,r,okf)=>{ for(let d=0;d<=200;d+=8) for(let a=0;a<(d?16:1);a++){ const px=Math.round(x+Math.cos(a/16*Math.PI*2)*d), py=Math.round(y+Math.sin(a/16*Math.PI*2)*d); if(clearAt(px,py,r)&&(!okf||okf(px,py))) return [px,py]; } return null; };
@@ -7524,8 +7559,9 @@ function makeEndless(env){
     env.make(stub,mixSeed(seed>>>0,EN_ST.arena),area=>land(area));
     return true; }
   function land(area){ const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
-    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:area.solids, spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
-      route:Object.assign({},L,{coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
+    // Story puzzle gates are drawn only by the story roadside. Leave those gaps open.
+    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
+      route:Object.assign({},L,{kind:a.kind,coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
     S.en.ar=a; S.en.map=map; S.en.phase="wait"; S.en.stats.t0=null;
     for(const p of S.players){ p.enBase={ hpMax:p.hpMax, power:p.power||100, speed:p.speed }; p.enPk=null; }
     env.place(map,a.start.x,a.start.y,"down"); S.scene="town"; env.music(); S.banner={t:0,text:E.name+": "+a.name};
@@ -7594,7 +7630,7 @@ function makeEndless(env){
     for(let k=0;k<E.loot.pickups&&free[si];k++){ const s=free[si++]; dropPickup(s[0],s[1],mixSeed(r.seed,r.n*31+k),e.beat); }
     const nc=E.loot.coins[0]+RL.int(E.loot.coins[1]-E.loot.coins[0]+1); if(free[si]){ const s=free[si++]; for(let k=0;k<nc;k++){ const a=k/nc*Math.PI*2; r.coins.push({i:r.coins.length,x:Math.round(s[0]+Math.cos(a)*20),y:Math.round(s[1]+Math.sin(a)*14),got:0}); } }
     /* a song change: the next wave starts a new song (faster, more traps). The beat count restarts with the new tempo on every phone. */
-    if(e.song!=null&&e.song!==r.song){ r.song=e.song; const sg=song(); banner={text:E.lines.song.toUpperCase(),sub:sg.name+", "+sg.bpm+" BPM",t:0,color:C.text}; env.music(sg.bpm); SND.zoneUp(Math.min(3,r.song)); }
+    if(e.song!=null&&e.song!==r.song){ r.song=e.song; const sg=song(); banner=null; env.music(sg.bpm); SND.zoneUp(Math.min(3,r.song)); }
     else banner={text:"BREATHER",sub:pendingMine()>0?"Level up! Pick a card.":E.lines.rest,t:0,color:"#9dffb8"};
     SND.questStep(1); }
   function dropPickup(x,y,h,beat){ const r=S.en, K=E.pickups.kinds, ks=Object.keys(K).filter(k=>(K[k].weight||0)>0), tot=ks.reduce((s,k)=>s+K[k].weight,0); let v=(h>>>0)%tot, kind=ks[0]; for(const k of ks){ v-=K[k].weight; if(v<0){ kind=k; break; } }
@@ -7766,7 +7802,7 @@ function makeEndless(env){
     /* the board: the host's phone asks the room to post it; the room checks it against what it saw (server/scores.mjs) */
     const c=env.co(); if(c&&c.inRoom()&&host()&&!r.solo) c.raw({t:"score",board:boardName(),claim:{waves:o.waves,ms:Math.round(o.secs*1000),retunes:o.retunes,combos:o.combos,score:r.score}});
     ui={t:0,i:0,o,names}; S.mode="encore_end"; S.scene="town"; audio.play(null); SND.shortSetCard(); }
-  function onScored(m){ if(S.en){ S.en.scored=m; if(m.ok&&m.entry) S.en.score=m.entry.score; }   /* the room's own sum is the score both phones show */ if(board) board.data=m.top?{top:m.top,holder:m.holder}:board.data; if(m.ok&&m.rank&&m.rank<=E.board.size){ SND.paid(); } }
+  function onScored(m){ if(S.en){ S.en.scored=m; if(m.ok&&m.entry) S.en.score=m.entry.score; }   /* the room's own sum is the score both phones show */ if(board&&m.top){ board.data={top:m.top,holder:m.holder}; board.loading=false; board.err=null; } if(m.ok&&m.rank&&m.rank<=E.board.size){ SND.paid(); } }
   function leave(quiet){ const r=S.en; if(!r) return; const keep=r.keep, paid=r.paid|0; S.en=null; card=null; ui=null; banner=null; S.run=null; S.hype=S.shown=0; S.retuned=keep.retuned; S.coach=keep.coach;
     for(const p of S.players){ p.enPk=null; if(p.enBase){ p.hpMax=p.enBase.hpMax; p.power=p.enBase.power; p.speed=p.enBase.speed; } p.enBase=null; env.refit(p); env.rest(p); }
     if(paid>0) S.money+=paid;
@@ -7785,10 +7821,20 @@ function makeEndless(env){
   function scoresUrl(){ const u=roomUrl(); if(!u) return null; return u.replace(/^ws/,"http").replace(/\/room(\?.*)?$/,"/scores")+"?board="+boardName(); }
   function openBoard(back){ board={t:0,tab:0,back:back||S.mode,data:board&&board.data||null,err:null,loading:true,hl:S.en&&S.en.scored?S.en.scored.rank:0}; S.mode="encore_board"; SND.ok(); const url=scoresUrl();
     if(!url||typeof fetch!=="function"){ board.loading=false; board.err="The board lives on the game's own web address."; board.tab=1; return; }
-    fetch(url).then(r=>r.json()).then(d=>{ if(board){ board.data=d; board.loading=false; } }).catch(()=>{ if(board){ board.loading=false; board.err="Could not reach the board. Check your signal."; } }); }
+    // An in-flight read must not replace a newer result delivered by the room or a reopened board.
+    const page=board;
+    fetch(url,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+      if(board!==page||!page.loading) return;
+      if(!d||!Array.isArray(d.top)) throw new Error("Missing board");
+      page.data=d; page.loading=false;
+    }).catch(()=>{
+      if(board!==page||!page.loading) return;
+      page.loading=false;
+      page.err="Board unavailable. Tap The board to retry or Your best for local scores.";
+    }); }
   function stepBoard(){ const b=board; b.t++; const tk=n=>input.took(n);
     if(tk("left")||tk("right")){ b.tab=1-b.tab; SND.menuMove(); }
-    for(const t of S.taps){ if(kHit({x:14,y:44,w:160,h:34},t)){ b.tab=0; SND.menuMove(); } else if(kHit({x:178,y:44,w:160,h:34},t)){ b.tab=1; SND.menuMove(); } else if(kHit(BOARD_BACK,t)&&b.t>6) closeBoard(); }
+    for(const t of S.taps){ if(kHit({x:14,y:44,w:160,h:34},t)){ if(b.err&&typeof fetch==="function"&&scoresUrl()) return openBoard(b.back); b.tab=0; SND.menuMove(); } else if(kHit({x:178,y:44,w:160,h:34},t)){ b.tab=1; SND.menuMove(); } else if(kHit(BOARD_BACK,t)&&b.t>6) closeBoard(); }
     if((tk("a")||tk("b"))&&b.t>6) closeBoard(); }
   function closeBoard(){ const back=board?board.back:"walk"; board=null; S.mode=back==="encore_board"?"walk":back; SND.back(); }
   function stepEnd(){ const u=ui; if(!u){ S.mode="walk"; return; } u.t++; const tk=n=>input.took(n), B=endButtons();
@@ -7897,7 +7943,7 @@ function makeEndless(env){
     if(duetReady()&&S.mode==="walk"&&!card){ const B=DUET_BTN(), lift=!still&&Math.floor(S.t/16)%2?1:0; panel(g,B.x,B.y-lift,B.w,B.h,E.combos.duet.color,C.well); mark(g,"diamond",B.x+20,B.y+22-lift,5,C.gold); mark(g,"diamond",B.x+32,B.y+22-lift,5,C.gold); put(g,"Duet!",B.x+48,B.y+14-lift,E.combos.duet.color); }
     /* the headliner's bar, under the top line, clear of the health box and the meter */
     const boss=F().mons().find(m=>!m.dead&&CB.monsters[m.kind]&&CB.monsters[m.kind].boss); if(boss){ const M=CB.monsters[boss.kind], bw=148, bx=140, by=80, nm=M.name.toUpperCase(), nw=Math.min(168,kHeadW(nm,14)); g.fillStyle=C.ink; g.globalAlpha=.7; g.fillRect(Math.min(bx-4,216-nw/2-4),by-20,Math.max(bw+8,nw+8),34); g.globalAlpha=1; kHeadMid(g,nm,216,by-17,C.red,14); drawBar(g,bx,by,bw,10,Math.max(0,boss.hp)/boss.max,C.red); mark(g,"burst",bx-1,by+5,4,C.red); }   /* a headliner's name in the heading face, its bar, a shape so it reads without colour */
-    /* the banner: wave, breather, song change, headliner, Duet; kept clear of the player */
+    /* the banner: wave, breather, headliner, Duet; kept clear of the player */
     if(banner&&banner.t<130&&!card&&!(env.co()&&env.co().bannerOn())){ const k=banner.t, w=Math.max(kHeadW(banner.text,21)+24,banner.sub?textWidth(banner.sub,TS)+24:0), h=banner.sub?58:36, below=K.y+K.h+8, above=K.y-h-8, y0=below+h<=262?below:above>=100?above:100, x0=Math.round(SCREEN/2-w/2), pop=still?0:Math.max(0,6-k);
       g.globalAlpha=k>110?Math.max(0,1-(k-110)/20):1; kPanel(g,x0-pop,y0-pop,w+pop*2,h+pop*2,k<6&&!calm().flash?C.gold:C.rimHi); kHeadMid(g,banner.text,SCREEN/2,y0+7,banner.color||C.gold,21); if(banner.sub) putMid(g,banner.sub,SCREEN/2,y0+36,C.text); g.globalAlpha=1; }
     if(card) drawCard(g,K); }
@@ -7961,7 +8007,7 @@ function makeEndless(env){
     jump:n=>{ if(!host()) return false; const r=S.en, a1=bn()+1, a2=bn()+4; r.queued={k:"en_wave",at:a2}; share(a1,{k:"en_rest",n:r.n,song:enSong(E,n)}); share(a2,{k:"en_wave",n,pl:S.players.length,lvl:0,seats:seatList()}); return true; },   /* the checks: straight to wave n, with its song */ meter:v=>{ S.en.meter=v; readyCheck(); }, duet:()=>{ if(duetReady()){ callDuet(); return true; } return false; },
     fuse:i=>share(now1(),{k:"en_fuse",i}), chest:i=>share(now1(),{k:"en_chest",i,s:mySeat()}), take:i=>share(now1(),{k:"en_pk",i,s:mySeat()}), board:()=>openBoard(S.mode), hash:n=>S.en&&S.en.hashes[n], over:()=>finish(), ko,
     arena:()=>S.en&&S.en.ar, beat:()=>bn(), trapState:()=>{ const r=S.en; if(!r||!r.ar) return null; const b=bn(), bfr=bf(); return r.ar.traps.map(t=>({type:t.type,on:trapOn(t.type),door:t.type==="trapdoor"?enDoor(T.trapdoor,t,b):null,cab:t.type==="cabinet"?enCab(t,T.cabinet.periodBeats,Math.floor(bfr)):null,spot:t.type==="spotlight"?enSpot(T.spotlight,t,Math.floor(bfr)):null,fuse:r.fuse[t.id]!=null?r.fuse[t.id]:null,gone:r.gone[t.id]||0})); } };
-  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, render, hudLine, trackLine, camera, target, ko, over:finish, onScored,
+  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, render, hudLine, trackLine, song, camera, target, ko, over:finish, onScored,
     stepEnd, stepBoard, openBoard, boardOn:()=>!!board, cardOpen:()=>!!card, leave, state, test, hash:n=>S.en&&S.en.hashes[n], ownWaves:()=>active(), modes:EN_MODES, name:()=>myName() };
 }
 
@@ -9183,6 +9229,7 @@ const HUD_PALE="#f4e4c1", HUD_GOLDLO="#c9973f";
 
 function makeHud(env){
   const { S, sheet, input, clock, calm, me, kit, PC, PK, R }=env, fight=()=>env.fight(), SND=env.audio.S;
+  const meterBox={x:HUD_PLATE.x,y:HUD_PLATE.y+42,w:172,h:34};
   const H={ coin:{shown:null,from:0,to:0,t:99,bump:0,plus:null}, crowd:{shown:null,from:0,to:0,t:99,bump:0,plus:null}, cases:{shown:null,from:0,to:0,t:99,bump:0,plus:null},
     pulse:0, bn:null, prevFx:{}, ends:[], ready:[0,0,0,0], was:[0,0,0,0], used:[0,0,0,0], xpShown:null, xpGhost:0, medPop:0, nudge:0, talentT:0 };
   const motion=()=>!calm().motion, flash=()=>!calm().flash;
@@ -9205,7 +9252,7 @@ function makeHud(env){
     const BX=26, BW=64, px=BX+BW+6;   // the bars, then the divider, then the pouch
     let w=0; const cells=[];
     rows.forEach((row,ri)=>{ let x=px+4; for(const e of row){ const st=H[e.id]||{}, s=String(st.shown==null?e.value:st.shown)+(e.of?"/"+e.of:""), cw=22+kNumW(s); cells.push({e,x,y:ri?23:5,w:cw,s}); x+=cw+6; } w=Math.max(w,x-px); });
-    const W=px+Math.max(w,30)+2; return { x:HUD_PLATE.x, y:HUD_PLATE.y, w:W, h, BX, BW, px, cells, hype }; }
+    const W=Math.max(px+Math.max(w,30)+2,road?172:0); return { x:HUD_PLATE.x, y:HUD_PLATE.y, w:W, h, BX, BW, px, cells, hype }; }
   function sockets(){ const p=me(), L=plateLayout(); const keys=PK&&PK.active?PK.active(p):[]; return keys.map((k,i)=>({ k, x:L.x+L.w+4+i*(HUD_SOCK+3), y:4, s:HUD_SOCK })); }
   function bottomRow(){ if(!keys()||S.scene!=="town") return null; const p=me(), sk=skillSlots(p), out={skills:[],potions:[]};
     let x=SCREEN-4-HUD_SLOT; for(let i=1;i>=0;i--){ out.potions[i]={x,y:SCREEN-6-HUD_SLOT,s:HUD_SLOT,i}; x-=HUD_SLOT+4; }
@@ -9299,6 +9346,7 @@ function makeHud(env){
 
   /* ----- the top-left plate ----- */
   function drawTop(g){ if(S.scene!=="town") return; const p=me(), L=plateLayout(), rim=rimNow();
+    meterBox.w=L.w;
     const ups=L.cells.map(c=>{ const st=H[c.e.id]; return c.s+(st.bump>0&&motion()?(st.bump>6?2:st.bump>3?1:0):0)+(st.bump>0||st.t<99?"g":""); }).join(","), hypeW=L.hype?Math.round(S.shown/env.CB.hype.max*100):-1;
     const key=[L.w,L.h,Math.round(p.hp/p.hpMax*1000),Math.round(p.energy/p.enMax*1000),hypeW,H.pulse,rim,Math.round(H.glassA*40),ups,kit(p).color].join("|");
     if(H.glassA==null) H.glassA=.62;
@@ -9314,11 +9362,61 @@ function makeHud(env){
       sticker(g,c.e.icon,c.x+9,c.y+7-up,20); kNum(g,c.s,c.x+21,c.y,hot?C.gold:C.star);
     } });
     /* gains: "+3" under the plate for one beat and a bit, in the order of the pouch, each in its own colour (Nytecoin gold) */
-    { let x=L.px+4; for(const c of L.cells){ const st=H[c.e.id]; if(!st.plus) continue; const t=st.plus.t, a=t<36?1:1-(t-36)/12, rise=motion()?Math.round(easeOut(Math.min(1,t/10))*4):0, s="+"+st.plus.n, y=L.y+L.h+2-rise, w=kNumW(s)+20;
+    { let x=L.px+4; for(const c of L.cells){ const st=H[c.e.id]; if(!st.plus) continue; const t=st.plus.t, a=t<36?1:1-(t-36)/12, rise=motion()?Math.round(easeOut(Math.min(1,t/10))*4):0, s="+"+st.plus.n, y=L.y+L.h+(S.meter?meterBox.h+6:2)-rise, w=kNumW(s)+20;
       g.globalAlpha=clamp(a,0,1); g.fillStyle=C.ink; g.fillRect(x-2,y-1,w+4,16); sticker(g,c.e.icon,x+8,y+7,20); kNum(g,s,x+19,y,c.e.id==="coin"?C.gold:C.star); g.globalAlpha=1; x+=w+6; } }
     /* Nytecoin flying in from where it was picked up, to the coin sticker */
     const coin=L.cells.find(c=>c.e.id==="coin"); if(coin) for(const f of S.fly){ const k=motion()?easeIn(f.t/22):1; sticker(g,"nytecoin",Math.round(lerp(f.x,coin.x+9,k)),Math.round(lerp(f.y,coin.y+7,k)),20); }
     drawSockets(g); }
+  /* A two-line extension of the health plate. Keep the speaker and crowd ring together.
+     The bar has four groups matching the Loudness thresholds, plus a peak marker. */
+  function drawMeter(g,img,b,lvl,song,K){
+    const M=S.meter, x=b.x, y=b.y, right=x+b.w-6, cx=x+17, cy=y+16;
+    const dim=K.x<x+b.w&&x<K.x+K.w&&K.y<y+b.h&&y<K.y+K.h;
+    const beat=motion()&&M.thump<5, gold=flash()&&M.thump<5?C.goldHi:C.gold;
+    const colors=[C.text,"#88e5e2","#ffac65",C.gold];
+    g.save();
+    glass(g,x,y-1,b.w,b.h+1,M.zone&&flash()?C.gold:rimNow(),dim?.18:.85);
+    g.globalAlpha=dim?.28:1;
+    const house=houseTier(R,S.run.crowd,S.players.length);
+    const from=Math.round(R.crowd.tiers[house.i].from*coopRow(R,S.players.length).tiers);
+    const progress=house.next?clamp((S.run.crowd-from)/(house.next-from),0,1):1;
+    socket(g,cx,cy,14,C.rim,C.ink);
+    g.lineWidth=2; g.strokeStyle=M.flour&&flash()?C.goldHi:C.gold;
+    g.beginPath(); g.arc(cx,cy,12,-Math.PI/2,Math.PI*(2*progress-.5)); g.stroke();
+    const frame=beat?Math.min(3,lvl+1):0;
+    g.drawImage(img,frame*56,0,56,40,cx-14,cy-10-(motion()&&M.pop>6?1:0),28,20);
+    const left=x+34, span=80, active=Math.ceil(M.lv/R.loudness.max*16);
+    for(let i=0;i<16;i++){
+      g.fillStyle=i<active?colors[i>>2]:C.rimDim;
+      g.fillRect(left+i*5,y+6,i%4===3?3:4,7);
+    }
+    g.fillStyle=C.cream; g.fillRect(left+Math.round((span-2)*M.peak/R.loudness.max),y+5,1,9);
+    const zone=R.loudness.levels[lvl].name.toUpperCase();
+    drawText(g,zone,right-textWidth(zone,1),y+6,colors[lvl],1);
+    const bpm=(song?song.bpm:Math.round(clock.bpm()))+" BPM";
+    const label=song?song.name:env.map().music==="wild"?"Wild":"Road";
+    const end=right-textWidth(bpm,1);
+    drawText(g,bpm,end,y+20,C.text,1);
+    // Give the longest title the note's space so the tempo never covers a letter.
+    const note=left+10+textWidth(label,1)+4<=end;
+    g.fillStyle=gold;
+    if(note){ g.fillRect(left,y+24,4,3); g.fillRect(left+3,y+19,1,7); g.fillRect(left+4,y+19,3,2); }
+    drawText(g,label,left+(note?10:0),y+20,C.cream,1);
+    if(!song&&M.next&&M.next.left>0){
+      const next=M.next.left<=8?"IN "+M.next.left:"NEXT", nx=end-6-textWidth(next,1);
+      drawText(g,next,nx,y+20,gold,1);
+      for(let i=0;i<Math.min(9,M.next.size);i++) g.fillRect(nx-5-i*3,y+22,2,4);
+    }
+    g.restore();
+  }
+  function drawWave(g,label){
+    const edge=SCREEN-38, free=edge-right()-4;
+    const scale=tw(label)+12<=free?TS:1, w=textWidth(label,scale)+12;
+    const y=w<=free?5:meterBox.y+3, x=(w<=free?edge:SCREEN-4)-w;
+    glass(g,x,y,w,28,rimNow(),.82);
+    drawText(g,label,x+6,y+(scale===1?10:6),C.text,scale);
+  }
+
   /* the power-ups that are running: a sticker in a round socket, a gold ring that empties clockwise, hits left as pips */
   function drawSockets(g){ const p=me(), PDK=(env.pickups&&env.pickups.kinds)||{}, cm=calm(); const lowStep=clock.going()&&clock.bpm()?3600/clock.bpm():30, list=sockets();
     if(list.length){ const key=list.map(s=>{ const e=p.pk[s.k]; return s.k+":"+s.x+":"+Math.round((e.max?e.t/e.max:1)*64)+":"+(!cm.flash&&e.t<lowStep*2&&Math.floor(e.t/6)%2?1:0)+":"+(e.n|0); }).join(","), x0=list[0].x, x1=list[list.length-1].x+HUD_SOCK;
@@ -9441,7 +9539,7 @@ function makeHud(env){
   function state(){ const p=me(); return { plate:plateLayout(), pouch:pouchList().map(e=>({id:e.id,value:e.value,shown:H[e.id].shown,of:e.of||null})), skills:skillSlots(p).map(s=>({id:s.id,icon:s.icon,tier:s.tier,label:s.label,hold:s.hold,charge:s.charge,frac:Math.round(s.frac*100)/100,poor:s.poor,ready:s.ready,cost:s.cost,beats:s.beats==null?null:s.beats,key:keyCap(s.action)})),
     zones:zones(), floor:floor(), row:!!bottomRow(), pulse:H.pulse, xp:H.xpShown }; }
     const right=()=>{ const L=plateLayout(), s=sockets(); return s.length?s[s.length-1].x+s[s.length-1].s:L.x+L.w; };
-  return { step, drawTop, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, openMed, right, skillSlots };
+  return { step, drawTop, drawMeter, meterBox, drawWave, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, openMed, right, skillSlots };
 }
 
 /* ===== 70-progress.js ===== */
