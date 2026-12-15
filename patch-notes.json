@@ -3,10 +3,18 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "A tidier top",
+      "items": [
+        "Who's online, total fans and the newest names now share one little live tag on the top panel's edge. It switches between them every few seconds.",
+        "The \"Set your username\" tag sits on the panel's edge too, so the top takes up less room."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Pick a username",
       "items": [
-        "Tap the glowing \"Set your username\" tag above the top panel to choose a name. It shows on the Skull Arcade high scores.",
-        "See who just joined: the newest names roll by right above the top panel.",
+        "Tap the glowing \"Set your username\" tag on the top panel to choose a name. It shows on the Skull Arcade high scores.",
+        "See who just joined: the newest names roll by on the top panel.",
         "Rather not? Tap the × and it goes away. You can still set one any time by tapping your level crest.",
         "The inside of your Quest Book's cover now has its own artwork."
       ]

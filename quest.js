@@ -1239,26 +1239,38 @@ html[data-view="quest"] #qdock{display:flex}
 #qdock .qdstamp:active{transform:translateY(2px)}
 /* HUD bar progress line */
 #qhudbar{flex-wrap:wrap;row-gap:0}
-/* top-panel tabs */
-#qtabrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 18px 7px;min-height:22px}
-#qtabrow.empty,#qtabrow[hidden]{display:none}
-#qtabrow .qnametab{position:relative;flex:none;display:flex;align-items:center;border-radius:10px;
-  background:linear-gradient(180deg,#fff0b8,#f5c55a);border:1.5px solid #fff6d6;box-shadow:0 2px 0 #8a5a14,0 0 14px rgba(255,214,120,.75);animation:qnameglow 1.4s ease-in-out infinite}
-#qtabrow .qnametab .go2{padding:3px 4px 3px 10px;font:900 11.5px Outfit,sans-serif;letter-spacing:.03em;color:#2a1546;background:none;border:0;white-space:nowrap;position:relative;overflow:hidden}
+/* top-panel tabs: sit on the panel's top edge (username chip left, live pill right) so they take no row of their own */
+#qhudbar.hastabs{margin-top:10px}
+#qhudbar.hastabs:not(.stkp){padding-top:13px}#qhudbar.stkp.hastabs{padding-top:7px!important}
+#qtabrow{position:absolute;z-index:6;left:10px;right:10px;top:0;}
+#qhudbar.stkp #qtabrow{top:-6px;left:0;right:0}
+#qtabrow{transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;cursor:default}
+#qtabrow>*{pointer-events:auto}
+#qtabrow .qnametab{position:relative;flex:none;display:flex;align-items:center;height:22px;box-sizing:border-box;border-radius:11px;
+  background:linear-gradient(180deg,#fff0b8,#f5c55a);border:1.5px solid #fff6d6;box-shadow:0 2px 0 #8a5a14,0 0 14px rgba(255,214,120,.75);animation:qnameglow 1.4s ease-in-out infinite;cursor:pointer}
+#qtabrow .qnametab .go2{padding:0 3px 0 10px;font:900 11px/20px Outfit,sans-serif;letter-spacing:.03em;color:#2a1546;background:none;border:0;white-space:nowrap;position:relative;overflow:hidden;border-radius:10px 0 0 10px}
 #qtabrow .qnametab .go2:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:qnamesweep 2.2s ease-in-out infinite}
-#qtabrow .qnametab .x{padding:2px 8px 3px 4px;font:900 13px/1 Outfit,sans-serif;color:#7a4f10;background:none;border:0;opacity:.7}
-@keyframes qnameglow{50%{box-shadow:0 2px 0 #8a5a14,0 0 26px 4px rgba(255,214,120,1);transform:translateY(-1px)}}
+#qtabrow .qnametab .x{padding:0 8px 0 4px;font:900 13px/20px Outfit,sans-serif;color:#7a4f10;background:none;border:0;opacity:.7}
+@keyframes qnameglow{50%{box-shadow:0 2px 0 #8a5a14,0 0 22px 3px rgba(255,214,120,1)}}
 @keyframes qnamesweep{0%{left:-50%}55%,100%{left:130%}}
-#qtabrow .qjoined{position:relative;margin-left:auto;min-width:0;max-width:56%;display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9px;
-  background:rgba(14,9,40,.92);border:1px solid rgba(255,226,138,.4);box-shadow:0 0 12px -4px rgba(185,140,255,.7);font:600 10.5px Outfit,sans-serif;color:#d9d1ff;white-space:nowrap;overflow:hidden}
-#qtabrow .qjoined b{flex:0 1 auto;min-width:0;color:#ffe28a;font-weight:800;overflow:hidden;text-overflow:ellipsis}
-#qtabrow .qjoined .j,#qtabrow .qjoined small{flex:none}
-#qtabrow .qjoined small{color:#9c93c9;font-size:9.5px}
-#qtabrow .qjoined .dot{width:6px;height:6px;border-radius:50%;background:#9dffd0;box-shadow:0 0 6px #9dffd0;flex:none;animation:qnameglow2 1.6s ease-in-out infinite}
-@keyframes qnameglow2{50%{opacity:.35}}
-#qtabrow .qjoined.in{animation:qjoinin .45s cubic-bezier(.2,1.2,.4,1)}
-@keyframes qjoinin{from{opacity:0;transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){#qtabrow .qnametab,#qtabrow .qnametab .go2:after,#qtabrow .qjoined,#qtabrow .qjoined .dot{animation:none}}
+/* one live pill: "3 online · 148 fans" and "Moonie joined 5m" take turns in the same spot */
+#qtabrow .qlive{position:relative;margin-left:auto;min-width:0;max-width:62%;height:22px;box-sizing:border-box;display:grid;align-items:center;padding:0 10px;border-radius:11px;
+  background:#120c34;border:1px solid rgba(255,226,138,.45);box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 12px -4px rgba(185,140,255,.7);font:600 10.5px/1 Outfit,sans-serif;color:#d9d1ff;white-space:nowrap;overflow:hidden}
+#qtabrow .qlive[hidden]{display:none}
+#qtabrow .qlive .sl{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;opacity:0;transform:translateY(7px);transition:opacity .35s,transform .45s cubic-bezier(.2,1.2,.4,1)}
+#qtabrow .qlive .sl.on{opacity:1;transform:none}
+#qtabrow .qlive .sl.off{transform:translateY(-7px)}
+#qtabrow .qlive .sl[hidden]{display:none}
+#qtabrow .qlive b{flex:0 1 auto;min-width:0;color:#ffe28a;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#qtabrow .qlive small{flex:none;color:#9c93c9;font-size:9.5px}
+#qtabrow .qlive .dot{width:6px;height:6px;border-radius:50%;background:#ffe28a;box-shadow:0 0 6px #ffe28a;flex:none}
+#qtabrow .qlive .livestats{display:flex;align-items:center;margin:0!important;font:inherit;letter-spacing:.02em;color:#d9d1ff;opacity:1!important}
+#qtabrow .qlive .livestats b{color:#fff;font-size:11px;font-weight:800}
+#qtabrow .qlive .livestats .ldot{width:6px;height:6px;margin-right:5px}
+#qtabrow .qlive .livestats #lsTotalWrap{margin-left:0}
+#qtabrow .qlive .livestats #lsTotalWrap::before{content:"·";margin:0 5px;color:rgba(255,226,138,.6)}
+@media (max-width:374px){#qtabrow .qnametab .go2{font-size:10px;padding-left:8px}#qtabrow .qlive{font-size:10px;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){#qtabrow .qnametab,#qtabrow .qnametab .go2:after{animation:none}#qtabrow .qlive .sl{transition:none}}
 
 @media (max-width:430px){#qhudbar .hbst em{display:none}}
 #qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -2px;padding:4px 4px 0;border-top:1px dashed rgba(255,226,138,.25);cursor:pointer;display:block}
@@ -2211,26 +2223,33 @@ function whenQuiet(fn,gap){ gap=gap||1200; let q=0; const t=setInterval(()=>{ if
 
 /* ---------- top-panel tabs: a glowing "Set your username" (left) and the "just joined" ticker (right) ---------- */
 function paintTabs(bar){
-  /* their own slim row right above the top panel (under the music player), so nothing overlaps the panel */
-  let row=document.getElementById("qtabrow"); if(!row){ row=document.createElement("div"); row.id="qtabrow"; bar.parentNode.insertBefore(row,bar); }
-  row.hidden=bar.hidden;
+  /* both tabs sit on the panel's top edge: the username chip on the left, the live pill (online + just joined) on the right */
+  let row=document.getElementById("qtabrow"); if(!row||row.parentNode!==bar){ if(row) row.remove(); row=document.createElement("div"); row.id="qtabrow"; row.onclick=e=>e.stopPropagation(); bar.appendChild(row); }
   let t=row.querySelector(".qnametab"); const want=!myName()&&!S.get("nameChipOff",false);
   if(want&&!t){ t=document.createElement("div"); t.className="qnametab";
     t.innerHTML=`<button type="button" class="go2" aria-label="Set your username">✦ Set your username</button><button type="button" class="x" aria-label="Don't set a username">×</button>`;
-    t.onclick=e=>{ e.stopPropagation(); if(e.target.closest(".x")){ S.set("nameChipOff",true); snd.tick(); t.remove(); toast("No problem. Tap your level crest any time to set one ✦"); return; } openNameModal(); };
+    t.onclick=e=>{ e.stopPropagation(); if(e.target.closest(".x")){ S.set("nameChipOff",true); snd.tick(); t.remove(); tabsFit(); toast("No problem. Tap your level crest any time to set one ✦"); return; } openNameModal(); };
     row.prepend(t); }
   else if(!want&&t) t.remove();
-  let k=row.querySelector(".qjoined"); if(!k){ k=document.createElement("div"); k.className="qjoined"; k.setAttribute("aria-live","polite"); row.appendChild(k); joinedLoad(); }
-  joinedPaint(); row.classList.toggle("empty",!row.querySelector(".qnametab")&&k.hidden); }
+  let k=row.querySelector(".qlive"); if(!k){ k=document.createElement("div"); k.className="qlive"; k.setAttribute("aria-live","polite");
+    k.innerHTML=`<div class="sl s0"></div><div class="sl s1"></div><div class="sl s2"></div>`; row.appendChild(k); joinedLoad(); }
+  { const ls=document.getElementById("liveStats"), s0=k.querySelector(".s0"); if(ls&&ls.parentNode!==s0){ const lg=ls.parentNode; ls.className="livestats inpill"; s0.appendChild(ls); if(lg&&lg.classList) lg.classList.remove("hasls"); } }
+  if(!joinedT) joinedPaint(); else tabsFit(); }
+function tabsFit(){ const bar=document.getElementById("qhudbar"), row=document.getElementById("qtabrow"); if(!bar||!row) return;
+  const k=row.querySelector(".qlive"), any=!!row.querySelector(".qnametab")||(k&&!k.hidden); bar.classList.toggle("hastabs",any); }
 let joinedI=0, joinedT=0, joinedAt=0;
 const agoShort=iso=>{ const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000)); return m<1?"now":m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"; };
 async function joinedLoad(){ if(Date.now()-joinedAt<120000) return; joinedAt=Date.now();
-  try{ const r=await rpc("fan_recent",{p_limit:6}); if(Array.isArray(r)){ S.set("recentNames",r); joinedPaint(); } }catch(_){} }
-function joinedPaint(){ const k=document.querySelector("#qtabrow .qjoined"); if(!k) return; const L=S.get("recentNames",[]).filter(x=>x&&x.name);
-  const row=k.parentNode; if(!L.length){ k.hidden=true; row.classList.toggle("empty",!row.querySelector(".qnametab")); return; } k.hidden=false; row.classList.remove("empty");
-  const x=L[joinedI%L.length]; k.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span class="j">joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`;
-  k.classList.remove("in"); void k.offsetWidth; k.classList.add("in");
-  clearTimeout(joinedT); if(L.length>1) joinedT=setTimeout(()=>{ joinedI++; joinedPaint(); },5000); }
+  try{ const r=await rpc("fan_recent",{p_limit:6}); if(Array.isArray(r)){ S.set("recentNames",r); if(!joinedT) joinedPaint(); } }catch(_){} }
+/* the pill takes turns: live count, then each recent name, about 4s each */
+function joinedPaint(){ const k=document.querySelector("#qtabrow .qlive"); if(!k) return;
+  const L=S.get("recentNames",[]).filter(x=>x&&x.name), ls=document.getElementById("liveStats"), live=!!(ls&&!ls.hidden);
+  const slides=[]; if(live) slides.push(-1); L.forEach((_,n)=>slides.push(n));
+  k.hidden=!slides.length; tabsFit(); if(!slides.length){ clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedPaint(); },3000); return; }
+  const cur=slides[joinedI%slides.length], s0=k.querySelector(".s0"), sN=[k.querySelector(".s1"),k.querySelector(".s2")];
+  let show=s0; if(cur>=0){ const x=L[cur], el=sN[joinedI%2]; el.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span>joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`; show=el; } else k.title="Fans in the app right now";
+  [s0,...sN].forEach(e=>{ if(e===show){ e.classList.remove("off"); e.classList.add("on"); } else if(e.classList.contains("on")){ e.classList.remove("on"); e.classList.add("off"); } else if(e.classList.contains("off")) setTimeout(()=>{ if(!e.classList.contains("on")) e.classList.remove("off"); },460); });
+  clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedI++; joinedPaint(); },slides.length>1?4200:3000); }
 setInterval(()=>{ joinedAt=0; joinedLoad(); },180000);
 /* ---------- fan name (optional): "What should the band call you?" Shown on high scores and the "just joined" ticker; the band sees it in the fan table. ---------- */
 const NAME_WHY={length:"Use 2 to 24 characters.",letters:"Use some letters.",link:"No links, please.",contact:"No emails or phone numbers, please.",spam:"That one looks like a typo. Try again?",words:"Let's keep it friendly. Try another name."};

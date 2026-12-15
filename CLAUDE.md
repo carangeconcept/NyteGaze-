@@ -41,7 +41,8 @@ including the game-planning one. This repo is public: never put passwords, PINs,
 ## Fan app layout (Dec 14)
 - Bottom nav: Home · Shows · **Book** (centre) · Media · **Shop**.
 - Top panel (#qhudbar) on every page: level crest + title, sound-wave XP bar, Stardust/Moonshards, a 10-step reward path
-  ("Rewards ›"), and **Scan a card / Get stamped** buttons. "N online · N fans" is a small label tab on its top edge (live.js).
+  ("Rewards ›"), and **Scan a card / Get stamped** buttons. On its top edge (quest.js `paintTabs`): "Set your username" chip on the left, and one live pill on the right
+  that takes turns showing "N online · N fans" (live.js #liveStats, moved in) and "name joined 5m" (`fan_recent`).
 - Header: logo, music bar, **?** help button (help.js → `NQHELP.open(section)`: book, stardust, moonshards, rewards, save,
   music, new) holding Settings/quest key and the patch notes, then the sound-effects speaker.
 - Book page: just the closed book (whole book fits on phones). Tapping opens the fullscreen book: Cards pages, then the
