@@ -6325,7 +6325,7 @@ function makeSkyMirror(o){
    - quick chat: preset lines only, sent as a number, so they need no filter (they still count toward the rate limit);
    - mute (voice), block (both ways, chat and voice, enforced by the server) and report (the room code and message
      numbers go to the band's report log: no names, no text, nothing about anyone);
-   - offer push to talk when a partner joins. Never request the microphone before the player accepts;
+   - offer open mic when a partner joins. Never request the microphone before the player accepts;
    - the host can switch typed chat off for the room, make the room private or open, lock it and remove a player
      (who cannot come back into that room). */
 
@@ -6586,6 +6586,7 @@ function makeSocial(c){
   let micRequest=0;
   function setVoice(m){ m=[0,1,2].includes(m)?m:0; if(!on()&&m) return;
     if(m===0){ voiceOff(); return; }
+    V.selfMute=false; V.ptt=false;
     if(V.mic){ V.mode=m; V.status="on"; announce(); connectAll(); return; }
     const md=typeof navigator!=="undefined"&&navigator.mediaDevices;
     if(!md||!md.getUserMedia||typeof RTCPeerConnection==="undefined"){ V.status="nomic"; c.toast("Voice chat is not available in this browser. Text and quick chat still work.",false,true); return; }
@@ -6854,7 +6855,10 @@ function makeSocial(c){
     return false; }
 
   /* ----- the page's own controls (60-shell.js social hooks): the CHAT and TALK buttons, keys, the hidden text field ----- */
-  function domEvent(e){ dq.push(e); if(e.k==="talk"){ V.ptt=!!e.on; if(V.mode===2&&e.on) V.selfMute=!V.selfMute; } }
+  function domEvent(e){ dq.push(e); if(e.k==="talk"){ V.ptt=!!e.on; if(V.mode===2&&e.on){
+      V.selfMute=!V.selfMute;
+      if(V.selfMute){ if(V.track) V.track.enabled=false; V.sending=false; }
+    } } }
   function domEvent0(e){ if(e.k==="chat") chatTap();
     else if(e.k==="type"){ if(on()&&!compose) openCompose(); }
     else if(e.k==="text"){ draft=String(e.v||"").replace(CHAT_DROP,"").replace(/\s+/g," ").slice(0,SOCIAL.maxChars); }
@@ -6876,7 +6880,7 @@ function makeSocial(c){
     arrows:arrows.map(a=>({seat:a.seat,x:a.x,y:a.y,side:a.side,tiles:a.tiles,label:a.label,hit:a.hit})), list:list&&list.rooms?list.rooms.map(r=>Object.assign({},r)):null, listErr:list?list.err:null,
     wheelCells:wheel?wheelLayout().cells:null, wheelBox:wheel?wheelLayout().box:null, composeBox:compose?composeLayout().box:null, composeSend:compose?composeLayout().send:null,
     prof:(()=>{ const m=a=>{ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y); return Math.round(b[b.length>>1]*1000); }, p=a=>{ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y); return Math.round(b[Math.floor(b.length*.95)]*1000); }; return {stepUs:m(PROF.step),stepP95Us:p(PROF.step),drawUs:m(PROF.draw),drawP95Us:p(PROF.draw)}; })(),
-    voice:{ mode:V.mode, status:V.status, mic:!!V.mic, sending:V.sending, level:Math.round(V.level*1000)/1000, ducked:V.ducked, ice:V.ice?V.ice.length:null,
+    voice:{ mode:V.mode, selfMute:V.selfMute, status:V.status, mic:!!V.mic, sending:V.sending, level:Math.round(V.level*1000)/1000, ducked:V.ducked, ice:V.ice?V.ice.length:null,
       peers:[...V.peers.values()].map(Q=>({seat:Q.seat,state:Q.state,gain:Q.gain?Math.round(Q.gain.gain.value*1000)/1000:null,target:Q.mix.gain,pan:Q.pan?Math.round(Q.pan.pan.value*1000)/1000:null,level:Math.round(Q.level*1000)/1000,speaking:Q.speaking,audio:!!Q.src})) } });
   const test={ dbg:()=>({an:!!V.an, ctx:V.io?V.io.ctx.state:null, track:V.track?V.track.readyState:null, muted:V.track?V.track.muted:null, enabled:V.track?V.track.enabled:null, lvl:V.an?rms(V.an,V.buf):null}),
     say:t=>{ draft=t; send(); }, quick:i=>sendQuick(i), voice:m=>chooseVoice(m), ptt:v=>{ V.ptt=!!v; }, prox:v=>{ P.prox=!!v; socSave(P); }, mute:s=>{ muted.add(s); }, unmute:s=>{ muted.delete(s); }, block:(s,v)=>setBlock(s,v!==false),
@@ -6907,7 +6911,7 @@ const socialCss=`
 #nqRpg .rg-voice-choice{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(304px,94%);box-sizing:border-box;padding:14px;border:2px solid #9071c2;border-radius:14px;background:#150738;color:#ede6ff;text-align:center;font:14px/1.4 system-ui,sans-serif;pointer-events:auto}
 #nqRpg .rg-voice-choice b{display:block;color:#ffe28a;font-size:17px;margin-bottom:4px}
 #nqRpg .rg-voice-choice button{margin:12px 2px 0;min-height:44px;padding:6px 12px;background:#321858;border:2px solid #947db4;border-radius:10px;color:inherit;font:bold 14px system-ui;touch-action:manipulation}
-#nqRpg .rg-voice-choice button:first-of-type{background:#ffe28a;color:#150738;border-color:#ffe28a}
+#nqRpg .rg-voice-choice button:first-of-type{width:100%;margin-inline:0;background:#ffe28a;color:#150738;border-color:#ffe28a}
 @media (prefers-reduced-motion: reduce){#nqRpg .rg-chat.unread i{animation:none}#nqRpg .rg-chat.on,#nqRpg .rg-talk.on{transform:none}}
 `;
 function makeSocialDom(ctl,stage,keysEl,get){
@@ -6920,11 +6924,11 @@ function makeSocialDom(ctl,stage,keysEl,get){
   const choice=document.createElement("div");
   choice.className="rg-voice-choice"; choice.hidden=true;
   choice.setAttribute("role","group"); choice.setAttribute("aria-label","Voice chat");
-  choice.innerHTML="<b>Keep voice chat on?</b>Hold TALK to speak to other players. Your mic stays off until you choose.<br><button type='button'>Keep on</button><button type='button'>Turn off</button>";
+  choice.innerHTML="<b>Keep voice chat on?</b>Open mic lets other players hear you when you speak. Tap MUTE any time.<br><button type='button' data-mode='2'>Keep on · Open mic</button><button type='button' data-mode='1'>Push to talk</button><button type='button' data-mode='0'>Turn off</button>";
   stage.appendChild(choice);
-  choice.querySelectorAll("button").forEach((button,i)=>button.addEventListener("click",()=>{
+  choice.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
     const s=S(); if(!s||!s.view().offerVoice) return;
-    choice.hidden=true; s.chooseVoice(i===0?1:0);
+    choice.hidden=true; s.chooseVoice(Number(button.dataset.mode));
   }));
   const keysText=keysEl?keysEl.textContent:"";
   let plan=null, last={}, talkId=null, keyG=false;
@@ -6962,7 +6966,7 @@ function makeSocialDom(ctl,stage,keysEl,get){
     set("room",v.room,r=>{ chat.hidden=!r; if(keysEl&&keysText) keysEl.textContent=r?keysText.replace(" · Esc: menu"," · T chat · Q quick · G talk · Esc: menu"):keysText; });
     set("unread",v.unread>0&&!v.open,u=>chat.classList.toggle("unread",u)); set("open",v.open,o=>chat.classList.toggle("open",o));
     set("talk",v.room&&v.voice>0,t=>{ talk.hidden=!t; });
-    set("tlabel",v.voice===2?(v.selfMute?"MUTED":"MIC ON"):"TALK",l=>{ talk.textContent=l; talk.setAttribute("aria-label",v.voice===2?"Mute microphone":"Push to talk"); });
+    set("tlabel",v.voice===2?(v.selfMute?"UNMUTE":"MUTE"):"TALK",l=>{ talk.textContent=l; talk.setAttribute("aria-label",v.voice===2?(v.selfMute?"Unmute microphone":"Mute microphone"):"Push to talk"); });
     set("live",!!v.sending,l=>talk.classList.toggle("live",l)); set("muted",v.voice===2&&v.selfMute,m=>talk.classList.toggle("muted",m));
     const f=v.field&&P?[Math.round(P.left+v.field.x*P.k/P.dpr),Math.round(P.top+v.field.y*P.k/P.dpr),Math.round(v.field.w*P.k/P.dpr),Math.round(v.field.h*P.k/P.dpr)].join(","):"";
     set("field",f,ff=>{ if(!ff){ inp.hidden=true; if(document.activeElement===inp) inp.blur(); return; } const a=ff.split(",").map(Number); inp.hidden=false; Object.assign(inp.style,{left:a[0]+"px",top:a[1]+"px",width:a[2]+"px",height:a[3]+"px"}); });

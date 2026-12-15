@@ -5,7 +5,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const ENGINE_SRC="rpg/game.js", ENGINE_V="4601a41-1"; // slice-05 revision + app build
+const ENGINE_SRC="rpg/game.js", ENGINE_V="252c627-1"; // slice-05 revision + app build
 /* live.js's rule, read-only: anywhere but nytegaze.com, or a phone God mode has marked, is a tester */
 function isTester(){ try{ return location.hostname!=="nytegaze.com" || localStorage.getItem("nq_tester")==="1" || localStorage.getItem("nq_god")==="1"; }catch(_){ return false; } }
 
