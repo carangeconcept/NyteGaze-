@@ -2009,9 +2009,8 @@ function drawTurned(g,sh,f,x,y,dir,ax,ay,k){ if(!sh||!sh.img) return; const i=sh
    Every word the old effects layer popped (In time!, Bonk!, +pay...) goes through the same placement, so nothing that
    floats can overlap anything else that floats.
 
-   The log. Bottom middle, above the controls, never over the beat ring or the player (it fades to a ghost while the
-   player stands behind it): one short line per event, newest at the bottom, three lines, older lines fade. A line is the
-   player's chip (their colour AND their shape), the move, how many times (repeats within a moment batch into one line:
+   The log. Two compact lines at bottom right. Hide them if the player or another display needs the space.
+   Each line shows the player's chip (colour and shape), the move and the count (repeats batch into one line:
    "Clap x6   84") and the damage, gold when any of it landed on the beat. A knock-out reads "<screen name> retuned
    <Monster>!". Co-op lines carry each player's name. Tap the log to see the last eight lines; More options can hide it.
 
@@ -2028,7 +2027,7 @@ const CT_NAME_MAX=12, CT_NAME_DEFAULT="Fan";
 const CT_MAX=16;                 // numbers on screen at once
 const CT_LIFE=54, CT_TICK_LIFE=40, CT_WORD_LIFE=50;
 const CT_MERGE=90;               // steps within which the same move by the same player batches into one log line
-const CT_SHOW=3, CT_FADE_AFTER=300, CT_HISTORY=30, CT_OPEN_LINES=8, CT_LINE_H=18;
+const CT_SHOW=2, CT_FADE_AFTER=300, CT_HISTORY=30, CT_OPEN_LINES=8, CT_LINE_H=18;
 const CT_HEAL="#8fe39b", CT_GREY="#8f7fb8", CT_LILAC="#c9b8ff";
 
 /* a screen name as it is kept: letters, numbers and single spaces, at most 12, never empty */
@@ -2095,7 +2094,7 @@ function makeCtext(env){
   const me=()=>S.players[S.local], kitOf=p=>CHARS[p.char];
   const motion=()=>!calm().motion, flashOk=()=>!calm().flash;
   const LOG=makeCtLog();
-  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, logX=null, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, open=null, ghost=1, box=null, logY=null, logW=150, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
+  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, open=null, ghost=1, box=null, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
   const nameOf=p=>p?(p.seat===S.local?ctName(S.set.name):ctName(p.name||("Player "+(p.seat+1)))):ctName(S.set.name);
   const coop=()=>S.players.length>1;
   const local=seat=>seat===S.local||seat==null||seat<0;
@@ -2290,14 +2289,14 @@ function makeCtext(env){
     else if(n.mark==="notes") ctNotes(g,x+img.w+5,y+Math.round(img.h/2),CT_LILAC);
     else if(n.mark==="bar") ctBar(g,x+img.w+5,y+Math.round(img.h/2),CT_GREY);
     g.globalAlpha=1; }
-  /* where the log sits: bottom middle, above whatever else lives at the bottom */
+  /* where the log sits: bottom right, above whatever else lives at the bottom */
   let botMemo=null;
   function logBottom(cam){ const key=S.t+"|"+(cam?cam.x+","+cam.y:"b"); if(botMemo&&botMemo.key===key) return botMemo.v; const v=logBottomNow(cam); botMemo={key,v}; return v; }
   function logBottomNow(cam){ if(S.scene==="battle"){ const nr=battleNote(); return nr?nr.y-3:SCREEN-4; }
     let b=env.floor?env.floor():SCREEN-34; if(env.hypeBtn&&env.hypeBtn()) b=Math.min(b,env.hypeBtn().y-4);
     /* the caption strip and the quest line stay where they are and the log sits above them; the area's name (index 1) does not
        hold its place against the log: it bows out early (drawLog), as it does for a number */
-    if(env.captions) env.captions(cam).forEach((r,i)=>{ if(i!==1&&r&&r.y>SCREEN/2&&r.x<176+130&&r.x+r.w>176-130) b=Math.min(b,r.y-3); });
+    if(env.captions) env.captions(cam).forEach((r,i)=>{ if(i!==1&&r&&r.y>SCREEN/2&&r.x+r.w>SCREEN-144) b=Math.min(b,r.y-3); });
     return b; }
   /* a caption at the bottom (a lesson, a quest step): the log shrinks to its newest line while it is up */
   const captionLow=cam=>{ const c=env.captions?env.captions(cam):[]; return !!(c[0]&&c[0].y>SCREEN/2); };
@@ -2309,35 +2308,43 @@ function makeCtext(env){
     const all=LOG.list(), t=S.t, opened=!!open;
     let rows=opened?all.slice(-CT_OPEN_LINES):all.slice(-(S.scene!=="battle"&&captionLow(cam)?1:CT_SHOW)).filter(e=>t-e.u<CT_FADE_AFTER+40);
     if(opened){ const mb=S.scene!=="battle"&&env.meterBox&&env.meterBox(), top=S.scene==="battle"?LANE_Y+LANE_H+4:Math.max(66,mb?mb.y+mb.h+14:0), fitN=Math.max(CT_SHOW,Math.floor((logBottom(cam)-top-8-24)/CT_LINE_H)); rows=rows.slice(-fitN); }   // the open log stops under the display and the meter
-    if(!rows.length){ logY=null; return; }
+    if(!rows.length) return;
     const parts=rows.map(lineParts), padX=8, chipW=14;
     let want=0; parts.forEach((pp,i)=>{ want=Math.max(want,chipW+tw(pp.left)+(pp.cnt?tw(pp.cnt)+2:0)+(pp.right?kNumW(pp.right)+(rows[i].star?16:0)+6:rows[i].star?12:0)); });
-    const maxW=opened?SCREEN-16:276; want=clamp(Math.ceil((want+padX*2)/8)*8,152,maxW); logW=want;                                   // whole steps of 8, so each line's picture is reused
-    const head=opened?24:0, h=rows.length*CT_LINE_H+8+head, bot=logBottom(cam), w=Math.round(logW);
-    const yT=bot-h; logY=logY==null||!motion()?yT:logY+(yT-logY)*.3; const y=Math.round(logY);
-    /* bottom middle; if the player stands where it would be, it slides aside to clear them, and only if it cannot does it fade to a ghost */
-    const K=S.scene!=="battle"&&env.keepOut?env.keepOut(cam):null, mid=Math.round((SCREEN-w)/2), on=xx=>!!K&&K.x-4<xx+w&&xx<K.x+K.w+4&&K.y<y+h&&y<K.y+K.h;
-    let xT=mid; if(on(mid)){ const r=K.x+K.w+6, l=K.x-6-w; xT=r+w<=SCREEN-4?r:l>=4?l:mid; }
-    logX=logX==null||!motion()?xT:logX+(xT-logX)*.3; if(Math.abs(logX-xT)<1) logX=xT; const x=Math.round(logX);
-    box={ x, y, w, h, vis:true };
+    // Cache rows at full resolution for the expanded history. The live feed uses half-size pixels.
+    const scale=opened?1:.5, rowW=clamp(Math.ceil((want+padX*2)/8)*8,152,opened?SCREEN-16:276);
+    const head=opened?24:0, h=(rows.length*CT_LINE_H+8)*scale+head, w=rowW*scale;
+    const x=opened?Math.round((SCREEN-w)/2):SCREEN-w-4, y=logBottom(cam)-h;
+    const bounds={x,y,w,h,vis:true};
+    if(!opened&&S.scene!=="battle"){
+      if(env.keepOut&&hitR(bounds,env.keepOut(cam))) return;
+      if(banned(cam).some(r=>hitR(bounds,r))) return;
+      if(cam&&env.vproj){
+        const proj=env.vproj(cam), k=proj.s;
+        const covered=(p,r,h)=>hitR(bounds,{x:proj.x(p.x)-r*k,y:proj.y(p.y)-h*k,w:2*r*k,h:(h+5)*k});
+        if(S.players.some(p=>p&&covered(p,18,52))) return;
+        if(fight&&fight.mons().some(m=>!m.dead&&!m.asleep&&covered(m,22,42))) return;
+      }
+      if(nums.some(n=>n.t<n.life-8&&hitR(sweep(n,cam),bounds))) return;
+    }
+    box=bounds;
     if(S.banner&&S.scene!=="battle"&&env.captions){ const bn=env.captions(cam)[1]; if(bn&&hitR(bn,box)) S.banner.t=Math.max(S.banner.t,BANNER_STEPS-12); }   // the area's name gives way to the log
     /* the log rose (a caption came in under it): a number in its way leaves at once, so the two never sit on each other */
     for(const n of nums){ if(n.t<n.life-8&&hitR(sweep(n,cam),box)) n.t=n.life-8; }
-    const behind=on(x);
+    const behind=opened&&env.keepOut&&hitR(box,env.keepOut(cam));
     ghost+=((behind?.4:1)-ghost)*(motion()?.25:1);
     g.globalAlpha=ghost*(opened?.94:.8); g.fillStyle=C.ink; g.fillRect(x+1,y,w-2,h); g.fillRect(x,y+1,w,h-2); g.globalAlpha=ghost;
     /* the rim steps one shade brighter on each beat, two on the first of the bar */
     const bn=S.scene==="battle"?null:fight&&fight.beat(), bt=fight?fight.beatT():99, lvl=bn==null||!S.fight||!S.fight.wave?0:bt<6?(((bn%4)+4)%4===0?2:1):0;
     const rim=opened?C.rim:lvl===2?C.rimHi:lvl===1?C.rim:C.rimDim; g.fillStyle=rim; g.fillRect(x+2,y,w-4,1); g.fillRect(x+2,y+h-1,w-4,1); g.fillRect(x,y+2,1,h-4); g.fillRect(x+w-1,y+2,1,h-4);
     if(opened){ kHead(g,"COMBAT LOG",x+padX,y+6,C.text,14); const hint="tap to close", hw=tw(hint); if(kHeadW("COMBAT LOG",14)+hw+padX*2+12<=w) put(g,hint,x+w-padX-hw,y+5,C.dim); else { const h2="tap"; put(g,h2,x+w-padX-tw(h2),y+5,C.dim); } g.fillStyle=C.rimDim; g.fillRect(x+4,y+head-2,w-8,1); }
-    rows.forEach((e,i)=>{ const pp=parts[i], newest=i===rows.length-1, age=t-e.u, ly0=y+4+head+i*CT_LINE_H;
+    rows.forEach((e,i)=>{ const pp=parts[i], newest=i===rows.length-1, age=t-e.u, ly0=y+head+(4+i*CT_LINE_H)*scale;
       let a=opened?1:newest?1:i===rows.length-2?.82:.64; if(!opened&&age>CT_FADE_AFTER) a*=Math.max(0,1-(age-CT_FADE_AFTER)/40);
-      const born=t-e.t, slide=motion()&&born<8&&newest&&!opened?Math.round((1-easeOut(born/8))*8):0, bump=motion()&&t-e.bump<5&&!opened?-1:0;
-      g.globalAlpha=ghost*a*(slide?1-slide/10:1);
+      g.globalAlpha=ghost*a;
       /* each line is drawn once into its own picture and redrawn only when it changes */
-      const sig=[e.kind,pp.left,pp.cnt||"",pp.right,e.col,e.shape,!!e.star,!!e.crit,!!e.dot,e.who||"",w].join("|");
-      let pic=CT_ROWS.get(sig); if(!pic){ pic=document.createElement("canvas"); pic.width=w; pic.height=CT_LINE_H+2; const pg=pic.getContext("2d"); if(pg&&pg.drawImage) row(pg,e,pp,0,0,w); CT_ROWS.set(sig,pic); if(CT_ROWS.size>40) CT_ROWS.delete(CT_ROWS.keys().next().value); }
-      g.drawImage(pic,x,ly0+slide+bump); });
+      const sig=[e.kind,pp.left,pp.cnt||"",pp.right,e.col,e.shape,!!e.star,!!e.crit,!!e.dot,e.who||"",rowW].join("|");
+      let pic=CT_ROWS.get(sig); if(!pic){ pic=document.createElement("canvas"); pic.width=rowW; pic.height=CT_LINE_H+2; const pg=pic.getContext("2d"); if(pg&&pg.drawImage) row(pg,e,pp,0,0,rowW); CT_ROWS.set(sig,pic); if(CT_ROWS.size>40) CT_ROWS.delete(CT_ROWS.keys().next().value); }
+      g.drawImage(pic,x,ly0,w,pic.height*scale); });
     g.globalAlpha=1; }
   /* one line of the log, drawn at x,ly in a box w wide */
   function row(g,e,pp,x,ly,w){ const padX=8, chipW=14;
@@ -2951,7 +2958,7 @@ function makeWorld(env){
   const me=()=>S.players[S.local], kit=p=>CHARS[p.char];
   const calm=()=>({ flash:S.set.lessFlash||reduced(), shake:S.set.lessShake||reduced(), motion:reduced() });
   const SND=audio.S, fx=makeFx(calm);
-  const CT=makeCtext({ S, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:()=>save() });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
+  const CT=makeCtext({ S, vproj, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:()=>save() });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
   const tapHit=r=>S.taps.some(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h);
   /* setlist hook: the Setlist (63-setlist.js, 64-setlist-screen.js): rules, the songs in a fight, the screen */
   const SL=makeSetlist({ S, data, audio, clock, calm, me, fx, input, player:me, sheet:n=>sheet(n), openChar:van=>PC.openChar(0,van?{fromVan:true}:{}),   /* NOTES #16: Back from the Talents tab */ toast:(t,gold,now)=>toast(t,gold,now), save:()=>save(), wallet:()=>wallet(), spendTo:v=>PC.spendTo(v),
@@ -5865,7 +5872,17 @@ function makeCoop(c){
     c.headOut(seed>>>0); }
 
   /* ----- the lobby: from the van in town, "Play together" ----- */
-  function vanAsk(t,rest){ if(!c.canUse()) return false; c.openAsk(on()?"The tour van. Room "+link.code()+".":"The tour van.",[{label:"Rest and gear",fn:rest},{label:on()?"Your room "+link.code():"Play together",fn:openLobby}].concat(!on()&&c.endlessOn&&c.endlessOn()?[{label:"Endless Encore (solo)",fn:encoreAlone}]:[],!on()&&c.devEncore&&c.devEncore()?[{label:"Encore solo (test)",fn:c.encoreSolo}]:[],[{label:"Done",fn:null}])   /* endless hook: the dev switch, testers only */); return true; }
+  function vanAsk(t,rest){ if(!c.canUse()) return false; c.openAsk(on()?"The tour van. Room "+link.code()+".":"The tour van.",[{label:"Rest and gear",fn:rest},{label:on()?"Your room "+link.code():"Play together",fn:openLobby}].concat(!on()&&c.endlessOn&&c.endlessOn()?[{label:"Endless Encore (solo)",fn:pickEncorePlayer}]:[],!on()&&c.devEncore&&c.devEncore()?[{label:"Encore solo (test)",fn:c.encoreSolo}]:[],[{label:"Done",fn:null}])   /* endless hook: the dev switch, testers only */); return true; }
+  // Choose before connecting so both the room witness and the offline fallback use the same player.
+  function pickEncorePlayer(){
+    const ids=charsHere(), current=me().char;
+    if(ids.length<2){ encoreAlone(); return; }
+    const choices=[current,...ids.filter(id=>id!==current)].map(id=>({
+      label:"Play as "+charName(id),
+      fn(){ if(id!==current) c.playAs(id); encoreAlone(); }
+    }));
+    c.openAsk("Endless Encore",choices.concat({label:"Cancel",fn:null}));
+  }
   /* Endless Encore, alone (for every fan). With the game's own web address it is a private room of one, in Endless mode, started at once:
      the room's witness checks the run as it checks any room, so the score can go to the board under the one screen name.
      With no address (the fan app, a file), or no signal, it is played offline: paid the same, no board. The room is left on the way back to town. */
@@ -5879,7 +5896,7 @@ function makeCoop(c){
   function lobbyRows(){ const P=ui.page;
     if(P==="menu") return [{id:"host",label:"Host a room"},{id:"join",label:"Join with a code"},...(SX?[{id:"open",label:"Open rooms"}]:[]),...(c.scores?[{id:"scores",label:"Scores"}]:[]),{id:"back",label:"Back"}];   /* endless hook: High scores */   /* social hook: Open rooms */
     if(P==="room"){ const all=[...peers.values()], ready=!!ui.ready, canStart=isHost()&&all.length>=1&&ready&&all.every(p=>p.ready);
-      return [{id:"char",label:"Play as: "+charName(me().char)+(charsHere().length>1?" >":"")},{id:"ready",label:ready?"Ready!":"Ready?"},{id:"start",label:isHost()?(canStart?"Start!":"Waiting"):"Host starts",off:!canStart},{id:"leave",label:"Leave"}]; }
+      return [{id:"char",label:charsHere().length>1?"Swap: "+charName(me().char)+" >":charName(me().char),off:charsHere().length<2},{id:"ready",label:ready?"Ready!":"Ready?"},{id:"start",label:isHost()?(canStart?"Start!":"Waiting"):"Host starts",off:!canStart},{id:"leave",label:"Leave"}]; }
     if(P==="msg") return [{id:"ok",label:"OK"}];
     if(P==="wait") return [{id:"cancel",label:"Cancel"}];
     return []; }
@@ -6324,7 +6341,7 @@ function makeSkyMirror(o){
    - quick chat: preset lines only, sent as a number, so they need no filter (they still count toward the rate limit);
    - mute (voice), block (both ways, chat and voice, enforced by the server) and report (the room code and message
      numbers go to the band's report log: no names, no text, nothing about anyone);
-   - voice is Off until the player turns it on, and the microphone is never asked for before that;
+   - offer push to talk when a partner joins. Never request the microphone before the player accepts;
    - the host can switch typed chat off for the room, make the room private or open, lock it and remove a player
      (who cannot come back into that room). */
 
@@ -6449,7 +6466,7 @@ function socPrefs(){ let o={}; try{ const raw=localStorage.getItem(SOC_KEY); o=J
   const rnd=n=>{ try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }catch(_){ return Math.floor(Math.random()*n); } };
   if(!cleanKey(o.k)){ let k=""; for(let i=0;i<14;i++) k+="abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]; o.k=k; }
   if(typeof o.prox!=="boolean") o.prox=true; if(typeof o.show!=="boolean") o.show=true; return o; }
-function socSave(o){ try{ localStorage.setItem(SOC_KEY,JSON.stringify({k:o.k,prox:o.prox,show:o.show})); }catch(_){} }
+function socSave(o){ try{ localStorage.setItem(SOC_KEY,JSON.stringify({k:o.k,prox:o.prox,show:o.show,voiceOff:o.voiceOff===true})); }catch(_){} }
 /* where an edge arrow goes: from the origin (the player) toward the target, stopped at the inset box. Pure, for checks. */
 function socArrow(tx,ty,ox,oy,box){ ox=clamp(ox,box.l+1,box.r-1); oy=clamp(oy,box.t+1,box.b-1); const dx=tx-ox, dy=ty-oy;
   if(Math.abs(dx)<1e-6&&Math.abs(dy)<1e-6) return {x:ox,y:box.t,side:"top",ang:-Math.PI/2};
@@ -6579,17 +6596,21 @@ function makeSocial(c){
   function io(){ if(V.io) return V.io; let A=null; try{ A=c.audio.voiceIo?c.audio.voiceIo():null; }catch(_){ A=null; } if(!A||!A.ctx) return null; V.io=A;
     try{ const g=A.ctx.createGain(); g.gain.value=1; g.connect(A.dest); V.sink=g; }catch(_){ V.io=null; return null; } return V.io; }
   function announce(){ tx({t:"xv",m:V.mode}); }
+  function chooseVoice(m){
+    P.voiceOff=m===0; socSave(P); setVoice(m);
+  }
+  let micRequest=0;
   function setVoice(m){ m=[0,1,2].includes(m)?m:0; if(!on()&&m) return;
     if(m===0){ voiceOff(); return; }
     if(V.mic){ V.mode=m; V.status="on"; announce(); connectAll(); return; }
     const md=typeof navigator!=="undefined"&&navigator.mediaDevices;
     if(!md||!md.getUserMedia||typeof RTCPeerConnection==="undefined"){ V.status="nomic"; c.toast("Voice chat is not available in this browser. Text and quick chat still work.",false,true); return; }
-    V.status="asking"; V.want=m;
+    const request=++micRequest; V.status="asking"; V.want=m;
     let p=null; try{ p=md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }catch(_){ p=Promise.reject(); }
-    p.then(stream=>{ if(!on()||V.want!==m){ stream.getTracks().forEach(t=>t.stop()); return; }
+    p.then(stream=>{ if(request!==micRequest||!on()||V.want!==m){ stream.getTracks().forEach(t=>t.stop()); return; }
         V.mic=stream; V.track=stream.getAudioTracks()[0]||null; if(V.track) V.track.enabled=false; V.mode=m; V.status="on"; meter(); askIce(); announce(); connectAll(); try{ SND.roomIn(); }catch(_){} })
-     .catch(()=>{ V.status="denied"; V.mode=0; V.want=0; c.toast("The microphone was blocked, so voice is off. Text and quick chat still work.",false,true); announce(); }); }
-  function voiceOff(quiet){ for(const s of [...V.peers.keys()]) closePeer(s,!quiet); if(V.mic){ try{ V.mic.getTracks().forEach(t=>t.stop()); }catch(_){} }
+     .catch(()=>{ if(request!==micRequest) return; V.status="denied"; V.mode=0; V.want=0; c.toast("The microphone was blocked, so voice is off. Text and quick chat still work.",false,true); announce(); }); }
+  function voiceOff(quiet){ micRequest++; for(const s of [...V.peers.keys()]) closePeer(s,!quiet); if(V.mic){ try{ V.mic.getTracks().forEach(t=>t.stop()); }catch(_){} }
     if(V.meterSrc){ try{ V.meterSrc.disconnect(); }catch(_){} } if(V.meterTrack){ try{ V.meterTrack.stop(); }catch(_){} } V.mic=V.track=V.an=V.meterSrc=V.meterTrack=null; V.want=0; V.sending=false; V.gate=false; V.ptt=false; V.failed.clear();
     const was=V.mode; V.mode=0; if(V.status!=="denied"&&V.status!=="nomic") V.status="off"; duck(false); if(was&&!quiet) announce(); }
   /* the gate listens to a CLONE of the microphone: the track that is sent is disabled between words, and a disabled
@@ -6732,7 +6753,7 @@ function makeSocial(c){
       let pick=tk("a")||tk("left")||tk("right")?u.i:-1; rows.forEach((r,i)=>{ for(const t of taps) if(kHit(rowRect(i),t)) pick=i; });
       if(tk("b")){ if(u.page==="host"){ u.page="main"; u.i=6; SND.menuBack(); } else closePanel(); return; }
       if(pick<0||u.t<4) return; u.i=pick; const id=rows[pick].id, dirL=tk("left");
-      if(id==="voice"){ setVoice((V.mode+(dirL?2:1))%3); SND.menuSelect(); }
+      if(id==="voice"){ chooseVoice((V.mode+(dirL?2:1))%3); SND.menuSelect(); }
       else if(id==="prox"){ P.prox=!P.prox; socSave(P); SND.menuSelect(); }
       else if(id==="show"){ P.show=!P.show; socSave(P); if(!P.show) feed.length=0; SND.menuSelect(); }
       else if(id==="name"){ c.toast("Change your screen name in Options > More options > Screen name.",false,true); SND.menuSelect(); }
@@ -6859,7 +6880,7 @@ function makeSocial(c){
   /* what the shell shows: the buttons, the unread mark, where to lay the hidden text field (game pixels) and its text */
   function view(){ const r=on(); let field=null; if(r&&compose&&chatOn) field=composeLayout().field; else if(r&&wheel){ const L=wheelLayout(); field=L.cells[L.cells.length-1]; }
     const f=focusWant; focusWant=0;
-    return { room:r, unread, open:!!(wheel||compose), voice:V.mode, sending:V.sending, selfMute:V.selfMute, field, compose:!!compose, draft, focus:f, keysHint:r }; }
+    return { room:r, offerVoice:r&&seats.size>1&&P.voiceOff!==true&&!V.mode&&V.status==="off", unread, open:!!(wheel||compose), voice:V.mode, sending:V.sending, selfMute:V.selfMute, field, compose:!!compose, draft, focus:f, keysHint:r }; }
   /* the pause menu's way in, the Back button, and the camera */
   function back(){ if(wheel){ wheel=null; SND.menuBack(); return true; } if(compose){ closeCompose(); SND.menuBack(); return true; } return false; }
   /* a future minimap reads partners from here (no minimap in this build): [{seat, x, y, shape, color, name}] */
@@ -6874,13 +6895,13 @@ function makeSocial(c){
     voice:{ mode:V.mode, status:V.status, mic:!!V.mic, sending:V.sending, level:Math.round(V.level*1000)/1000, ducked:V.ducked, ice:V.ice?V.ice.length:null,
       peers:[...V.peers.values()].map(Q=>({seat:Q.seat,state:Q.state,gain:Q.gain?Math.round(Q.gain.gain.value*1000)/1000:null,target:Q.mix.gain,pan:Q.pan?Math.round(Q.pan.pan.value*1000)/1000:null,level:Math.round(Q.level*1000)/1000,speaking:Q.speaking,audio:!!Q.src})) } });
   const test={ dbg:()=>({an:!!V.an, ctx:V.io?V.io.ctx.state:null, track:V.track?V.track.readyState:null, muted:V.track?V.track.muted:null, enabled:V.track?V.track.enabled:null, lvl:V.an?rms(V.an,V.buf):null}),
-    say:t=>{ draft=t; send(); }, quick:i=>sendQuick(i), voice:m=>setVoice(m), ptt:v=>{ V.ptt=!!v; }, prox:v=>{ P.prox=!!v; socSave(P); }, mute:s=>{ muted.add(s); }, unmute:s=>{ muted.delete(s); }, block:(s,v)=>setBlock(s,v!==false),
+    say:t=>{ draft=t; send(); }, quick:i=>sendQuick(i), voice:m=>chooseVoice(m), ptt:v=>{ V.ptt=!!v; }, prox:v=>{ P.prox=!!v; socSave(P); }, mute:s=>{ muted.add(s); }, unmute:s=>{ muted.delete(s); }, block:(s,v)=>setBlock(s,v!==false),
     report:s=>tx({t:"xp",s,ids:log.filter(m=>m.f===s).map(m=>m.n)}), kick:s=>tx({t:"xk",s}), room:o=>tx(Object.assign({t:"xs"},o)), wheel:openWheel, compose:openCompose, panel:openPanel, pan:startPan, raw:o=>tx(o),
     hostOpen(){ wantOpen=true; }, hostMode(m){ wantMode=cleanMode(m); }, list:()=>list, openList:()=>{ const co=c.co(); co.test.openLobby(); const u=co.test.lobby(); openList(u); }, fetchList,
     /* audio flowing, from the browser's own counters: bytes and energy received from each partner */
     async stats(){ const out={}; for(const Q of V.peers.values()){ try{ const r=await Q.pc.getStats(); r.forEach(x=>{ if(x.type==="inbound-rtp"&&(x.kind==="audio"||x.mediaType==="audio")) out[Q.seat]={bytes:x.bytesReceived||0,packets:x.packetsReceived||0,energy:x.totalAudioEnergy||0,level:x.audioLevel||0}; }); }catch(_){} } return out; } };
   return { mode:()=>roomMode,   /* the room's game mode, "story" or "endless", for the Endless team */
-    socketFor, roomUrl:roomUrlFor, step, drawWorld, drawBattle, drawTop, render, stepPanel, openPanel, inRoom:on, camAim, back, view, domEvent, mapMarks, destroy, state, test,
+    socketFor, roomUrl:roomUrlFor, chooseVoice, step, drawWorld, drawBattle, drawTop, render, stepPanel, openPanel, inRoom:on, camAim, back, view, domEvent, mapMarks, destroy, state, test,
     hostPick, openList, lobby, renderLobby,
     /* a room opened in a given mode, private unless asked (Endless Encore solo: a private room of one). connect is the room's own. */
     hostAs(mode,open,connect){ wantMode=cleanMode(mode); wantOpen=!!open; try{ connect(null); } finally { wantMode="story"; wantOpen=false; } } };
@@ -6898,7 +6919,11 @@ const socialCss=`
 #nqRpg .rg-talk.muted{border-color:#cf4b58;color:#ff9aa4}
 @keyframes rgUnread{from{transform:scale(1)}to{transform:scale(1.25)}}
 #nqRpg .rg-chatin{position:absolute;z-index:3;margin:0;padding:0 6px;border:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;opacity:.01;-webkit-appearance:none;appearance:none}
-#nqRpg .rg-chatin[hidden]{display:none}
+#nqRpg .rg-chatin[hidden],#nqRpg .rg-voice-choice[hidden]{display:none}
+#nqRpg .rg-voice-choice{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(304px,94%);box-sizing:border-box;padding:14px;border:2px solid #9071c2;border-radius:14px;background:#150738;color:#ede6ff;text-align:center;font:14px/1.4 system-ui,sans-serif;pointer-events:auto}
+#nqRpg .rg-voice-choice b{display:block;color:#ffe28a;font-size:17px;margin-bottom:4px}
+#nqRpg .rg-voice-choice button{margin:12px 2px 0;min-height:44px;padding:6px 12px;background:#321858;border:2px solid #947db4;border-radius:10px;color:inherit;font:bold 14px system-ui;touch-action:manipulation}
+#nqRpg .rg-voice-choice button:first-of-type{background:#ffe28a;color:#150738;border-color:#ffe28a}
 @media (prefers-reduced-motion: reduce){#nqRpg .rg-chat.unread i{animation:none}#nqRpg .rg-chat.on,#nqRpg .rg-talk.on{transform:none}}
 `;
 function makeSocialDom(ctl,stage,keysEl,get){
@@ -6908,6 +6933,15 @@ function makeSocialDom(ctl,stage,keysEl,get){
   talk.className="rg-talk"; talk.setAttribute("role","button"); talk.setAttribute("aria-label","Push to talk"); talk.textContent="TALK"; talk.hidden=true;
   inp.className="rg-chatin"; inp.type="text"; inp.maxLength=SOCIAL.maxChars; inp.autocomplete="off"; inp.spellcheck=false; inp.setAttribute("enterkeyhint","send"); inp.setAttribute("aria-label","Chat message"); inp.hidden=true;
   ctl.appendChild(chat); ctl.appendChild(talk); stage.appendChild(inp);
+  const choice=document.createElement("div");
+  choice.className="rg-voice-choice"; choice.hidden=true;
+  choice.setAttribute("role","group"); choice.setAttribute("aria-label","Voice chat");
+  choice.innerHTML="<b>Keep voice chat on?</b>Hold TALK to speak to other players. Your mic stays off until you choose.<br><button type='button'>Keep on</button><button type='button'>Turn off</button>";
+  stage.appendChild(choice);
+  choice.querySelectorAll("button").forEach((button,i)=>button.addEventListener("click",()=>{
+    const s=S(); if(!s||!s.view().offerVoice) return;
+    choice.hidden=true; s.chooseVoice(i===0?1:0);
+  }));
   const keysText=keysEl?keysEl.textContent:"";
   let plan=null, last={}, talkId=null, keyG=false;
   const S=()=>{ try{ return get(); }catch(_){ return null; } };
@@ -6940,6 +6974,7 @@ function makeSocialDom(ctl,stage,keysEl,get){
     chat.style.left=C1[0]+"px"; chat.style.width=C1[1]+"px"; chat.style.top=y+"px"; talk.style.left=T1[0]+"px"; talk.style.width=T1[1]+"px"; talk.style.top=y+"px"; last={}; }
   /* each frame: show what the game says (cheap: only changes touch the page) */
   function sync(){ const s=S(); if(!s) return; const v=s.view(), P=plan, set=(k,val,fn)=>{ if(last[k]!==val){ last[k]=val; fn(val); } };
+    set("offerVoice",v.offerVoice,show=>{ choice.hidden=!show; });
     set("room",v.room,r=>{ chat.hidden=!r; if(keysEl&&keysText) keysEl.textContent=r?keysText.replace(" · Esc: menu"," · T chat · Q quick · G talk · Esc: menu"):keysText; });
     set("unread",v.unread>0&&!v.open,u=>chat.classList.toggle("unread",u)); set("open",v.open,o=>chat.classList.toggle("open",o));
     set("talk",v.room&&v.voice>0,t=>{ talk.hidden=!t; });
@@ -7451,7 +7486,9 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
     if(!best||share>best.share) best={ty,x0,y0,x1,y1,kind,seen,n,share,start:st};
     if(share>=A.minOpen) break; }
   if(!best) return null;
-  const { kind, seen, x0, y0, x1, y1 }=best; for(let i=0;i<kind.length;i++) if(!seen[i]&&kind[i]!==K_BLOCK) kind[i]=K_BLOCK;   /* nothing walkable that cannot be walked to */
+  // Seen marks reachable foot positions for placing traps and loot. Painting it back into
+  // the terrain applies foot clearance twice and seals narrow paths that look open.
+  const { kind, seen, x0, y0, x1, y1 }=best;
   const at=(x,y)=>{ const fx=Math.floor(x/FN), fy=Math.floor(y/FN); return fx>=0&&fy>=0&&fx<FW&&fy<FH&&!!seen[fy*FW+fx]; };
   const clearAt=(x,y,r)=>{ for(let dy=-r;dy<=r;dy+=FN) for(let dx=-r;dx<=r;dx+=FN) if(!at(x+dx,y+dy)) return false; return true; };
   const settle=(x,y,r,okf)=>{ for(let d=0;d<=200;d+=8) for(let a=0;a<(d?16:1);a++){ const px=Math.round(x+Math.cos(a/16*Math.PI*2)*d), py=Math.round(y+Math.sin(a/16*Math.PI*2)*d); if(clearAt(px,py,r)&&(!okf||okf(px,py))) return [px,py]; } return null; };
@@ -7538,8 +7575,9 @@ function makeEndless(env){
     env.make(stub,mixSeed(seed>>>0,EN_ST.arena),area=>land(area));
     return true; }
   function land(area){ const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
-    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:area.solids, spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
-      route:Object.assign({},L,{coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
+    // Story puzzle gates are drawn only by the story roadside. Leave those gaps open.
+    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
+      route:Object.assign({},L,{kind:a.kind,coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
     S.en.ar=a; S.en.map=map; S.en.phase="wait"; S.en.stats.t0=null;
     for(const p of S.players){ p.enBase={ hpMax:p.hpMax, power:p.power||100, speed:p.speed }; p.enPk=null; }
     env.place(map,a.start.x,a.start.y,"down"); S.scene="town"; env.music(); S.banner={t:0,text:E.name+": "+a.name};
@@ -7780,7 +7818,7 @@ function makeEndless(env){
     /* the board: the host's phone asks the room to post it; the room checks it against what it saw (server/scores.mjs) */
     const c=env.co(); if(c&&c.inRoom()&&host()&&!r.solo) c.raw({t:"score",board:boardName(),claim:{waves:o.waves,ms:Math.round(o.secs*1000),retunes:o.retunes,combos:o.combos,score:r.score}});
     ui={t:0,i:0,o,names}; S.mode="encore_end"; S.scene="town"; audio.play(null); SND.shortSetCard(); }
-  function onScored(m){ if(S.en){ S.en.scored=m; if(m.ok&&m.entry) S.en.score=m.entry.score; }   /* the room's own sum is the score both phones show */ if(board) board.data=m.top?{top:m.top,holder:m.holder}:board.data; if(m.ok&&m.rank&&m.rank<=E.board.size){ SND.paid(); } }
+  function onScored(m){ if(S.en){ S.en.scored=m; if(m.ok&&m.entry) S.en.score=m.entry.score; }   /* the room's own sum is the score both phones show */ if(board&&m.top){ board.data={top:m.top,holder:m.holder}; board.loading=false; board.err=null; } if(m.ok&&m.rank&&m.rank<=E.board.size){ SND.paid(); } }
   function leave(quiet){ const r=S.en; if(!r) return; const keep=r.keep, paid=r.paid|0; S.en=null; card=null; ui=null; banner=null; S.run=null; S.hype=S.shown=0; S.retuned=keep.retuned; S.coach=keep.coach;
     for(const p of S.players){ p.enPk=null; if(p.enBase){ p.hpMax=p.enBase.hpMax; p.power=p.enBase.power; p.speed=p.enBase.speed; } p.enBase=null; env.refit(p); env.rest(p); }
     if(paid>0) S.money+=paid;
@@ -7799,10 +7837,20 @@ function makeEndless(env){
   function scoresUrl(){ const u=roomUrl(); if(!u) return null; return u.replace(/^ws/,"http").replace(/\/room(\?.*)?$/,"/scores")+"?board="+boardName(); }
   function openBoard(back){ board={t:0,tab:0,back:back||S.mode,data:board&&board.data||null,err:null,loading:true,hl:S.en&&S.en.scored?S.en.scored.rank:0}; S.mode="encore_board"; SND.ok(); const url=scoresUrl();
     if(!url||typeof fetch!=="function"){ board.loading=false; board.err="The board lives on the game's own web address."; board.tab=1; return; }
-    fetch(url).then(r=>r.json()).then(d=>{ if(board){ board.data=d; board.loading=false; } }).catch(()=>{ if(board){ board.loading=false; board.err="Could not reach the board. Check your signal."; } }); }
+    // An in-flight read must not replace a newer result delivered by the room or a reopened board.
+    const page=board;
+    fetch(url,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+      if(board!==page||!page.loading) return;
+      if(!d||!Array.isArray(d.top)) throw new Error("Missing board");
+      page.data=d; page.loading=false;
+    }).catch(()=>{
+      if(board!==page||!page.loading) return;
+      page.loading=false;
+      page.err="Board unavailable. Tap The board to retry or Your best for local scores.";
+    }); }
   function stepBoard(){ const b=board; b.t++; const tk=n=>input.took(n);
     if(tk("left")||tk("right")){ b.tab=1-b.tab; SND.menuMove(); }
-    for(const t of S.taps){ if(kHit({x:14,y:44,w:160,h:34},t)){ b.tab=0; SND.menuMove(); } else if(kHit({x:178,y:44,w:160,h:34},t)){ b.tab=1; SND.menuMove(); } else if(kHit(BOARD_BACK,t)&&b.t>6) closeBoard(); }
+    for(const t of S.taps){ if(kHit({x:14,y:44,w:160,h:34},t)){ if(b.err&&typeof fetch==="function"&&scoresUrl()) return openBoard(b.back); b.tab=0; SND.menuMove(); } else if(kHit({x:178,y:44,w:160,h:34},t)){ b.tab=1; SND.menuMove(); } else if(kHit(BOARD_BACK,t)&&b.t>6) closeBoard(); }
     if((tk("a")||tk("b"))&&b.t>6) closeBoard(); }
   function closeBoard(){ const back=board?board.back:"walk"; board=null; S.mode=back==="encore_board"?"walk":back; SND.back(); }
   function stepEnd(){ const u=ui; if(!u){ S.mode="walk"; return; } u.t++; const tk=n=>input.took(n), B=endButtons();
