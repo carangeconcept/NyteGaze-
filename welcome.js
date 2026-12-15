@@ -133,24 +133,25 @@ const css=`
 #nqw .wbook{--p:0}
 #nqw .wbook .o{opacity:calc(var(--o)*2.5);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
 /* two beats, both driven by --p (0 closed, 1 open): the clasp flap swings off (first 30%), then the cover opens */
-#nqw .wbook{--o:clamp(0,calc((var(--p) - .1)/.9),1)}
+#nqw .wbook{--f:clamp(0,calc(var(--p)/.18),1);--o:clamp(0,calc((var(--p) - .18)/.82),1)}
 #nqw .wbook .c{position:absolute;inset:0;background-size:100% 100%;transform-origin:left center;transform:perspective(800px) rotateY(calc(var(--o)*-108deg));opacity:clamp(0,calc(1 - (var(--o) - .75)*4),1)}
 /* the strap and its glow: the same look and motion as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed).
    It is not dragged by the finger: the moment a swipe starts (or on a tap) it peels off in one springy half second. */
+/* the strap and its glow: the same look and path as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed),
+   but it follows the finger: --f goes 0 to 1 over the first 18% of the swipe */
 #nqw .wbook .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;
-  clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
-#nqw .wbook.unlatch .flap{transform:perspective(500px) rotateY(-75deg) translateX(18%);opacity:0;transition-delay:.05s}
-#nqw .wbook .flapbed{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:1;pointer-events:none;opacity:0;border-radius:14px 0 0 14px;
-  background:radial-gradient(120% 90% at 100% 50%,rgba(0,0,0,.82),rgba(0,0,0,.45) 60%,transparent 100%);transition:opacity .25s}
-#nqw .wbook.unlatch .flapbed{opacity:1}
-#nqw .wbook.bare .flapbed{opacity:0;transition:opacity .3s}
-#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:15%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;z-index:3;pointer-events:none;
+  clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);
+  transform:perspective(500px) rotateY(calc(var(--f)*-75deg)) translateX(calc(var(--f)*18%));opacity:clamp(0,calc((1 - var(--f))*3),1)}
+#nqw .wbook .flapbed{position:absolute;right:0;top:41%;width:30%;height:16%;z-index:1;pointer-events:none;border-radius:50%;filter:blur(5px);
+  background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);opacity:calc(var(--f)*(1 - var(--f))*3.5)}
+#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:15%;aspect-ratio:1;border-radius:50%;z-index:3;pointer-events:none;margin-top:-7.5%;
   background:radial-gradient(circle,rgba(255,255,255,.85),rgba(217,184,255,.55) 35%,transparent 70%);mix-blend-mode:screen;animation:nqwfglow 1.8s ease-in-out infinite}
 #nqw .wbook .fglow::after{content:"";position:absolute;inset:-22%;border-radius:50%;border:2px solid rgba(217,184,255,.8);animation:nqwfring 1.8s ease-out infinite}
-@keyframes nqwfglow{50%{transform:translateY(-50%) scale(1.25);opacity:.65}}
+@keyframes nqwfglow{50%{transform:scale(1.25);opacity:.65}}
 @keyframes nqwfring{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
-#nqw .wbook.unlatch .fglow{animation:none;transform:translateY(-50%) scale(2.4);opacity:0;transition:all .4s}
-#nqw .wbook.unlatch .fglow::after{animation:none;opacity:0}
+/* the glow bursts as the strap starts to move, like the app's unlatch */
+#nqw .wbook.moving .fglow{animation:none;transform:scale(calc(1 + var(--f)*3));opacity:clamp(0,calc(1 - var(--f)*2),1)}
+#nqw .wbook.moving .fglow::after{animation:none;opacity:0}
 #nqw .wpg.on .wbook:not(.drag):not(.opened){animation:nqwwiggle 2.6s ease-in-out .4s infinite}
 @keyframes nqwwiggle{0%,100%{transform:rotate(0) translateY(0)}12%{transform:rotate(-3deg) translateY(-3px)}24%{transform:rotate(2.5deg) translateY(-5px)}36%{transform:rotate(-1.5deg) translateY(-3px)}48%{transform:rotate(0) translateY(0)}}
 #nqw .wbook:after{content:"";position:absolute;inset:-10%;border-radius:30%;background:radial-gradient(closest-side,rgba(255,214,120,.35),transparent);z-index:-1;animation:nqwhalo 2.6s ease-in-out infinite}
@@ -249,7 +250,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna.webp)" data-open="${K}cover-luna-open.webp"><div class="flapbed"></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
@@ -267,32 +268,26 @@ function draw(){ if(!el) return;
   if(last) bindSwipe();
   el.querySelectorAll(".wpg").forEach((p,k)=>{ p.setAttribute("aria-hidden",k!==i); p.classList.toggle("on",k===i); if(k===i) p.scrollTop=0; });
   el.scrollTop=0; el.scrollLeft=0; const r=el.querySelector(".wrail"); r.scrollLeft=0; if(r.parentNode) r.parentNode.scrollLeft=0; }
-/* "Start my Book": drag the book knob right to left; the cover opens with the finger. Past halfway it swings open and starts.
+/* "Start my Book": drag the book knob left to right. The strap follows the finger along the app's own path (first 18% of the swipe),
+   then the cover opens with the finger. Past halfway it finishes opening and starts; let go early and it springs back.
    A tap (or Enter) plays the same opening by itself. */
 function bindSwipe(){ const sw=el&&el.querySelector(".wswipe"), bk=el&&el.querySelector(".wpg:last-child .wbook"); if(!sw) return;
-  let x0=null, p=0, moved=false, busy=false;
-  const set=v=>{ p=Math.max(0,Math.min(1,v)); sw.style.setProperty("--s",p); if(bk) bk.style.setProperty("--p",p); };
-  /* the strap peels off once, like the app's book: quick spring, glow burst, a click; then the strap-less cover art takes over */
-  let latched=true, bareT=0; const cov=bk&&bk.querySelector(".c");
-  const unlatch=()=>{ if(!latched||!bk) return; latched=false; bk.classList.add("unlatch"); try{ SFX.tap(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){}
-    clearTimeout(bareT); bareT=setTimeout(()=>{ if(latched||!cov) return; cov.style.backgroundImage=`url(${cov.dataset.open})`; bk.classList.add("bare"); },450); };
-  const relatch=()=>{ if(latched||!bk) return; latched=true; clearTimeout(bareT); bk.classList.remove("unlatch","bare"); if(cov) cov.style.backgroundImage=cov.style.backgroundImage.replace("-open.webp",".webp"); };
+  let x0=null, p=0, moved=false, busy=false, off=false, tw=0; const cov=bk&&bk.querySelector(".c");
+  const set=v=>{ p=Math.max(0,Math.min(1,v)); sw.style.setProperty("--s",p); if(!bk) return; bk.style.setProperty("--p",p); bk.classList.toggle("moving",p>0.005);
+    const now=p>=.18; if(now!==off){ off=now; if(off){ try{ SFX.tap(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){} } } };   /* a click as the strap comes clear */
+  const tween=(to,T,done)=>{ cancelAnimationFrame(tw); const from=p, t0=performance.now();
+    const f=now=>{ const k=Math.min(1,(now-t0)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; set(from+(to-from)*e); if(k<1) tw=requestAnimationFrame(f); else if(done) done(); };
+    tw=requestAnimationFrame(f); };
   const width=()=>{ const w=sw.getBoundingClientRect().width; sw.style.setProperty("--w",w+"px"); return w; };
-  /* play the rest of the opening: the flap swings off, then the cover (eased from wherever the finger left it) */
-  const openIt=()=>{ if(busy) return; busy=true; sw.classList.add("drag","done"); if(bk){ bk.classList.add("drag","opened"); } width();
-    const wasLatched=latched; unlatch(); if(wasLatched){ setTimeout(()=>{ busy=false; openIt2(); },520); return; } openIt2(); };
-  const openIt2=()=>{ busy=true; const p0=p, T=Math.max(500,1300*(1-p0)), t0=performance.now(); let clicked=true;
-    try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
-    const tick=now=>{ const k=Math.min(1,(now-t0)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; set(p0+(1-p0)*e);
-      if(!clicked&&p>=.3){ clicked=true; try{ SFX.tap(); }catch(_){} }
-      if(k<1) requestAnimationFrame(tick); else { try{ SFX.win(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate([15,30,25]); }catch(_){} setTimeout(()=>finish("start"),450); } };
-    requestAnimationFrame(tick); };
+  const openIt=()=>{ if(busy) return; busy=true; sw.classList.add("drag","done"); if(bk) bk.classList.add("drag","opened"); width();
+    tween(1,Math.max(600,1700*(1-p)),()=>{ try{ SFX.win(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate([15,30,25]); }catch(_){} setTimeout(()=>finish("start"),450); }); };
+  const back=()=>tween(0,380,()=>{ sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); });
   width();
   sw.addEventListener("dragstart",e=>e.preventDefault());
-  sw.addEventListener("pointerdown",e=>{ if(busy) return; e.preventDefault(); x0=e.clientX; moved=false; sw.setPointerCapture(e.pointerId); sw.classList.add("drag"); if(bk) bk.classList.add("drag"); });
-  sw.addEventListener("pointermove",e=>{ if(x0==null||busy) return; const d=e.clientX-x0; if(Math.abs(d)>6){ moved=true; unlatch(); } set(d/(width()-56)); });
-  const up=()=>{ if(x0==null||busy) return; x0=null; if(!moved){ openIt(); return; } if(p>.5) openIt(); else { sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); setTimeout(relatch,250); } };
-  sw.addEventListener("pointerup",up); sw.addEventListener("pointercancel",()=>{ x0=null; if(!busy){ sw.classList.remove("drag"); if(bk) bk.classList.remove("drag"); set(0); setTimeout(relatch,250); } });
+  sw.addEventListener("pointerdown",e=>{ if(busy) return; e.preventDefault(); cancelAnimationFrame(tw); x0=e.clientX-p*(width()-56); moved=false; sw.setPointerCapture(e.pointerId); sw.classList.add("drag"); if(bk) bk.classList.add("drag"); });
+  sw.addEventListener("pointermove",e=>{ if(x0==null||busy) return; const d=e.clientX-x0; if(Math.abs(d)>6) moved=true; set(d/(width()-56)); });
+  sw.addEventListener("pointerup",()=>{ if(x0==null||busy) return; x0=null; if(!moved||p>.5) openIt(); else back(); });
+  sw.addEventListener("pointercancel",()=>{ x0=null; if(!busy) back(); });
   sw.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIt(); } }); }
 function go(n){ const k=Math.max(0,Math.min(N-1,n)); if(k===i) return; i=k; tap(); draw(); }
 function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
