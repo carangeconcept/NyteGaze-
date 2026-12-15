@@ -141,8 +141,10 @@ const css=`
    but it follows the finger: --f goes 0 to 1 over the first 18% of the swipe */
 #nqw .wbook .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;
   clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);
-  /* the loose end lifts toward you on the hinge at the book's edge (no sideways slide), catching a little light */
-  transform:perspective(var(--fp,260px)) rotateY(calc(var(--f)*var(--fa,80deg)));filter:brightness(calc(1 + var(--f)*.18));opacity:clamp(0,calc((1 - var(--f))*3.5),1)}
+  /* the loose end lifts toward you on its hinge at the book's edge, swings over and lies flat beside the book, its darker back showing.
+     It never fades: once past edge-on it is the back of the strap, so it darkens like shaded leather. */
+  transform:perspective(var(--fp,260px)) rotateY(calc(var(--f)*var(--fa,168deg)));
+  filter:brightness(clamp(.2,calc(1.18 - (var(--f) - .42)*1.9),1.18)) saturate(clamp(.4,calc(1.3 - var(--f)*.9),1));z-index:4}
 #nqw .wbook .flapbed{position:absolute;right:0;top:41%;width:30%;height:16%;z-index:1;pointer-events:none;border-radius:50%;filter:blur(5px);
   background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);opacity:calc(var(--f)*(1 - var(--f))*3.5)}
 #nqw .wbook .fglow{position:absolute;right:5.7%;top:47.1%;width:15%;aspect-ratio:1;border-radius:50%;z-index:3;pointer-events:none;margin-top:-7.5%;
@@ -251,7 +253,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
