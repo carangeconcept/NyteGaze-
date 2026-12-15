@@ -1909,7 +1909,10 @@
     "moves": {
      "a": {
       "split": true,
-      "why": "Strum: upright, feet planted, both hands on the guitar"
+      "why": "Strum: upright, feet planted, both hands on the guitar",
+      "fullIn": {
+       "down": "The guitar crosses the waist. Keep the complete downward strum over both feet."
+      }
      },
      "chord": {
       "split": false,
