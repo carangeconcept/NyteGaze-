@@ -570,6 +570,8 @@ const css3=`
 @media (prefers-reduced-motion:reduce){.shitem.shstart,.shcoach,.shcoach .cogift{animation:none}}
 /* louder: the starter book pulses, shines and sparkles, with a bouncing "Tap me"; the other covers step back */
 .s-cover.walking .shitem:not(.shstart){opacity:.38;filter:saturate(.5) brightness(.8);transform:scale(.94)}
+/* room for the starter's glow: the row scrolls sideways, so anything outside its padding would be cut off */
+#qshop .s-cover.walking .shrow{padding:40px 14px 40px 40px;margin-top:-30px;margin-bottom:-24px;scroll-padding:0 40px}
 .shitem.shstart{outline:3px solid #ffe28a;outline-offset:3px;border-color:#ffe28a!important;animation:shstartglow 1.2s ease-in-out infinite,shstartbeat 1.2s ease-in-out infinite;overflow:visible!important}
 @keyframes shstartglow{0%,100%{box-shadow:0 0 18px 2px rgba(255,226,138,.55),0 0 0 0 rgba(255,226,138,.5)}50%{box-shadow:0 0 42px 10px rgba(255,214,120,.95),0 0 0 10px rgba(255,226,138,0)}}
 @keyframes shstartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}

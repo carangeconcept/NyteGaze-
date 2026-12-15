@@ -174,7 +174,7 @@ const css=`
 #nqw .wbot.col{flex-direction:column;gap:4px}
 #nqw .wbot.col .wswipe{width:100%;flex:none}
 #nqw .wbot.col .wlook{min-height:38px;font-size:14px}
-#nqw .wswipe{position:relative;flex:1;height:60px;border-radius:30px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+#nqw .wswipe{position:relative;flex:1;height:60px;border-radius:30px;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
   background:linear-gradient(180deg,#fff0b8,#f5cd6a 55%,#c9962f);border:2px solid #fff4cc;box-shadow:inset 0 0 0 2px rgba(150,100,20,.45),0 5px 0 #6b4a12,0 0 28px -4px rgba(255,210,110,.9)}
 #nqw .wswipe .fill{position:absolute;top:0;bottom:0;left:0;width:calc(56px + var(--s,0) * (100% - 56px));background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-radius:30px}
 #nqw .wswipe .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px 0 64px;font:400 20px 'Metal Mania',cursive;color:#3a1d6e;letter-spacing:.03em;opacity:calc(1 - var(--s,0)*1.6);white-space:nowrap}
