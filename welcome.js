@@ -131,7 +131,14 @@ const css=`
 #nqw .wbook{position:relative;width:min(52vw,210px);aspect-ratio:2/3;margin:6px 0 2px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(140,110,255,.35))}
 #nqw .wbook img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #nqw .wbook{--p:0}
-#nqw .wbook .o{opacity:calc(var(--o)*2.5);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
+/* the first page: shaded to sit with the dark strap and velvet lining, lit a little more as the cover comes away,
+   with a soft gold glow around it so it never ends in a hard edge against the night sky */
+#nqw .wbook .o{opacity:clamp(0,calc(var(--o)*2.5),1);border-radius:4px 10px 10px 4px;filter:brightness(calc(.5 + var(--o)*.22)) saturate(.85);
+  box-shadow:0 0 22px 4px rgba(255,210,120,calc(var(--o)*.28)),0 0 60px 10px rgba(150,110,255,calc(var(--o)*.22))}
+/* the cover's shadow falling across the page from the spine, softening as it opens */
+#nqw .wbook .os{position:absolute;inset:0;border-radius:4px 10px 10px 4px;pointer-events:none;opacity:clamp(0,calc(var(--o)*2.5),1);
+  background:linear-gradient(90deg,rgba(4,2,14,calc(.85 - var(--o)*.35)) 0%,rgba(4,2,14,calc(.5 - var(--o)*.3)) 22%,rgba(4,2,14,calc(.2 - var(--o)*.15)) 55%,rgba(4,2,14,.18) 100%),
+    radial-gradient(120% 90% at 60% 45%,transparent 55%,rgba(4,2,14,.45) 100%)}
 /* two beats, both driven by --p (0 closed, 1 open): the clasp flap swings off (first 30%), then the cover opens */
 #nqw .wbook{--f:clamp(0,calc(var(--p)/.18),1);--o:clamp(0,calc((var(--p) - .18)/.82),1)}
 /* the cover: a front (the art) and an inside (velvet lining), hinged on the left. The book's own perspective is centred on the
@@ -143,7 +150,7 @@ const css=`
 #nqw .wbook .cb{transform:rotateY(180deg);
   background:radial-gradient(90% 70% at 50% 40%,rgba(150,110,255,.22),transparent 70%),repeating-linear-gradient(45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),linear-gradient(160deg,#2a1660,#140a38 60%,#0c0626);
   box-shadow:inset 0 0 0 5px #120830,inset 0 0 0 7px rgba(217,178,90,.85),inset 0 0 0 9px #120830,inset 0 0 0 10px rgba(217,178,90,.45),inset -14px 0 18px rgba(0,0,0,.55);
-  filter:brightness(calc(.55 + var(--o)*.5))}
+  filter:brightness(calc(.45 + var(--o)*.28))}
 /* opening: the book eases right and a little smaller so the open spread (lining | first page | strap) fits on screen */
 #nqw .wbook.drag,#nqw .wbook.opened{transform:translateX(calc(var(--o)*24%)) scale(calc(1 - var(--o)*.22))}
 /* the strap and its glow: the same look and motion as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed).
@@ -264,7 +271,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book"><div class="cf" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div></div><div class="cb"></div></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><i class="os" aria-hidden="true"></i><div class="c" role="img" aria-label="Your Quest Book"><div class="cf" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div></div><div class="cb"></div></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
