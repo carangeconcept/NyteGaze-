@@ -845,22 +845,18 @@ const BAND = {
     { id:"gtr2",  name:"Augie", role:"Guitar", color:"#a58cff", photo:"img/members/augie-profile.jpg",
       photos:[
         { url:"img/members/augie-1.jpg", caption:"📷 shootwithsilence" },
-        { url:"https://drive.google.com/file/d/1QjZ2U_hUUiVr7u8KRoI5Jx5wSDSNUyP6/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1uqOO-Dwrsc7NMQvFJNhIpX3PaK3dPX0k/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1yhhO4G-D66rEBuHSIjJUpHVN57uC4tPV/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1_WMD3cNTRFPydWTdm66oe7ZPuminAfhv/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/10aIsA6QDASkz1MDIZx_JllPHKlZwchIP/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1rQexrsKq3645xmx6GVZ4Y0RgeejTcQxv/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1_uPG7s2f5Expjc7-X61tkTHeM3Y39C0U/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1QtCFTIpvDB7e-S7IeTkI1x12ZLtvoLwN/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1snr75CCk212FPLIlJXBqEQYI6_1gWrOJ/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1RxiscDSAxj51hbJnxvdJYDJuDtpBbH8u/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1Za6sFbgKuVmt7hJikrGuTaIDVwXBF_dY/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1Mctand1mSbJJ38cZlcSQiKJFyQDwS54V/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1cgBxkPaiQemnbCyXduVzDW4jlvlRcSby/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/16_j1SoB7U2abA_2tYKLgt48wlc-mL7GW/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1_ALR8hPVY2XPChzzo64WMluAZv-xnH7A/view", caption:"📷 photography_by_amauri" },
-        { url:"https://drive.google.com/file/d/1q10j5ZMVuNtlLTCAzE-2rdXJ5tDlHZCg/view", caption:"📷 photography_by_amauri" } ],
+        { url:"https://drive.google.com/file/d/1gbF9lxk0Us07mD7ikfxDGRLpUAIuUGij/view", caption:"📷 shootwithsilence" },
+        { url:"https://drive.google.com/file/d/1faI-qnLXeaDvNl7jtSGX9T__cOtyiPpO/view", caption:"📷 shootwithsilence" },
+        { url:"https://drive.google.com/file/d/1p-vpkFzsIrLwkQcNKbkn_e3wVqJtN8p-/view", caption:"📷 shootwithsilence" },
+        { url:"https://drive.google.com/file/d/1jyjyR0MnScfh0QEpxFwSOaeZQLyTXrlY/view", caption:"📷 shootwithsilence" },
+        "https://drive.google.com/file/d/1YZK__evJpSArKkn_gYs_8FLPyIDLwkPi/view",
+        "https://drive.google.com/file/d/1D-xZvjxPXeDh8eCJhz-J0vtvh2IfHq18/view",
+        "https://drive.google.com/file/d/1S-B-f53bcyTB2WgdM-rvVACCRC10R8YD/view",
+        "https://drive.google.com/file/d/1yZQZkK-x_dnJRvQGFj1RuzNZzj6RxdaJ/view",
+        "https://drive.google.com/file/d/1lttosnLctmtGYpPqxQVt4BE1MoVcxjzy/view",
+        "https://drive.google.com/file/d/1F6gSE6QClAkp1ndYCeuyZvDrRMP80EMv/view",
+        "https://drive.google.com/file/d/10qCcIxczZp2b7q1g2KFh6cf75FVAhL1V/view",
+        "https://drive.google.com/file/d/1sGdhCb_INQmXci3WKZ8iw6sn_f4A8EmL/view" ],
       bio:"The other half of the NYTEGAZE guitar attack. Full bio coming soon.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/augie_music/" } ] },
     { id:"bass",  name:"Josh",  role:"Bass",   color:"#5d78ff", photo:"img/members/josh-profile.jpg",
       photos:[
@@ -1988,7 +1984,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-150";
+const APP_BUILD="2026.12.14-151";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
