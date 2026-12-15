@@ -134,7 +134,18 @@ const css=`
 #nqw .wbook .o{opacity:calc(var(--o)*2.5);border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 14px rgba(0,0,0,.5)}
 /* two beats, both driven by --p (0 closed, 1 open): the clasp flap swings off (first 30%), then the cover opens */
 #nqw .wbook{--f:clamp(0,calc(var(--p)/.18),1);--o:clamp(0,calc((var(--p) - .18)/.82),1)}
-#nqw .wbook .c{position:absolute;inset:0;background-size:100% 100%;transform-origin:left center;transform:perspective(800px) rotateY(calc(var(--o)*-108deg));opacity:clamp(0,calc(1 - (var(--o) - .75)*4),1)}
+/* the cover: a front (the art) and an inside (velvet lining), hinged on the left. The book's own perspective is centred on the
+   hinge side so the swinging edge never bulges out over the strap. Past halfway you see the inside of the cover, never the background. */
+#nqw .wbook{perspective:1100px;perspective-origin:35% 50%}
+#nqw .wbook .c{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transform:rotateY(calc(var(--o)*-168deg));z-index:1}
+#nqw .wbook .cf,#nqw .wbook .cb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px 10px 10px 4px}
+#nqw .wbook .cf{background-size:100% 100%}
+#nqw .wbook .cb{transform:rotateY(180deg);
+  background:radial-gradient(90% 70% at 50% 40%,rgba(150,110,255,.22),transparent 70%),repeating-linear-gradient(45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),linear-gradient(160deg,#2a1660,#140a38 60%,#0c0626);
+  box-shadow:inset 0 0 0 5px #120830,inset 0 0 0 7px rgba(217,178,90,.85),inset 0 0 0 9px #120830,inset 0 0 0 10px rgba(217,178,90,.45),inset -14px 0 18px rgba(0,0,0,.55);
+  filter:brightness(calc(.55 + var(--o)*.5))}
+/* opening: the book eases right and a little smaller so the open spread (lining | first page | strap) fits on screen */
+#nqw .wbook.drag,#nqw .wbook.opened{transform:translateX(calc(var(--o)*24%)) scale(calc(1 - var(--o)*.22))}
 /* the strap and its glow: the same look and motion as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed).
    It is not dragged by the finger: the moment a swipe starts (or on a tap) it peels off in one springy half second. */
 /* the strap and its glow: the same look and path as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed),
@@ -253,7 +264,7 @@ function pages(){
  <p class="wsub">Do quests at shows, then tap <b>Get stamped</b> at the merch table. Each one earns a badge and <b>+50 Stardust</b>.</p>`,
 
 `<div class="wkick">Your Quest Book</div><h2>Every show, in one book</h2>
- <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div>
+ <div class="wbook"><img class="o" src="${K}page-title.webp" alt=""><div class="c" role="img" aria-label="Your Quest Book"><div class="cf" style="background-image:url(${K}cover-luna-open.webp)"><div class="flapbed"></div></div><div class="cb"></div></div><div class="flap" style="background-image:url(${K}cover-luna.webp)"></div><span class="fglow"></span></div>
  <p class="wsub">Your level grows with every card. Stuck? Tap <b>?</b> at the top.</p>`
   ];
 }
