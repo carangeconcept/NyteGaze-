@@ -1239,6 +1239,27 @@ html[data-view="quest"] #qdock{display:flex}
 #qdock .qdstamp:active{transform:translateY(2px)}
 /* HUD bar progress line */
 #qhudbar{flex-wrap:wrap;row-gap:0}
+/* top-panel tabs */
+#qtabrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 18px 7px;min-height:22px}
+#qtabrow.empty,#qtabrow[hidden]{display:none}
+#qtabrow .qnametab{position:relative;flex:none;display:flex;align-items:center;border-radius:10px;
+  background:linear-gradient(180deg,#fff0b8,#f5c55a);border:1.5px solid #fff6d6;box-shadow:0 2px 0 #8a5a14,0 0 14px rgba(255,214,120,.75);animation:qnameglow 1.4s ease-in-out infinite}
+#qtabrow .qnametab .go2{padding:3px 4px 3px 10px;font:900 11.5px Outfit,sans-serif;letter-spacing:.03em;color:#2a1546;background:none;border:0;white-space:nowrap;position:relative;overflow:hidden}
+#qtabrow .qnametab .go2:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:qnamesweep 2.2s ease-in-out infinite}
+#qtabrow .qnametab .x{padding:2px 8px 3px 4px;font:900 13px/1 Outfit,sans-serif;color:#7a4f10;background:none;border:0;opacity:.7}
+@keyframes qnameglow{50%{box-shadow:0 2px 0 #8a5a14,0 0 26px 4px rgba(255,214,120,1);transform:translateY(-1px)}}
+@keyframes qnamesweep{0%{left:-50%}55%,100%{left:130%}}
+#qtabrow .qjoined{position:relative;margin-left:auto;min-width:0;max-width:56%;display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9px;
+  background:rgba(14,9,40,.92);border:1px solid rgba(255,226,138,.4);box-shadow:0 0 12px -4px rgba(185,140,255,.7);font:600 10.5px Outfit,sans-serif;color:#d9d1ff;white-space:nowrap;overflow:hidden}
+#qtabrow .qjoined b{flex:0 1 auto;min-width:0;color:#ffe28a;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#qtabrow .qjoined .j,#qtabrow .qjoined small{flex:none}
+#qtabrow .qjoined small{color:#9c93c9;font-size:9.5px}
+#qtabrow .qjoined .dot{width:6px;height:6px;border-radius:50%;background:#9dffd0;box-shadow:0 0 6px #9dffd0;flex:none;animation:qnameglow2 1.6s ease-in-out infinite}
+@keyframes qnameglow2{50%{opacity:.35}}
+#qtabrow .qjoined.in{animation:qjoinin .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes qjoinin{from{opacity:0;transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){#qtabrow .qnametab,#qtabrow .qnametab .go2:after,#qtabrow .qjoined,#qtabrow .qjoined .dot{animation:none}}
+
 @media (max-width:430px){#qhudbar .hbst em{display:none}}
 #qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -2px;padding:4px 4px 0;border-top:1px dashed rgba(255,226,138,.25);cursor:pointer;display:block}
 #qhudbar .pl .qmini-hd{font-size:11.5px}#qhudbar .pl .qmini-hd i{font-size:11px}
@@ -2187,13 +2208,37 @@ function openKeyModal(){ snd.open();
 /* one window at a time: extra prompts wait until the card drop, popups, banners, scanner and the open book are all gone */
 function screenBusy(){ return !!pendingDrop || !!document.querySelector(".qdrop,.qmodal,.qlvlup,.qinsp,#qscanner.on,.nqh.on,#musAsk.show"); }
 function whenQuiet(fn,gap){ gap=gap||1200; let q=0; const t=setInterval(()=>{ if(document.hidden||screenBusy()){ q=0; return; } q+=300; if(q>=gap){ clearInterval(t); try{ fn(); }catch(_){} } },300); }
-/* ---------- fan name (optional): "What should the band call you?" Only the band sees it (Band Room fan table). ---------- */
+
+/* ---------- top-panel tabs: a glowing "Set your username" (left) and the "just joined" ticker (right) ---------- */
+function paintTabs(bar){
+  /* their own slim row right above the top panel (under the music player), so nothing overlaps the panel */
+  let row=document.getElementById("qtabrow"); if(!row){ row=document.createElement("div"); row.id="qtabrow"; bar.parentNode.insertBefore(row,bar); }
+  row.hidden=bar.hidden;
+  let t=row.querySelector(".qnametab"); const want=!myName()&&!S.get("nameChipOff",false);
+  if(want&&!t){ t=document.createElement("div"); t.className="qnametab";
+    t.innerHTML=`<button type="button" class="go2" aria-label="Set your username">✦ Set your username</button><button type="button" class="x" aria-label="Don't set a username">×</button>`;
+    t.onclick=e=>{ e.stopPropagation(); if(e.target.closest(".x")){ S.set("nameChipOff",true); snd.tick(); t.remove(); toast("No problem. Tap your level crest any time to set one ✦"); return; } openNameModal(); };
+    row.prepend(t); }
+  else if(!want&&t) t.remove();
+  let k=row.querySelector(".qjoined"); if(!k){ k=document.createElement("div"); k.className="qjoined"; k.setAttribute("aria-live","polite"); row.appendChild(k); joinedLoad(); }
+  joinedPaint(); row.classList.toggle("empty",!row.querySelector(".qnametab")&&k.hidden); }
+let joinedI=0, joinedT=0, joinedAt=0;
+const agoShort=iso=>{ const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000)); return m<1?"now":m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"; };
+async function joinedLoad(){ if(Date.now()-joinedAt<120000) return; joinedAt=Date.now();
+  try{ const r=await rpc("fan_recent",{p_limit:6}); if(Array.isArray(r)){ S.set("recentNames",r); joinedPaint(); } }catch(_){} }
+function joinedPaint(){ const k=document.querySelector("#qtabrow .qjoined"); if(!k) return; const L=S.get("recentNames",[]).filter(x=>x&&x.name);
+  const row=k.parentNode; if(!L.length){ k.hidden=true; row.classList.toggle("empty",!row.querySelector(".qnametab")); return; } k.hidden=false; row.classList.remove("empty");
+  const x=L[joinedI%L.length]; k.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span class="j">joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`;
+  k.classList.remove("in"); void k.offsetWidth; k.classList.add("in");
+  clearTimeout(joinedT); if(L.length>1) joinedT=setTimeout(()=>{ joinedI++; joinedPaint(); },5000); }
+setInterval(()=>{ joinedAt=0; joinedLoad(); },180000);
+/* ---------- fan name (optional): "What should the band call you?" Shown on high scores and the "just joined" ticker; the band sees it in the fan table. ---------- */
 const NAME_WHY={length:"Use 2 to 24 characters.",letters:"Use some letters.",link:"No links, please.",contact:"No emails or phone numbers, please.",spam:"That one looks like a typo. Try again?",words:"Let's keep it friendly. Try another name."};
 const myName=()=>S.get("name","");
 async function syncName(v){ const r=await rpc("quest_name",{p_fan:fanKey(),p_name:v}); if(r&&r.status==="ok"){ S.set("nameSync",null); S.set("name",r.name||""); } return r; }
 function openNameModal(o){ o=o||{}; snd.open(); S.set("nameAsked",true);
   const m=modal(`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/quill.webp" alt=""></div><h3>${o.first?"What should the band call you?":"Your name"}</h3>
-    <p>Add a name or nickname so NYTEGAZE knows who's collecting. Only the band sees it. You can change it any time by tapping your level crest.</p>
+    <p>Pick a name or nickname. It shows on the Skull Arcade high scores and the “just joined” ticker, and the band sees who's collecting. Change it any time by tapping your level crest.</p>
     <input id="qnm" placeholder="Name or nickname" aria-label="Your name or nickname" maxlength="24" autocomplete="nickname" autocapitalize="words" style="letter-spacing:0" value="${esc(myName())}"><div class="err" id="qnme"></div>
     <div class="row2"><button class="no">${o.first?"Not now":"Cancel"}</button><button class="go">Save</button></div>`);
   const inp=m.querySelector("#qnm"), er=m.querySelector("#qnme"), go2=m.querySelector(".go"); setTimeout(()=>inp.focus(),60);
@@ -2203,7 +2248,7 @@ function openNameModal(o){ o=o||{}; snd.open(); S.set("nameAsked",true);
     go2.disabled=true;
     try{ const r=await syncName(v);
       if(r&&r.status==="blocked"){ er.textContent=NAME_WHY[r.reason]||"Try another name."; go2.disabled=false; return; }
-      m.remove(); toast(v?`Nice to meet you, ${v} ✦`:"Name removed"); try{ refreshBar(); }catch(_){} }
+      m.remove(); toast(v?`Nice to meet you, ${v} ✦`:"Name removed"); try{ refreshBar(); joinedAt=0; joinedLoad(); }catch(_){} }
     catch(e){ /* offline (or not switched on yet): keep it on the phone and send it later */
       S.set("name",v); S.set("nameSync",v); m.remove(); toast(v?`Saved, ${v} ✦ We'll send it to the band when you're online`:"Name removed"); } };
   go2.onclick=save; inp.onkeydown=e=>{ if(e.key==="Enter") save(); }; }
@@ -2696,7 +2741,7 @@ function refreshBar(){ const bar=$("#qhudbar"); updateStoreDot(); if(!bar) retur
       if(e.target.closest(".hbst")){ e.stopPropagation(); if(e.target.closest(".hbst>span:first-child")){ openBookToQuests(); return; } }
       const v2=document.querySelector(".view.on"); if(v2&&v2.id==="v-quest") return;   /* already on the Book: the panel's empty space does nothing */
       if(typeof SFX!=="undefined") SFX.open(); if(typeof go==="function") go("quest"); }; }
-  bar.hidden=false;
+  bar.hidden=false; paintTabs(bar);
   $("#qbLv").textContent=have; { const li=$("#qbLvImg"); if(li&&!li.src.endsWith(lvImg(have))) li.src=lvImg(have); } $("#qbTitle").textContent=titleFor(have); setWave(n.pct);
   { const pg=$("#qbProg"); pg.innerHTML=miniPath(); pg.classList.toggle("ready",(state.vouchers||[]).some(x=>!x.redeemed)); pg.setAttribute("role","button"); pg.setAttribute("aria-label","Level rewards: open the merch rewards"); } rewStrip();
   countUp($("#qbBal"),barShown.bal,bal); countUp($("#qbCards"),barShown.cards,have); const nb=bq.filter(q=>q.done).length; $("#qbBadges").textContent=nb; $("#qbBadgesL").textContent=nb===1?"badge":"badges"; $("#qbCardsL").textContent=have===1?"card":"cards";

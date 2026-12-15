@@ -3,6 +3,16 @@
   "updates": [
     {
       "date": "2026-12-14",
+      "title": "Pick a username",
+      "items": [
+        "Tap the glowing \"Set your username\" tag above the top panel to choose a name. It shows on the Skull Arcade high scores.",
+        "See who just joined: the newest names roll by right above the top panel.",
+        "Rather not? Tap the × and it goes away. You can still set one any time by tapping your level crest.",
+        "The inside of your Quest Book's cover now has its own artwork."
+      ]
+    },
+    {
+      "date": "2026-12-14",
       "title": "Skull Arcade high scores",
       "items": [
         "Skull Arcade now has a Top 5 high score board. Play a round and your best score goes up automatically.",
