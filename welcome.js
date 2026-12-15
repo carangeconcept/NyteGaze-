@@ -141,10 +141,11 @@ const css=`
    but it follows the finger: --f goes 0 to 1 over the first 18% of the swipe */
 #nqw .wbook .flap{position:absolute;right:0;top:36%;width:34%;height:28%;z-index:2;background-size:294.1% 357%;background-position:100% 50%;transform-origin:100% 50%;
   clip-path:inset(9% 0 28% 3.5% round 39% 0 0 39% / 32% 0 0 32%);
-  transform:perspective(500px) rotateY(calc(var(--f)*-75deg)) translateX(calc(var(--f)*18%));opacity:clamp(0,calc((1 - var(--f))*3),1)}
+  /* the loose end lifts toward you on the hinge at the book's edge (no sideways slide), catching a little light */
+  transform:perspective(var(--fp,260px)) rotateY(calc(var(--f)*var(--fa,80deg)));filter:brightness(calc(1 + var(--f)*.18));opacity:clamp(0,calc((1 - var(--f))*3.5),1)}
 #nqw .wbook .flapbed{position:absolute;right:0;top:41%;width:30%;height:16%;z-index:1;pointer-events:none;border-radius:50%;filter:blur(5px);
   background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);opacity:calc(var(--f)*(1 - var(--f))*3.5)}
-#nqw .wbook .fglow{position:absolute;right:6%;top:50%;width:15%;aspect-ratio:1;border-radius:50%;z-index:3;pointer-events:none;margin-top:-7.5%;
+#nqw .wbook .fglow{position:absolute;right:5.7%;top:47.1%;width:15%;aspect-ratio:1;border-radius:50%;z-index:3;pointer-events:none;margin-top:-7.5%;
   background:radial-gradient(circle,rgba(255,255,255,.85),rgba(217,184,255,.55) 35%,transparent 70%);mix-blend-mode:screen;animation:nqwfglow 1.8s ease-in-out infinite}
 #nqw .wbook .fglow::after{content:"";position:absolute;inset:-22%;border-radius:50%;border:2px solid rgba(217,184,255,.8);animation:nqwfring 1.8s ease-out infinite}
 @keyframes nqwfglow{50%{transform:scale(1.25);opacity:.65}}
