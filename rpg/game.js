@@ -6992,10 +6992,21 @@ function makeNightNoteTimeline(story,clock,daily,cut,complete){
   const total=daily?story.daily_short.beats:story.total_beats;
   let shot=null, skipAt=null, finished=false;
   clock.start(story.bpm);
-  function step(skip){
+  // Seek the storyboard only. Keep the musical clock running for cuts and the exit fade.
+  let offset=0;
+  function step(action){
     if(finished) return null;
-    const now=Math.max(0,clock.beatAt(clock.now()));
-    if(skip&&skipAt===null&&now<total) skipAt=now;
+    const elapsed=Math.max(0,clock.beatAt(clock.now()));
+    let now=elapsed+offset;
+    if(action==="next"&&skipAt===null){
+      // Advance from the shot the player saw, even on the tick of an automatic cut.
+      const end=shot?shot.start_beat+shot.beats:total;
+      if(end<total){
+        offset=end-elapsed;
+        now=end;
+      } else action="skip"; // Final shot or the single daily card.
+    }
+    if(action==="skip"&&skipAt===null&&now<total) skipAt=now;
     if(skipAt===null?now>=total:now-skipAt>=1){
       finished=true;
       complete();
@@ -7238,7 +7249,7 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
       nightNoteSound("cutsceneWhoosh",audio);
       if(shot.n===4) nightNoteSound("nightNote",audio);
     },finish);
-    scene.frame=scene.timeline.step(false);
+    scene.frame=scene.timeline.step();
     if(daily){
       for(const key of Object.keys(S.seen)) if(key.startsWith(NIGHT_NOTE_DAY)) delete S.seen[key];
       S.seen[NIGHT_NOTE_DAY+scene.day]=true;
@@ -7258,7 +7269,7 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
   function skip(){
     if(active.timeline){
       const scene=active;
-      scene.frame=scene.timeline.step(true);
+      scene.frame=scene.timeline.step("skip");
     } else if(active.loadingSkip===null){
       /* Loading can be skipped independently of the network. Use the opening tempo until its data arrive. */
       active.loadingSkip=clock.start(96);
@@ -7309,8 +7320,11 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
       input.pollPad();
       audio.tick();
       const scene=active;
-      if(BUTTONS.some(input.took)||input.gestures().some(e=>e.type==="down")) skip();
-      else if(scene.timeline) scene.frame=scene.timeline.step(false);
+      // A is a press edge. Holding it or pressing it while loading must never skip the opening.
+      if(input.took("a")){
+        if(scene.timeline) scene.frame=scene.timeline.step("next");
+      } else if(BUTTONS.some(input.took)||input.gestures().some(e=>e.type==="down")) skip();
+      else if(scene.timeline) scene.frame=scene.timeline.step();
       if(scene.loadingSkip!==null&&clock.beatAt(clock.now())>=1) finish();
       input.endStep();
     },
