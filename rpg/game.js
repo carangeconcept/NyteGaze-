@@ -2722,11 +2722,27 @@ function makeOnb(o){
         if(sh.rects){ const r=sh.rects[ic.frame]; g.drawImage(sh.img,r[0],r[1],r[2],r[3],Math.round(cx-r[2]*k/2),Math.round(cy-r[3]*k/2),Math.round(r[2]*k),Math.round(r[3]*k)); }
         else { const i=sh.index[ic.frame]; g.drawImage(sh.img,(i%sh.cols)*fw,Math.floor(i/sh.cols)*fh,fw,fh,Math.round(cx-fw*k/2),Math.round(cy-fh*k/2),Math.round(fw*k),Math.round(fh*k)); } } } }
   /* the tracker: always on screen in the top right corner (bottom right when the player is up there). Gold bar, icon, objective, count. */
-  function trackSize(){ const q=o.activeQuest(); if(!q) return null; const c=countOf(q), ow=textWidth(objective(q),TS), cw=c?kNumW(c,TS)+12:0; return {w:Math.min(SCREEN-8,ow+cw+42),h:28,q,c}; }
+  function trackSize(){ const q=o.activeQuest(); if(!q) return null; const c=countOf(q);
+    if(S.meter&&c){
+      const w=textWidth(objective(q),1)+kNumW(c,1)+42;
+      if(w<=166) return {w:Math.max(126,w),h:28,q,c,compact:true};
+    }
+    const ow=textWidth(objective(q),TS), cw=c?kNumW(c,TS)+12:0; return {w:Math.min(SCREEN-8,ow+cw+42),h:28,q,c}; }
   function trackHidden(){ const q=o.activeQuest(); if(!q) return true; const qb=S.qui.banner; if(qb&&qb.q.id===q.id) return true; if(S.qui.stamp) return true;
     if(S.onbQ.some(i=>i.k==="banner"&&i.id===q.id)) return true; if(S.text&&S.text.screens[S.text.i].who==="narrator") return true; return false; }
   function drawTracker(g,r){ const z=trackSize(); if(!z||!r||trackHidden()) return; const q=z.q;
     const pop=S.qui.pop>0&&!still()?Math.round(easeOut(S.qui.pop/14)*3):0, beatHi=!still()&&beatPhase()<.12, x=r.x, y=r.y, w=r.w, h=r.h;
+    if(z.compact){
+      const p=o.progress(q), len=w-34;
+      g.fillStyle=C.ink; g.globalAlpha=.85; g.fillRect(x,y,w,h); g.globalAlpha=1;
+      frameRect(g,x,y,w,h,beatHi?C.rim:C.rimDim,1);
+      if(q.icon) drawIconOf(g,q.icon,x+14,y+14,18); else drawIcon(g,sheet,"quest",x+14,y+14,18);
+      drawText(g,objective(q),x+27,y+5,C.cream,1);
+      kNumR(g,z.c,x+w-7,y+5,S.qui.pop>0?C.goldHi:C.gold,1);
+      g.fillStyle=C.rimDim; g.fillRect(x+27,y+17,len,4);
+      g.fillStyle=C.gold; g.fillRect(x+27,y+17,Math.round(len*clamp(p.n/p.of,0,1)),4);
+      return;
+    }
     g.fillStyle=C.ink; g.globalAlpha=.8; g.fillRect(x,y,w,h); g.globalAlpha=1; frameRect(g,x,y,w,h,beatHi?C.gold:C.goldDk,1);
     g.fillStyle=C.gold; g.fillRect(x+1,y+1,4,h-2);
     drawIconOf(g,q.icon,x+18,y+h/2,20);
@@ -3771,24 +3787,16 @@ function makeWorld(env){
     return cam; }
   /* Loudness: one small speaker with four rising bars beside the energy bar. Bars lit = the level, so it reads without colour.
      No number, no second bar, nothing over the beat ring. It pops once when the level changes, and the level's name shows for one bar. */
-  /* ----- the Loudness meter (Dana: "make it a showpiece"), from the round 7 meter sheet; nothing of it is drawn by code
-     except two tiny marks (the peak-hold tick on the rim, the next-wave pips). A cluster under the health box, top left:
-       the speaker cone thumps on every beat (a harder push each zone) and sends sound rings out, faster as it gets louder;
-       the dial's needle jumps when you play and eases back when you rest, with a peak-hold tick; the dial's four zones
-       differ by shape (dots, blocks, bars, flames); the crowd ring round the cone fills toward the next house tier, pops
-       when one joins and flourishes at a new tier; under the dial, the next wave: its size in pips and a beat countdown.
-       Crossing a zone: the zone's own sticker and name for one bar, a one-frame impact (not with reduce flashing), the
-       stinger. At Roaring it rattles (not with reduce shake) and glows gold. Reduced motion: no rattle, a steady glow, the
-       needle still moves. It fades right down whenever the player walks under it. Tap it for two lines on what it means. ----- */
-  const MSH={img:null,white:null}, MET=data.art8&&data.art8.meter, MBOX={x:2,y:46,w:128,h:78}, MRING={x:40,y:84}, MDIAL={x:76,y:56};
-  const MF=n=>{ const i=["cone_rest","cone_push1","cone_push2","cone_push3","dial_frame","peak_tick","crowd_ring_quarter","wave_ring_s","wave_ring_m","wave_ring_l","zone_quiet_dots","zone_heard_blocks","zone_loud_bars","zone_roaring_flames"].indexOf(n); return [(i%7)*56,Math.floor(i/7)*40]; };
+  /* Loudness and the current track share the lower edge of the health plate.
+     The same bounds drive taps, the minimap, captions and combat text. */
+  const MET=data.art8&&data.art8.meter, MBOX=HUD.meterBox;
   const meterOn=()=>!!(MET&&img&&img.meter&&S.run&&map&&map.wild&&S.scene==="town");
-  function stepMeter(){ if(!meterOn()){ S.meter=null; return; } const run=S.run; let M=S.meter; if(!M) M=S.meter={lv:run.loud,peak:run.loud,hold:0,bn:null,thump:99,rings:[],crowd:run.crowd,pop:0,tier:houseTier(R,run.crowd,S.players.length).i,flour:0,zone:null,next:null};
+  function stepMeter(){ if(!meterOn()){ S.meter=null; return; } const run=S.run; let M=S.meter; if(!M) M=S.meter={lv:run.loud,peak:run.loud,hold:0,bn:null,thump:99,crowd:run.crowd,pop:0,tier:houseTier(R,run.crowd,S.players.length).i,flour:0,zone:null,next:null};
     const tgt=run.loud; M.lv+=(tgt-M.lv)*(tgt>M.lv?.45:.07); if(Math.abs(tgt-M.lv)<.05) M.lv=tgt;
     if(M.lv>=M.peak){ M.peak=M.lv; M.hold=90; } else if(M.hold>0) M.hold--; else M.peak=Math.max(M.lv,M.peak-.35);
-    const bn=fight.beat(), lvl=level(); if(bn!==null&&bn!==M.bn){ M.bn=bn; M.thump=0; const every=[4,2,1,1][lvl]; if(((bn%every)+every)%every===0) M.rings.push(0); if(lvl===3) M.rings.push(-14); }
-    M.thump++; M.rings=M.rings.map(r=>r+1).filter(r=>r<26);
-    if(run.crowd>M.crowd){ M.pop=10; const t=houseTier(R,run.crowd,S.players.length).i; if(t>M.tier){ M.flour=40; SND.countTotal(); fx.burst(MRING.x,MRING.y,12,C.gold,2,"square",26); } M.tier=t; } M.crowd=run.crowd; if(M.pop>0) M.pop--; if(M.flour>0) M.flour--;
+    const bn=fight.beat(), lvl=level(); if(bn!==null&&bn!==M.bn){ M.bn=bn; M.thump=0; }
+    M.thump++;
+    if(run.crowd>M.crowd){ M.pop=10; const t=houseTier(R,run.crowd,S.players.length).i; if(t>M.tier){ M.flour=40; SND.countTotal();  } M.tier=t; } M.crowd=run.crowd; if(M.pop>0) M.pop--; if(M.flour>0) M.flour--;
     const ls=fight.levelShow(); if(ls&&ls!==M.ls){ M.ls=ls; M.zone={t:0,lvl:ls.lvl}; } if(M.zone&&++M.zone.t>150) M.zone=null;
     /* the next wave, as the plan would make it at this Loudness (the same plan every phone makes) */
     const W=fight.wave(), nb=fight.nextWave(); if(W&&W.phase==="rest"&&nb!=null&&bn!=null){ const n=(run.wave|0)+1, key=n+":"+lvl; if(!M.next||M.next.key!==key){ let size=0; try{ size=wavePlan(R,CB,run.seed,n,road?road.band():(map.wild.band||"A"),lvl,{safe:false,kinds:map.wild.kinds,players:S.players.length}).length; }catch(_){ size=0; } M.next={key,size}; } M.next.left=nb-bn; }
@@ -3796,36 +3804,12 @@ function makeWorld(env){
   }
   /* a tap on the meter: what it means, in two lines (taken before a tap can strum) */
   function tapMeter(){ if(!S.meter||!tapHit(MBOX)) return false; SND.menuSelect(); toast((R.loudness.explain||"Loudness: playing raises it, resting lets it fall.")+" "+(R.loudness.explain2||""),false,true); return true; }
-  function drawMeter(g){ const M=S.meter; if(!M||!meterOn()) return false; const I=img.meter, lvl=level(), cm=calm(), roar=lvl===3, K=keepOut(camera());
-    const under=K.x<MBOX.x+MBOX.w&&MBOX.x<K.x+K.w&&K.y<MBOX.y+MBOX.h&&MBOX.y<K.y+K.h;
-    const jx=roar&&!cm.shake&&!cm.motion?((S.t>>1)%3)-1:0, jy=roar&&!cm.shake&&!cm.motion?((S.t>>2)%2):0;
-    g.save(); g.globalAlpha=under?.28:1; g.translate(jx,jy);
-    const blit=(n,x,y)=>{ const f=MF(n); g.drawImage(I,f[0],f[1],56,40,Math.round(x),Math.round(y),56,40); };
-    /* a dark well behind it, so it reads on any ground; at Roaring a gold glow (steady when motion is reduced) */
-    g.fillStyle=C.ink; const a0=g.globalAlpha; g.globalAlpha=a0*.5; g.beginPath(); g.arc(MRING.x,MRING.y,36,0,Math.PI*2); g.fill(); if(!M.zone&&M.next&&M.next.left>0) g.fillRect(MDIAL.x+2,MDIAL.y+42,50,18); g.globalAlpha=a0;
-    if(roar){ g.globalAlpha=a0*(cm.motion?.35:.2+.2*Math.abs(Math.sin(S.t/9))); g.fillStyle=C.gold; g.beginPath(); g.arc(MRING.x,MRING.y,38,0,Math.PI*2); g.fill(); g.globalAlpha=a0; }
-    /* sound rings, behind the cone */
-    for(const r of M.rings){ if(r<0) continue; const n=r<8?"wave_ring_s":r<16?"wave_ring_m":"wave_ring_l"; g.globalAlpha=a0*(1-r/26)*.9; blit(n,MRING.x-28,MRING.y-20); } g.globalAlpha=a0;
-    /* the crowd ring: four quarters round the cone; lit ones up to the next tier, the part lit by a wedge */
-    { const h=houseTier(R,S.run.crowd,S.players.length), from=Math.round(R.crowd.tiers[h.i].from*coopRow(R,S.players.length).tiers), frac=h.next?clamp((S.run.crowd-from)/(h.next-from),0,1):1, q=MF("crowd_ring_quarter");
-      for(let i=0;i<4;i++){ const lit=clamp(frac*4-i,0,1); g.save(); g.translate(MRING.x,MRING.y); g.rotate(i*Math.PI/2);
-        g.globalAlpha=a0*.22; g.drawImage(I,q[0],q[1],56,40,-45,-37,56,40);
-        if(lit>0){ g.globalAlpha=a0*(M.flour>0&&!cm.flash&&M.flour%8<4?.6:1); g.beginPath(); g.moveTo(0,0); g.arc(0,0,48,Math.PI,Math.PI+lit*Math.PI/2); g.closePath(); g.clip(); g.drawImage(I,q[0],q[1],56,40,-45,-37,56,40); }
-        g.restore(); } g.globalAlpha=a0; }
-    /* the cone: a push on each beat, harder in each zone */
-    { const push=["cone_push1","cone_push2","cone_push3","cone_push3"][lvl], n=cm.motion?"cone_rest":M.thump<4?push:M.thump<8&&lvl>0?"cone_push1":"cone_rest", pop=M.pop>0&&!cm.motion?(M.pop>6?-1:0):0; blit(n,MRING.x-28,MRING.y-20+pop); }
-    /* the dial, its needle and the peak-hold tick; a one-frame white impact on a zone change */
-    { const imp=M.zone&&M.zone.t<=1&&!cm.flash, f=MF("dial_frame"); if(imp){ if(MSH.img!==I){ MSH.img=I; MSH.white=null; } const wh=whiteOf(MSH); if(wh) g.drawImage(wh,f[0],f[1],56,40,MDIAL.x,MDIAL.y,56,40); else blit("dial_frame",MDIAL.x,MDIAL.y); } else blit("dial_frame",MDIAL.x,MDIAL.y);
-      const px=MDIAL.x+28, py=MDIAL.y+38, ang=v=>(-70+140*clamp(v/R.loudness.max,0,1))*Math.PI/180, t=MF("peak_tick");
-      { const pa=ang(M.peak); g.fillStyle=C.ink; g.fillRect(Math.round(px+Math.sin(pa)*31)-2,Math.round(py-Math.cos(pa)*31)-2,4,4); g.fillStyle=C.gold; g.fillRect(Math.round(px+Math.sin(pa)*31)-1,Math.round(py-Math.cos(pa)*31)-1,2,2); }
-      g.save(); g.translate(px,py); g.rotate(ang(M.lv)); g.drawImage(I,t[0],t[1],56,40,-28,-37,56,40); g.restore(); }
-    /* under the dial: the next wave (pips for its size, a beat countdown), or the zone's sticker and name for one bar */
-    if(M.zone){ const z=["zone_quiet_dots","zone_heard_blocks","zone_loud_bars","zone_roaring_flames"][M.zone.lvl], s0=M.zone.t<6&&!cm.motion?easeBack(M.zone.t/6):1; g.save(); g.translate(MDIAL.x+28,MDIAL.y+52); g.scale(s0,s0); blit(z,-28,-20); g.restore();
-      const nm=R.loudness.levels[M.zone.lvl].name; g.fillStyle=C.ink; g.fillRect(MDIAL.x+28-((nm.length*6+6)>>1),MDIAL.y+66,nm.length*6+6,10); drawText(g,nm.toUpperCase(),MDIAL.x+28-((nm.length*6)>>1),MDIAL.y+67,lvl===3?C.gold:C.text,1); }
-    else if(M.next&&M.next.left!=null&&M.next.left>0){ const x0=MDIAL.x+4, y0=MDIAL.y+44, beat=M.thump<6&&!cm.flash; drawText(g,"NEXT",x0,y0,C.rim,1);
-      for(let i=0;i<Math.min(9,M.next.size);i++){ const x=x0+i*5, y=y0+10; g.fillStyle=C.ink; g.fillRect(x-1,y-1,5,5); g.fillStyle=[C.lilac||C.text,C.text,"#ff9a3c",C.gold][lvl]; g.fillRect(x,y,3,3); }
-      if(M.next.left<=8){ const t=String(M.next.left); g.fillStyle=beat?C.gold:C.text; drawText(g,t,x0+30,y0,beat?C.gold:C.text,1); } }
-    g.restore(); return true; }
+  function drawMeter(g){
+    if(!S.meter||!meterOn()) return false;
+    const song=EN&&EN.active()?EN.song():null;
+    HUD.drawMeter(g,img.meter,MBOX,level(),song,keepOut(camera()));
+    return true;
+  }
   function drawLoud(g){ if(drawMeter(g)) return; if(!S.run||!map.wild) return; const lvl=level(), pop=S.fight.lvlPop>0&&!calm().motion?1:0, x=HUD.right()+4, y=8-pop*2;   /* hud hook: the stand-in speaker sits after the plate and the power-ups */
     g.fillStyle=C.ink; g.globalAlpha=.55; g.fillRect(x-2,4,40,28); g.globalAlpha=1;
     g.fillStyle=C.ink; g.fillRect(x,y+9,6,10); g.fillRect(x+5,y+6,5,16); g.fillStyle=C.text; g.fillRect(x+1,y+10,4,8); g.fillRect(x+6,y+8,2,12); g.fillRect(x+8,y+7,1,14);          // the speaker: a box and a cone
@@ -3839,7 +3823,7 @@ function makeWorld(env){
     drawLoud(g);
     const bx=SCREEN-34, by=4, lit=S.qflash&&!calm().flash&&S.qflash.t%12<6;
     panel(g,bx,by,30,30,lit||S.qnew?C.gold:C.rim); drawIcon(g,sheet,"quest",bx+15,by+15,22);
-    if(EN&&EN.active()){ const L0=EN.hudLine(); if(L0){ const bx=SCREEN-34, by=4; g.fillStyle=C.ink; g.globalAlpha=.55; g.fillRect(bx-tw(L0)-10,by+4,tw(L0)+8,22); g.globalAlpha=1; put(g,L0,bx-tw(L0)-6,by+7,C.text); } EN.drawHud(g); } else HUD.drawBottom(g);   /* hud hook: the level medallion, the experience bar, the buffs; with keys, the skill row and the potions (was: phase C's tab, strip and chips; the crowd and the Nytecoin count are on its top plate) */
+    if(EN&&EN.active()){ const L0=EN.hudLine(); if(L0) HUD.drawWave(g,L0); EN.drawHud(g); } else HUD.drawBottom(g);   /* hud hook: the level medallion, the experience bar, the buffs; with keys, the skill row and the potions (was: phase C's tab, strip and chips; the crowd and the Nytecoin count are on its top plate) */
     if(CO) CO.drawHud(g);   /* coop hook: the room, partners' health, a combo's banner */
     if(S.hype>=CB.hype.max&&S.mode==="walk"){ const b=HYPE_BTN, lift=!calm().motion&&Math.floor(S.t/20)%2?1:0; panel(g,b.x,b.y-lift,b.w,b.h,C.gold,C.well); drawIcon(g,sheet,"crowd",b.x+24,b.y+23-lift,22); { const fn=((kit(me()).finisher||{}).name||"Everybody Now"), lab=tw(fn+"!")<=b.w-50?fn+"!":fn; put(g,lab,b.x+44,b.y+14-lift,C.gold); } } }   /* kits hook: the character's own finisher */
   /* a small arrow for the active quest: at the edge of the screen when the place is out of sight, bobbing over it when it is in view */
@@ -7646,7 +7630,7 @@ function makeEndless(env){
     for(let k=0;k<E.loot.pickups&&free[si];k++){ const s=free[si++]; dropPickup(s[0],s[1],mixSeed(r.seed,r.n*31+k),e.beat); }
     const nc=E.loot.coins[0]+RL.int(E.loot.coins[1]-E.loot.coins[0]+1); if(free[si]){ const s=free[si++]; for(let k=0;k<nc;k++){ const a=k/nc*Math.PI*2; r.coins.push({i:r.coins.length,x:Math.round(s[0]+Math.cos(a)*20),y:Math.round(s[1]+Math.sin(a)*14),got:0}); } }
     /* a song change: the next wave starts a new song (faster, more traps). The beat count restarts with the new tempo on every phone. */
-    if(e.song!=null&&e.song!==r.song){ r.song=e.song; const sg=song(); banner={text:E.lines.song.toUpperCase(),sub:sg.name+", "+sg.bpm+" BPM",t:0,color:C.text}; env.music(sg.bpm); SND.zoneUp(Math.min(3,r.song)); }
+    if(e.song!=null&&e.song!==r.song){ r.song=e.song; const sg=song(); banner=null; env.music(sg.bpm); SND.zoneUp(Math.min(3,r.song)); }
     else banner={text:"BREATHER",sub:pendingMine()>0?"Level up! Pick a card.":E.lines.rest,t:0,color:"#9dffb8"};
     SND.questStep(1); }
   function dropPickup(x,y,h,beat){ const r=S.en, K=E.pickups.kinds, ks=Object.keys(K).filter(k=>(K[k].weight||0)>0), tot=ks.reduce((s,k)=>s+K[k].weight,0); let v=(h>>>0)%tot, kind=ks[0]; for(const k of ks){ v-=K[k].weight; if(v<0){ kind=k; break; } }
@@ -7959,7 +7943,7 @@ function makeEndless(env){
     if(duetReady()&&S.mode==="walk"&&!card){ const B=DUET_BTN(), lift=!still&&Math.floor(S.t/16)%2?1:0; panel(g,B.x,B.y-lift,B.w,B.h,E.combos.duet.color,C.well); mark(g,"diamond",B.x+20,B.y+22-lift,5,C.gold); mark(g,"diamond",B.x+32,B.y+22-lift,5,C.gold); put(g,"Duet!",B.x+48,B.y+14-lift,E.combos.duet.color); }
     /* the headliner's bar, under the top line, clear of the health box and the meter */
     const boss=F().mons().find(m=>!m.dead&&CB.monsters[m.kind]&&CB.monsters[m.kind].boss); if(boss){ const M=CB.monsters[boss.kind], bw=148, bx=140, by=80, nm=M.name.toUpperCase(), nw=Math.min(168,kHeadW(nm,14)); g.fillStyle=C.ink; g.globalAlpha=.7; g.fillRect(Math.min(bx-4,216-nw/2-4),by-20,Math.max(bw+8,nw+8),34); g.globalAlpha=1; kHeadMid(g,nm,216,by-17,C.red,14); drawBar(g,bx,by,bw,10,Math.max(0,boss.hp)/boss.max,C.red); mark(g,"burst",bx-1,by+5,4,C.red); }   /* a headliner's name in the heading face, its bar, a shape so it reads without colour */
-    /* the banner: wave, breather, song change, headliner, Duet; kept clear of the player */
+    /* the banner: wave, breather, headliner, Duet; kept clear of the player */
     if(banner&&banner.t<130&&!card&&!(env.co()&&env.co().bannerOn())){ const k=banner.t, w=Math.max(kHeadW(banner.text,21)+24,banner.sub?textWidth(banner.sub,TS)+24:0), h=banner.sub?58:36, below=K.y+K.h+8, above=K.y-h-8, y0=below+h<=262?below:above>=100?above:100, x0=Math.round(SCREEN/2-w/2), pop=still?0:Math.max(0,6-k);
       g.globalAlpha=k>110?Math.max(0,1-(k-110)/20):1; kPanel(g,x0-pop,y0-pop,w+pop*2,h+pop*2,k<6&&!calm().flash?C.gold:C.rimHi); kHeadMid(g,banner.text,SCREEN/2,y0+7,banner.color||C.gold,21); if(banner.sub) putMid(g,banner.sub,SCREEN/2,y0+36,C.text); g.globalAlpha=1; }
     if(card) drawCard(g,K); }
@@ -8023,7 +8007,7 @@ function makeEndless(env){
     jump:n=>{ if(!host()) return false; const r=S.en, a1=bn()+1, a2=bn()+4; r.queued={k:"en_wave",at:a2}; share(a1,{k:"en_rest",n:r.n,song:enSong(E,n)}); share(a2,{k:"en_wave",n,pl:S.players.length,lvl:0,seats:seatList()}); return true; },   /* the checks: straight to wave n, with its song */ meter:v=>{ S.en.meter=v; readyCheck(); }, duet:()=>{ if(duetReady()){ callDuet(); return true; } return false; },
     fuse:i=>share(now1(),{k:"en_fuse",i}), chest:i=>share(now1(),{k:"en_chest",i,s:mySeat()}), take:i=>share(now1(),{k:"en_pk",i,s:mySeat()}), board:()=>openBoard(S.mode), hash:n=>S.en&&S.en.hashes[n], over:()=>finish(), ko,
     arena:()=>S.en&&S.en.ar, beat:()=>bn(), trapState:()=>{ const r=S.en; if(!r||!r.ar) return null; const b=bn(), bfr=bf(); return r.ar.traps.map(t=>({type:t.type,on:trapOn(t.type),door:t.type==="trapdoor"?enDoor(T.trapdoor,t,b):null,cab:t.type==="cabinet"?enCab(t,T.cabinet.periodBeats,Math.floor(bfr)):null,spot:t.type==="spotlight"?enSpot(T.spotlight,t,Math.floor(bfr)):null,fuse:r.fuse[t.id]!=null?r.fuse[t.id]:null,gone:r.gone[t.id]||0})); } };
-  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, render, hudLine, trackLine, camera, target, ko, over:finish, onScored,
+  return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, render, hudLine, trackLine, song, camera, target, ko, over:finish, onScored,
     stepEnd, stepBoard, openBoard, boardOn:()=>!!board, cardOpen:()=>!!card, leave, state, test, hash:n=>S.en&&S.en.hashes[n], ownWaves:()=>active(), modes:EN_MODES, name:()=>myName() };
 }
 
@@ -9245,6 +9229,7 @@ const HUD_PALE="#f4e4c1", HUD_GOLDLO="#c9973f";
 
 function makeHud(env){
   const { S, sheet, input, clock, calm, me, kit, PC, PK, R }=env, fight=()=>env.fight(), SND=env.audio.S;
+  const meterBox={x:HUD_PLATE.x,y:HUD_PLATE.y+42,w:172,h:34};
   const H={ coin:{shown:null,from:0,to:0,t:99,bump:0,plus:null}, crowd:{shown:null,from:0,to:0,t:99,bump:0,plus:null}, cases:{shown:null,from:0,to:0,t:99,bump:0,plus:null},
     pulse:0, bn:null, prevFx:{}, ends:[], ready:[0,0,0,0], was:[0,0,0,0], used:[0,0,0,0], xpShown:null, xpGhost:0, medPop:0, nudge:0, talentT:0 };
   const motion=()=>!calm().motion, flash=()=>!calm().flash;
@@ -9267,7 +9252,7 @@ function makeHud(env){
     const BX=26, BW=64, px=BX+BW+6;   // the bars, then the divider, then the pouch
     let w=0; const cells=[];
     rows.forEach((row,ri)=>{ let x=px+4; for(const e of row){ const st=H[e.id]||{}, s=String(st.shown==null?e.value:st.shown)+(e.of?"/"+e.of:""), cw=22+kNumW(s); cells.push({e,x,y:ri?23:5,w:cw,s}); x+=cw+6; } w=Math.max(w,x-px); });
-    const W=px+Math.max(w,30)+2; return { x:HUD_PLATE.x, y:HUD_PLATE.y, w:W, h, BX, BW, px, cells, hype }; }
+    const W=Math.max(px+Math.max(w,30)+2,road?172:0); return { x:HUD_PLATE.x, y:HUD_PLATE.y, w:W, h, BX, BW, px, cells, hype }; }
   function sockets(){ const p=me(), L=plateLayout(); const keys=PK&&PK.active?PK.active(p):[]; return keys.map((k,i)=>({ k, x:L.x+L.w+4+i*(HUD_SOCK+3), y:4, s:HUD_SOCK })); }
   function bottomRow(){ if(!keys()||S.scene!=="town") return null; const p=me(), sk=skillSlots(p), out={skills:[],potions:[]};
     let x=SCREEN-4-HUD_SLOT; for(let i=1;i>=0;i--){ out.potions[i]={x,y:SCREEN-6-HUD_SLOT,s:HUD_SLOT,i}; x-=HUD_SLOT+4; }
@@ -9361,6 +9346,7 @@ function makeHud(env){
 
   /* ----- the top-left plate ----- */
   function drawTop(g){ if(S.scene!=="town") return; const p=me(), L=plateLayout(), rim=rimNow();
+    meterBox.w=L.w;
     const ups=L.cells.map(c=>{ const st=H[c.e.id]; return c.s+(st.bump>0&&motion()?(st.bump>6?2:st.bump>3?1:0):0)+(st.bump>0||st.t<99?"g":""); }).join(","), hypeW=L.hype?Math.round(S.shown/env.CB.hype.max*100):-1;
     const key=[L.w,L.h,Math.round(p.hp/p.hpMax*1000),Math.round(p.energy/p.enMax*1000),hypeW,H.pulse,rim,Math.round(H.glassA*40),ups,kit(p).color].join("|");
     if(H.glassA==null) H.glassA=.62;
@@ -9376,11 +9362,61 @@ function makeHud(env){
       sticker(g,c.e.icon,c.x+9,c.y+7-up,20); kNum(g,c.s,c.x+21,c.y,hot?C.gold:C.star);
     } });
     /* gains: "+3" under the plate for one beat and a bit, in the order of the pouch, each in its own colour (Nytecoin gold) */
-    { let x=L.px+4; for(const c of L.cells){ const st=H[c.e.id]; if(!st.plus) continue; const t=st.plus.t, a=t<36?1:1-(t-36)/12, rise=motion()?Math.round(easeOut(Math.min(1,t/10))*4):0, s="+"+st.plus.n, y=L.y+L.h+2-rise, w=kNumW(s)+20;
+    { let x=L.px+4; for(const c of L.cells){ const st=H[c.e.id]; if(!st.plus) continue; const t=st.plus.t, a=t<36?1:1-(t-36)/12, rise=motion()?Math.round(easeOut(Math.min(1,t/10))*4):0, s="+"+st.plus.n, y=L.y+L.h+(S.meter?meterBox.h+6:2)-rise, w=kNumW(s)+20;
       g.globalAlpha=clamp(a,0,1); g.fillStyle=C.ink; g.fillRect(x-2,y-1,w+4,16); sticker(g,c.e.icon,x+8,y+7,20); kNum(g,s,x+19,y,c.e.id==="coin"?C.gold:C.star); g.globalAlpha=1; x+=w+6; } }
     /* Nytecoin flying in from where it was picked up, to the coin sticker */
     const coin=L.cells.find(c=>c.e.id==="coin"); if(coin) for(const f of S.fly){ const k=motion()?easeIn(f.t/22):1; sticker(g,"nytecoin",Math.round(lerp(f.x,coin.x+9,k)),Math.round(lerp(f.y,coin.y+7,k)),20); }
     drawSockets(g); }
+  /* A two-line extension of the health plate. Keep the speaker and crowd ring together.
+     The bar has four groups matching the Loudness thresholds, plus a peak marker. */
+  function drawMeter(g,img,b,lvl,song,K){
+    const M=S.meter, x=b.x, y=b.y, right=x+b.w-6, cx=x+17, cy=y+16;
+    const dim=K.x<x+b.w&&x<K.x+K.w&&K.y<y+b.h&&y<K.y+K.h;
+    const beat=motion()&&M.thump<5, gold=flash()&&M.thump<5?C.goldHi:C.gold;
+    const colors=[C.text,"#88e5e2","#ffac65",C.gold];
+    g.save();
+    glass(g,x,y-1,b.w,b.h+1,M.zone&&flash()?C.gold:rimNow(),dim?.18:.85);
+    g.globalAlpha=dim?.28:1;
+    const house=houseTier(R,S.run.crowd,S.players.length);
+    const from=Math.round(R.crowd.tiers[house.i].from*coopRow(R,S.players.length).tiers);
+    const progress=house.next?clamp((S.run.crowd-from)/(house.next-from),0,1):1;
+    socket(g,cx,cy,14,C.rim,C.ink);
+    g.lineWidth=2; g.strokeStyle=M.flour&&flash()?C.goldHi:C.gold;
+    g.beginPath(); g.arc(cx,cy,12,-Math.PI/2,Math.PI*(2*progress-.5)); g.stroke();
+    const frame=beat?Math.min(3,lvl+1):0;
+    g.drawImage(img,frame*56,0,56,40,cx-14,cy-10-(motion()&&M.pop>6?1:0),28,20);
+    const left=x+34, span=80, active=Math.ceil(M.lv/R.loudness.max*16);
+    for(let i=0;i<16;i++){
+      g.fillStyle=i<active?colors[i>>2]:C.rimDim;
+      g.fillRect(left+i*5,y+6,i%4===3?3:4,7);
+    }
+    g.fillStyle=C.cream; g.fillRect(left+Math.round((span-2)*M.peak/R.loudness.max),y+5,1,9);
+    const zone=R.loudness.levels[lvl].name.toUpperCase();
+    drawText(g,zone,right-textWidth(zone,1),y+6,colors[lvl],1);
+    const bpm=(song?song.bpm:Math.round(clock.bpm()))+" BPM";
+    const label=song?song.name:env.map().music==="wild"?"Wild":"Road";
+    const end=right-textWidth(bpm,1);
+    drawText(g,bpm,end,y+20,C.text,1);
+    // Give the longest title the note's space so the tempo never covers a letter.
+    const note=left+10+textWidth(label,1)+4<=end;
+    g.fillStyle=gold;
+    if(note){ g.fillRect(left,y+24,4,3); g.fillRect(left+3,y+19,1,7); g.fillRect(left+4,y+19,3,2); }
+    drawText(g,label,left+(note?10:0),y+20,C.cream,1);
+    if(!song&&M.next&&M.next.left>0){
+      const next=M.next.left<=8?"IN "+M.next.left:"NEXT", nx=end-6-textWidth(next,1);
+      drawText(g,next,nx,y+20,gold,1);
+      for(let i=0;i<Math.min(9,M.next.size);i++) g.fillRect(nx-5-i*3,y+22,2,4);
+    }
+    g.restore();
+  }
+  function drawWave(g,label){
+    const edge=SCREEN-38, free=edge-right()-4;
+    const scale=tw(label)+12<=free?TS:1, w=textWidth(label,scale)+12;
+    const y=w<=free?5:meterBox.y+3, x=(w<=free?edge:SCREEN-4)-w;
+    glass(g,x,y,w,28,rimNow(),.82);
+    drawText(g,label,x+6,y+(scale===1?10:6),C.text,scale);
+  }
+
   /* the power-ups that are running: a sticker in a round socket, a gold ring that empties clockwise, hits left as pips */
   function drawSockets(g){ const p=me(), PDK=(env.pickups&&env.pickups.kinds)||{}, cm=calm(); const lowStep=clock.going()&&clock.bpm()?3600/clock.bpm():30, list=sockets();
     if(list.length){ const key=list.map(s=>{ const e=p.pk[s.k]; return s.k+":"+s.x+":"+Math.round((e.max?e.t/e.max:1)*64)+":"+(!cm.flash&&e.t<lowStep*2&&Math.floor(e.t/6)%2?1:0)+":"+(e.n|0); }).join(","), x0=list[0].x, x1=list[list.length-1].x+HUD_SOCK;
@@ -9503,7 +9539,7 @@ function makeHud(env){
   function state(){ const p=me(); return { plate:plateLayout(), pouch:pouchList().map(e=>({id:e.id,value:e.value,shown:H[e.id].shown,of:e.of||null})), skills:skillSlots(p).map(s=>({id:s.id,icon:s.icon,tier:s.tier,label:s.label,hold:s.hold,charge:s.charge,frac:Math.round(s.frac*100)/100,poor:s.poor,ready:s.ready,cost:s.cost,beats:s.beats==null?null:s.beats,key:keyCap(s.action)})),
     zones:zones(), floor:floor(), row:!!bottomRow(), pulse:H.pulse, xp:H.xpShown }; }
     const right=()=>{ const L=plateLayout(), s=sockets(); return s.length?s[s.length-1].x+s[s.length-1].s:L.x+L.w; };
-  return { step, drawTop, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, openMed, right, skillSlots };
+  return { step, drawTop, drawMeter, meterBox, drawWave, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, openMed, right, skillSlots };
 }
 
 /* ===== 70-progress.js ===== */
