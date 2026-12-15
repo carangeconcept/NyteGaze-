@@ -133,7 +133,7 @@ const css=`
 #nqw .wbook{--p:0}
 /* the first page: shaded to sit with the dark strap and velvet lining, lit a little more as the cover comes away,
    with a soft gold glow around it so it never ends in a hard edge against the night sky */
-#nqw .wbook .o{opacity:clamp(0,calc(var(--o)*2.5),1);border-radius:4px 10px 10px 4px;filter:brightness(calc(.5 + var(--o)*.22)) saturate(.85);
+#nqw .wbook .o{opacity:clamp(0,calc(var(--o)*2.5),1);border-radius:4px 10px 10px 4px;filter:brightness(calc(.44 + var(--o)*.2)) saturate(.85);
   box-shadow:0 0 22px 4px rgba(255,210,120,calc(var(--o)*.28)),0 0 60px 10px rgba(150,110,255,calc(var(--o)*.22))}
 /* the cover's shadow falling across the page from the spine, softening as it opens */
 #nqw .wbook .os{position:absolute;inset:0;border-radius:4px 10px 10px 4px;pointer-events:none;opacity:clamp(0,calc(var(--o)*2.5),1);
@@ -162,7 +162,7 @@ const css=`
   /* the loose end lifts toward you on its hinge at the book's edge, swings over and lies flat beside the book, its darker back showing.
      It never fades: once past edge-on it is the back of the strap, so it darkens like shaded leather. */
   transform:perspective(var(--fp,260px)) rotateY(calc(var(--f)*var(--fa,168deg)));
-  filter:brightness(clamp(.2,calc(1.18 - (var(--f) - .42)*1.9),1.18)) saturate(clamp(.4,calc(1.3 - var(--f)*.9),1));z-index:4}
+  filter:brightness(clamp(.42,calc(1.18 - (var(--f) - .42)*1.4),1.18)) saturate(clamp(.55,calc(1.3 - var(--f)*.75),1));z-index:4}
 #nqw .wbook .flapbed{position:absolute;right:0;top:41%;width:30%;height:16%;z-index:1;pointer-events:none;border-radius:50%;filter:blur(5px);
   background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);opacity:calc(var(--f)*(1 - var(--f))*3.5)}
 #nqw .wbook .fglow{position:absolute;right:5.7%;top:47.1%;width:15%;aspect-ratio:1;border-radius:50%;z-index:3;pointer-events:none;margin-top:-7.5%;
