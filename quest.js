@@ -964,6 +964,10 @@ const css = `
 .qbook.charge{animation:qpush 1.1s cubic-bezier(.3,0,.2,1) forwards}
 @keyframes qpush{to{transform:scale(1.045)}}
 .qcover.flipopen{animation:qflipopen 2s linear forwards!important;transition:none!important}
+/* the inside of the cover: mirrored here so it reads the right way round once the cover has turned over */
+.qcover .qinside{position:absolute;inset:0;z-index:20;border-radius:inherit;pointer-events:none;opacity:0;transform:scaleX(-1);
+  background:url(img/book/inside-cover.webp) center/100% 100% no-repeat;box-shadow:inset -10px 0 18px rgba(0,0,0,.55)}
+.qcover.inside .qinside{opacity:1}
 .qcover.flipopen .core{opacity:1;transform:translate(-50%,-50%) scale(1.25);animation:qcorefade .7s ease-out forwards}
 .qcover.flipopen .rays{opacity:.9;transform:translate(-50%,-50%) scale(1);animation:qcorefade .6s ease-out forwards}
 @keyframes qcorefade{to{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
@@ -2010,7 +2014,7 @@ function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened"
   const fr=c.querySelector(".flapglow"); if(fr){ const r=fr.getBoundingClientRect(); sparkle(r.left+r.width/2,r.top+r.height/2,30,.7); }
   c.classList.add("unlatch"); if(!file) snd.unlatch(); try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}                 // 1. strap peels off the clasp
   setTimeout(()=>{ book&&book.classList.add("charge"); c.classList.add("charge"); if(!file) snd.charge(); },600);               // 2. medallion charges up, camera pushes in
-  setTimeout(()=>{ c.classList.remove("charge"); c.classList.add("flipopen"); book&&book.classList.add("spill"); if(!file) snd.epicHit();  // 3. ONE slow, heavy cover flip
+  setTimeout(()=>{ c.classList.remove("charge"); c.classList.add("flipopen"); trackInside(c,FLIP+300); book&&book.classList.add("spill"); if(!file) snd.epicHit();  // 3. ONE slow, heavy cover flip
     try{navigator.vibrate&&navigator.vibrate([30,60,20])}catch(_){}
     const r=c.getBoundingClientRect(); sparkle(r.left+r.width*.5,r.top+r.height*.45,110,1.5);
     setTimeout(()=>{ const r2=c.getBoundingClientRect(); for(let k=0;k<4;k++) sparkle(r2.left+6,r2.top+r2.height*(.15+k*.23),22,.6); },950);
@@ -2018,7 +2022,11 @@ function openCover(silent){ const c=$("#qcover"); coverOpen=true; S.set("opened"
   setTimeout(()=>{ if(!file) snd.land(); book&&book.classList.remove("charge"); book&&book.classList.add("slam"); try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}  // 4. lands open
     c.classList.add("open"); c.classList.remove("flipopen","unlatch"); },LAND);
   setTimeout(()=>{ c.classList.remove("flipping"); book&&book.classList.remove("slam","spill"); },LAND+950); }
-function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; coverOpen=false; S.set("opened",false);
+/* the inside of the cover (img/book/inside-cover.webp) shows whenever the cover has turned past edge-on, read from its live angle
+   each frame, so it is right on every phone (instead of the front art showing through mirrored) */
+function trackInside(c,ms){ const t0=performance.now(); const f=now=>{ let back=false; try{ back=new DOMMatrixReadOnly(getComputedStyle(c).transform).a<0; }catch(_){}
+    c.classList.toggle("inside",back); if(now-t0<ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function closeCover(){ const c=$("#qcover"); if(!c||!c.classList.contains("open")) return; coverOpen=false; S.set("opened",false); trackInside(c,1900);
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!still){ prepOpenArt(); c.classList.add("relatch"); }   // the strap waits off to the side while the cover swings shut...
   c.classList.remove("open");
@@ -2129,7 +2137,7 @@ function renderCards(b){ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook())
       ${pagesHTML}
       <div class="qnav"><button id="qprev" aria-label="Previous page">‹</button><span id="qpnum">PAGE ${page+1} / ${totalPages()}</span><button id="qnext" aria-label="Next page">›</button></div>
       <div class="qcover painted ${showCover?"":"open"}" id="qcover" style="--cov:url(img/book/cover-${((window.SHARDS&&SHARDS.equipped("cover"))||"cov-luna").replace("cov-","")}.webp)"><div class="spine"></div><i class="cg tl"></i><i class="cg tr"></i><i class="cg bl"></i><i class="cg br"></i><div class="clasp"><b></b></div>
-        <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">${have?"TAP TO OPEN":"SCAN A CARD TO GET STARTED"}</div></div>
+        <div class="flapbed"></div><div class="flap"></div><span class="flapglow"></span><div class="qinside" aria-hidden="true"></div><i class="core"></i><i class="rays"></i><div class="emb"><img src="img/logo.webp" alt=""></div><div class="t">The Nyte Quest</div><div class="s">A NYTEGAZE QUEST BOOK</div><div class="cnt">${have} CARD${have===1?"":"S"} COLLECTED</div><div class="tapit">${have?"TAP TO OPEN":"SCAN A CARD TO GET STARTED"}</div></div>
     </div></div>
     <div id="qdetail"></div>`;
   const v=b;

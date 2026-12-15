@@ -1976,7 +1976,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-143";
+const APP_BUILD="2026.12.14-144";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2022,9 +2022,9 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 <script src="arcade.js?v=4" defer></script>
 <script src="live.js?v=7" defer></script>
 <script src="help.js?v=3" defer></script>
-<script src="welcome.js?v=34" defer></script>
+<script src="welcome.js?v=35" defer></script>
 <script src="god.js?v=9" defer></script>
-<script src="quest.js?v=80" defer></script>
+<script src="quest.js?v=81" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
 </html>

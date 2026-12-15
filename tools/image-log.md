@@ -11,3 +11,9 @@
 8. quest-page v3: plain parchment, same border, NO ledger lines/rings, open middle. (sent 11:11)
 9. quest-title v3: plain parchment with only 'Quests' painted at top, open middle. (sent 11:13)
    → user prefers the ringed art: kept #4 parchment ledger + #5 ring title; #8/#9 not used
+
+## 2026-12-14 · Inside of the book cover (ChatGPT / Astra, "Quest Ledger Background" chat)
+10. inside-cover.webp: the INSIDE of the Luna Moth Quest Book front cover (endpaper / lining), portrait 2:3, flat front-on, edge to edge:
+    deep midnight-indigo velvet lining with a faint moth-wing and crescent-moon damask, an ornate antique-gold filigree frame inset
+    from the edges (stitched leather turn-in along the edges like a real book), gold crescent moons in the corners, a small embossed
+    tarnished-gold NG crest in the centre, soft vignette, dark overall so it sits next to the dark pages; no other text, no people. (sent 16:52) → chosen, img/book/inside-cover.webp (app cover flip + welcome book)

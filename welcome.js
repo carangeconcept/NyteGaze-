@@ -148,9 +148,9 @@ const css=`
 #nqw .wbook .cf,#nqw .wbook .cb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px 10px 10px 4px}
 #nqw .wbook .cf{background-size:100% 100%}
 #nqw .wbook .cb{transform:rotateY(180deg);
-  background:radial-gradient(90% 70% at 50% 40%,rgba(150,110,255,.22),transparent 70%),repeating-linear-gradient(45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(255,226,138,.05) 0 2px,transparent 2px 14px),linear-gradient(160deg,#2a1660,#140a38 60%,#0c0626);
-  box-shadow:inset 0 0 0 5px #120830,inset 0 0 0 7px rgba(217,178,90,.85),inset 0 0 0 9px #120830,inset 0 0 0 10px rgba(217,178,90,.45),inset -14px 0 18px rgba(0,0,0,.55);
-  filter:brightness(calc(.45 + var(--o)*.28))}
+  background:url(img/book/inside-cover.webp) center/100% 100% no-repeat;
+  box-shadow:inset -14px 0 18px rgba(0,0,0,.55);
+  filter:brightness(calc(.72 + var(--o)*.28))}
 /* opening: the book eases right and a little smaller so the open spread (lining | first page | strap) fits on screen */
 #nqw .wbook.drag,#nqw .wbook.opened{transform:translateX(calc(var(--o)*24%)) scale(calc(1 - var(--o)*.22))}
 /* the strap and its glow: the same look and motion as the real book in the app (quest.js .qcover .flap / .flapglow / .flapbed).
