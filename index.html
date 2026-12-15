@@ -552,6 +552,19 @@ details.howto summary::-webkit-details-marker{display:none}
 .livestats .ls1{display:inline}
 .livestats:not(.inhdr) #lsTotalWrap::before{content:" · "}
 .livestats.inhud{flex:1 0 100%;margin:1px 0 -3px;font-size:10.5px;letter-spacing:.05em;opacity:.9}.livestats.inhud .ldot{width:6px;height:6px;margin-right:5px}.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
+/* framed header panel (styled like the RPG panel): logo, music player (sound button inside it), ? top right; slim "just joined" ticker centred underneath */
+#app>header{position:relative;z-index:5;flex-wrap:wrap;row-gap:0;align-items:center;margin:calc(4px + var(--safe-t)) 16px 0;padding:0 2px!important;gap:6px!important;border-style:solid;border-color:transparent;border-width:12px;border-image:url(img/frames/hudbar.webp) 56 fill round}
+#app>header .logo{height:40px}
+#app>header .mini{height:46px;flex:1 1 0;min-width:0;max-width:none;border-width:8px!important}
+#app>header .mini #miniPlay,#app>header .mini #miniPlay img{width:30px;height:30px}
+#app>header .mini #miniNext,#app>header .mini #miniNext img{width:26px;height:26px}
+#app>header .mini #miniAp{height:26px;width:auto;margin-right:2px}
+#app>header .mini .art{max-height:30px;max-width:30px}
+#app>header #helpBtn{width:26px;height:26px;font-size:14px;align-self:flex-start;margin-top:1px}
+.mini #sfxBtn.iconbtn.stkb,.mini #sfxBtn.iconbtn.stkb img{flex:none;width:30px;height:30px;min-width:0;min-height:0}
+.mini #sfxBtn.iconbtn.stkb{margin:0;padding:0;background:none;border:0;box-shadow:none}
+#app>header+#qhudbar{margin-top:6px!important}
+@media (max-width:374px){#app>header .logo{height:34px}.mini #sfxBtn.iconbtn.stkb,.mini #sfxBtn.iconbtn.stkb img{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -571,8 +584,6 @@ details.howto summary::-webkit-details-marker{display:none}
       <button class="pcb" id="miniPlay" aria-label="Play"></button>
       <button class="pcb" id="miniNext" aria-label="Next song"><img class="pc" src="img/icons/p-next.webp" alt=""></button>
       <button id="miniAp" aria-label="Autoplay on" aria-pressed="true" title="Autoplay"><b><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.2l2.2 2.3 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AUTO</b></button>
-    </div>
-    <div class="row">
       <button class="iconbtn tap stkb" id="sfxBtn" aria-label="Toggle sound effects"></button>
     </div>
   </header>
@@ -1976,7 +1987,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.14-147";
+const APP_BUILD="2026.12.14-149";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2021,10 +2032,10 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 <script src="shards.js?v=25" defer></script>
 <script src="arcade.js?v=4" defer></script>
 <script src="live.js?v=8" defer></script>
-<script src="help.js?v=3" defer></script>
+<script src="help.js?v=4" defer></script>
 <script src="welcome.js?v=36" defer></script>
 <script src="god.js?v=9" defer></script>
-<script src="quest.js?v=85" defer></script>
+<script src="quest.js?v=87" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
 </html>

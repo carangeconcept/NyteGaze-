@@ -5,16 +5,18 @@
       "date": "2026-12-14",
       "title": "A tidier top",
       "items": [
-        "Who's online, total fans and the newest names now share one little live tag on the top panel's edge. It switches between them every few seconds.",
-        "The \"Set your username\" tag sits on the panel's edge too, so the top takes up less room."
+        "The logo, music player and help button now sit together in one framed panel that matches the one below it.",
+        "The sound button lives inside the music player now.",
+        "Underneath: who's online and total fans on the left, and the newest fans who joined on the right.",
+        "\"Set name\" is now a small glowing tag on your level badge. Tap it to pick a username, or × to hide it."
       ]
     },
     {
       "date": "2026-12-14",
       "title": "Pick a username",
       "items": [
-        "Tap the glowing \"Set your username\" tag on the top panel to choose a name. It shows on the Skull Arcade high scores.",
-        "See who just joined: the newest names roll by on the top panel.",
+        "Tap the glowing \"Set name\" tag on your level badge to choose a name. It shows on the Skull Arcade high scores.",
+        "See who just joined: the newest names roll by at the top.",
         "Rather not? Tap the × and it goes away. You can still set one any time by tapping your level crest.",
         "The inside of your Quest Book's cover now has its own artwork."
       ]

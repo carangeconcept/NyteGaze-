@@ -106,9 +106,9 @@ function open(which){ addCSS(); tap(); if(el) close();
   o.querySelectorAll(".nqh-sec").forEach(sec=>{ sec.querySelector(".nqh-h").onclick=()=>{ tap(); toggle(sec); }; if(sec.classList.contains("open")) bindBody(sec); });
   if(which){ const sec=o.querySelector(`[data-sec="${which}"]`); if(sec){ if(which==="new") loadNotes(); setTimeout(()=>{ sec.scrollIntoView({block:"start",behavior:"smooth"}); sec.classList.add("lit"); },260); } } }
 
-function mount(){ addCSS(); if($("#helpBtn")) return; const s=$("#sfxBtn"); if(!s) return;
+function mount(){ addCSS(); if($("#helpBtn")) return; const s=document.querySelector("#app>header"); if(!s) return;
   const b=document.createElement("button"); b.id="helpBtn"; b.type="button"; b.setAttribute("aria-label","Need help? How Stardust, Moonshards and the Book work"); b.textContent="?";
-  b.onclick=()=>open(); s.parentNode.insertBefore(b,s); }
+  b.onclick=()=>open(); const t=document.getElementById("qtabrow"); s.insertBefore(b,t&&t.parentNode===s?t:null); }   /* top right of the header panel */
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
 window.NQHELP={ open, close };
 })();

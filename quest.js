@@ -297,7 +297,7 @@ const css = `
 .qxp i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 12px #b98cff;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
 .qxp i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:qshine 2.6s ease-in-out infinite}
 .qhud .xpl{font-size:11.5px;color:#d9d6ff;margin-top:5px}
-.qstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.qonl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .qstat{padding:9px 6px;border-radius:14px;background:rgba(6,8,34,.7);border:1px solid var(--line);text-align:center;cursor:pointer}
 .qstat .qi{width:18px;height:18px;margin:0 auto 3px;display:block}
 .qstat b{display:block;font-size:17px;color:#fff;line-height:1.1}
@@ -541,7 +541,7 @@ const css = `
 .qstat{border-width:11px!important;border-image-slice:44 fill!important;padding:2px 0 4px!important}
 .qstat:nth-child(1){border-image-source:url(img/frames/st1.webp)!important}.qstat:nth-child(2){border-image-source:url(img/frames/st2.webp)!important}
 .qstat:nth-child(3){border-image-source:url(img/frames/st3.webp)!important}.qstat:nth-child(4){border-image-source:url(img/frames/st4.webp)!important}
-.qstats{gap:4px!important;margin-left:-4px;margin-right:-4px}
+.qonl{gap:4px!important;margin-left:-4px;margin-right:-4px}
 .qcrest.lvc2{position:relative;width:74px;height:74px;flex:none;display:grid;place-items:center}
 .qcrest.lvc2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(185,140,255,.55))}
 .qcrest.lvc2 b,.qcrest.lvc2 span{position:relative;z-index:1}
@@ -1065,7 +1065,7 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 
 /* ===== rewards always in reach ===== */
 #qrewstrip{margin:2px 0 10px}
-#qhudbar .qhact{flex:1 0 100%;display:grid;grid-template-columns:1.25fr 1fr;gap:6px;margin:6px -2px 0}
+#qhudbar .qhact{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px;margin:6px 0 0}
 .qha{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border-radius:11px;font:inherit;cursor:pointer;white-space:nowrap}
 .qha .si{width:24px;height:24px;flex:none}
 .qha span{font-size:13.5px;font-weight:900;letter-spacing:.01em}
@@ -1074,7 +1074,7 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 .qha.stamp{border:1.5px solid rgba(255,226,138,.55);background:rgba(10,7,30,.55);color:#ffe28a}
 .qha:active{transform:translateY(2px)}.qha.scan:active{box-shadow:0 1px 0 #8a5a12}
 html.qintro[data-view="quest"] #qhudbar .qhact{display:none}
-@media (max-width:370px){.qha span{font-size:12.5px}.qha b{display:none}}
+@media (max-width:405px){.qha b{display:none}}@media (max-width:380px){.qha span{font-size:12.5px}}
 
 /* Book page: just the book. No floating Scan/Stamp bar (scan lives on the cover, stamps inside the book) */
 html[data-view="quest"] #qdock{display:none!important}
@@ -1239,22 +1239,22 @@ html[data-view="quest"] #qdock{display:flex}
 #qdock .qdstamp:active{transform:translateY(2px)}
 /* HUD bar progress line */
 #qhudbar{flex-wrap:wrap;row-gap:0}
-/* top-panel tabs: sit on the panel's top edge (username chip left, live pill right) so they take no row of their own */
-#qhudbar.hastabs{margin-top:10px}
-#qhudbar.hastabs:not(.stkp){padding-top:13px}#qhudbar.stkp.hastabs{padding-top:7px!important}
-#qtabrow{position:absolute;z-index:6;left:10px;right:10px;top:0;}
-#qhudbar.stkp #qtabrow{top:-6px;left:0;right:0}
-#qtabrow{transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;cursor:default}
+/* header-panel tabs: a slim row inside the bottom of the framed header (username chip left, live pill right) */
+#qtabrow{position:relative;z-index:6;order:9;flex:1 0 100%;width:100%;box-sizing:border-box;margin:3px 0 0;padding:0 2px;display:flex;align-items:center;gap:8px;pointer-events:none;cursor:default}
+#qtabrow{gap:6px!important}
+#qtabrow .qonl,#qtabrow .qlive{flex:1 1 0;min-width:0;height:20px;box-sizing:border-box;margin:0!important;max-width:none!important;border-radius:10px;background:#120c34;border:1px solid rgba(255,226,138,.45);box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 12px -4px rgba(185,140,255,.7)}
+#qtabrow .qonl{display:flex;align-items:center;justify-content:center;padding:0 8px;overflow:hidden}
+#qtabrow .qonl:has(.livestats[hidden]){display:none}
 #qtabrow>*{pointer-events:auto}
-#qtabrow .qnametab{position:relative;flex:none;display:flex;align-items:center;height:22px;box-sizing:border-box;border-radius:11px;
-  background:linear-gradient(180deg,#fff0b8,#f5c55a);border:1.5px solid #fff6d6;box-shadow:0 2px 0 #8a5a14,0 0 14px rgba(255,214,120,.75);animation:qnameglow 1.4s ease-in-out infinite;cursor:pointer}
-#qtabrow .qnametab .go2{padding:0 3px 0 10px;font:900 11px/20px Outfit,sans-serif;letter-spacing:.03em;color:#2a1546;background:none;border:0;white-space:nowrap;position:relative;overflow:hidden;border-radius:10px 0 0 10px}
-#qtabrow .qnametab .go2:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:qnamesweep 2.2s ease-in-out infinite}
-#qtabrow .qnametab .x{padding:0 8px 0 4px;font:900 13px/20px Outfit,sans-serif;color:#7a4f10;background:none;border:0;opacity:.7}
-@keyframes qnameglow{50%{box-shadow:0 2px 0 #8a5a14,0 0 22px 3px rgba(255,214,120,1)}}
-@keyframes qnamesweep{0%{left:-50%}55%,100%{left:130%}}
+#qtabrow[hidden],#qtabrow.none{display:none}
+/* "Set your username": a see-through glowing tag floating over the level crest in the RPG panel */
+#qhudbar .qnametab{position:absolute;z-index:7;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;align-items:center;gap:0;height:15px;box-sizing:border-box;border-radius:8px;cursor:pointer;white-space:nowrap;
+  background:rgba(30,18,70,.35);border:1px solid rgba(255,236,170,.7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 0 8px rgba(255,214,120,.55),inset 0 0 6px rgba(255,226,138,.35);animation:qnameglow 1.6s ease-in-out infinite}
+#qhudbar .qnametab .go2{padding:0 0 0 5px;font:900 8px/13px Outfit,sans-serif;letter-spacing:.03em;color:#fff4c8;text-shadow:0 0 6px rgba(255,214,120,.9),0 1px 2px #000;background:none;border:0;white-space:nowrap}
+#qhudbar .qnametab .x{padding:0 4px 0 2px;font:900 9.5px/13px Outfit,sans-serif;color:#ffe28a;background:none;border:0;opacity:.75}
+@keyframes qnameglow{50%{box-shadow:0 0 12px 1px rgba(255,214,120,.85),inset 0 0 8px rgba(255,226,138,.5)}}
 /* one live pill: "3 online · 148 fans" and "Moonie joined 5m" take turns in the same spot */
-#qtabrow .qlive{position:relative;margin-left:auto;min-width:0;max-width:62%;height:22px;box-sizing:border-box;display:grid;align-items:center;padding:0 10px;border-radius:11px;
+#qtabrow .qlive{position:relative;margin:0;min-width:0;max-width:100%;height:20px;box-sizing:border-box;display:grid;align-items:center;padding:0 10px;border-radius:11px;
   background:#120c34;border:1px solid rgba(255,226,138,.45);box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 12px -4px rgba(185,140,255,.7);font:600 10.5px/1 Outfit,sans-serif;color:#d9d1ff;white-space:nowrap;overflow:hidden}
 #qtabrow .qlive[hidden]{display:none}
 #qtabrow .qlive .sl{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;opacity:0;transform:translateY(7px);transition:opacity .35s,transform .45s cubic-bezier(.2,1.2,.4,1)}
@@ -1264,13 +1264,13 @@ html[data-view="quest"] #qdock{display:flex}
 #qtabrow .qlive b{flex:0 1 auto;min-width:0;color:#ffe28a;font-weight:800;overflow:hidden;text-overflow:ellipsis}
 #qtabrow .qlive small{flex:none;color:#9c93c9;font-size:9.5px}
 #qtabrow .qlive .dot{width:6px;height:6px;border-radius:50%;background:#ffe28a;box-shadow:0 0 6px #ffe28a;flex:none}
-#qtabrow .qlive .livestats{display:flex;align-items:center;margin:0!important;font:inherit;letter-spacing:.02em;color:#d9d1ff;opacity:1!important}
-#qtabrow .qlive .livestats b{color:#fff;font-size:11px;font-weight:800}
-#qtabrow .qlive .livestats .ldot{width:6px;height:6px;margin-right:5px}
-#qtabrow .qlive .livestats #lsTotalWrap{margin-left:0}
-#qtabrow .qlive .livestats #lsTotalWrap::before{content:"·";margin:0 5px;color:rgba(255,226,138,.6)}
-@media (max-width:374px){#qtabrow .qnametab .go2{font-size:10px;padding-left:8px}#qtabrow .qlive{font-size:10px;padding:0 8px}}
-@media (prefers-reduced-motion:reduce){#qtabrow .qnametab,#qtabrow .qnametab .go2:after{animation:none}#qtabrow .qlive .sl{transition:none}}
+#qtabrow .qonl .livestats{display:flex;align-items:center;margin:0!important;font:600 10px/1 Outfit,sans-serif;white-space:nowrap;letter-spacing:.02em;color:#d9d1ff;opacity:1!important}
+#qtabrow .qonl .livestats b{color:#fff;font-size:10.5px;font-weight:800}
+#qtabrow .qonl .livestats .ldot{width:6px;height:6px;margin-right:5px}
+#qtabrow .qonl .livestats #lsTotalWrap{margin-left:0}
+#qtabrow .qonl .livestats #lsTotalWrap::before{content:"·";margin:0 4px;color:rgba(255,226,138,.6)}
+@media (max-width:374px){#qtabrow .qlive{font-size:10px;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){#qhudbar .qnametab{animation:none}#qtabrow .qlive .sl{transition:none}}
 
 @media (max-width:430px){#qhudbar .hbst em{display:none}}
 #qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -2px;padding:4px 4px 0;border-top:1px dashed rgba(255,226,138,.25);cursor:pointer;display:block}
@@ -2223,20 +2223,24 @@ function whenQuiet(fn,gap){ gap=gap||1200; let q=0; const t=setInterval(()=>{ if
 
 /* ---------- top-panel tabs: a glowing "Set your username" (left) and the "just joined" ticker (right) ---------- */
 function paintTabs(bar){
-  /* both tabs sit on the panel's top edge: the username chip on the left, the live pill (online + just joined) on the right */
-  let row=document.getElementById("qtabrow"); if(!row||row.parentNode!==bar){ if(row) row.remove(); row=document.createElement("div"); row.id="qtabrow"; row.onclick=e=>e.stopPropagation(); bar.appendChild(row); }
-  let t=row.querySelector(".qnametab"); const want=!myName()&&!S.get("nameChipOff",false);
+  /* both tabs sit on the framed header's bottom edge: the username chip on the left, the live pill (online + just joined) on the right */
+  const hd=document.querySelector("#app>header"); if(!hd) return;
+  let row=document.getElementById("qtabrow"); if(!row||row.parentNode!==hd){ if(row) row.remove(); row=document.createElement("div"); row.id="qtabrow"; row.onclick=e=>e.stopPropagation(); hd.appendChild(row); }
+  row.hidden=bar.hidden;
+  let t=bar.querySelector(".qnametab"); const want=!myName()&&!S.get("nameChipOff",false);
   if(want&&!t){ t=document.createElement("div"); t.className="qnametab";
-    t.innerHTML=`<button type="button" class="go2" aria-label="Set your username">✦ Set your username</button><button type="button" class="x" aria-label="Don't set a username">×</button>`;
+    t.innerHTML=`<button type="button" class="go2" aria-label="Set your username">✦ Set name</button><button type="button" class="x" aria-label="Don't set a username">×</button>`;
     t.onclick=e=>{ e.stopPropagation(); if(e.target.closest(".x")){ S.set("nameChipOff",true); snd.tick(); t.remove(); tabsFit(); toast("No problem. Tap your level crest any time to set one ✦"); return; } openNameModal(); };
-    row.prepend(t); }
+    t.onpointerdown=e=>e.stopPropagation();
+    (bar.querySelector(".lvc")||bar).appendChild(t); }
   else if(!want&&t) t.remove();
   let k=row.querySelector(".qlive"); if(!k){ k=document.createElement("div"); k.className="qlive"; k.setAttribute("aria-live","polite");
-    k.innerHTML=`<div class="sl s0"></div><div class="sl s1"></div><div class="sl s2"></div>`; row.appendChild(k); joinedLoad(); }
-  { const ls=document.getElementById("liveStats"), s0=k.querySelector(".s0"); if(ls&&ls.parentNode!==s0){ const lg=ls.parentNode; ls.className="livestats inpill"; s0.appendChild(ls); if(lg&&lg.classList) lg.classList.remove("hasls"); } }
+    k.innerHTML=`<div class="sl s1"></div><div class="sl s2"></div>`; row.appendChild(k); joinedLoad(); }
+  let st=row.querySelector(".qonl"); if(!st){ st=document.createElement("div"); st.className="qonl"; row.prepend(st); }
+  { const ls=document.getElementById("liveStats"); if(ls&&ls.parentNode!==st){ const lg=ls.parentNode; ls.className="livestats inrow"; st.appendChild(ls); if(lg&&lg.classList) lg.classList.remove("hasls"); } }
   if(!joinedT) joinedPaint(); else tabsFit(); }
-function tabsFit(){ const bar=document.getElementById("qhudbar"), row=document.getElementById("qtabrow"); if(!bar||!row) return;
-  const k=row.querySelector(".qlive"), any=!!row.querySelector(".qnametab")||(k&&!k.hidden); bar.classList.toggle("hastabs",any); }
+function tabsFit(){ const row=document.getElementById("qtabrow"); if(!row) return;
+  const k=row.querySelector(".qlive"), ls=document.getElementById("liveStats"); row.classList.toggle("none",(!k||k.hidden)&&(!ls||ls.hidden)); }
 let joinedI=0, joinedT=0, joinedAt=0;
 const agoShort=iso=>{ const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000)); return m<1?"now":m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"; };
 async function joinedLoad(){ if(Date.now()-joinedAt<120000) return; joinedAt=Date.now();
@@ -2244,11 +2248,11 @@ async function joinedLoad(){ if(Date.now()-joinedAt<120000) return; joinedAt=Dat
 /* the pill takes turns: live count, then each recent name, about 4s each */
 function joinedPaint(){ const k=document.querySelector("#qtabrow .qlive"); if(!k) return;
   const L=S.get("recentNames",[]).filter(x=>x&&x.name), ls=document.getElementById("liveStats"), live=!!(ls&&!ls.hidden);
-  const slides=[]; if(live) slides.push(-1); L.forEach((_,n)=>slides.push(n));
+  const slides=[]; L.forEach((_,n)=>slides.push(n));
   k.hidden=!slides.length; tabsFit(); if(!slides.length){ clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedPaint(); },3000); return; }
-  const cur=slides[joinedI%slides.length], s0=k.querySelector(".s0"), sN=[k.querySelector(".s1"),k.querySelector(".s2")];
-  let show=s0; if(cur>=0){ const x=L[cur], el=sN[joinedI%2]; el.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span>joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`; show=el; } else k.title="Fans in the app right now";
-  [s0,...sN].forEach(e=>{ if(e===show){ e.classList.remove("off"); e.classList.add("on"); } else if(e.classList.contains("on")){ e.classList.remove("on"); e.classList.add("off"); } else if(e.classList.contains("off")) setTimeout(()=>{ if(!e.classList.contains("on")) e.classList.remove("off"); },460); });
+  const cur=slides[joinedI%slides.length], s0=null, sN=[k.querySelector(".s1"),k.querySelector(".s2")];
+  let show=null; if(cur>=0){ const x=L[cur], el=sN[joinedI%2]; el.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span>joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`; show=el; } else k.title="Fans in the app right now";
+  sN.forEach(e=>{ if(e===show){ e.classList.remove("off"); e.classList.add("on"); } else if(e.classList.contains("on")){ e.classList.remove("on"); e.classList.add("off"); } else if(e.classList.contains("off")) setTimeout(()=>{ if(!e.classList.contains("on")) e.classList.remove("off"); },460); });
   clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedI++; joinedPaint(); },slides.length>1?4200:3000); }
 setInterval(()=>{ joinedAt=0; joinedLoad(); },180000);
 /* ---------- fan name (optional): "What should the band call you?" Shown on high scores and the "just joined" ticker; the band sees it in the fan table. ---------- */
