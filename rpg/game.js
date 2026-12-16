@@ -1281,12 +1281,12 @@ function rtLineCells(pts){ const C=RT.CELL, cells=[]; let prev=null;
 function rtArc(pts){ const s=[0]; for(let i=1;i<pts.length;i++) s.push(s[i-1]+rtDist(pts[i][0],pts[i][1],pts[i-1][0],pts[i-1][1])); return s; }
 
 /* Build a route from a seed. KIT: data/road.json. Returns the layout; throws only if 300 tries all fail (none has). */
-function makeRoute(seed,KIT){ const mk=routeMaker(seed,KIT); for(;;){ const L=mk.step(); if(L) return L; } }
+function makeRoute(seed,KIT,encore=false){ const mk=routeMaker(seed,KIT,encore); for(;;){ const L=mk.step(); if(L) return L; } }
 /* the same, one try at a time, so a phone can make a route over several frames behind a dark screen. step(): the layout, or null to be asked again. */
-function routeMaker(seed,KIT){ const R=makeRng(mixSeed(seed>>>0,STREAM.map)), why={}; let n=0;
-  return { tries:()=>n, step(){ n++; const L=tryRoute(seed>>>0,R,KIT); if(typeof L==="object"){ L.attempts=n; L.rejected=why; return L; } why[L]=(why[L]||0)+1; if(n>=300) throw new Error("no route for seed "+seed+": "+JSON.stringify(why)); return null; } }; }
+function routeMaker(seed,KIT,encore=false){ const R=makeRng(mixSeed(seed>>>0,STREAM.map)), why={}; let n=0;
+  return { tries:()=>n, step(){ n++; const L=tryRoute(seed>>>0,R,KIT,encore); if(typeof L==="object"){ L.attempts=n; L.rejected=why; return L; } why[L]=(why[L]||0)+1; if(n>=300) throw new Error("no route for seed "+seed+": "+JSON.stringify(why)); return null; } }; }
 
-function tryRoute(seed,R,KIT){
+function tryRoute(seed,R,KIT,encore){
   const C=RT.CELL, COLS=RT.COLS, ROWS=RT.ROWS, W=RT.W, H=RT.H, FN=RT.FINE, FW=W/FN, FH=H/FN;
   const T=new Uint8Array(COLS*ROWS), own=new Uint8Array(COLS*ROWS), idx=(c,r)=>r*COLS+c, inb=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS;
   const ri=(lo,hi)=>lo+R.int(hi-lo+1), ru=(lo,hi)=>lo+R.next()*(hi-lo), fr=(lo,hi,n)=>ri(Math.floor(n*lo),Math.floor(n*hi)), pick=a=>a[R.int(a.length)];
@@ -1602,10 +1602,25 @@ function tryRoute(seed,R,KIT){
   for(const bx of blockBoxes) fillBox(bx[0],bx[1],bx[2],bx[3],K_BLOCK);
   for(const p of props){ if(p.sheet==="nature"){ const e=KIT.nature[p.name], bk=e&&e.block; if(bk&&!p.line){ const ax=Math.round(e.size[0]/2), ay=e.size[1]; fillBox(p.x-ax+bk[0]+2,p.y-ay+bk[1]+2,p.x-ax+bk[2]-2,p.y-ay+bk[3],K_BLOCK); } }
     else if(p.post||p.gate){ if(p.name==="route_gate"){ const e=KIT.crossings.route_gate; for(const bk of e.blocks) fillBox(p.x-56+bk[0],p.y-92+bk[1],p.x-56+bk[2],p.y-92+bk[3],K_BLOCK); } else fillBox(p.x-7,p.y-8,p.x+7,p.y,K_BLOCK); } }
+  for(const pz of puzzles){
+    for(const [c,r] of pz.fence){
+      fillBox(c*C,r*C+12,(c+1)*C,r*C+28,K_BLOCK);
+      props.push({sheet:"details",name:"fence_piece",x:c*C+16,y:r*C+28,puzzle:true});
+    }
+    const [c,r]=pz.gate;
+    pz.box=pz.demo?[c*C,r*C+12,(c+1)*C,r*C+28]:[c*C,r*C,(c+1)*C,(r+1)*C];
+    gateBoxes.push(pz.box);
+  }
+  // The bus fence has a visible base in Encore. The story pen also seals the
+  // spaces between the rocks and trees, since it has a gate puzzle.
+  const encoreKind=encore?new Uint8Array(kind):null;
+  if(encoreKind) for(const p of props){
+    if(!p.pen||p.sheet!=="details") continue;
+    const row=Math.floor((p.y-1)/FN)*FW;
+    for(let x=p.x-16;x<p.x+16;x+=FN) encoreKind[row+Math.floor(x/FN)]=K_BLOCK;
+  }
   for(const q of penCells) fillCell(q[0],q[1],K_BLOCK);
   for(const h of hazards) if(h.type==="stack") fillBox(h.x-11,h.y-14,h.x+11,h.y,K_BLOCK);
-  for(const pz of puzzles){ for(const f of pz.fence){ fillBox(f[0]*C,f[1]*C+12,f[0]*C+C,f[1]*C+28,K_BLOCK); props.push({sheet:"details",name:"fence_piece",x:f[0]*C+16,y:f[1]*C+28,puzzle:true}); }
-    pz.box=pz.demo?[pz.gate[0]*C,pz.gate[1]*C+12,pz.gate[0]*C+C,pz.gate[1]*C+28]:[pz.gate[0]*C,pz.gate[1]*C,pz.gate[0]*C+C,pz.gate[1]*C+C]; gateBoxes.push(pz.box); }
   /* the gate itself is shut behind the player: the ferry has gone */
   fillBox(gate[0]*C-(gd[0]?0:C),gate[1]*C-(gd[1]?0:C),gate[0]*C+C+(gd[0]?0:C),gate[1]*C+C+(gd[1]?0:C),K_BLOCK);
 
@@ -1617,7 +1632,7 @@ function tryRoute(seed,R,KIT){
   const start=[gin[0]*C+16,gin[1]*C+16], door=[vox+Math.round((VE.door[0]+VE.door[2])/2),voy+VE.door[3]+10];
   const L={ seed, cols:COLS, rows:ROWS, cell:C, size:[W,H], config:cfg, gate:{cell:gate,side:gedge,dir:gd,px:[gate[0]*C+16,gate[1]*C+16],deco:gateDeco}, start:{x:start[0],y:start[1],facing:gd[0]>0?"right":gd[0]<0?"left":gd[1]>0?"down":"up"},
     venue:{x:vc[0]*C,y:vc[1]*C,tl:[vox,voy],door:[vox+VE.door[0],voy+VE.door[1],vox+VE.door[2],voy+VE.door[3]],doorAt:door,approach:[Math.round(appr[0]),Math.round(appr[1])],yard:[vox+VE.yard[0],voy+VE.yard[1],vox+VE.yard[2],voy+VE.yard[3]]},
-    terrain:T, kind, fw:FW, fh:FH, prog, main:{pts:main,arc:ms,len:mainLen,cells:mainCells}, paths, junctions, river:{pts:river,hw:rhw,island:isl,ns}, ponds, crossings, landmarks, poi, campfire:fire, bus, meadows, hazards, puzzles, gateBoxes, sleepers, zones, props, details, fireflies, sparkles,
+    terrain:T, kind, encoreKind, fw:FW, fh:FH, prog, main:{pts:main,arc:ms,len:mainLen,cells:mainCells}, paths, junctions, river:{pts:river,hw:rhw,island:isl,ns}, ponds, crossings, landmarks, poi, campfire:fire, bus, meadows, hazards, puzzles, gateBoxes, sleepers, zones, props, details, fireflies, sparkles,
     safe:{cells:24,until:ms[Math.min(main.length-1,nearMain(safeCells[safeCells.length-1][0]*C+16,safeCells[safeCells.length-1][1]*C+16).i)]/mainLen}, stops:{always:ROUTE_STOPS_ALWAYS,dealt:dealtIn},
     stats:{ mainLen:Math.round(mainLen), tallShare:Math.round(share*1000)/1000, tallCells:tallN, patches:zones.length, sleepers:sleepers.length, props:props.length, details:details.length, crossings:crossings.map(c=>c.kind), ponds:ponds.length, loops:1, spurs:paths.filter(p=>p.kind==="spur").length, trails:paths.filter(p=>p.kind==="trail").length, hazards:hazards.length, landmarks:landmarks.length } };
   const hz=routeHazardBoxes(L), shut=routeReach(L,start,gateBoxes.concat(hz));
@@ -1867,6 +1882,18 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   /* standing pieces in view, for the list that is sorted by feet. fireOut: the campfire's flame is not drawn. */
   function collect(list,cam,ms,o){ const still=calm().motion, c0=clamp(Math.floor((cam.x-140)/SB),0,SNX-1), c1=clamp(Math.floor((cam.x+SCREEN+140)/SB),0,SNX-1), r0=clamp(Math.floor((cam.y-20)/SB),0,SNY-1), r1=clamp(Math.floor((cam.y+SCREEN+210)/SB),0,SNY-1);
     for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) for(const it of sgrid[r*SNX+c]){ if(it.x<cam.x-140||it.x>cam.x+SCREEN+140||it.y<cam.y-20||it.y>cam.y+SCREEN+210) continue;
+        // Ground shadows anchor the arena's trees, rocks and tall landmarks.
+        if(L.shadows&&(it.s==="nature"||it.piece)){
+          const frame=rectOf(it.s,it.f);
+          const x=Math.round(it.x-cam.x), y=Math.round(it.sy-cam.y);
+          const radius=Math.max(5,Math.min(28,Math.round(frame[2]*.22)));
+          list.push({y:-1e9,kind:0,draw:g=>{
+            g.fillStyle="rgba(13,9,30,.21)";
+            g.beginPath(); g.ellipse(x+4,y-1,radius+4,Math.max(3,radius*.32),0,0,Math.PI*2); g.fill();
+            g.fillStyle="rgba(13,9,30,.27)";
+            g.beginPath(); g.ellipse(x,y-2,radius,Math.max(2,radius*.22),0,0,Math.PI*2); g.fill();
+          }});
+        }
         let s=it.s, f=it.f; if(it.sway&&!still){ s="anim"; f=it.sway+"_"+animFrame(KIT,it.sway,ms,it.phase); } else if(it.anim&&!still) f=it.anim+"_"+animFrame(KIT,it.anim,ms,it.phase);
         const S0=sh[s], F0=f, X=it.x-cam.x, Y=it.y-cam.y; list.push({y:it.sy,kind:0,draw:it.mirror?gg=>{ gg.save(); gg.translate(Math.round(X),0); gg.scale(-1,1); drawFrame(gg,S0,F0,0,Y); gg.restore(); }:gg=>drawFrame(gg,S0,F0,X,Y)}); }
     for(const q of glows){ if(q.name!=="campfire"||(o&&o.fireOut)) continue; const x=q.l.tl[0]+q.at[0], y=q.l.tl[1]+q.at[1]; if(x<cam.x-60||x>cam.x+SCREEN+60||y<cam.y-10||y>cam.y+SCREEN+60) continue; const f="campfire_"+(still?0:animFrame(KIT,"campfire",ms)); list.push({y:y-2,kind:0,draw:gg=>drawFrame(gg,sh.anim,f,x-cam.x,y-cam.y)}); } }
@@ -3146,7 +3173,7 @@ function makeWorld(env){
   EN=data.endless&&KIT?makeEndless({ S, data, CB, R, CHARS, audio, clock, fx, calm, SND, sheet, input, saves, me, fight:()=>fight, net:()=>CO?CO.net():null, co:()=>CO,
     toast:(t,gold,now)=>toast(t,gold,now), keepOut:()=>keepOut(camera()), camera:()=>camera(), rest:p=>rest(p), refit:p=>refit(p), name:()=>env.name?env.name():null, day:env.day||null,
     place:(m,x,y,f)=>place(m,x,y,f), music:bpm=>{ audio.play(map.music,.3,bpm||null); if(CO) CO.anchor(); },
-    make:(stub,seed,then)=>{ S.mode="walk"; fadeTo(()=>{ S.hold=true; S.making={ stub, seed, mk:routeMaker(seed,KIT), then }; },"walk"); },
+    make:(stub,seed,then)=>{ S.mode="walk"; fadeTo(()=>{ S.hold=true; S.making={ stub, seed, mk:routeMaker(seed,KIT,stub.id==="encore"), then }; },"walk"); },
     home:()=>{ const home=areas.get(WORLD.start); fadeTo(()=>{ S.battle=null; S.scene="town"; S.ko=0; place(home,home.respawn.x,home.respawn.y,home.respawn.facing); music(); S.banner={t:0,text:home.name}; save(); },"walk"); } }):null;
   /* a run that the room started: same seed for everyone, out of town by the road */
   function headOut(seed){ callOff(); if(S.card&&S.mode==="card"){ S.card=null; S.mode="walk"; }   /* the room heads out while this phone still shows its card: the card gives way */ const ex=map&&map.exits.find(e=>e.road&&destOf(e)===WORLD.road.area); if(!ex||S.run){ toast("Meet at the van in town to head out together.",false,true); return; } S.mode="walk"; startRun(destOf(ex),seed); travel(destOf(ex),ex.spot,ex.dir); }
@@ -7876,6 +7903,13 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
    - Experience, levels, the shared loot and the counts for the score come only from shared events, so every phone has
      the same numbers. EN.hash(n) checks it at each wave (dev/check_endless.py).
    Nothing here reads the wall clock for the simulation; the run's time for the score is the beat clock's. */
+const EN_ARENA_LIGHT={
+  footbridge:"103,168,249",
+  campfire:"255,145,63",
+  venue_lot:"255,190,103",
+  stone_ring:"146,195,239",
+  ruined_stage:"198,130,245"
+};
 const EN_ST={ arena:hashStr("encore:arena"), traps:hashStr("encore:traps"), waves:hashStr("encore:waves"), loot:hashStr("encore:loot"), cards:hashStr("encore:cards") };
 const EN_KEYS={ fan:"nq_rpgEncore", tester:"nq_rpgTestEncore" };
 const EN_MODES=["encore_end","encore_board"];
@@ -7928,10 +7962,10 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
   let best=null;
   for(const ty of types){ const c=enCentre(L,ty.at); if(!c) continue;
     const x0=clamp(Math.round((c[0]-W/2)/FN)*FN,A.margin,L.size[0]-A.margin-W), y0=clamp(Math.round((c[1]-H/2)/FN)*FN,A.margin,L.size[1]-A.margin-H), x1=x0+W, y1=y0+H;
-    const kind=new Uint8Array(L.kind);
+    const kind=new Uint8Array(L.encoreKind);
     for(let fy=0;fy<FH;fy++) for(let fx=0;fx<FW;fx++){ const px=fx*FN, py=fy*FN; if(px<x0+FN||py<y0+FN*2||px>=x1-FN||py>=y1-FN) kind[fy*FW+fx]=K_BLOCK; }
-    for(const h of L.hazards) if(h.type==="stack") for(let fy=Math.floor((h.y-14)/FN);fy<=Math.floor((h.y-1)/FN);fy++) for(let fx=Math.floor((h.x-11)/FN);fx<=Math.floor((h.x+10)/FN);fx++) if(fx>=0&&fy>=0&&fx<FW&&fy<FH&&fx*FN>=x0+FN&&fx*FN<x1-FN&&fy*FN>=y0+FN*2&&fy*FN<y1-FN) kind[fy*FW+fx]=K_SAFE;   /* the route's own stacks are not in the arena */
-    const ok=(x,y)=>x>=1&&y>=1&&x<FW-1&&y<FH-1&&kind[y*FW+x]!==K_BLOCK&&kind[y*FW+x-1]!==K_BLOCK&&kind[(y-1)*FW+x]!==K_BLOCK&&kind[(y-1)*FW+x-1]!==K_BLOCK;
+    const floor={...area,kind,solids:[]};
+    const ok=(x,y)=>feetFree(floor,x*FN+FN/2,y*FN+FN/2);
     /* the start: open ground nearest the middle */
     let st=null; for(let r=0;r<=320&&!st;r+=8) for(let a=0;a<(r?Math.max(8,r/4):1)&&!st;a++){ const px=Math.round((x0+x1)/2+Math.cos(a/(r?Math.max(8,r/4):1)*Math.PI*2)*r), py=Math.round((y0+y1)/2+Math.sin(a/(r?Math.max(8,r/4):1)*Math.PI*2)*r), fx=Math.floor(px/FN), fy=Math.floor(py/FN);
         let clear=true; for(let dy=-2;dy<=0&&clear;dy++) for(let dx=-2;dx<=2&&clear;dx++) if(!ok(fx+dx,fy+dy)) clear=false; if(clear) st=[fx*FN+4,fy*FN+4]; }
@@ -7939,13 +7973,14 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
     const seen=new Uint8Array(FW*FH), q=new Int32Array(FW*FH); let n=0; const push=(x,y)=>{ if(!ok(x,y)) return; const i=y*FW+x; if(seen[i]) return; seen[i]=1; q[n++]=i; };
     push(Math.floor(st[0]/FN),Math.floor(st[1]/FN)); for(let h=0;h<n;h++){ const i=q[h], x=i%FW, y=(i-x)/FW; push(x+1,y); push(x-1,y); push(x,y+1); push(x,y-1); }
     const share=n/((W/FN)*(H/FN));
-    if(!best||share>best.share) best={ty,x0,y0,x1,y1,kind,seen,n,share,start:st};
+    if(!best||share>best.share) best={ty,x0,y0,x1,y1,kind,seen,n,share,start:st,landmark:c};
     if(share>=A.minOpen) break; }
   if(!best) return null;
   // Seen marks reachable foot positions for placing traps and loot. Painting it back into
   // the terrain applies foot clearance twice and seals narrow paths that look open.
   const { kind, seen, x0, y0, x1, y1 }=best;
-  const at=(x,y)=>{ const fx=Math.floor(x/FN), fy=Math.floor(y/FN); return fx>=0&&fy>=0&&fx<FW&&fy<FH&&!!seen[fy*FW+fx]; };
+  const floor={...area,kind,solids:[]};
+  const at=(x,y)=>{ const fx=Math.floor(x/FN), fy=Math.floor(y/FN); return fx>=0&&fy>=0&&fx<FW&&fy<FH&&!!seen[fy*FW+fx]&&feetFree(floor,x,y); };
   const clearAt=(x,y,r)=>{ for(let dy=-r;dy<=r;dy+=FN) for(let dx=-r;dx<=r;dx+=FN) if(!at(x+dx,y+dy)) return false; return true; };
   const settle=(x,y,r,okf)=>{ for(let d=0;d<=200;d+=8) for(let a=0;a<(d?16:1);a++){ const px=Math.round(x+Math.cos(a/16*Math.PI*2)*d), py=Math.round(y+Math.sin(a/16*Math.PI*2)*d); if(clearAt(px,py,r)&&(!okf||okf(px,py))) return [px,py]; } return null; };
   const cx=(x0+x1)/2, cy=(y0+y1)/2, start=best.start, dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -7975,9 +8010,13 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
   for(let k=0;k<600&&loot.length<A.lootSpots;k++){ const p=[Math.round(x0+40+RL.int(W-80)),Math.round(y0+48+RL.int(H-88))]; if(!clearAt(p[0],p[1],16)) continue;
     if(dist(p,start)<56||portals.some(o=>dist(o,p)<60)||loot.some(o=>dist(o,p)<52)) continue;
     if(traps.some(t=>t.type!=="spotlight"&&(t.box?p[0]>t.box[0]-24&&p[0]<t.box[2]+24&&p[1]>t.box[1]-24&&p[1]<t.box[3]+24:dist([t.x,t.y],p)<44))) continue; loot.push(p); }
-  /* the fence round the edge: a piece every 44 pixels */
-  const fence=[]; for(let x=x0+22;x<x1-10;x+=44){ fence.push([x,y0+20]); fence.push([x,y1-2]); } for(let y=y0+44;y<y1-10;y+=24){ fence.push([x0+6,y,1]); fence.push([x1-6,y,1]); }
-  return { type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
+  // The line and fence sit over the blocked rim. Keep the posts close enough
+  // that the edge reads as one barrier even when the arena is zoomed in.
+  const fence=[];
+  for(let x=x0+16;x<x1;x+=32){ fence.push([x,y0+16]); fence.push([x,y1]); }
+  for(let y=y0+28;y<y1-8;y+=24){ fence.push([x0+4,y,1]); fence.push([x1-4,y,1]); }
+  const light=[clamp(best.landmark[0],x0+128,x1-128),clamp(best.landmark[1],y0+128,y1-128)];
+  return { type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, light, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
 
 /* the trap clock: everything below is a function of the beat number and the arena, so every phone agrees without a message */
 const enBB=b=>((b%4)+4)%4;
@@ -8031,9 +8070,9 @@ function makeEndless(env){
     env.make(stub,mixSeed(seed>>>0,EN_ST.arena),area=>land(area));
     return true; }
   function land(area){ const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
-    // Story puzzle gates are drawn only by the story roadside. Leave those gaps open.
+    // Story puzzle gates and stacks are absent from the arena.
     const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
-      route:Object.assign({},L,{kind:a.kind,coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
+      route:Object.assign({},L,{kind:a.kind,encoreKind:null,shadows:true,coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
     S.en.ar=a; S.en.map=map; S.en.phase="wait"; S.en.stats.t0=null;
     for(const p of S.players){ p.enBase={ hpMax:p.hpMax, power:p.power||100, speed:p.speed }; p.enPk=null; }
     env.place(map,a.start.x,a.start.y,"down"); S.scene="town"; env.music(); S.banner={t:0,text:E.name+": "+a.name};
@@ -8344,8 +8383,37 @@ function makeEndless(env){
   function chevron(g,x,y,d,col){ const c=sprite("c"+d+col,12,12,gg=>chevron0(gg,6,6,d,col)); if(c&&c.width){ g.drawImage(c,Math.round(x)-6,Math.round(y)-6); return; } chevron0(g,x,y,d,col); }
   function chevron0(g,x,y,d,col){ const v=DIRS[d]; g.fillStyle=col; for(let k=0;k<4;k++){ if(v.x){ g.fillRect(x-v.x*k*2,y-k-1,2,2); g.fillRect(x-v.x*k*2,y+k-1,2,2); } else { g.fillRect(x-k-1,y-v.y*k*2,2,2); g.fillRect(x+k-1,y-v.y*k*2,2,2); } } }
   function under(g,cam){ const r=S.en; if(!r||!r.ar) return; const A=r.ar, b=bn(), bfr=bf(), bb=enBB(b), still=calm().motion, DS=rd&&rd.details, X=x=>Math.round(x-cam.x), Y=y=>Math.round(y-cam.y), vis=(x,y,pad)=>x>cam.x-pad&&x<cam.x+SCREEN+pad&&y>cam.y-pad&&y<cam.y+SCREEN+pad;
-    /* past the fence it is dark: the stage lights are on the arena */
-    g.fillStyle="#08021e"; g.globalAlpha=.72; if(cam.x<A.x0) g.fillRect(0,0,A.x0-cam.x,SCREEN); if(cam.y<A.y0+8) g.fillRect(0,0,SCREEN,A.y0+8-cam.y); if(cam.x+SCREEN>A.x1) g.fillRect(A.x1-cam.x,0,SCREEN,SCREEN); if(cam.y+SCREEN>A.y1) g.fillRect(0,A.y1-cam.y,SCREEN,SCREEN); g.globalAlpha=1;
+    // Draw the perimeter from the same limits as the blocked tiles.
+    const left=X(A.x0+RT.FINE), top=Y(A.y0+2*RT.FINE);
+    const right=X(A.x1-RT.FINE), bottom=Y(A.y1-RT.FINE);
+    g.fillStyle="rgba(8,2,30,.67)";
+    if(left>0) g.fillRect(0,0,left,SCREEN);
+    if(top>0) g.fillRect(left,0,right-left,top);
+    if(right<SCREEN) g.fillRect(right,0,SCREEN-right,SCREEN);
+    if(bottom<SCREEN) g.fillRect(left,bottom,right-left,SCREEN-bottom);
+    const edge=(color,width)=>{
+      g.fillStyle=color;
+      g.fillRect(left,top,right-left,width);
+      g.fillRect(left,bottom-width,right-left,width);
+      g.fillRect(left,top+width,width,bottom-top-2*width);
+      g.fillRect(right-width,top+width,width,bottom-top-2*width);
+    };
+    edge("rgba(20,10,38,.20)",9);
+    edge("rgba(20,10,38,.55)",4);
+    edge("#b58b62",1);
+    // A steady pool of light grounds each landmark and gives the arena its own palette.
+    const [lx,ly]=A.light, rgb=EN_ARENA_LIGHT[A.type];
+    if(rgb&&vis(lx,ly,112)){
+      const light=sprite("arena-light:"+A.type,224,224,gg=>{
+        const fade=gg.createRadialGradient(112,112,12,112,112,112);
+        fade.addColorStop(0,`rgba(${rgb},.24)`);
+        fade.addColorStop(.55,`rgba(${rgb},.09)`);
+        fade.addColorStop(1,`rgba(${rgb},0)`);
+        gg.fillStyle=fade;
+        gg.fillRect(0,0,224,224);
+      });
+      if(light)g.drawImage(light,X(lx)-112,Y(ly)-112);
+    }
     const on=k=>trapOn(k);
     for(const t of A.traps){ if(t.type==="spotlight"||!vis(t.x,t.y,220)) continue;
       if(t.type==="stack"){ const lit=on("stack")&&(bb>=2)&&((Math.floor(b/4)+1+t.k)%(song().double?1:T.stack.everyBars)===0), v=DIRS[t.dir], fired=t.fire&&S.t-t.fire<14; g.globalAlpha=!on("stack")?.18:fired?.9:lit?.75:.3;
