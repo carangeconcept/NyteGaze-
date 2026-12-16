@@ -558,6 +558,16 @@ details.howto summary::-webkit-details-marker{display:none}
 .livestats.inhdr[hidden]{display:none}
 .livestats.inhdr b{color:#fff;font-size:10px}.livestats.inhdr .ldot{width:6px;height:6px;margin-right:4px;display:inline-block;vertical-align:1px}
 .livestats .ls1{display:inline}
+#onlineRosterOpen{display:inline-flex;align-items:center;gap:0;color:inherit;background:none;border:0;padding:2px 0;font:inherit;cursor:pointer}
+#onlineRosterOpen:hover,#onlineRosterOpen:focus-visible{color:#ffe28a}
+#onlineRoster{box-sizing:border-box;width:min(390px,calc(100vw - 28px));max-height:80dvh;padding:20px;border:1px solid #b5a1fa;border-radius:18px;background:#171039;color:#f4edff;box-shadow:0 12px 45px #080018a0}
+#onlineRoster::backdrop{background:#070317b8}
+#onlineRoster h2{margin:0 0 6px;font-size:22px}
+#onlineRosterStatus{margin:0 0 10px;color:#d1c4fc;font-size:14px}
+#onlineRosterList{margin:0;padding:0;list-style:none}
+#onlineRosterList li{padding:10px 0;border-top:1px solid #7663af55;overflow-wrap:anywhere}
+#onlineRoster form{position:sticky;bottom:-20px;margin:8px -20px -20px;padding:10px 20px 16px;background:#171039;text-align:right}
+
 .livestats:not(.inhdr) #lsTotalWrap::before{content:" · "}
 .livestats.inhud{flex:1 0 100%;margin:1px 0 -3px;font-size:10.5px;letter-spacing:.05em;opacity:.9}.livestats.inhud .ldot{width:6px;height:6px;margin-right:5px}.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
 /* framed header panel (styled like the RPG panel): logo, music player (sound button inside it), ? top right; slim "just joined" ticker centred underneath */
@@ -601,7 +611,7 @@ details.howto summary::-webkit-details-marker{display:none}
 
     <!-- HOME -->
     <section class="view on" id="v-home">
-      <div class="livestats" id="liveStats" hidden><span class="ls1"><i class="ldot" aria-hidden="true"></i><b id="lsOnline">1</b> online</span><span id="lsTotalWrap" hidden><b id="lsTotal">0</b> <span id="lsFans">fans</span></span></div>
+      <div class="livestats" id="liveStats" hidden><button type="button" class="ls1" id="onlineRosterOpen" aria-haspopup="dialog" aria-controls="onlineRoster"><i class="ldot" aria-hidden="true"></i><span><b id="lsOnline">1</b> online</span></button><span id="lsTotalWrap" hidden><b id="lsTotal">0</b> <span id="lsFans">fans</span></span></div>
       <div class="card glow hero" id="nextCard">
         <img class="hero-flyer" id="heroFlyer" alt="Next show flyer" hidden>
         <div class="tag" id="nextTag"><img class="pstk" src="img/icons/u-calendar.webp" alt="">Next show</div>
@@ -1998,7 +2008,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.16-166";
+const APP_BUILD="2026.12.16-167";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2044,6 +2054,13 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 <script src="arcade.js?v=4" defer></script>
 <script src="rpg.js?v=15" defer></script>
 <script src="live.js?v=8" defer></script>
+<script src="online-roster.js?v=1" defer></script>
+<dialog id="onlineRoster" aria-labelledby="onlineRosterTitle">
+  <h2 id="onlineRosterTitle">Online now</h2>
+  <p id="onlineRosterStatus" role="status"></p>
+  <ul id="onlineRosterList" aria-label="People online"></ul>
+  <form method="dialog"><button type="submit" class="btn ghost" autofocus>Close</button></form>
+</dialog>
 <script src="help.js?v=4" defer></script>
 <script src="welcome.js?v=36" defer></script>
 <script src="god.js?v=9" defer></script>
