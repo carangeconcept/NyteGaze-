@@ -3896,9 +3896,15 @@ function makeWorld(env){
   function mmShown(){ try{ const T=MM.test; if(!T||!T.M||T.M.alpha<=.3||!S.set.map) return null; const b=T.box(); return {x:b.x-4,y:b.y-4,w:b.w+8,h:b.h+8+((T.M&&T.M.chips)?20:0)}; }catch(_){ return null; } }
   function plates(cam){ if(!map||map.wild||S.scene!=="town"||S.banner||(S.mode!=="walk"&&S.mode!=="text")) return []; const p=me(), K=keepOut(cam), out=[], PJ=vproj(cam);
     const near=map.things.filter(t=>t.plate).map(t=>({t,d:Math.abs((t.rect[0]+t.rect[2])/2-p.x)+Math.abs(t.rect[3]-p.y)})).filter(q=>q.d<PLATE_NEAR).sort((a,b)=>a.d-b.d).slice(0,2);
-    for(const q of near){ const t=q.t, sub=t.opens||t.note||null, w=Math.max(tw(t.plate),sub?tw(sub):0)+16, h=sub?46:26, cx=PJ.x((t.rect[0]+t.rect[2])/2); let x=clamp(Math.round(cx-w/2),4,SCREEN-4-w), y=PJ.y(t.rect[1])-Math.round(44*PJ.s)-h;
+    for(const q of near){
+      const t=q.t, van=map.id===WORLD.start&&t.key==="van", counts=van&&env.presence?env.presence():null;
+      const name=counts?"RPG "+counts.rpg+"   ENCORE "+counts.encore:t.plate;
+      const sub=counts?null:t.opens||t.note||null;
+      const w=Math.max(tw(name),sub?tw(sub):0)+16, h=sub?46:26, cx=PJ.x((t.rect[0]+t.rect[2])/2);
+      let x=clamp(Math.round(cx-w/2),4,SCREEN-4-w);
+      let y=counts?Math.max(62,PJ.y(t.rect[3])-Math.round(82*PJ.s)-h):PJ.y(t.rect[1])-Math.round(44*PJ.s)-h;
       const box=()=>({x,y,w,h}); if(over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})) y=K.y-36-h; const tl=trackLine(), tb=tl?{x:SCREEN-16-tw(tl),y:60,w:tw(tl)+14,h:26}:null; if(tb&&over(box(),tb)) x=Math.max(4,tb.x-4-w); if(tb&&over(box(),tb)&&y<tb.y+tb.h+4) y=tb.y+tb.h+4; const MB=mmShown(), bad=()=>y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o)); if(MB&&over(box(),MB)){ const x0=x; x=Math.min(SCREEN-4-w,MB.x+MB.w+4); if(bad()) x=x0; }   /* slice-05: off the minimap when there is room; else the plate keeps its place */
-      if(y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o))) continue;   /* integration: never on the quest line */ out.push({x,y,w,h,name:t.plate,sub,gold:!!t.use,shut:!!t.opens,what:"plate"}); }
+      if(y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o))) continue;   /* integration: never on the quest line */ out.push({x,y,w,h,name,sub,gold:!!t.use,shut:!!t.opens,what:"plate"}); }
     return out; }
   function drawPlates(g,cam){ for(const r of plates(cam)){ panel(g,r.x,r.y,r.w,r.h,r.gold?C.gold:C.rim); putMid(g,r.name,r.x+r.w/2,r.y+5,C.text); if(r.sub) putMid(g,r.sub,r.x+r.w/2,r.y+25,r.gold?C.gold:C.dim); } }
   function drawGlows(g,cam){ if(!map||map.wild) return; const k=calm().motion?.6:.45+.35*Math.abs(((S.t%120)/60)-1);
@@ -4185,7 +4191,8 @@ function makeWorld(env){
   /* cutscene hook */ const baseMenuItems=menuItems;
   const nightOpening=attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap:()=>map,music,menuItems:()=>menuItems(),menuRows});
   menuItems=()=>nightOpening.rows(baseMenuItems());
-  return { step:nightOpening.step, render:nightOpening.render, save, sheet, paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
+  return { step:nightOpening.step, render:nightOpening.render, save, sheet,
+    presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
     view:()=>MM.viewNow(), setViews:v=>MM.setViews(v), viewCost:ms=>MM.viewCost(ms), pinchOK:()=>MM.pinchOK(), wantsDrag:()=>MM.wantsDrag(), mm:MM,   /* map hook: the view's zoom, the pinch, drags on the full map */
     /* which controls the shell should show: the fighting set on the map, A and B anywhere else; and the button the coach is pointing at */
     pad(){ const co=S.mode==="walk"&&fight.coaching(), h=S.mode==="walk"&&S.qui.hint&&/^[abcd]$/.test(S.qui.hint.button)?S.qui.hint.button:""; return { kit:kit(me()), plain:S.mode!=="walk"&&S.mode!=="ko", hint:h||(co?co.hint:""), quick:S.scene!=="battle", dot:S.scene==="town"&&talentPts()>0?talentPts():false, mm:S.scene==="town"&&!(MM.broken&&MM.broken())?(S.set.map?"on":"off"):"" };   /* slice-05: mm: the minimap's button ('' hides it: no map here) */   /* setlist hook: dot; slice-05: the number of unspent talent points (the Menu badge shows it), false when none */ },   /* phase C hook: quick: the potion buttons show (hidden on the boss stage) */
@@ -6662,6 +6669,46 @@ function makeLife(o){
   return { step, strum, onBeat, drawLow, collect, visible, state, all, stats, leaving:()=>waveOn };
 }
 
+/* ===== 58-presence.js ===== */
+/* An open, visible game reports one anonymous session to the room service. */
+function makePresenceClient(url, fetcher, now=Date.now){
+  const reportEvery=15_000, expireAfter=45_000;
+  let endpoint=null, id=null, result=null, seen=0, sent=-Infinity, lastMode=null, report=null, stopped=false;
+  try{
+    const room=new URL(url);
+    room.protocol=room.protocol==="wss:"?"https:":room.protocol==="ws:"?"http:":room.protocol;
+    if(room.protocol==="http:"||room.protocol==="https:"){
+      endpoint=new URL("/presence",room).href;
+      id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+    }
+  }catch(_){}
+  function tick(mode){
+    if(!endpoint||!id||stopped||!mode||report)return;
+    const time=now();
+    if(time-sent<(mode===lastMode?reportEvery:1000))return;
+    lastMode=mode;
+    sent=time;
+    // A timed-out request must not prevent future heartbeats.
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    report=fetcher(endpoint,{method:"POST",credentials:"omit",cache:"no-store",body:id+":"+mode,signal:controller.signal})
+      .then(r=>r.ok?r.json():null)
+      .then(counts=>{
+        if(stopped||!counts)return;
+        const {rpg,encore}=counts;
+        if(Number.isSafeInteger(rpg)&&Number.isSafeInteger(encore)&&rpg>=encore&&encore>=0){
+          result={rpg,encore};
+          seen=now();
+        }
+      }).catch(()=>{}).finally(()=>{ clearTimeout(timeout); report=null; });
+  }
+  return {
+    tick,
+    counts:()=>result&&now()-seen<expireAfter?result:null,
+    stop(){ stopped=true; result=null; }
+  };
+}
+
 /* ===== 58-sky.js ===== */
 /* ---------- the sky in the water (studio/design/world-life.md section 4, "water as a mirror") ----------
    Wherever water is on screen, a faint night sky shows inside it: far stars that twinkle, the round 7
@@ -8949,6 +8996,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     acc+=Math.min(dt,250);
     let n=0; while(acc>=STEP_MS-.0001&&n<MAX_STEPS_PER_FRAME){ CO_STEP_WALL=ts-acc;   /* coop hook: the moment this step stands for (reports are stamped with it) */ world.step(); acc-=STEP_MS; n++; if(!alive) return; }
     if(n===MAX_STEPS_PER_FRAME) acc=0;
+    if(!document.hidden)presence.tick(world.presenceMode());
     draw(); }
   function run(){ if(alive&&world&&!raf&&!document.hidden){ last=0; acc=0; raf=requestAnimationFrame(frame); } }
   function halt(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
@@ -8999,6 +9047,8 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   function cvGone(e){ const mouse=e.pointerType==="mouse"; if(mouse&&e.type==="pointerup"){ cvPoint(e); return; } input.point({id:e.pointerId,gone:true,mouse}); }
   const layer=stage.parentNode||stage, WAKE=["pointerdown","pointerup","touchend","click","keydown"];
 
+  const presenceUrl=opts.tester?null:(opts.presenceUrl||(!opts.local?roomUrl():null));
+  const presence=makePresenceClient(presenceUrl,(...args)=>fetch(...args));
   const assets=makeAssets(opts), saves=makeSaves(!!opts.tester);
   assets.core().then(got=>{ if(!alive) return null;
       const art=(got.data.world&&got.data.world.art)||{}, has=n=>!!art[n], cache={};
@@ -9012,7 +9062,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
         const seed=opts.seed||(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1;
         /* the day (UTC), for the town's once-a-day coins: read out here and handed in, like the seed */
         const day=()=>opts.day!=null?opts.day:Math.floor(Date.now()/86400000);
-        world=makeWorld({ data:got.data, img:got.img, areas, saves, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
+        world=makeWorld({ data:got.data, img:got.img, areas, saves, presence:presence.counts, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
         /* this computer only: the older checks walk the painted areas, so they ask for the tester's switch before the page loads */
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_PAINTED) world.test.painted(true);
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_CHAR) world.test.playAs(window.RPG_TEST_CHAR);   /* this computer only: the older checks play Dana */
@@ -9027,7 +9077,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
 
   const game={ /* the phone's Back button: true if the game dealt with it (the loader then stays open) */
     back(){ if(!alive||!world) return false; const used=world.back(); if(used&&!raf){ world.step(); draw(); } return used; },
-    unmount(){ if(!alive) return; if(world) world.save(); sdom.unlisten(); if(world&&world.social) world.social.destroy();   /* social hook: the microphone is let go */ alive=false; halt(); audio.play(null); audio.hush(); audio.release(); input.unlisten();
+    unmount(){ if(!alive) return; presence.stop(); if(world) world.save(); sdom.unlisten(); if(world&&world.social) world.social.destroy();   /* social hook: the microphone is let go */ alive=false; halt(); audio.play(null); audio.hush(); audio.release(); input.unlisten();
       removeEventListener("resize",layout); document.removeEventListener("visibilitychange",onVis); removeEventListener("pagehide",onVis);
       layer.removeEventListener("pointerdown",onTouch,true); for(const n of WAKE) (n==="keydown"?window:layer).removeEventListener(n,wake,true);
       stage.innerHTML=""; } };
