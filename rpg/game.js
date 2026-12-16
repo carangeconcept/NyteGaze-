@@ -3924,17 +3924,6 @@ function makeWorld(env){
     if(!inSharedTown()||!env.townPlayers) return [];
     return [...env.townPlayers()].filter(p=>canPlay(p.char));
   }
-  function drawTownNames(g,cam){
-    const proj=vproj(cam), player=keepOut(cam);
-    for(const p of townVisitors()){
-      const x=proj.x(p.x), y=proj.y(p.y)-Math.round(56*proj.s);
-      if(x<4||x>SCREEN-4||y<62||y>SCREEN-40) continue;
-      const name=ctName(p.name), w=tw(name)+12, left=clamp(Math.round(x-w/2),3,SCREEN-w-3);
-      if(over({x:left,y,w,h:20},player)) continue;
-      panel(g,left,y,w,20,C.rimHi);
-      putMid(g,name,left+w/2,y+2,C.text);
-    }
-  }
   function drawTown(g){ const sh=fx.offset(), c0=camera(), cam={x:c0.x-sh.x,y:c0.y-sh.y}, p=me();
     const ms=S.t*STEP_MS;
     if(rdraw&&road){ rdraw.ground(g,cam,ms); lifeLow(g,cam,ms,false); road.under(g,cam); } else { drawGround(g,map,img||{},cam); lifeLow(g,cam,ms,true); }   /* life hook: under everything that stands */
@@ -4186,8 +4175,8 @@ function makeWorld(env){
     if(S.scene==="title") drawTitle(g);
     else if(S.scene==="battle"&&S.battle) { S.battle.render(g); SOC.drawBattle(g); }   /* social hook: the chat feed over the stage picture, never over the lane */
     else { if(pass!=="hud"){ cam=drawTown(g); drawExits(g,cam); } else cam=camera();   /* map hook: with the view zoomed, the world was drawn in its own pass */
-      drawPlates(g,cam); drawTownNames(g,cam); drawPointer(g,cam); const projected=vproj(cam); npcs.drawTurnIn(g,projected); UI.drawLook(g,cam,projected);   /* at interface size, through the zoomed view when it is zoomed */
-      drawHud(g); SOC.drawWorld(g,cam);   /* social hook: partners' name plates, edge arrows, chat feed */ MM.drawHud(g); MM.drawViewLabel(g); if(!(EN&&EN.cardOpen())) drawToasts(g,cam);   /* endless hook: no caption over a level-up card */ if(!S.toasts.length) UI.drawHint(g,cam); { const L=layoutCaptions(cam); UI.drawBanner(g,cam,L.track||L.trackAt); UI.drawStamp(g,cam); } drawBox(g,cam);   /* onboarding hook: hint chip, quest banner and stamp, dialogue; map hook: the minimap */
+      drawPlates(g,cam); drawPointer(g,cam); const projected=vproj(cam); npcs.drawTurnIn(g,projected); UI.drawLook(g,cam,projected);   /* at interface size, through the zoomed view when it is zoomed */
+      drawHud(g); SOC.drawWorld(g,cam,townVisitors());   /* social hook: partners' name plates, edge arrows, chat feed */ MM.drawHud(g); MM.drawViewLabel(g); if(!(EN&&EN.cardOpen())) drawToasts(g,cam);   /* endless hook: no caption over a level-up card */ if(!S.toasts.length) UI.drawHint(g,cam); { const L=layoutCaptions(cam); UI.drawBanner(g,cam,L.track||L.trackAt); UI.drawStamp(g,cam); } drawBox(g,cam);   /* onboarding hook: hint chip, quest banner and stamp, dialogue; map hook: the minimap */
       if(S.mode==="ko"&&S.ko>24) putMid(g,"Out of tune...",SCREEN/2,150,C.text,TS,true); }
     CT.draw(g,cam);   /* ctext hook */
     if(EN&&EN.cardOpen()) EN.drawCard(g);   /* keep combat messages behind the choice */
@@ -7215,8 +7204,8 @@ function makeSocial(c){
   const voiceState=s=>{ const v=seats.get(s); if(blocked.has(s)) return "blocked"; if(!v||!v.voice) return "off"; if(!V.mode) return "theirs"; const Q=V.peers.get(s); return V.failed.has(s)?"fail":!Q?"waiting":Q.state; };
 
   /* ----- drawing on the map: partners' name plates, edge arrows, the chat feed ----- */
-  function drawWorld(g,cam){ const t0=perfNow(); try{ drawWorld1(g,cam); }finally{ prof("draw",t0); } }
-  function drawWorld1(g,cam){
+  function drawWorld(g,cam,visitors=[]){ const t0=perfNow(); try{ drawWorld1(g,cam,visitors); }finally{ prof("draw",t0); } }
+  function drawWorld1(g,cam,visitors){
     arrows=[];
     const view=c.vproj(cam), hero=me(), localName=on()?nameOf(mySeat):myName();
     const labels=[];
@@ -7232,6 +7221,11 @@ function makeSocial(c){
       g.restore();
     }
     tag(localName,view.x(hero.x),view.y(hero.y),on()?look(mySeat).color:C.gold,false,false,0);
+    for(const visitor of visitors){
+      const x=view.x(visitor.x), y=view.y(visitor.y), anchor=y-Math.round(56*view.s);
+      if(x<4||x>SCREEN-4||anchor<62||anchor>SCREEN-40) continue;
+      tag(ctName(visitor.name),x,y,C.gold,false,false,0);
+    }
     if(!on()) return; const K=c.keepOut(cam), KG={x:K.x-6,y:K.y-6,w:K.w+12,h:K.h+12}, p=me(), rm=calm().motion, beat=fight.beatT?fight.beatT():99, puls=!rm&&beat<5?2:0;
     /* the arrows keep inside the band the captions leave free (the strip, the quest line and the banner win) */
     const Cp=c.captions(cam), caps=[Cp.strip,Cp.banner,Cp.track].filter(Boolean), chips={x:SCREEN-70,y:84,w:70,h:18*partners().length+2}, avoidL=[KG,...caps,Cp.meter,chips].filter(Boolean);
