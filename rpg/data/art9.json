@@ -13,17 +13,17 @@
  "atlas": {
   "a9_dana_walk6.png": {
    "size": [
-    192,
-    192
+    336,
+    448
    ],
    "frame": [
-    32,
-    48
+    56,
+    56
    ],
    "columns": 6,
    "anchor": [
-    16,
-    45
+    28,
+    52
    ],
    "frames": [
     "down_contact_a",
@@ -49,22 +49,46 @@
     "up_passing_a",
     "up_contact_b",
     "up_down_b",
-    "up_passing_b"
+    "up_passing_b",
+    "down_contact_a_run",
+    "down_down_a_run",
+    "down_passing_a_run",
+    "down_contact_b_run",
+    "down_down_b_run",
+    "down_passing_b_run",
+    "left_contact_a_run",
+    "left_down_a_run",
+    "left_passing_a_run",
+    "left_contact_b_run",
+    "left_down_b_run",
+    "left_passing_b_run",
+    "right_contact_a_run",
+    "right_down_a_run",
+    "right_passing_a_run",
+    "right_contact_b_run",
+    "right_down_b_run",
+    "right_passing_b_run",
+    "up_contact_a_run",
+    "up_down_a_run",
+    "up_passing_a_run",
+    "up_contact_b_run",
+    "up_down_b_run",
+    "up_passing_b_run"
    ]
   },
   "a9_dana_actions_anim.png": {
    "size": [
-    240,
-    864
+    280,
+    1008
    ],
    "frame": [
-    48,
-    48
+    56,
+    56
    ],
    "columns": 5,
    "anchor": [
-    24,
-    45
+    28,
+    52
    ],
    "frames": [
     "strum_down_0",
@@ -161,17 +185,17 @@
   },
   "a9_dana_idle.png": {
    "size": [
-    64,
-    192
+    112,
+    224
    ],
    "frame": [
-    32,
-    48
+    56,
+    56
    ],
    "columns": 2,
    "anchor": [
-    16,
-    45
+    28,
+    52
    ],
    "frames": [
     "down_rest",
@@ -333,10 +357,10 @@
       "down_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -353,10 +377,10 @@
       "left_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -373,10 +397,10 @@
       "right_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -393,10 +417,10 @@
       "up_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -835,6 +859,40 @@
      625
     ],
     "holdLast": true
+   },
+   "run": {
+    "down": [
+     "down_contact_a_run",
+     "down_down_a_run",
+     "down_passing_a_run",
+     "down_contact_b_run",
+     "down_down_b_run",
+     "down_passing_b_run"
+    ],
+    "left": [
+     "left_contact_a_run",
+     "left_down_a_run",
+     "left_passing_a_run",
+     "left_contact_b_run",
+     "left_down_b_run",
+     "left_passing_b_run"
+    ],
+    "right": [
+     "right_contact_a_run",
+     "right_down_a_run",
+     "right_passing_a_run",
+     "right_contact_b_run",
+     "right_down_b_run",
+     "right_passing_b_run"
+    ],
+    "up": [
+     "up_contact_a_run",
+     "up_down_a_run",
+     "up_passing_a_run",
+     "up_contact_b_run",
+     "up_down_b_run",
+     "up_passing_b_run"
+    ]
    }
   },
   "fan": {
@@ -885,10 +943,10 @@
       "down_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -905,10 +963,10 @@
       "left_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -925,10 +983,10 @@
       "right_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,
@@ -945,10 +1003,10 @@
       "up_rest"
      ],
      "beats": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
+      1,
+      1,
+      1,
+      1
      ],
      "ms": [
       625,

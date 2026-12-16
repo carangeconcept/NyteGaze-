@@ -19,17 +19,17 @@
  "atlas": {
   "a11_dana_actions11.png": {
    "size": [
-    240,
-    1248
+    280,
+    1344
    ],
    "frame": [
-    48,
-    52
+    56,
+    56
    ],
    "columns": 5,
    "anchor": [
-    24,
-    49
+    28,
+    52
    ],
    "frames": [
     "strum_down_0",
@@ -156,17 +156,17 @@
   },
   "a11_dana_power11.png": {
    "size": [
-    432,
-    208
+    336,
+    224
    ],
    "frame": [
-    72,
-    52
+    56,
+    56
    ],
    "columns": 6,
    "anchor": [
-    36,
-    49
+    28,
+    52
    ],
    "frames": [
     "power_down_0",
@@ -239,17 +239,17 @@
   },
   "a11_dana_actions11_back.png": {
    "size": [
-    240,
-    1248
+    280,
+    1344
    ],
    "frame": [
-    48,
-    52
+    56,
+    56
    ],
    "columns": 5,
    "anchor": [
-    24,
-    49
+    28,
+    52
    ],
    "frames": [
     "strum_down_0",
@@ -376,17 +376,17 @@
   },
   "a11_dana_power11_back.png": {
    "size": [
-    432,
-    208
+    336,
+    224
    ],
    "frame": [
-    72,
-    52
+    56,
+    56
    ],
    "columns": 6,
    "anchor": [
-    36,
-    49
+    28,
+    52
    ],
    "frames": [
     "power_down_0",
@@ -653,17 +653,17 @@
   },
   "a11_dana_actions11_torso.png": {
    "size": [
-    240,
-    1248
+    280,
+    1344
    ],
    "frame": [
-    48,
-    52
+    56,
+    56
    ],
    "columns": 5,
    "anchor": [
-    24,
-    49
+    28,
+    52
    ],
    "frames": [
     "strum_down_0",
@@ -790,17 +790,17 @@
   },
   "a11_dana_join.png": {
    "size": [
-    336,
-    96
+    896,
+    840
    ],
    "frame": [
-    21,
-    12
+    56,
+    56
    ],
    "columns": 16,
    "anchor": [
-    10,
-    12
+    28,
+    52
    ],
    "frames": [
     "strum_down_0@down_contact_a",
@@ -922,7 +922,127 @@
     "strum_up_4@up_down_a",
     "strum_up_4@up_down_b",
     "strum_up_4@up_passing_a",
-    "strum_up_4@up_passing_b"
+    "strum_up_4@up_passing_b",
+    "strum_down_0@down_contact_a_run",
+    "strum_down_0@down_contact_b_run",
+    "strum_down_0@down_down_a_run",
+    "strum_down_0@down_down_b_run",
+    "strum_down_0@down_passing_a_run",
+    "strum_down_0@down_passing_b_run",
+    "strum_down_1@down_contact_a_run",
+    "strum_down_1@down_contact_b_run",
+    "strum_down_1@down_down_a_run",
+    "strum_down_1@down_down_b_run",
+    "strum_down_1@down_passing_a_run",
+    "strum_down_1@down_passing_b_run",
+    "strum_down_2@down_contact_a_run",
+    "strum_down_2@down_contact_b_run",
+    "strum_down_2@down_down_a_run",
+    "strum_down_2@down_down_b_run",
+    "strum_down_2@down_passing_a_run",
+    "strum_down_2@down_passing_b_run",
+    "strum_down_3@down_contact_a_run",
+    "strum_down_3@down_contact_b_run",
+    "strum_down_3@down_down_a_run",
+    "strum_down_3@down_down_b_run",
+    "strum_down_3@down_passing_a_run",
+    "strum_down_3@down_passing_b_run",
+    "strum_down_4@down_contact_a_run",
+    "strum_down_4@down_contact_b_run",
+    "strum_down_4@down_down_a_run",
+    "strum_down_4@down_down_b_run",
+    "strum_down_4@down_passing_a_run",
+    "strum_down_4@down_passing_b_run",
+    "strum_left_0@left_contact_a_run",
+    "strum_left_0@left_contact_b_run",
+    "strum_left_0@left_down_a_run",
+    "strum_left_0@left_down_b_run",
+    "strum_left_0@left_passing_a_run",
+    "strum_left_0@left_passing_b_run",
+    "strum_left_1@left_contact_a_run",
+    "strum_left_1@left_contact_b_run",
+    "strum_left_1@left_down_a_run",
+    "strum_left_1@left_down_b_run",
+    "strum_left_1@left_passing_a_run",
+    "strum_left_1@left_passing_b_run",
+    "strum_left_2@left_contact_a_run",
+    "strum_left_2@left_contact_b_run",
+    "strum_left_2@left_down_a_run",
+    "strum_left_2@left_down_b_run",
+    "strum_left_2@left_passing_a_run",
+    "strum_left_2@left_passing_b_run",
+    "strum_left_3@left_contact_a_run",
+    "strum_left_3@left_contact_b_run",
+    "strum_left_3@left_down_a_run",
+    "strum_left_3@left_down_b_run",
+    "strum_left_3@left_passing_a_run",
+    "strum_left_3@left_passing_b_run",
+    "strum_left_4@left_contact_a_run",
+    "strum_left_4@left_contact_b_run",
+    "strum_left_4@left_down_a_run",
+    "strum_left_4@left_down_b_run",
+    "strum_left_4@left_passing_a_run",
+    "strum_left_4@left_passing_b_run",
+    "strum_right_0@right_contact_a_run",
+    "strum_right_0@right_contact_b_run",
+    "strum_right_0@right_down_a_run",
+    "strum_right_0@right_down_b_run",
+    "strum_right_0@right_passing_a_run",
+    "strum_right_0@right_passing_b_run",
+    "strum_right_1@right_contact_a_run",
+    "strum_right_1@right_contact_b_run",
+    "strum_right_1@right_down_a_run",
+    "strum_right_1@right_down_b_run",
+    "strum_right_1@right_passing_a_run",
+    "strum_right_1@right_passing_b_run",
+    "strum_right_2@right_contact_a_run",
+    "strum_right_2@right_contact_b_run",
+    "strum_right_2@right_down_a_run",
+    "strum_right_2@right_down_b_run",
+    "strum_right_2@right_passing_a_run",
+    "strum_right_2@right_passing_b_run",
+    "strum_right_3@right_contact_a_run",
+    "strum_right_3@right_contact_b_run",
+    "strum_right_3@right_down_a_run",
+    "strum_right_3@right_down_b_run",
+    "strum_right_3@right_passing_a_run",
+    "strum_right_3@right_passing_b_run",
+    "strum_right_4@right_contact_a_run",
+    "strum_right_4@right_contact_b_run",
+    "strum_right_4@right_down_a_run",
+    "strum_right_4@right_down_b_run",
+    "strum_right_4@right_passing_a_run",
+    "strum_right_4@right_passing_b_run",
+    "strum_up_0@up_contact_a_run",
+    "strum_up_0@up_contact_b_run",
+    "strum_up_0@up_down_a_run",
+    "strum_up_0@up_down_b_run",
+    "strum_up_0@up_passing_a_run",
+    "strum_up_0@up_passing_b_run",
+    "strum_up_1@up_contact_a_run",
+    "strum_up_1@up_contact_b_run",
+    "strum_up_1@up_down_a_run",
+    "strum_up_1@up_down_b_run",
+    "strum_up_1@up_passing_a_run",
+    "strum_up_1@up_passing_b_run",
+    "strum_up_2@up_contact_a_run",
+    "strum_up_2@up_contact_b_run",
+    "strum_up_2@up_down_a_run",
+    "strum_up_2@up_down_b_run",
+    "strum_up_2@up_passing_a_run",
+    "strum_up_2@up_passing_b_run",
+    "strum_up_3@up_contact_a_run",
+    "strum_up_3@up_contact_b_run",
+    "strum_up_3@up_down_a_run",
+    "strum_up_3@up_down_b_run",
+    "strum_up_3@up_passing_a_run",
+    "strum_up_3@up_passing_b_run",
+    "strum_up_4@up_contact_a_run",
+    "strum_up_4@up_contact_b_run",
+    "strum_up_4@up_down_a_run",
+    "strum_up_4@up_down_b_run",
+    "strum_up_4@up_passing_a_run",
+    "strum_up_4@up_passing_b_run"
    ]
   },
   "a11_talent_icons.png": {
@@ -1813,96 +1933,143 @@
    },
    "split": {
     "walkWaist": {
-     "down": -12,
-     "left": -10,
-     "right": -11,
-     "up": -12
+     "down": -14,
+     "left": -14,
+     "right": -14,
+     "up": -14
     },
     "walkWaistFrames": {
-     "down_contact_a": -13,
-     "down_down_a": -11,
-     "down_passing_a": -13,
-     "down_passing_b": -13,
-     "left_contact_a": -11,
-     "left_down_a": -11,
-     "left_contact_b": -11,
-     "right_contact_a": -12,
-     "right_down_a": -10,
-     "right_down_b": -10,
-     "right_passing_b": -12,
-     "up_down_a": -10,
-     "up_contact_b": -13,
-     "up_down_b": -11
+     "down_contact_a": -14,
+     "down_down_a": -13,
+     "down_passing_a": -15,
+     "down_contact_b": -14,
+     "down_down_b": -13,
+     "down_passing_b": -15,
+     "down_contact_a_run": -14,
+     "down_down_a_run": -13,
+     "down_passing_a_run": -16,
+     "down_contact_b_run": -14,
+     "down_down_b_run": -13,
+     "down_passing_b_run": -16,
+     "left_contact_a": -14,
+     "left_down_a": -13,
+     "left_passing_a": -15,
+     "left_contact_b": -14,
+     "left_down_b": -13,
+     "left_passing_b": -15,
+     "left_contact_a_run": -14,
+     "left_down_a_run": -13,
+     "left_passing_a_run": -16,
+     "left_contact_b_run": -14,
+     "left_down_b_run": -13,
+     "left_passing_b_run": -16,
+     "right_contact_a": -14,
+     "right_down_a": -13,
+     "right_passing_a": -15,
+     "right_contact_b": -14,
+     "right_down_b": -13,
+     "right_passing_b": -15,
+     "right_contact_a_run": -14,
+     "right_down_a_run": -13,
+     "right_passing_a_run": -16,
+     "right_contact_b_run": -14,
+     "right_down_b_run": -13,
+     "right_passing_b_run": -16,
+     "up_contact_a": -14,
+     "up_down_a": -13,
+     "up_passing_a": -15,
+     "up_contact_b": -14,
+     "up_down_b": -13,
+     "up_passing_b": -15,
+     "up_contact_a_run": -14,
+     "up_down_a_run": -13,
+     "up_passing_a_run": -16,
+     "up_contact_b_run": -14,
+     "up_down_b_run": -13,
+     "up_passing_b_run": -16
     },
     "walkHip": {
      "down_contact_a": 0,
-     "down_down_a": -1,
-     "down_passing_a": -1,
-     "down_contact_b": 1,
+     "down_down_a": 0,
+     "down_passing_a": 0,
+     "down_contact_b": 0,
      "down_down_b": 0,
      "down_passing_b": 0,
-     "left_contact_a": 1,
+     "left_contact_a": 0,
      "left_down_a": 0,
      "left_passing_a": 0,
-     "left_contact_b": 1,
-     "left_down_b": 1,
-     "left_passing_b": 1,
-     "right_contact_a": -1,
-     "right_down_a": -1,
-     "right_passing_a": -2,
-     "right_contact_b": -1,
+     "left_contact_b": 0,
+     "left_down_b": 0,
+     "left_passing_b": 0,
+     "right_contact_a": 0,
+     "right_down_a": 0,
+     "right_passing_a": 0,
+     "right_contact_b": 0,
      "right_down_b": 0,
-     "right_passing_b": -2,
-     "up_contact_a": -2,
-     "up_down_a": -2,
-     "up_passing_a": -2,
-     "up_contact_b": -2,
-     "up_down_b": -2,
-     "up_passing_b": -2
+     "right_passing_b": 0,
+     "up_contact_a": 0,
+     "up_down_a": 0,
+     "up_passing_a": 0,
+     "up_contact_b": 0,
+     "up_down_b": 0,
+     "up_passing_b": 0,
+     "down_contact_a_run": 0,
+     "down_down_a_run": 0,
+     "down_passing_a_run": 0,
+     "down_contact_b_run": 0,
+     "down_down_b_run": 0,
+     "down_passing_b_run": 0,
+     "left_contact_a_run": 0,
+     "left_down_a_run": 0,
+     "left_passing_a_run": 0,
+     "left_contact_b_run": 0,
+     "left_down_b_run": 0,
+     "left_passing_b_run": 0,
+     "right_contact_a_run": 0,
+     "right_down_a_run": 0,
+     "right_passing_a_run": 0,
+     "right_contact_b_run": 0,
+     "right_down_b_run": 0,
+     "right_passing_b_run": 0,
+     "up_contact_a_run": 0,
+     "up_down_a_run": 0,
+     "up_passing_a_run": 0,
+     "up_contact_b_run": 0,
+     "up_down_b_run": 0,
+     "up_passing_b_run": 0
     },
     "facing": "attack",
     "sheets": {
      "a11_dana_actions11": {
       "torso": "a11_dana_actions11_torso",
       "waist": {
-       "down": -10,
-       "left": -9,
-       "right": -11,
-       "up": -12
+       "down": -14,
+       "left": -14,
+       "right": -14,
+       "up": -14
       },
-      "waistFrames": {
-       "strum_down_0": -12,
-       "strum_down_1": -11,
-       "strum_down_4": -9,
-       "strum_left_0": -10,
-       "strum_right_0": -10,
-       "strum_right_1": -12,
-       "strum_right_3": -10,
-       "strum_right_4": -13,
-       "strum_up_2": -13,
-       "strum_up_3": -14
-      },
+      "waistFrames": {},
       "hip": {
-       "strum_down_0": 2,
-       "strum_down_1": 3,
-       "strum_down_2": 3,
-       "strum_down_3": 3,
-       "strum_down_4": 1,
-       "strum_left_0": 2,
-       "strum_left_1": 2,
-       "strum_left_2": 1,
-       "strum_left_3": 2,
-       "strum_left_4": 1,
+       "strum_down_0": 0,
+       "strum_down_1": 0,
+       "strum_down_2": 0,
+       "strum_down_3": 0,
+       "strum_down_4": 0,
+       "strum_left_0": 0,
+       "strum_left_1": 0,
+       "strum_left_2": 0,
+       "strum_left_3": 0,
+       "strum_left_4": 0,
        "strum_right_0": 0,
-       "strum_right_1": 1,
+       "strum_right_1": 0,
        "strum_right_2": 0,
-       "strum_right_3": 1,
+       "strum_right_3": 0,
        "strum_right_4": 0,
-       "strum_up_0": -2,
-       "strum_up_1": -2,
-       "strum_up_2": -2,
-       "strum_up_3": -2,
-       "strum_up_4": -2
+       "strum_up_0": 0,
+       "strum_up_1": 0,
+       "strum_up_2": 0,
+       "strum_up_3": 0,
+       "strum_up_4": 0
       }
      }
     },
@@ -1981,7 +2148,40 @@
       "#8c0d3e"
      ]
     },
-    "join": "a11_dana_join"
+    "join": "a11_dana_join",
+    "fullStride": [
+     "down"
+    ]
+   },
+   "finisher": {
+    "down": [
+     "swing_down_0",
+     "swing_down_1",
+     "swing_down_2",
+     "swing_down_3",
+     "swing_down_4"
+    ],
+    "left": [
+     "swing_left_0",
+     "swing_left_1",
+     "swing_left_2",
+     "swing_left_3",
+     "swing_left_4"
+    ],
+    "right": [
+     "swing_right_0",
+     "swing_right_1",
+     "swing_right_2",
+     "swing_right_3",
+     "swing_right_4"
+    ],
+    "up": [
+     "swing_up_0",
+     "swing_up_1",
+     "swing_up_2",
+     "swing_up_3",
+     "swing_up_4"
+    ]
    }
   }
  }

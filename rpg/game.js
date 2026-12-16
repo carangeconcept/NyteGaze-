@@ -2622,11 +2622,12 @@ const lookOwns=(ch,id,sn,fx)=>{ const x=looksOf(ch).list[id]; return !!x&&(x.she
 function lookFrames(ch,an,id,PD,has,chId){ const out=[], art=lookArt(ch,id), add=(what,sheet,frame,body)=>out.push({what,sheet,frame:String(frame),body:body!==false});
   const sub=(n,f)=>String(n).replace("{f}",f);
   if(an&&an.walk){ const wsn=an.walkSheet||art.walk;
-    for(const f of LOOK_FACES){ for(const n of an.walk[f]||[]) add("walk "+f,wsn,n); const st=lookStand(an,f,art); if(st) add("stand "+f,st[0],st[1]);
+    for(const f of LOOK_FACES){ for(const n of an.walk[f]||[]) add("walk "+f,wsn,n); for(const n of an.run?.[f]||[]) add("run "+f,wsn,n); const st=lookStand(an,f,art); if(st) add("stand "+f,st[0],st[1]);
       const I=an.idle&&an.idle[f]; if(I) for(const n of I.frames) add("idle "+f,an.idleSheet||wsn,n); } }
   else if(art.walk) for(const f of LOOK_FACES) for(const s of ["_stand","_step_a","_step_b"]) add("walk "+f,art.walk,f+s);
   const asn=(an&&an.actSheet)||art.actions;
   if(an&&an.act){
+    for(const f in an.finisher||{}) for(const n of an.finisher[f]) add("finisher "+f,asn,n);
     for(const k in an.act){ const A=an.act[k]; if(!A) continue;
       for(const f of LOOK_FACES){ const B=A.byFacing?(A.byFacing[f]||A.byFacing.down):A; if(!B) continue; for(const n of B.frames||[]) add("move "+k+" "+f,A.sheet||asn,sub(n,f)); } }
     for(const k of ["hurt","down"]){ const L=an[k]; if(!L) continue; if(typeof L==="string") add(k,asn,L); else for(const n of L.frames||[]) add(k,L.sheet||asn,n); } }
@@ -2634,7 +2635,7 @@ function lookFrames(ch,an,id,PD,has,chId){ const out=[], art=lookArt(ch,id), add
   const S2=an&&an.split;
   /* slice-05: a split frame is the move's torso over one lower body per (move frame, walk frame), from the join sheet */
   if(S2){ for(const sn in S2.sheets||{}){ const x=S2.sheets[sn]; for(const n in x.hip||{}){ add("split torso "+sn,x.torso,n); const f=LOOK_FACES.find(q=>n.split("_").includes(q))||"down";
-        for(const w of (an.walk&&an.walk[f])||[]) add("split join "+sn,S2.join,n+"@"+w); } } }
+        for(const w of [...(an.walk?.[f]||[]),...(an.run?.[f]||[])]) add("split join "+sn,S2.join,n+"@"+w); } } }
   /* slice-05: effects Astra painted into up-facing frames, drawn behind the body */
   if(an&&an.behind) for(const sn in an.behind){ const B=an.behind[sn]; for(const n of B.frames||[]) add("behind "+sn,B.sheet,n); }
   if(ch&&ch.stage&&ch.stage.frames) for(const k in ch.stage.frames){ const q=ch.stage.frames[k]; add("stage "+k,q[0],q[1]); }
@@ -3742,6 +3743,10 @@ function makeWorld(env){
   function listFrame(p,an,L,sn,since){ if(!L) return null; if(typeof L==="string") return okRef(sn,L); const d=L.ms, el=(S.t-since)*STEP_MS; let acc=0; for(let i=0;i<L.frames.length;i++){ acc+=d[i]; if(el<acc) return okRef(L.sheet||sn,L.frames[i]); } return okRef(L.sheet||sn,L.frames[L.frames.length-1]); }
   function animFrame(p,an){ const asn=an.actSheet||artOf(p).actions;
     if(p.down||p.hp<=0){ if(p.downAt==null) p.downAt=S.t; return listFrame(p,an,an.down,asn,p.downAt)||listFrame(p,an,an.hurt,asn,p.downAt); } p.downAt=null;
+    // Follow the existing finisher beat without taking over movement or skill timers.
+    const nova=S.fight?.nova, swing=an.finisher?.[p.facing];
+    if(swing&&nova?.seat===p.seat&&!p.dash&&!p.charge&&nova.t<30)
+      return okRef(asn,swing[Math.floor(nova.t/6)]);
     if(p.anim){ const A=moveOf(an,p.anim.k,p); if(!A) p.anim=null; else { const i=animAt(p,A,an); if(i<0) p.anim=null; else {
         // Let actionRef resolve missing or retired frames to this look, even when the old sheet is no longer shipped.
         const sn=A.sheet||asn, f=String(A.frames[i]).replace("{f}",faceOf(p));
@@ -3758,6 +3763,11 @@ function makeWorld(env){
     const run=p.walkT>=18||p.speed>2;
     return (run?"run_":"walk_")+(Math.floor((p.walkDist||0)/8)%6);
   }
+  // A sustained direction changes the animation only. Feet and moving attacks
+  // use the same distance clock, even when the attack faces across the stride.
+  function gaitFrames(p,an,face){
+    return an.run?.[face]&&p.walkT>=18?an.run[face]:an.walk?.[face];
+  }
   function walkRaw(p){
     if(p.char==="josh"){
       const idle=calm().motion?"stand":"idle_"+(Math.floor(S.t/27)%2);
@@ -3767,7 +3777,7 @@ function makeWorld(env){
     if(an&&an.walk&&an.walk[p.facing]){
       if(!p.walking&&!p.dash){ const I=an.idle&&an.idle[p.facing]; if(I&&!calm().motion){ const d=I.beats&&clock.going()?I.beats.map(b=>b*beatMs()):I.ms, tot=d.reduce((a,b)=>a+b,0), t=clock.going()?((clock.beatAt(vnowW())*beatMs())%tot+tot)%tot:(S.t*STEP_MS)%tot; let acc=0; for(let i=0;i<I.frames.length;i++){ acc+=d[i]; if(t<acc){ const r=okRef(an.idleSheet||wsn,I.frames[i]); if(r) return r; break; } } }
         const st=lookStand(an,p.facing,artOf(p)); return (st&&okRef(st[0],st[1]))||[artOf(p).walk,p.facing+"_stand"]; }   /* looks: a frame the look lacks is swapped by own() for the look's nearest */
-      const L=an.walk[p.facing]; return okRef(wsn,L[(Math.floor((p.walkDist||0)/(an.stride||14))+(an.start||0))%L.length])||[artOf(p).walk,walkFrame(p)]; }
+      const L=gaitFrames(p,an,p.facing); return okRef(wsn,L[(Math.floor((p.walkDist||0)/(an.stride||14))+(an.start||0))%L.length])||[artOf(p).walk,walkFrame(p)]; }
     return [artOf(p).walk,walkFrame(p)]; }
   const vnowW=()=>clock.now?clock.now():0;
   function walkFrame(p){ const base=WALK_ROW[p.facing]; if(!p.walking&&!p.dash) return p.facing+"_stand";
@@ -3808,6 +3818,14 @@ function makeWorld(env){
     p.drawn={legs:null,torso:act?act[1]:null,t:S.t,look:lookOfP(p),move:p.joshAction?.key||(act&&p.anim?p.anim.k:null),x:lx,y:ly,face:p.joshAction?.dir||(act?faceOf(p):p.facing)};   /* looks: the sheets drawn, read by dev/check_looks.js and check_split_real.py */   /* what the last picture showed (the real-input check reads it) */
     const an=animOf(p), old=!(an&&an.walk&&an.walk[p.facing]), r0=act?null:walkRef(p), standF=r0&&String(r0[1]).endsWith("_stand");
     const bob=p.char!=="josh"&&old&&p.walking&&!calm().motion&&!p.dash&&!act&&!standF?1:0;   /* the older fixed frames only: an anim carries its own bob and idle breath */
+    // A low guitar overlaps the thighs. Use a complete, precomposed pose.
+    if(act&&p.walking&&!p.dash&&!p.down&&p.anim&&an?.split?.fullStride?.includes(faceOf(p))&&an.split.sheets[act[0]]?.hip?.[act[1]]!=null){
+      const sn=an.split.join, frame=act[1]+"@"+legsFrame(p,an,faceOf(p));
+      if(lookOwns(CHARS[p.char],lookOfP(p),sn)&&okRef(sn,frame)){
+        p.drawn.sheets=[sn]; p.drawn.frame=frame;
+        drawFrame(g,sheet(sn),frame,lx,ly,white); return;
+      }
+    }
     p.drawn.sheets=[(act||r0)[0]]; p.drawn.frame=(act||r0)[1];
     if(act){ const bk=behindArt(g,p,act,lx,ly,white); if(bk) p.drawn.sheets.push(bk); drawDressed(g,act[0],act[1],lx,ly,white,p); } else drawDressed(g,r0[0],r0[1],lx,ly+bob,white,p);
     if(p.guard>0&&!act&&old){ /* no action sheet: the guard flares as a plain bristly fan */
@@ -3827,7 +3845,7 @@ function makeWorld(env){
   const facingOfFrame=n=>{ for(const f of ["down","left","right","up"]) if(n.startsWith(f+"_")) return f; for(const f of ["down","left","right","up"]) if(n.includes("_"+f+"_")||n.endsWith("_"+f)) return f; return "down"; };
   function splitMove(p,an){ const S2=an&&an.split, m=S2&&p.anim&&S2.moves&&S2.moves[p.anim.k]; return m||null; }
   const fullInFacing=(m,face)=>m.fullIn&&m.fullIn[face];
-  function legsFrame(p,an,face){ const L=an.walk&&an.walk[face]; if(!L) return null; const n=L.length, k=Math.floor((p.walkDist||0)/(an.stride||14)), back=p.moveDir===OPP[face];
+  function legsFrame(p,an,face){ const L=gaitFrames(p,an,face); if(!L) return null; const n=L.length, k=Math.floor((p.walkDist||0)/(an.stride||14)), back=p.moveDir===OPP[face];
     return L[(((back?(an.start||0)-k:(an.start||0)+k))%n+n)%n]; }
   function splitRef(p,act){ if(!p.walking||p.dash||p.down||p.hp<=0||!p.anim) return null; const an=animOf(p), m=splitMove(p,an); if(!m||!m.split) return null;
     const face=faceOf(p); if(fullInFacing(m,face)) return null;
@@ -10564,8 +10582,8 @@ function makePhaseC(env){
     g.fillStyle="#0e0528"; g.fillRect(x+4,y+4,w-8,2); g.fillRect(x+4,y+6,2,h-10);
     const floor=y+h-4-cap-Math.round((h-cap)*.24); g.fillStyle="#2a1560"; g.fillRect(x+6,floor,w-10,y+h-4-cap-floor); g.fillStyle="#3a2278"; g.fillRect(x+6,floor,w-10,1);
     const cx=x+(w>>1), foot=y+h-12-cap;
-    // Josh's bass extends right of his feet. Fit the entire 41 by 48 silhouette, including the idle hop.
-    const bass=who()==="josh", scale=bass&&(w<90||h-cap<113)?1.5:(o.k||2), feet=bass?cx-Math.round(7.5*scale):cx;
+    // Centre both instruments in the available width, allowing for the idle hop.
+    const offset=who()==="josh"?7.5:who()==="dana"?5:0, scale=offset&&(w<90||h-cap<113)?1.5:(o.k||2), feet=cx-Math.round(offset*scale);
     g.fillStyle="#170936"; g.fillRect(feet-16,foot-2,32,4); g.fillRect(feet-12,foot-3,24,6);
     const bob=motion()&&clock.going()&&Math.floor(beatNow())%2?1:0, hop=P.hop>0?Math.round(Math.sin((15-P.hop)/15*Math.PI)*4):0;
     g.save(); g.beginPath(); g.rect(x+4,y+4,w-8,h-8-cap); g.clip(); drawChar(g,feet,foot+3-hop,scale,o.worn,bob); g.restore();

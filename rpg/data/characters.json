@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Fans play the fan character and band members play only themselves; the fan has no art yet, so this build still plays as Dana.",
+ "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Everyone starts as Fan and can choose Fan, Dana or Josh between runs.",
  "default": "fan",
  "characters": {
   "dana": {
@@ -251,7 +251,6 @@
    "boss": "dana",
    "color": "#ff7a1a",
    "shape": "pick",
-   "tester": true,
    "anim": {
     "stride": 14,
     "walk": {
@@ -948,7 +947,6 @@
    "who": "band",
    "family": "LOWEND",
    "selectable": true,
-   "tester": true,
    "color": "#ff5fa8",
    "shape": "square",
    "art": {
