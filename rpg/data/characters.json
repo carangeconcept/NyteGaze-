@@ -211,15 +211,15 @@
     },
     {
      "on": "chord",
-     "text": "Tap B: Power Chord. Hold B: Let It Ring."
+     "text": "Tap {b}: Power Chord. Hold {b}: Let It Ring."
     },
     {
      "on": "stomp",
-     "text": "C: Barefoot Stomp hits all round, and Shreds."
+     "text": "{c}: Barefoot Stomp hits all round, and Shreds."
     },
     {
      "on": "dash",
-     "text": "V: Barefoot Dash. Get out when surrounded."
+     "text": "{d}: Barefoot Dash. Get out when surrounded."
     }
    ],
    "how": [
@@ -237,11 +237,11 @@
     ],
     [
      "stomp",
-     "C: Barefoot Stomp."
+     "{c}: Barefoot Stomp."
     ],
     [
      "dash",
-     "V: Barefoot Dash, get out."
+     "{d}: Barefoot Dash, get out."
     ],
     [
      "crowd",
@@ -713,15 +713,15 @@
     },
     {
      "on": "mosh",
-     "text": "Tap B to Mosh. Hold B: raise your Phone Light."
+     "text": "Tap {b} to Mosh. Hold {b}: raise your Phone Light."
     },
     {
      "on": "sing",
-     "text": "C: Sing It Back hits all round, and heals."
+     "text": "{c}: Sing It Back hits all round, and heals."
     },
     {
      "on": "surf",
-     "text": "V: Crowd Surf, over the pack. Your way out."
+     "text": "{d}: Crowd Surf, over the pack. Your way out."
     }
    ],
    "how": [
@@ -739,11 +739,11 @@
     ],
     [
      "sing_it_back",
-     "C: Sing It Back, heal."
+     "{c}: Sing It Back, heal."
     ],
     [
      "crowd_surf",
-     "V: Crowd Surf, get out."
+     "{d}: Crowd Surf, get out."
     ],
     [
      "crowd",
@@ -1088,11 +1088,11 @@
     },
     {
      "on": "gravity_groove",
-     "text": "C: Pull monsters together for two beats."
+     "text": "{c}: Pull monsters together for two beats."
     },
     {
      "on": "fret_train",
-     "text": "V: Rush the pack and send it flying."
+     "text": "{d}: Rush the pack and send it flying."
     }
    ],
    "how": [
@@ -1110,11 +1110,11 @@
     ],
     [
      "gravity_groove",
-     "C: Gravity Groove. Pull."
+     "{c}: Gravity Groove. Pull."
     ],
     [
      "fret_train",
-     "V: Fret Train. Rush."
+     "{d}: Fret Train. Rush."
     ],
     [
      "crowd",
