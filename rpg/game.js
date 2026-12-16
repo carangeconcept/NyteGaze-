@@ -6478,12 +6478,23 @@ function makeCoop(c){
 const LIFE_STEPS_PER_BEAT=Math.round(3600/96);
 
 /* where the critters live in an area. Pure: the same area and seed give the same list (checked in node). */
+function lifeHazards(m){
+  if(m.arena)return m.arena.traps.filter(t=>t.type!=="spotlight").map(t=>{
+    if(t.box)return t.box;
+    if(t.a&&t.b)return [Math.min(t.a[0],t.b[0])-24,Math.min(t.a[1],t.b[1])-32,Math.max(t.a[0],t.b[0])+24,Math.max(t.a[1],t.b[1])+24];
+    return [t.x-40,t.y-48,t.x+40,t.y+32];
+  });
+  const route=m.route;
+  return route?routeHazardBoxes(route).concat(route.hazards.map(h=>[h.x-48,h.y-48,h.x+48,h.y+48])):[];
+}
+
 function placeLife(m,seed,R,sizeOf){
   const out=[], route=m.route||null, rng=makeRng(mixSeed(seed>>>0,hashStr("life"))), A=R.anchors||{}, kindOf=route?"route":"town";
   const has=(list,n)=>Array.isArray(list)&&list.indexOf(n)>=0, size=(s,f)=>{ const z=sizeOf?sizeOf(s,f):null; return z||{w:20,h:40,ay:40}; };
   const free=(x,y)=>x>8&&y>8&&x<m.pxW-8&&y<m.pxH-8&&kindAt(m,x,y)!==K_BLOCK;
   const tall=(x,y)=>!!route&&route.terrain[Math.floor(y/route.cell)*route.cols+Math.floor(x/route.cell)]===T_TALL;
-  const hz=route?routeHazardBoxes(route).concat(route.hazards.map(h=>[h.x-48,h.y-48,h.x+48,h.y+48])):[];
+  const hz=lifeHazards(m), arena=m.arena;
+  const inside=(x,y)=>!arena||(x>arena.x0&&x<arena.x1&&y>=arena.y0&&y<arena.y1);
   const inHz=(x,y)=>hz.some(b=>x>=b[0]-16&&x<b[2]+16&&y>=b[1]-16&&y<b[3]+16);
   let id=0; const add=(kind,o)=>{ const c=Object.assign({id:kind+(id++),kind},o); out.push(c); return c; };
   /* lamps: the head of each lamp, from the sprite's own height */
@@ -6507,24 +6518,26 @@ function placeLife(m,seed,R,sizeOf){
   const swarms=[];
   if(route){ const C=route.cell; for(let r=1;r<route.rows-1;r++) for(let c=1;c<route.cols-1;c++){ const t=route.terrain[r*route.cols+c]; if(t!==T_GRASS) continue; let n=0; for(const d of [[1,0],[-1,0],[0,1],[0,-1]]) if(route.terrain[(r+d[1])*route.cols+c+d[0]]===T_TALL) n++; if(n&&rtHash(c,r,seed^0x1f)%5===0&&free(c*C+16,r*C+16)) swarms.push({x:c*C+16,y:r*C+16}); } }
   else for(const s of m.sprites||[]) if(s.frame==="flower_planter"||s.frame==="bush") swarms.push({x:s.x,y:s.y-18});
-  const D=R.density||{}, range=D[kindOf]||[2,5], most=range[1];
+  if(arena)swarms.push(...arena.scenery.clusters);
+  const D=R.density||{}, range=(arena?D.encore:D[kindOf])||[2,5], most=range[1];
   /* thinning: a spot is kept only while the screen-sized box round it holds fewer than the most allowed */
   const near=(x,y)=>{ let n=0; for(const c of out){ if(c.filler) continue; if(Math.abs(c.x-x)<SCREEN*.75&&Math.abs(c.y-y)<SCREEN*.75) n+=c.weight||1; } return n; };
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=rng.int(i+1), t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
   const MO=R.moth||{}, BI=R.bird||{}, FR=R.frog||{}, FF=R.fireflies||{};
-  let nl=0; for(const l of shuffle(lamps)){ if(nl>=((MO.maxLamps||{})[kindOf]||3)) break; const k=MO.perLamp||2; if(near(l.hx,l.hy)+k>most) continue; nl++;
+  let nl=0; for(const l of shuffle(lamps.filter(p=>inside(p.x,p.y)))){ if(nl>=(arena?5:((MO.maxLamps||{})[kindOf]||3))) break; const k=MO.perLamp||2; if(near(l.hx,l.hy)+k>most) continue; nl++;
     for(let i=0;i<k;i++) add("moth",{x:l.hx,y:l.hy,lamp:l,base:l.y+1,ph:i*Math.PI+rng.next()*.8,weight:1}); }
-  let nb=0; for(const p of shuffle(perches)){ if(nb>=((BI.max||{})[kindOf]||2)) break; if(inHz(p.x,p.y)||tall(p.x,p.y)||near(p.x,p.py)+1>most) continue; if(rng.next()>(BI.share==null?.5:BI.share)&&perches.length>3) continue; nb++;
+  let nb=0; for(const p of shuffle(perches.filter(p=>inside(p.x,p.y)))){ if(nb>=(arena?4:((BI.max||{})[kindOf]||2))) break; if(inHz(p.x,p.y)||tall(p.x,p.y)||near(p.x,p.py)+1>most) continue; if(rng.next()>(BI.share==null?.5:BI.share)&&perches.length>3) continue; nb++;
     add("bird",{x:p.x,y:p.py,px:p.x,py:p.py,base:p.y+1,face:rng.next()<.5?-1:1,weight:1}); }
   let nf=0; const usedBank=[]; for(const b of shuffle(banks)){ if(nf>=((FR.max||{})[kindOf]||2)) break; if(inHz(b.x,b.y)||usedBank.some(u=>Math.abs(u.x-b.x)+Math.abs(u.y-b.y)<120)||near(b.x,b.y)+1>most) continue; nf++; usedBank.push(b);
     add("frog",{x:b.x,y:b.y,hx:b.x,hy:b.y,wx:b.wx,wy:b.wy,base:b.y,weight:1}); }
   if(!route&&R.cat&&R.cat.spot&&R.town&&m.id===R.town.id&&free(R.cat.spot[0],R.cat.spot[1])) add("cat",{x:R.cat.spot[0],y:R.cat.spot[1],base:R.cat.spot[1],weight:1,face:1});
-  let ns=0; const usedSw=[]; for(const s of shuffle(swarms)){ if(ns>=((FF.swarms||{})[kindOf]||2)) break; if(inHz(s.x,s.y)||usedSw.some(u=>Math.abs(u.x-s.x)+Math.abs(u.y-s.y)<220)||near(s.x,s.y)+1>most) continue; ns++; usedSw.push(s);
+  let ns=0; const usedSw=[]; for(const s of shuffle(swarms)){ if(ns>=(arena?9:((FF.swarms||{})[kindOf]||2))) break; if(inHz(s.x,s.y)||usedSw.some(u=>Math.abs(u.x-s.x)+Math.abs(u.y-s.y)<220)||near(s.x,s.y)+1>most) continue; ns++; usedSw.push(s);
     add("swarm",{x:s.x,y:s.y,base:s.y,weight:1,ph:rng.next()*6.28}); }
   /* fillers: a firefly swarm on open ground every so often, shown only when a screen would hold fewer than the least */
   /* a filler may hover over water by the shore (fireflies do), never far from ground and never over a hazard */
   const E=D.fillerEvery||72, dry=(x,y)=>free(x,y)||free(x+40,y)||free(x-40,y)||free(x,y+40)||free(x,y-40);
-  for(let y=E>>1;y<m.pxH;y+=E) for(let x=E>>1;x<m.pxW;x+=E){ const jx=x+((rng.int(5)-2)*6), jy=y+((rng.int(5)-2)*6); if(dry(jx,jy)&&!inHz(jx,jy)) add("swarm",{x:jx,y:jy,base:jy,filler:true,weight:1,ph:rng.next()*6.28}); }
+  for(let y=(arena?arena.y0:0)+(E>>1);y<(arena?arena.y1:m.pxH);y+=E)
+    for(let x=(arena?arena.x0:0)+(E>>1);x<(arena?arena.x1:m.pxW);x+=E){ const jx=x+((rng.int(5)-2)*6), jy=y+((rng.int(5)-2)*6); if(dry(jx,jy)&&!inHz(jx,jy)) add("swarm",{x:jx,y:jy,base:jy,filler:true,weight:1,ph:rng.next()*6.28}); }
   return out; }
 
 function makeLife(o){
@@ -6533,7 +6546,7 @@ function makeLife(o){
     const sh=sheet(s); if(!sh) return null; if(sh.rects){ const r=sh.rects[f]; return r?{w:r[2],h:r[3],ay:r[5]==null?r[3]:r[5]}:null; } return sh.index&&f in sh.index?{w:sh.fw,h:sh.fh,ay:sh.ay}:null; };
   const seed=route?route.seed:hashStr(String(m.id));
   const all=placeLife(m,seed,R,atlasSize), CS=()=>sheet(R.sheet||"critters_a");
-  const D=R.density||{}, range=D[kindOf]||[2,5], MO=R.moth||{}, BI=R.bird||{}, FR=R.frog||{}, FF=R.fireflies||{}, CAT=R.cat||{};
+  const D=R.density||{}, encore=!!m.arena, range=(encore?D.encore:D[kindOf])||[2,5], MO=R.moth||{}, BI=R.bird||{}, FR=R.frog||{}, FF=R.fireflies||{}, CAT=R.cat||{};
   const red=()=>calm().motion, slow=()=>red()?((R.reduced||{}).slow||.5):1;
   /* fewer under reduced motion: every other moth and swarm sits out */
   for(const c of all){ c.st=c.kind==="bird"?"perch":c.kind==="frog"?"sit":c.kind==="cat"?"sit":"live"; c.t=0; c.s=0; c.push=0; c.alpha=1; c.gone=false; c.armed=true; c.walk=0; c.odd=(hashStr(c.id)&1)===1; }
@@ -6571,7 +6584,7 @@ function makeLife(o){
     for(const c of all){ if(c.kind==="bird"){ c.st=red()?"fade":"away"; c.vx=(c.x>=p.x?1:-1)*2.4; c.t=0; }
       else if(c.kind==="frog"){ if(c.st==="sit") plop(c); }
       else if(c.kind==="moth"){ c.st=red()?"fade":"flee"; c.t=0; }
-      else if(c.kind==="swarm") c.st="fade"; } }
+      else if(c.kind==="swarm"&&!encore) c.st="fade"; } }
   function comeBack(){ waveOn=false; const b=bn===null?0:bn;
     at(nextBar(b),()=>{ if(waveOn) return; for(const c of all){ c.gone=false;
       if(c.kind==="bird"){ c.st="land"; c.t=0; if(!red()&&c.alpha<=0){ c.x=c.px+c.face*-200; c.y=c.py-140; } c.alpha=1; }
@@ -6616,17 +6629,17 @@ function makeLife(o){
 
   /* ----- what is on screen, and where it is drawn ----- */
   const lvl=()=>{ const v=fight.level(); return v==null?0:v; };
-  function dotsOf(c){ const n=(FF.byLevel||[12,6,2,0])[clamp(lvl(),0,3)]; return waveOn?0:Math.max(0,Math.round(n/2*(red()?.5:1))); }
+  function dotsOf(c){ const n=(FF.byLevel||[12,6,2,0])[clamp(lvl(),0,3)]; return waveOn?(encore?(red()?1:2):0):Math.max(0,Math.round(n/2*(red()?.5:1))); }
   function inView(c,cam,pad){ return c.x>=cam.x-pad&&c.x<cam.x+SCREEN+pad&&c.y>=cam.y-pad&&c.y<cam.y+SCREEN+pad; }
   const shown=c=>!c.gone&&!sitsOut(c)&&c.alpha>0&&!(c.kind==="frog"&&c.st==="under");
   /* the moving things on this screen: the placed ones up to the most allowed, then filler swarms up to the least */
-  function visible(cam){ const list=[], most=range[1], least=waveOn?0:range[0], cx=cam.x+SCREEN/2, cy=cam.y+SCREEN/2;
+  function visible(cam){ const list=[], most=range[1], least=waveOn?(encore?1:0):range[0], cx=cam.x+SCREEN/2, cy=cam.y+SCREEN/2;
     const cand=placed.filter(c=>shown(c)&&inView(c,cam,0)&&(c.kind!=="swarm"||dotsOf(c)>0)).sort((a,b)=>Math.abs(a.x-cx)+Math.abs(a.y-cy)-Math.abs(b.x-cx)-Math.abs(b.y-cy));
     for(const c of cand){ if(list.length>=(waveOn?(D.wave==null?2:D.wave):most)) break; list.push(c); }
     if(list.length<least){ const fill=fillersNear(cam).filter(c=>!c.gone&&inView(c,cam,-24)).sort((a,b)=>Math.abs(a.x-cx)+Math.abs(a.y-cy)-Math.abs(b.x-cx)-Math.abs(b.y-cy)); for(const c of fill){ if(list.length>=least||dotsOf(c)<=0) break; list.push(c); } }
     return list; }
   /* areas a critter must never be drawn over */
-  const HZ=route?routeHazardBoxes(route).concat(route.hazards.map(h=>[h.x-40,h.y-40,h.x+40,h.y+40])):[];
+  const HZ=encore?lifeHazards(m):route?routeHazardBoxes(route).concat(route.hazards.map(h=>[h.x-40,h.y-40,h.x+40,h.y+40])):[];
   function guarded(cam){ const out=[]; for(const p of S.players) out.push([p.x-36,p.y-62,p.x+36,p.y+30]);
     for(const mo of fight.mons()){ if(mo.dead) continue; out.push([mo.x-24,mo.y-56,mo.x+24,mo.y+10]); }
     for(const b of HZ) if(b[2]>cam.x&&b[0]<cam.x+SCREEN&&b[3]>cam.y&&b[1]<cam.y+SCREEN) out.push(b); return out; }
@@ -7957,6 +7970,80 @@ function enCentre(L,at){ if(at==="bridge"){ const c=L.crossings.find(q=>q.kind==
   if(at==="campfire") return L.campfire?[L.campfire.x,L.campfire.y+48]:null;
   if(at==="venue"){ const v=L.venue, a=v.approach, cx=v.tl[0]+80, cy=v.tl[1]+60, dx=a[0]-cx, dy=a[1]-cy, d=Math.hypot(dx,dy)||1; return [Math.round(a[0]+dx/d*230),Math.round(a[1]+dy/d*230)]; }
   const l=L.landmarks.find(q=>q.name===at); return l?[l.x,l.y+40]:null; }
+// All of the cluster sprites are floor details. The larger pieces sit on the
+// blocked perimeter, where they read as scenery behind the fence.
+const EN_DECOR={
+  footbridge:[
+    ["pebbles_tufts","flowers_white","puddle"],
+    ["puddle","pebbles","weeds"],
+    ["flowers_white","mushrooms_small","pebbles_tufts"]
+  ],
+  campfire:[
+    ["mushrooms_small","firefly_jar","flowers_yellow"],
+    ["flowers_red","pebbles","weeds"],
+    ["flowers_yellow","mushrooms_small","flowers_white"]
+  ],
+  venue_lot:[
+    ["coiled_cable","torn_flyer","guitar_pick"],
+    ["speaker_cone","weeds","torn_flyer"],
+    ["cracked_cymbal","guitar_pick","coiled_cable"]
+  ],
+  stone_ring:[
+    ["stone_patch_b","flowers_violet","pebbles"],
+    ["pebbles_tufts","firefly_jar","mushrooms_small"],
+    ["flowers_violet","weeds","pebbles"]
+  ],
+  ruined_stage:[
+    ["cracked_cymbal","broken_drumstick","weeds"],
+    ["speaker_cone","coiled_cable","flowers_violet"],
+    ["torn_flyer","guitar_pick","broken_drumstick"]
+  ]
+};
+
+function enScenery(L,type,bounds,start,portals,traps,loot,clearAt,seed){
+  const {x0,y0,x1,y1}=bounds;
+  const sets=EN_DECOR[type];
+  const details=[], props=[], clusters=[];
+  if(!sets)return {details,props,clusters};
+  const R=makeRng(mixSeed(seed>>>0,hashStr("encore:scenery")));
+  const near=(x,y,px,py,r)=>Math.hypot(x-px,y-py)<r;
+  const inside=(x,y,box,pad)=>x>=box[0]-pad&&x<=box[2]+pad&&y>=box[1]-pad&&y<=box[3]+pad;
+  const fixtures=[...L.props,...L.landmarks].filter(p=>p.x>=x0-56&&p.x<=x1+56&&p.y>=y0-56&&p.y<=y1+56);
+  const occupied=(x,y)=>{
+    if(near(x,y,start[0],start[1],34)||portals.some(([px,py])=>near(x,y,px,py,55)))return true;
+    if(loot.some(([px,py])=>near(x,y,px,py,30))||fixtures.some(p=>near(x,y,p.x,p.y,26)))return true;
+    return traps.some(t=>{
+      if(t.type==="spotlight")return false;
+      if(t.box)return inside(x,y,t.box,28);
+      if(t.type==="cabinet")return inside(x,y,[Math.min(t.a[0],t.b[0]),Math.min(t.a[1],t.b[1]),Math.max(t.a[0],t.b[0]),Math.max(t.a[1],t.b[1])],36);
+      return near(x,y,t.x,t.y,42);
+    });
+  };
+  const offsets=[[0,0],[-23,14],[20,19]];
+  for(let row=y0+64;row<y1-58;row+=122)for(let col=x0+64;col<x1-58;col+=122){
+    for(let attempt=0;attempt<5;attempt++){
+      const x=col+R.int(65)-32, y=row+R.int(65)-32;
+      if(!clearAt(x,y,16)||occupied(x,y)||clusters.some(p=>near(x,y,p.x,p.y,92)))continue;
+      const set=sets[R.int(sets.length)], flip=R.int(2)?1:-1;
+      clusters.push({x,y});
+      set.forEach((name,i)=>{
+        const [dx,dy]=offsets[i], px=x+dx*flip, py=y+dy;
+        if(clearAt(px,py,12)&&!occupied(px,py))details.push({name,x:px,y:py,mirror:flip<0});
+      });
+      break;
+    }
+  }
+  // Dressing on the far side of the fence, mostly visible from inside the ring.
+  const gear=type==="venue_lot"||type==="ruined_stage";
+  for(let x=x0+74;x<x1-66;x+=144){
+    const y=y0+11;
+    if(fixtures.some(p=>near(x,y,p.x,p.y,42)))continue;
+    props.push({sheet:"anim",name:"lantern",x,y});
+    props.push({sheet:"nature",name:gear?"road_cases":"mossy_rock",x:x+30,y:y+3});
+  }
+  return {details,props,clusters};
+}
+
 function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.fw, FH=L.fh, W=A.size[0], H=A.size[1], R=makeRng(mixSeed(seed>>>0,EN_ST.arena));
   const types=A.types.slice(); for(let i=types.length-1;i>0;i--){ const j=R.int(i+1), t=types[i]; types[i]=types[j]; types[j]=t; }
   let best=null;
@@ -8016,7 +8103,8 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
   for(let x=x0+16;x<x1;x+=32){ fence.push([x,y0+16]); fence.push([x,y1]); }
   for(let y=y0+28;y<y1-8;y+=24){ fence.push([x0+4,y,1]); fence.push([x1-4,y,1]); }
   const light=[clamp(best.landmark[0],x0+128,x1-128),clamp(best.landmark[1],y0+128,y1-128)];
-  return { type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, light, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
+  const scenery=enScenery(L,best.ty.id,best,start,portals,traps,loot,clearAt,seed);
+  return { type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, light, scenery, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
 
 /* the trap clock: everything below is a function of the beat number and the arena, so every phone agrees without a message */
 const enBB=b=>((b%4)+4)%4;
@@ -8060,7 +8148,7 @@ function makeEndless(env){
     enKinds(E,CB);
     const keep={ retuned:S.retuned, hype:S.hype, coach:S.coach };
     S.en={ on:true, seed:seed>>>0, keep, solo:!!o.solo, test:!!o.test, ar:null, n:0, phase:"wait", song:0, xp:0, xpLog:[], lvl:1, picks:{}, pickLog:[], seats:[mySeat()], pl:1,
-      plans:{}, planSig:{}, chests:[], pks:[], coins:[], fuse:{}, gone:{}, booms:[], ready:{}, duetN:0, meter:0, cue:0, combos:0, combosAt:{}, purse:0, stats:{ retunes:0, dmg:{}, hurt:0, waves:0, t0:null, t1:null, best:null },
+      plans:{}, planSig:{}, chests:[], pks:[], coins:[], fuse:{}, gone:{}, booms:[], ready:{}, duetN:0, meter:0, cue:0, combos:0, combosAt:{}, teamCombos:0, teamChestWave:0, waveCues:new Set(), purse:0, stats:{ retunes:0, dmg:{}, hurt:0, waves:0, t0:null, t1:null, best:null },
       restAt:0, waveBeat:0, waveSec:0, queued:null, hashes:{}, hashDue:[], names:{}, wonder:0, ended:false, score:null, paid:0, scored:null, lifted:0 };
     S.coach=COACH_DONE;   /* the story's first lessons are not repeated here (restored on leaving) */
     S.run=newRun(seed,S.runs+1,"encore"); S.run.endless=true; S.run.crowd=houseTier(R,0,4).cap; S.run.packed=true; S.hype=S.shown=0;   /* a full house from the start: no crowd or Nytecoin per retune (the Encore pays at its end) */
@@ -8072,7 +8160,9 @@ function makeEndless(env){
   function land(area){ const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
     // Story puzzle gates and stacks are absent from the arena.
     const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
-      route:Object.assign({},L,{kind:a.kind,encoreKind:null,shadows:true,coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
+      route:Object.assign({},L,{kind:a.kind,encoreKind:null,shadows:true,
+        details:L.details.concat(a.scenery.details),props:L.props.concat(a.scenery.props),
+        coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
     S.en.ar=a; S.en.map=map; S.en.phase="wait"; S.en.stats.t0=null;
     for(const p of S.players){ p.enBase={ hpMax:p.hpMax, power:p.power||100, speed:p.speed }; p.enPk=null; }
     env.place(map,a.start.x,a.start.y,"down"); S.scene="town"; env.music(); S.banner={t:0,text:E.name+": "+a.name};
@@ -8099,7 +8189,7 @@ function makeEndless(env){
   /* ----- events: applied on the same beat on every phone ----- */
   function apply(e){ const r=S.en; if(!r||!r.on) return;
     const k=e.k;
-    if(k==="combo"){ r.combos++; return; }   /* a Harmony combo (57-coop.js) counts for the score */
+    if(k==="combo"){ r.combos++; teamCombo(e); return; }   /* a Harmony combo (57-coop.js) counts for the score */
     if(k==="en_wave") return applyWave(e);
     if(k==="en_rest") return applyRest(e);
     if(k==="en_pick"){ const L=r.picks[e.s]||(r.picks[e.s]=[]); if(L.some(x=>x.l===e.l)) return; L.push({u:e.u,l:e.l,b:e.beat}); r.pickLog.push([e.s,e.u,e.l,e.beat]);
@@ -8116,34 +8206,83 @@ function makeEndless(env){
     if(k==="en_fuse"){ const b=r.ar.traps[e.i]; if(!b||r.fuse[e.i]!=null||r.gone[e.i]>e.beat) return; r.fuse[e.i]=e.beat+T.barrel.fuseBeats; SND.charge(); return; }
     if(k==="en_ready"){ r.ready[e.s]=!!e.v; return; }
     if(k==="en_duet") return applyDuet(e);
-    if(k==="en_cue"){ r.cue++; return; }
+    if(k==="en_cue") return applyCue(e);
     if(k==="en_xp"){ r.xp+=e.n|0; r.xpLog.push([e.beat,e.n|0]); levelCheck(); return; }   /* the checks only */
     if(k==="en_hi"){ r.names[e.s]=String(e.nm||"").slice(0,16); r.ranks=r.ranks||{}; r.ranks[e.s]=clamp(e.rk|0,0,E.rank.steps.length-1); return; }
     if(k==="en_end"){ return; } }
+  function teamCombo(e){
+    const r=S.en, goal=E.combos.teamChest.combos;
+    if(r.seats.length<2||r.phase!=="fight"||e.beat<r.waveBeat||r.teamChestWave===r.n)return;
+    if(r.chests.filter(c=>!c.open&&c.bonus).length>=2)return;
+    r.teamCombos=Math.min(goal,r.teamCombos+1);
+    if(r.teamCombos<goal)return;
+    const occupied=[...r.chests.filter(c=>!c.open),...r.pks.filter(q=>!q.got),...r.coins.filter(q=>!q.got)];
+    const start=r.ar.start;
+    const free=r.ar.loot.filter(([x,y])=>occupied.every(p=>Math.hypot(p.x-x,p.y-y)>28));
+    free.sort((a,b)=>Math.hypot(a[0]-start.x,a[1]-start.y)-Math.hypot(b[0]-start.x,b[1]-start.y));
+    if(!free.length)return;
+    const [x,y]=free[0];
+    r.teamChestWave=r.n;
+    r.chests.push({i:r.chests.length,x,y,open:0,t:0,from:e.beat,bonus:true});
+    env.toast("Team bonus! Look for the gold chest.",true,true);
+    SND.questStep(1);
+  }
+  function applyCue(e){
+    const r=S.en;
+    if(r.seats.length<2||r.phase!=="fight"||e.beat<r.waveBeat||r.waveCues.has(e.m))return;
+    r.waveCues.add(e.m);
+    r.cue++;
+    teamCombo(e);
+    if(!Number.isFinite(e.x)||!Number.isFinite(e.y))return;
+    const cue=E.combos.cue, f=F();
+    fx.ring(e.x,e.y,cue.color,cue.pulseRadius,4,20);
+    if(!calm().motion){
+      fx.ring(e.x,e.y,C.cream,Math.round(cue.pulseRadius*.62),2,13);
+      fx.burst(e.x,e.y,6,cue.color,2.5,"diamond",15);
+    }
+    if(e.by!==mySeat())SND.combo("melt");
+    if(!host())return;
+    const stun=Math.round(beatSec()*60*cue.pulseBeats);
+    // The host sends the knockback and short stun once, just like a Duet.
+    for(const m of f.mons()){
+      if(m.id===e.m||m.dead||CB.monsters[m.kind]?.boss)continue;
+      const b=f.bodyOf(m), dx=b.x-e.x, dy=b.y-e.y, distance=Math.hypot(dx,dy);
+      if(distance>cue.pulseRadius)continue;
+      f.strike(m,0,dx/(distance||1),dy/(distance||1),"cue",null,{combo:1,knock:cue.pulsePush,stun});
+    }
+  }
   function applyWave(e){ const r=S.en, f=F(), W=f.wave(); if(!W||e.n<=r.n) return; r.queued=null;
     // In co-op the band moves on. Unconfirmed points carry over to the next breather.
     card=null;
     if(r.n===0){ r.stats.t0=secs(); r.seats=e.seats&&e.seats.length?e.seats.slice():seatList(); }
-    r.n=e.n; r.pl=e.pl||S.players.length; r.phase="fight"; r.waveBeat=e.beat; r.waveSec=secs(); r.stats.waves=r.n; S.run.wave=r.n;
+    r.n=e.n; r.pl=e.pl||S.players.length; r.teamCombos=0; r.waveCues.clear(); r.phase="fight"; r.waveBeat=e.beat; r.waveSec=secs(); r.stats.waves=r.n; S.run.wave=r.n;
     const plan=enPlan(E,R,CB,r.seed,e.n,r.pl,e.lvl|0); r.plans[e.n]=plan; for(const m of plan.list) r.planIdx=r.planIdx||{}, r.planIdx[m.id]=m;
     r.planSig[e.n]=enHashStr(plan.list.map(m=>m.id+":"+m.kind).join(","));
     W.n=e.n; W.phase="spawn"; W.left=W.size=plan.list.length;
     plan.list.forEach((m,i)=>f.at(e.beat+i*plan.gap,{k:"spawn",m,wave:e.n,tries:0}));
     r.hashDue.push({n:e.n,at:e.beat+4,start:e.beat});
     for(const p of S.players) if(p===me()) p.enSW=0;   /* Second Wind comes back each wave */
-    if(plan.boss){ banner={text:plan.bossName.toUpperCase(),sub:E.lines.boss,t:0,color:C.red}; SND.bossRoar(); } else { banner={text:"WAVE "+e.n,sub:e.rush?"No breather: the set goes on!":null,t:0,color:C.gold}; if(e.n>1) SND.alarm(); }
+    if(plan.boss){ banner={text:plan.bossName.toUpperCase(),sub:E.lines.boss,t:0,color:C.red}; SND.bossRoar(); } else { banner={text:"WAVE "+e.n,sub:e.rush?"No breather: the set goes on!":(r.n===1&&r.seats.length>1?"Chain combos for a team chest.":null),t:0,color:C.gold}; if(e.n>1) SND.alarm(); }
     for(const k of song().traps) if(!toldTrap[k]&&T[k]&&T[k].line){ toldTrap[k]=1; env.toast(T[k].line,false,false); break; } }   /* one new trap taught per wave */
   function applyRest(e){ const r=S.en; if(e.n!==r.n||r.phase==="rest") return; r.queued=null; r.phase="rest"; r.restAt=secs(); const p=me();
     if(p.down){ p.down=false; p.hp=Math.max(p.hp,E.revive.crowdLift); p.inv=90; env.toast(E.lines.lift,true,true); SND.revive(); r.lifted++; }
     /* loot for this breather: from the seed and the wave's number, so every phone drops the same */
     const RL=makeRng(mixSeed(mixSeed(r.seed,EN_ST.loot),r.n)), spots=r.ar.loot.slice(); for(let i=spots.length-1;i>0;i--){ const j=RL.int(i+1), t=spots[i]; spots[i]=spots[j]; spots[j]=t; }
     const used=new Set(r.chests.filter(c=>!c.open).map(c=>c.x+","+c.y).concat(r.pks.filter(q=>!q.got).map(q=>q.x+","+q.y))); const free=spots.filter(s=>!used.has(s[0]+","+s[1])); let si=0;
-    if(r.n%E.loot.chestEvery===0&&r.chests.filter(c=>!c.open).length<E.loot.chestMax&&free[si]){ const s=free[si++]; r.chests.push({i:r.chests.length,x:s[0],y:s[1],open:0,t:0,from:e.beat}); }
+    const chestDue=r.n===1||r.n%E.loot.chestEvery===0;
+    if(r.n===1){
+      const start=r.ar.start, distance=([x,y])=>Math.hypot(x-start.x,y-start.y);
+      free.sort((a,b)=>distance(a)-distance(b));
+    }
+    if(chestDue&&r.chests.filter(c=>!c.open).length<E.loot.chestMax&&free[si]){
+      const s=free[si++];
+      r.chests.push({i:r.chests.length,x:s[0],y:s[1],open:0,t:0,from:e.beat});
+    }
     for(let k=0;k<E.loot.pickups&&free[si];k++){ const s=free[si++]; dropPickup(s[0],s[1],mixSeed(r.seed,r.n*31+k),e.beat); }
     const nc=E.loot.coins[0]+RL.int(E.loot.coins[1]-E.loot.coins[0]+1); if(free[si]){ const s=free[si++]; for(let k=0;k<nc;k++){ const a=k/nc*Math.PI*2; r.coins.push({i:r.coins.length,x:Math.round(s[0]+Math.cos(a)*20),y:Math.round(s[1]+Math.sin(a)*14),got:0}); } }
     /* a song change: the next wave starts a new song (faster, more traps). The beat count restarts with the new tempo on every phone. */
     if(e.song!=null&&e.song!==r.song){ r.song=e.song; const sg=song(); banner=null; env.music(sg.bpm); SND.zoneUp(Math.min(3,r.song)); }
-    else banner={text:"BREATHER",sub:pendingMine()>0?"Level up! Pick a card.":E.lines.rest,t:0,color:"#9dffb8"};
+    else banner={text:"BREATHER",sub:pendingMine()>0?"Level up! Pick a card.":r.n===1?"Hit the chest to heal the band.":E.lines.rest,t:0,color:"#9dffb8"};
     SND.questStep(1); }
   function dropPickup(x,y,h,beat){ const r=S.en, K=E.pickups.kinds, ks=Object.keys(K).filter(k=>(K[k].weight||0)>0), tot=ks.reduce((s,k)=>s+K[k].weight,0); let v=(h>>>0)%tot, kind=ks[0]; for(const k of ks){ v-=K[k].weight; if(v<0){ kind=k; break; } }
     r.pks.push({i:r.pks.length,kind,x:Math.round(x),y:Math.round(y),got:0,from:beat,bars:E.loot.pickupBars}); }
@@ -8164,7 +8303,7 @@ function makeEndless(env){
     if(trapOn("spotlight")){ const t=r.ar.traps.find(x=>x.type==="spotlight"), s=enSpot(T.spotlight,t,bf()); if(Math.hypot(p.x-s.x,p.y-8-s.y)<T.spotlight.radius) k*=T.spotlight.damage; }
     if(m.lastBy!=null&&m.lastBy!==p.seat&&m.lastBeat!=null&&bn()-m.lastBeat<=1){ const t=upOf(rsOf(p),"tag_team"); if(t) k*=1+U("tag_team").bonus*t; }
     if(m.stun>0&&m.stunBy!=null&&m.stunBy!==p.seat&&how!=="light"&&S.players.length>1){ const by=S.players.find(q=>q.seat===m.stunBy), big=by&&upOf(rsOf(by),"big_cue")?U("big_cue").mul:E.combos.cue.mul; k*=big;
-      if(!m.cued&&p===me()){ m.cued=true; const b=f.bodyOf(m); fx.pop(b.x,b.y-48,"CUE!",E.combos.cue.color,TS+1); fx.ring(b.x,b.y,E.combos.cue.color,16,5,22); SND.combo("melt"); share(now1(),{k:"en_cue",by:mySeat(),m:m.id}); } }
+      if(!m.cued&&p===me()){ m.cued=true; const b=f.bodyOf(m); fx.pop(b.x,b.y-48,"CUE!",E.combos.cue.color,TS+1); fx.ring(b.x,b.y,E.combos.cue.color,16,5,22); SND.combo("melt"); share(now1(),{k:"en_cue",by:mySeat(),m:m.id,x:Math.round(b.x),y:Math.round(b.y)}); } }
     if(o&&o.stun&&p===me()) m.stunBy=p.seat;
     m.lastBy=p.seat; m.lastBeat=bn();
     return Math.round(n*k); }
@@ -8455,6 +8594,18 @@ function makeEndless(env){
         list.push({y:c.y,kind:0,draw:g=>{ g.globalAlpha=on?1:.5; if(DS&&hasFrame(DS,"cabinet_wheeled")) drawFrame(g,DS,"cabinet_wheeled",cx,cy-bob,false,1); g.globalAlpha=1; if(on){ g.fillStyle=C.red; g.fillRect(cx-1,cy-34-bob,3,3); } }}); }
       else if(t.type==="barrel"){ const gone=r.gone[t.id]>b, lit=r.fuse[t.id]!=null; if(gone||!on) continue; list.push({y:t.y,kind:0,draw:g=>{ const sh=lit&&!still?((S.t>>1)%2):0; if(NS&&hasFrame(NS,"barrel")) drawFrame(g,NS,"barrel",X+sh,Y,lit&&!calm().flash&&(S.t>>2)%2===0); if(lit){ g.fillStyle=C.gold; g.fillRect(X-1+sh,Y-30-(S.t>>2)%3,3,3); } else { mark(g,"burst",X+10,Y-26,3,C.dana); } }}); } }
     for(const c of r.chests){ if((c.open&&c.t>60)||!vis(c.x,c.y,40)) continue; const X=Math.round(c.x-cam.x), Y=Math.round(c.y-cam.y), k=c.open?Math.min(10,c.t):0, hop=k&&!still?[0,-3,-5,-6,-5,-3,-1,0,1,0,0][k]:0, glint=!c.open&&!calm().flash&&Math.floor((S.t+c.i*37)/16)%4===0;
+      if(!c.open&&(r.phase==="rest"||c.bonus)){
+        // The flies cluster on the ground by the shared reward during a breather.
+        list.push({y:c.y-14,kind:0,draw:g=>{
+          const t=still?0:S.t*.05;
+          for(let i=0;i<5;i++){
+            const phase=t+i*Math.PI*2/5;
+            const x=Math.round(X+Math.cos(phase)*23), y=Math.round(Y-8+Math.sin(phase)*9);
+            g.fillStyle="#665231"; g.fillRect(x-2,y-2,5,5);
+            g.fillStyle="#ffedaa"; g.fillRect(x,y,2,2);
+          }
+        }});
+      }
       list.push({y:c.y,kind:0,draw:g=>{ if(c.open) g.globalAlpha=Math.max(0,1-(c.t-20)/40); g.fillStyle=C.gold; g.globalAlpha*=.25; g.beginPath(); g.ellipse(X,Y-1,20,7,0,0,Math.PI*2); g.fill(); g.globalAlpha=c.open?Math.max(0,1-(c.t-20)/40):1; if(NS&&hasFrame(NS,"road_cases")) drawFrame(g,NS,"road_cases",X,Y+hop); g.globalAlpha=1;
         if(!c.open){ const bob=still?0:Math.floor(bfr)%2; mark(g,"diamond",X,Y-40-bob,4,C.gold); if(glint){ g.fillStyle=C.cream; g.fillRect(X+10,Y-26,1,7); g.fillRect(X+7,Y-23,7,1); } } }}); }
     for(const q of r.pks){ if(q.got||!vis(q.x,q.y,30)) continue; const K=E.pickups.kinds[q.kind], X=Math.round(q.x-cam.x), Y=Math.round(q.y-cam.y), bob=still?0:(Math.floor(bfr+q.i*.5)%2), swell=still?0:Math.max(0,1-(bfr%1)*3), fade=q.from!=null&&b-q.from>q.bars*4-8;
@@ -8481,6 +8632,12 @@ function makeEndless(env){
     const L=enLevel(E,r.xp), fw=Math.round(350*L.into/L.need), fresh=pendingMine()>0&&!card;
     g.fillStyle=C.ink; g.fillRect(0,345,352,7); g.fillStyle=C.well; g.fillRect(1,347,350,4); g.fillStyle=C.gold; g.fillRect(1,347,fw,4);
     { const t="Lv "+r.lvl, w=kNumW(t)+16+(fresh?16:0), bl=fresh&&!still&&(S.t>>4)%2; kShadow(g,2,321,w,23); kPanel(g,2,321,w,25,fresh?C.gold:C.rimDim); kNum(g,t,10,327,fresh?C.gold:C.text); if(fresh) mark(g,"diamond",w-6,333,4,bl?C.white:C.gold); }
+    if(r.seats.length>1&&r.phase==="fight"&&r.teamChestWave!==r.n){
+      const label="Team "+r.teamCombos+"/"+E.combos.teamChest.combos;
+      const x=70,w=tw(label)+12;
+      kPanel(g,x,321,w,25,C.rimDim);
+      putMid(g,label,x+w/2,326,C.cream);
+    }
     /* the Duet meter: bottom right, one segment per player in their seat's shape and colour; lit gold when full */
     { const segs=r.seats.length, x=SCREEN-126, y=324, w=122, sw=Math.floor((w-58)/Math.max(1,segs)); g.fillStyle=C.ink; g.globalAlpha=.6; g.fillRect(x-2,y-2,w+4,20); g.globalAlpha=1; put(g,"DUET",x+2,y+1,duetReady()?E.combos.duet.color:C.dim);
       r.seats.forEach((s,i)=>{ const full=!!r.ready[s], f=s===mySeat()?r.meter/E.combos.duet.max:full?1:0, L2=SEAT_LOOK[((s%4)+4)%4], bx=x+56+i*sw; g.fillStyle=C.well; g.fillRect(bx,y+4,sw-12,8); g.fillStyle=full?E.combos.duet.color:L2.color; g.fillRect(bx,y+4,Math.round((sw-12)*Math.min(1,f)),8); mark(g,L2.shape,bx+sw-6,y+8,3,full?C.gold:L2.color); }); }
@@ -8542,7 +8699,7 @@ function makeEndless(env){
   function target(){ const r=S.en; if(!r||r.phase!=="rest") return null; const p=me(); let best=null, bd=1e9; for(const c of r.chests){ if(c.open) continue; const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best={x:c.x,y:c.y}; } } return best; }
   function state(){ const r=S.en; if(!r) return null; const W=F().wave(); return { on:r.on, seed:r.seed, arena:r.ar?{type:r.ar.type,name:r.ar.name,box:[r.ar.x0,r.ar.y0,r.ar.x1,r.ar.y1],open:r.ar.open,portals:r.ar.portals.length,traps:r.ar.traps.map(t=>t.type),loot:r.ar.loot.length,start:r.ar.start}:null,
       n:r.n, phase:r.phase, song:r.song, bpm:song().bpm, xp:r.xp, lvl:r.lvl, picks:JSON.parse(JSON.stringify(r.picks)), pending:pendingMine(), card:card?{opts:card.opts.slice(),i:card.i}:null, pl:r.pl, seats:r.seats.slice(), names:Object.assign({},r.names),
-      chests:r.chests.map(c=>({i:c.i,x:c.x,y:c.y,open:!!c.open})), pks:r.pks.map(q=>({i:q.i,kind:q.kind,x:q.x,y:q.y,got:!!q.got})), coins:r.coins.filter(c=>!c.got).length, purse:r.purse, fuse:Object.assign({},r.fuse), booms:r.booms.length,
+      chests:r.chests.map(c=>({i:c.i,x:c.x,y:c.y,open:!!c.open,bonus:!!c.bonus})), teamCombos:r.teamCombos, pks:r.pks.map(q=>({i:q.i,kind:q.kind,x:q.x,y:q.y,got:!!q.got})), coins:r.coins.filter(c=>!c.got).length, purse:r.purse, fuse:Object.assign({},r.fuse), booms:r.booms.length,
       meter:r.meter, ready:Object.assign({},r.ready), duets:r.duetN, cue:r.cue, combos:r.combos+r.cue, retunes:r.stats.retunes, dmg:Object.assign({},r.stats.dmg), hurt:r.stats.hurt, hashes:Object.assign({},r.hashes), planSig:Object.assign({},r.planSig),
       wave:W?{n:W.n,phase:W.phase,left:W.left,size:W.size}:null, alive:F().alive(), cap:awakeCap(), ended:r.ended, score:r.score, scored:r.scored, paid:r.paid, banner:banner?banner.text:null, hud:hudLine(), duetReady:duetReady() }; }
   const test={ start:(seed,o)=>start(seed>>>0||1,Object.assign({solo:true,test:true},o||{})), state, leave:()=>leave(false), pick:i=>{ if(card) pickCard(i==null?card.i:i); return !!card; }, card:()=>card?{opts:card.opts.slice(),i:card.i,rects:card.rects,choose:card.choose}:null,
@@ -8649,17 +8806,29 @@ function planLayout(box,safe,dpr,touch,top,opt){
   dpr=dpr>0?dpr:1; top=top==null?TOP_BAR:top; opt=opt||{}; const hand=opt.hand==="left"?"left":"right", size=opt.size||"M";
   const x0=safe.l, y0=safe.t, W=Math.max(0,box.w-safe.l-safe.r), H=Math.max(0,box.h-safe.t-safe.b);
   const side=touch&&W>H;                                         // held sideways: controls go either side of the screen
-  const availW=side?W-SIDE_MIN*2:W, room=m=>Math.max(0,Math.min(availW,side?H-8:H-top-(touch?m:KEYS_BAR)))*dpr/SCREEN;
+  const sideHint=side&&opt.keyHint?KEYS_BAR:0;
+  const availW=side?W-SIDE_MIN*2:W, room=m=>Math.max(0,Math.min(availW,side?H-8-sideHint:H-top-(touch?m:KEYS_BAR)))*dpr/SCREEN;
   let fit=room(CTL_MIN), cramped=false;
   if(fit<1&&touch&&!side){ cramped=true; fit=room(Math.max(132,Math.round(H*.3))); }   // a very small frame: smaller controls before a smaller screen
   const whole=fit>=1, k=whole?Math.floor(fit):Math.max(.25,Math.floor(fit*20)/20), css=SCREEN*k/dpr;
   const snap=(v,origin)=>Math.round((origin+v)*dpr)/dpr-origin;  // land on a whole device pixel
-  const left=snap(x0+(W-css)/2,box.x), topY=snap(side?y0+(H-css)/2:y0+top,box.y);
+  const left=snap(x0+(W-css)/2,box.x), topY=snap(side?y0+(H-sideHint-css)/2:y0+top,box.y);
   const out={ k, css, dpr, left, top:topY, side, touch, whole, cramped, top_bar:side||top<40?null:{left:x0+14,top:y0,width:Math.max(0,W-14-64)} };
   if(!touch){ out.keys={left:x0,top:topY+css,width:W}; return out; }
+  if(sideHint)out.keys={left,width:css,top:topY+css};
   const icon=s=>40*Math.max(1,Math.floor(s*dpr/40))/dpr;                     // the skill icon (40 art pixels): a whole number of device pixels per art pixel, as big as fits the button
-  if(side){ const sideW=(W-css)/2, c0=clamp(Math.floor(Math.min((sideW-28)/3,(H-60)/3)),44,56), c=ctlSize(c0,size,Math.floor(Math.min((sideW-20)/3,(H-56)/3)),false), Q=clusterOf(c,false), ay=Math.max(56,(H-Q.q)/2-10);
-    out.ctl=Object.assign({left:x0,top:y0,width:W,height:H,c,dx:14,dy:(H-c*3)/2,ax:14,ay,mx:hand==="left"?14:W-14-84,my:Math.min(H-48,ay+Q.q+6),ic:icon(Q.s),hand,size},Q); out.ctl.mm=mmButton(out.ctl,W,true); return out; }
+  if(side){
+    const sideW=(W-css)/2, c0=clamp(Math.floor(Math.min((sideW-28)/3,(H-60)/3)),44,56);
+    const c=ctlSize(c0,size,Math.floor(Math.min((sideW-20)/3,(H-56)/3)),false), Q=clusterOf(c,false);
+    // Leave a row for the two quick slots between the skills and Menu.
+    const ay=Math.max(56,Math.floor((H-Q.q-112)/2));
+    const lowMenu=ay+Q.q+112<=H;
+    const mx=hand==="left"?14:W-(lowMenu?14:64)-84;
+    const my=lowMenu?ay+Q.q+68:4;
+    out.ctl=Object.assign({left:x0,top:y0,width:W,height:H,c,dx:14,dy:(H-c*3)/2,ax:14,ay,mx,my,ic:icon(Q.s),hand,size},Q);
+    out.ctl.mm=mmButton(out.ctl,W,true);
+    return out;
+  }
   const Hc=Math.max(0,y0+H-(topY+css));                          // what is left under the screen
   const c0=clamp(Math.floor(Math.min((W-76)/5.3,(Hc-52)/3)),cramped?30:44,60), c=ctlSize(c0,size,Math.floor(Math.min((W-48)/5.3,(Hc-52)/3)),cramped), Q=clusterOf(c,cramped), dy=Math.max(0,(Hc-52-c*3)/2);
   out.ctl=Object.assign({left:x0,top:topY+css,width:W,height:Hc,c,dx:14,dy,ax:14,ay:Math.max(0,dy+(c*3-Q.q)/2),mx:(W-84)/2,my:Hc-48,ic:icon(Q.s),hand,size},Q);
@@ -8715,7 +8884,9 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   let shownKit=null;
   function keyHint(){ const line=binds.bar(input.mode()==="pad"?"pad":"keys",shownKit); if(elKeys.textContent!==line) elKeys.textContent=line; }
   function layout(){ if(!alive) return; const r=stage.getBoundingClientRect(), cs=getComputedStyle(probe), px=v=>parseFloat(v)||0;
-    plan=planLayout({w:r.width,h:r.height,x:r.left,y:r.top},{t:px(cs.paddingTop),r:px(cs.paddingRight),b:px(cs.paddingBottom),l:px(cs.paddingLeft)},window.devicePixelRatio||1,input.mode()==="touch",topGap,{hand:binds.hand(),size:binds.size()});
+    const desktop=window.matchMedia("(pointer: fine)").matches;
+    const showingControls=desktop||input.mode()==="touch";
+    plan=planLayout({w:r.width,h:r.height,x:r.left,y:r.top},{t:px(cs.paddingTop),r:px(cs.paddingRight),b:px(cs.paddingBottom),l:px(cs.paddingLeft)},window.devicePixelRatio||1,showingControls,topGap,{hand:binds.hand(),size:binds.size(),keyHint:desktop});
     const P=plan, st=(el,o)=>{ for(const k in o) el.style[k]=o[k]+"px"; };
     /* The canvas holds SCREEN*k device pixels. Its box is laid out at that many CSS pixels (a whole number)
        and then shrunk by exactly 1/dpr and moved with a transform. Browsers round ordinary box sizes and
@@ -8732,7 +8903,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
       /* the icons get the same treatment as the screen: laid out in whole device pixels, then shrunk by a transform.
          Laid out, the picture is bigger than its button (120 px in a 48 px circle at 3x), so the button's grid must centre its
          CONTENT (place-content), not only its items: without that the picture hangs off the corner and is clipped away. */
-      c.qy=quick.place(c);   /* phase C hook */
+      c.qy=quick.place(c,P.side);   /* phase C hook */
       if(c.mm) st(mmBtn,{left:c.mm.x,top:c.mm.y});   /* slice-05: the minimap's button */
       for(const f of controls.faces){ const dev=Math.round(c.ic*P.dpr); f.canvas.style.width=f.canvas.style.height=dev+"px"; f.canvas.style.transform="scale("+(1/P.dpr)+")"; } }
     else { controls.release(); quick.release(); sdom.release(); }   /* phase C hook; social hook */
@@ -10957,7 +11128,12 @@ function makeQuickButtons(root,input){ if(!document.getElementById("rpgQuickCss"
   const faces=els.map(el=>el.querySelector("canvas").getContext("2d")), keys=["",""];
   return { els, faces,
     /* where the row goes: under the A cluster when the controls area has room (cluster bottom + 12 + 48 + 8 above the Menu row), else in the Menu row */
-    place(c){ const under=c.ay+c.q+12, qy=under+48+8<=c.my?under:c.my-2; root.style.setProperty("--qy",qy+"px"); return qy; },
+    place(c,side){
+      const under=c.ay+c.q+12;
+      const qy=side?Math.min(under,c.height-48):under+48+8<=c.my?under:c.my-2;
+      root.style.setProperty("--qy",qy+"px");
+      return qy;
+    },
     paint(world){ for(let i=0;i<2;i++){ const k=world.quickKey(i); if(k!==keys[i]){ keys[i]=k; world.paintQuick(faces[i],i); } } },
     release(){ for(const [id,i] of held){ els[i].classList.remove("on"); input.set("touch","q"+(i+1),false); } held.clear(); } }; }
 

@@ -611,7 +611,13 @@
       "name": "CUE AND HIT",
       "mul": 2,
       "color": "#7fe3ff",
-      "about": "A monster stunned by one player takes double from another player's skill while it is stunned."
+      "pulseRadius": 64,
+      "pulseBeats": 0.45,
+      "pulsePush": 6,
+      "about": "Hit a teammate's stunned enemy with a skill to deal extra damage and push back nearby enemies."
+    },
+    "teamChest": {
+      "combos": 2
     },
     "duet": {
       "name": "DUET",
