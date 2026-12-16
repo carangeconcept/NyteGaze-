@@ -4211,6 +4211,7 @@ function makeWorld(env){
   const nightOpening=attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap:()=>map,music,menuItems:()=>menuItems(),menuRows});
   menuItems=()=>nightOpening.rows(baseMenuItems());
   return { step:nightOpening.step, render:nightOpening.render, save, sheet,
+    playerName:()=>{ const name=CT.nameOf(); return name===CT_NAME_DEFAULT?null:name; },
     townSnapshot, presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
     view:()=>MM.viewNow(), setViews:v=>MM.setViews(v), viewCost:ms=>MM.viewCost(ms), pinchOK:()=>MM.pinchOK(), wantsDrag:()=>MM.wantsDrag(), mm:MM,   /* map hook: the view's zoom, the pinch, drags on the full map */
     /* which controls the shell should show: the fighting set on the map, A and B anywhere else; and the button the coach is pointing at */
@@ -9096,6 +9097,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   /* Fixed-step loop. Real time is banked and spent one logic step at a time; drawing happens once per
      display frame. Frame times within a hair of a common refresh rate are treated as exact, so a
      60 Hz screen gets exactly one step per frame instead of an uneven 0-1-2 pattern. */
+  let played=false;
   function frame(ts){ if(!alive) return; raf=requestAnimationFrame(frame);
     if(!last){ last=ts; return; }
     let dt=ts-last; last=ts;
@@ -9104,7 +9106,13 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     let n=0; while(acc>=STEP_MS-.0001&&n<MAX_STEPS_PER_FRAME){ CO_STEP_WALL=ts-acc;   /* coop hook: the moment this step stands for (reports are stamped with it) */ world.step(); acc-=STEP_MS; n++; if(!alive) return; }
     if(n===MAX_STEPS_PER_FRAME) acc=0;
     if(!document.hidden){
-      presence.tick(world.presenceMode());
+      const mode=world.presenceMode();
+      presence.tick(mode);
+      if(mode&&!played){
+        played=true;
+        try{ if(opts.onPlay) opts.onPlay(world.playerName()); }
+        catch(err){ console.warn("The game start could not be reported:",err); }
+      }
       if(town.available) town.tick(world.townSnapshot());
     }
     draw(); }

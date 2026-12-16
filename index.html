@@ -118,6 +118,7 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pill{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--cyan)}
 /* Home games share the Skull Arcade card. Only the new RPG gets the launch badge. */
+.qarcade .last-played{overflow-wrap:anywhere}
 #rpgEntry{overflow:visible;margin-top:10px;filter:drop-shadow(0 0 5px #ffc654a6) drop-shadow(0 0 10px #b37aff66)}
 #rpgEntry .newgame{position:absolute;top:-24px;left:12px;padding:4px 11px;border-radius:999px;background:linear-gradient(#fff3bb,#ffc34e);color:#2a1040;font:900 11px/1.15 Outfit,sans-serif;letter-spacing:.09em;box-shadow:0 0 12px #ffbf548c;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){
@@ -1998,7 +1999,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.16-170";
+const APP_BUILD="2026.12.16-171";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2042,7 +2043,8 @@ renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); rend
 </script>
 <script src="shards.js?v=25" defer></script>
 <script src="arcade.js?v=4" defer></script>
-<script src="rpg.js?v=18" defer></script>
+<script src="rpg.js?v=19" defer></script>
+<script src="game-activity.js?v=1" defer></script>
 <script src="live.js?v=8" defer></script>
 <script src="help.js?v=4" defer></script>
 <script src="welcome.js?v=36" defer></script>
