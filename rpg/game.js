@@ -3173,7 +3173,20 @@ function makeWorld(env){
   EN=data.endless&&KIT?makeEndless({ S, data, CB, R, CHARS, audio, clock, fx, calm, SND, sheet, input, saves, me, fight:()=>fight, net:()=>CO?CO.net():null, co:()=>CO,
     toast:(t,gold,now)=>toast(t,gold,now), keepOut:()=>keepOut(camera()), camera:()=>camera(), rest:p=>rest(p), refit:p=>refit(p), name:()=>env.name?env.name():null, day:env.day||null,
     place:(m,x,y,f)=>place(m,x,y,f), music:bpm=>{ audio.play(map.music,.3,bpm||null); if(CO) CO.anchor(); },
-    make:(stub,seed,then)=>{ S.mode="walk"; fadeTo(()=>{ S.hold=true; S.making={ stub, seed, mk:routeMaker(seed,KIT,stub.id==="encore"), then }; },"walk"); },
+    make:(stub,seed,then)=>{ S.mode="walk"; fadeTo(()=>{
+      S.hold=true;
+      const fade=S.fade;
+      const generate=()=>{ S.making={stub,seed,mk:routeMaker(seed,KIT,stub.id==="encore"),then}; };
+      const roadId=WORLD.road.area;
+      // A fresh Encore can start directly from town, before a story route has loaded its sheets.
+      if(areas.get(roadId)){ generate(); return; }
+      areas.load(roadId,(err,roadArea)=>{
+        if(S.fade!==fade)return;
+        if(!err&&roadArea){ generate(); return; }
+        S.hold=false;
+        then(null);
+      });
+    },"walk"); },
     home:()=>{ const home=areas.get(WORLD.start); fadeTo(()=>{ S.battle=null; S.scene="town"; S.ko=0; place(home,home.respawn.x,home.respawn.y,home.respawn.facing); music(); S.banner={t:0,text:home.name}; save(); },"walk"); } }):null;
   /* a run that the room started: same seed for everyone, out of town by the road */
   function headOut(seed){ callOff(); if(S.card&&S.mode==="card"){ S.card=null; S.mode="walk"; }   /* the room heads out while this phone still shows its card: the card gives way */ const ex=map&&map.exits.find(e=>e.road&&destOf(e)===WORLD.road.area); if(!ex||S.run){ toast("Meet at the van in town to head out together.",false,true); return; } S.mode="walk"; startRun(destOf(ex),seed); travel(destOf(ex),ex.spot,ex.dir); }
@@ -8157,7 +8170,13 @@ function makeEndless(env){
     const stub={ id:"encore", def:{ id:"encore", name:"Endless Encore", music:E.arena.music||"wild", wild:{ kinds:[], max:E.waves.clutter.monsters } } };
     env.make(stub,mixSeed(seed>>>0,EN_ST.arena),area=>land(area));
     return true; }
-  function land(area){ const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
+  function land(area){
+    if(!area){
+      env.toast("Encore art could not load. Check your signal and try again.",false,true);
+      leave(false);
+      return;
+    }
+    const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
     // Story puzzle gates and stacks are absent from the arena.
     const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
       route:Object.assign({},L,{kind:a.kind,encoreKind:null,shadows:true,
