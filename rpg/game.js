@@ -632,13 +632,33 @@ const tw=str=>textWidth(str,TS);
 function put(g,str,x,y,color,scale){ drawText(g,str,x,y,color||C.text,scale||TS); }
 function putEdge(g,str,x,y,color,scale){ const k=scale||TS, e=2; for(const [dx,dy] of [[-e,0],[e,0],[0,-e],[0,e],[e,e],[-e,e],[e,-e],[-e,-e]]) drawText(g,str,x+dx,y+dy,C.ink,k); drawText(g,str,x,y,color||C.text,k); }
 function putMid(g,str,cx,y,color,scale,edge){ const k=scale||TS, x=Math.round(cx-textWidth(str,k)/2); (edge?putEdge:put)(g,str,x,y,color,k); }
-/* break text into lines no wider than maxW game pixels at the given scale; "\n" forces a break */
+function fitText(str,maxW,scale){
+  const text=String(str??"");
+  if(textWidth(text,scale)<=maxW) return text;
+  const suffix="...";
+  if(textWidth(suffix,scale)>maxW) return "";
+  let end=text.length;
+  while(end>0&&textWidth(text.slice(0,end).trimEnd()+suffix,scale)>maxW) end--;
+  return text.slice(0,end).trimEnd()+suffix;
+}
+/* Break text into lines within maxW, splitting an overlong word when necessary. */
 function wrapText(str,maxW,scale){ const out=[];
   for(const para of String(str).split("\n")){ let line="";
-    for(const word of para.split(" ")){ const tryLine=line?line+" "+word:word;
-      if(!line||textWidth(tryLine,scale)<=maxW) line=tryLine; else { out.push(line); line=word; } }
-    out.push(line); }
-  return out; }
+    for(const word of para.split(" ")){
+      const tryLine=line?line+" "+word:word;
+      if(textWidth(tryLine,scale)<=maxW){ line=tryLine; continue; }
+      if(line) out.push(line);
+      if(textWidth(word,scale)<=maxW){ line=word; continue; }
+      line="";
+      for(const ch of word){
+        if(line&&textWidth(line+ch,scale)>maxW){ out.push(line); line=""; }
+        line+=ch;
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
 const fontHas=ch=>ch===" "||ch==="\n"||Object.prototype.hasOwnProperty.call(FONT.at,ch);
 
 /* ===== 15-assets.js ===== */
@@ -750,10 +770,10 @@ keyAction("up","Move up",["ArrowUp","KeyW"],"Move",{short:"Up",pad:[12],touch:"U
 keyAction("down","Move down",["ArrowDown","KeyS"],"Move",{short:"Down",pad:[13],touch:"Down",icon:"down"});
 keyAction("left","Move left",["ArrowLeft","KeyA"],"Move",{short:"Left",pad:[14],touch:"Left",icon:"left"});
 keyAction("right","Move right",["ArrowRight","KeyD"],"Move",{short:"Right",pad:[15],touch:"Right",icon:"right"});
-keyAction("a","Attack, and OK in menus",["KeyZ","Enter"],"Fight",{short:"Attack, OK",pad:[0],also:["NumpadEnter"],touch:"A",icon:"a",note:"Your main move. In menus it picks."});
-keyAction("b","Skill 1, and Back in menus",["KeyX",null],"Fight",{short:"Skill 1",pad:[1],touch:"B",icon:"skill1",note:"In menus it goes back."});
-keyAction("c","Skill 2",["KeyC",null],"Fight",{pad:[2],touch:"Skill 2",icon:"skill2"});
-keyAction("d","Skill 3",["KeyV",null],"Fight",{pad:[3],touch:"Skill 3",icon:"skill3"});
+keyAction("a","Attack, and OK in menus",["KeyZ","Enter"],"Fight",{short:"Attack, OK",pad:[0],also:["NumpadEnter"],touch:"A",icon:"a",note:"Left click also attacks on the map. In menus it picks."});
+keyAction("b","Skill 1, and Back in menus",["KeyQ",null],"Fight",{short:"Skill 1",pad:[1],touch:"B",icon:"skill1",note:"In menus it goes back."});
+keyAction("c","Skill 2",["KeyE",null],"Fight",{pad:[2],touch:"Skill 2",icon:"skill2"});
+keyAction("d","Skill 3",["KeyR",null],"Fight",{pad:[3],touch:"Skill 3",icon:"skill3"});
 keyAction("e","Everybody Now (full hype)",["Space",null],"Fight",{short:"Crowd",pad:[5],touch:"the crowd button",icon:"crowd"});
 keyAction("q1","Potion slot 1",["Digit1","Numpad1"],"Fight",{short:"Potion 1",pad:[4],touch:"slot 1",icon:"potion1"});
 keyAction("q2","Potion slot 2",["Digit2","Numpad2"],"Fight",{short:"Potion 2",pad:[6],touch:"slot 2",icon:"potion2"});
@@ -761,13 +781,12 @@ keyAction("menu","Pause menu",["Escape",null],"Menus",{short:"Menu",pad:[9],touc
 /* reserved for branches that are not merged yet (ids as those branches use them). The integrator wires each one by
    registering it again without reserved, or by deleting "reserved:true" here. */
 /* slice-05: medium, charged and area are not separate actions: kits-2 plays them on B (tap / hold) and C, which 54-kits.js names */
-keyAction("log","Combat log",["KeyH",null],"Menus",{reserved:true});                        // combat-text: the chat-free log
 keyAction("map","Full map",["KeyM",null],"Map",{reserved:true});                             // minimap
 keyAction("zin","Zoom in",["Equal","NumpadAdd"],"Map",{also:["WheelUp"],reserved:true});    // minimap
 keyAction("zout","Zoom out",["Minus","NumpadSubtract"],"Map",{also:["WheelDown"],reserved:true});
 keyAction("chat","Chat",["KeyT",null],"Co-op",{reserved:true});                             // coop-social (its Enter-to-send stays inside the chat box)
 keyAction("ptt","Push to talk",["KeyG",null],"Co-op",{short:"Talk (hold)",reserved:true,hold:true});
-keyAction("qchat","Quick chat",["KeyQ",null],"Co-op",{reserved:true});
+keyAction("qchat","Quick chat",["KeyF",null],"Co-op",{reserved:true});
 
 /* ----- keys the game refuses, with the reason it gives ----- */
 const KEY_MODS="Ctrl, Alt and the system key make browser shortcuts (Ctrl+W closes the tab).";
@@ -864,10 +883,10 @@ function makeBinds(){
     const parts=[named(0),named(1)].filter(Boolean); return parts.length?parts.join(" or "):"-"; }
   function fmt(str,mode){ return String(str==null?"":str).replace(/\{([A-Za-z0-9_]+)\}/g,(m,id)=>id==="move"?moveText(mode):KEY_BY[id]?label(id,mode):m); }
   /* the line under the screen when a keyboard or controller is in use */
-  function bar(mode,kit){ const L=id=>label(id,mode), sk=["b","c","d"].map(L);
+  function bar(mode,kit){ const L=id=>label(id,mode), attack="Left click / "+L("a"), sk=["b","c","d"].map(L);
     if(mode==="pad") return moveText("pad")+" move · "+L("a")+": A · "+sk.join(" ")+": skills · "+L("q1")+" "+L("q2")+": potions · "+L("e")+": crowd · "+L("menu")+": menu";
-    if(kit&&kit.basic&&kit.basic.id==="finger_fury") return moveText("keys")+" move · "+[kit.basic,...kit.skills].map((move,i)=>L("abcd"[i])+" "+move.label).join(" · ")+" · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu";
-    return moveText("keys")+" move · "+L("a")+" light · "+L("b")+" medium (hold: charge) · "+L("c")+" area · "+L("d")+" move · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu"; }   /* slice-05: names the attack tiers (the kits check and the keys check agreed on different lines) */
+    if(kit&&kit.basic&&kit.basic.id==="finger_fury") return moveText("keys")+" move · "+[kit.basic,...kit.skills].map((move,i)=>(i?L("abcd"[i]):attack)+" "+move.label).join(" · ")+" · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu";
+    return moveText("keys")+" move · "+attack+" light · "+L("b")+" medium (hold: charge) · "+L("c")+" area · "+L("d")+" move · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu"; }   /* slice-05: names the attack tiers (the kits check and the keys check agreed on different lines) */
 
   /* the save: only what was changed, with its own version. Unknown ids are kept, so a branch's binding survives a build without it. */
   function out(){ const o={ v:KEYS_V }; for(const kind of ["keys","pad"]){ const ids=Object.keys(user[kind]); if(ids.length){ o[kind]={}; for(const id of ids) o[kind][id]=user[kind][id].slice(); } }
@@ -914,7 +933,7 @@ const KEY_FROM_KEY={ " ":"Space", Enter:"Enter", Escape:"Escape", Esc:"Escape", 
 
 function makeInput(onMode,binds){
   binds=binds||makeBinds(); KB.cur=binds; readKeyboardLayout();
-  const src={ touch:{}, keys:{}, pad:{}, test:{}, sys:{} };   // test: presses made by the local test hook; sys: the phone's own Back button. Neither changes which controls show
+  const src={ touch:{}, keys:{}, pad:{}, mouse:{}, test:{}, sys:{} };   // test: presses made by the local test hook; sys: the phone's own Back button. Neither changes which controls show
   const hit={}, hitAt={};  // presses since the last logic step, and when each happened (the event's own time stamp, page-clock milliseconds)
   const rel={}, relAt={};  // releases since the last logic step
   let gest=[];             // gestures on the game screen since the last logic step
@@ -926,11 +945,11 @@ function makeInput(onMode,binds){
   const pts={}; let hover=null;               // pointers over the game screen (game pixels): fingers and the mouse
   let padNow=[], padPrev=[];
   KB.mode=()=>mode;
-  const held=n=>!!(src.touch[n]||src.keys[n]||src.pad[n]||src.test[n]||src.sys[n]);
+  const held=n=>!!(src.touch[n]||src.keys[n]||src.pad[n]||src.mouse[n]||src.test[n]||src.sys[n]);
   function setMode(m){ if(m!==mode){ mode=m; if(onMode) onMode(m); } }
   function set(source,name,on,stamp){ on=!!on; if(!!src[source][name]===on) return;
     const was=held(name); src[source][name]=on; const now=held(name), when=(typeof stamp==="number"&&stamp>0)?stamp:perfNow();
-    if(on&&source!=="test"&&source!=="sys") setMode(source);
+    if(on&&source!=="test"&&source!=="sys"&&source!=="mouse") setMode(source);
     if(now&&!was){ if(!hit[name]) hitAt[name]=when; hit[name]=true; if(isDir(name)){ order=order.filter(d=>d!==name); order.push(name); } }
     else if(!now&&was){ if(!rel[name]) relAt[name]=when; rel[name]=true; if(isDir(name)) order=order.filter(d=>d!==name); } }
   function clear(source){ for(const s of source?[source]:Object.keys(src)) for(const n of BUTTONS) set(s,n,false); if(!source||source==="keys") for(const k in down) delete down[k]; }
@@ -2100,41 +2119,32 @@ function drawTurned(g,sh,f,x,y,dir,ax,ay,k){ if(!sh||!sh.img) return; const i=sh
   g.drawImage(sh.img,sx,sy,sh.fw,sh.fh,-ax*k,-ay*k,sh.fw*k,sh.fh*k); g.restore(); }
 
 /* ===== 46-ctext.js ===== */
-/* ---------- combat text: numbers over the target, and the combat log (branch combat-text) ----------
-   Dana asked for "a little thing that just says what spell you're doing on the bottom middle, kind of like a combat log,
-   and how much damage you're doing, and if you kill something, have it there with your little screen name", and for
-   damage numbers over the enemy's head in real time.
-
+/* ---------- combat text: floating damage, combat events and the screen name ----------
    Numbers. Every hit shows over its target in the plain pixel face (the heading face is for words only): it pops in one
    size up and settles (the overshoot), drifts up and fades. On the beat it is gold, one size bigger, with a small
    four-point star; a harmony hit is lilac with two notes; damage over time ticks small in its family's colour and rapid
    ticks on one target merge into one number; a heal is mint with "+"; a whiff near a monster says "miss"; a hit soaked
    up shows a grey "0" with a bar. A strong hit by the type ring carries an up-chevron (a shape, not only a colour).
    Each number takes a place that is free for its whole drift: never on another number, the player and the beat ring
-   round them, the display at the top, the log, the captions or the bottom band. At most CT_MAX on screen.
+   round them, the display at the top, the captions or the bottom band. At most CT_MAX on screen.
    Co-op: your own numbers full size; a partner's are a size smaller and dimmer, both always shown.
    Every word the old effects layer popped (In time!, Bonk!, +pay...) goes through the same placement, so nothing that
    floats can overlap anything else that floats.
-
-   The log. Two compact lines at bottom right. Hide them if the player or another display needs the space.
-   Each line shows the player's chip (colour and shape), the move and the count (repeats batch into one line:
-   "Clap x6   84") and the damage, gold when any of it landed on the beat. A knock-out reads "<screen name> retuned
-   <Monster>!". Co-op lines carry each player's name. Tap the log to see the last eight lines; More options can hide it.
 
    The screen name: More options, "Screen name". Letters, numbers and spaces, up to 12, default "Fan", kept in the save's
    settings. A letter grid for the D-pad and the thumb, and typing on a keyboard.
 
    Hooks (each marked "ctext hook"): 50-world.js creates this beside the effects layer and hands it the fight, its events
-   and its blocks, draws it, steps it (the name screen runs inside both) and adds two rows to More options; 55-battle.js hands it the
+   and its blocks, draws it, steps it (the name screen runs inside both) and adds the screen-name row to More options; 55-battle.js hands it the
    boss stage's effects layer. Nothing in 52-fight.js changes: moves are read by wrapping fight.act and from the dmg
    events every phone applies. Calm modes: no white impact frame or twinkle with "reduce flashing"; no overshoot, drift or
    slide with the phone's reduced motion. */
-Object.assign(SETTINGS_DEFAULT,{ name:"Fan", clog:true });   // kept in the save with the other settings (load copies any key SETTINGS_DEFAULT has)
+Object.assign(SETTINGS_DEFAULT,{ name:"Fan" });   // kept in the save with the other settings (load copies any key SETTINGS_DEFAULT has)
 const CT_NAME_MAX=12, CT_NAME_DEFAULT="Fan";
 const CT_MAX=16;                 // numbers on screen at once
 const CT_LIFE=54, CT_TICK_LIFE=40, CT_WORD_LIFE=50;
 const CT_MERGE=90;               // steps within which the same move by the same player batches into one log line
-const CT_SHOW=2, CT_FADE_AFTER=300, CT_HISTORY=30, CT_OPEN_LINES=8, CT_LINE_H=18;
+const CT_HISTORY=30;
 const CT_HEAL="#8fe39b", CT_GREY="#8f7fb8", CT_LILAC="#c9b8ff";
 
 /* a screen name as it is kept: letters, numbers and single spaces, at most 12, never empty */
@@ -2168,7 +2178,7 @@ function ctKoText(e){ const one=e.kinds.length===1, nm=e.names[e.kinds[0]];
   return e.n===1?e.who+" retuned "+nm+"!":one?e.who+" retuned "+e.n+" "+nm+(/s$/.test(nm)?"":"s")+"!":e.who+" retuned "+e.n+" at once!"; }
 
 /* ----- the number face: the plain pixel face (digits all one width), an ink edge, baked once per look ----- */
-const CT_BAKE={ map:new Map() }, CT_ROWS=new Map();
+const CT_BAKE={ map:new Map() };
 function ctMeasure(str){ let w=0; for(const ch of String(str)) w+=(ch===" "?SPACE_W:/[0-9]/.test(ch)?5:glyphOf(ch).w)+1; return Math.max(0,w-1); }
 /* one glyph of the number face, with its ink edge, baked once per colour and size. A number is laid from these, so a new
    value costs a few small draws, never a fresh picture (the edge of one glyph reaches only into the gap before the next). */
@@ -2201,7 +2211,7 @@ function makeCtext(env){
   const me=()=>S.players[S.local], kitOf=p=>CHARS[p.char];
   const motion=()=>!calm().motion, flashOk=()=>!calm().flash;
   const LOG=makeCtLog();
-  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, open=null, ghost=1, box=null, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
+  let stats={tried:0,placed:0,merged:0,dropped:0,why:[]}, nums=[], fight=null, ctx=null, pend={}, seenKO={}, taken={}, lastHp={}, bstate=null, bpoll=0, bwin=false, typedAt=-9, keyHandler=null, name=null;
   const nameOf=p=>p?(p.seat===S.local?ctName(S.set.name):ctName(p.name||("Player "+(p.seat+1)))):ctName(S.set.name);
   const coop=()=>S.players.length>1;
   const local=seat=>seat===S.local||seat==null||seat<0;
@@ -2220,7 +2230,7 @@ function makeCtext(env){
   /* where a number may not go, in screen pixels */
   /* worked out once a step: the world's boxes do not move between two numbers born in the same step */
   let banMemo=null;
-  function banned(cam){ const key=S.t+"|"+(cam?cam.x+","+cam.y:"b")+"|"+(box?box.x+","+box.y+","+box.h:"-"); if(banMemo&&banMemo.key===key) return banMemo.out; const out=bannedNow(cam); banMemo={key,out}; return out; }
+  function banned(cam){ const key=S.t+"|"+(cam?cam.x+","+cam.y:"b"); if(banMemo&&banMemo.key===key) return banMemo.out; const out=bannedNow(cam); banMemo={key,out}; return out; }
   function bannedNow(cam){ const out=[]; if(S.scene==="battle") return battleBans();
     if(env.hudZones){ for(const z of env.hudZones()) out.push({x:z.x-2,y:z.y-2,w:z.w+4,h:z.h+4}); out.push({x:SCREEN-38,y:0,w:38,h:38}); }   /* hud hook: the display's own boxes (plate, power-ups, medallion, bar, row) and the quest button */
     else out.push({x:0,y:0,w:118,h:46},{x:SCREEN-124,y:0,w:124,h:64});                        // health, energy, hype; the quest button, the crowd and the Nytecoin count
@@ -2229,8 +2239,6 @@ function makeCtext(env){
     if(env.captions) env.captions(cam).forEach((r,i)=>{ if(r) out.push({x:r.x,y:r.y,w:r.w,h:r.h,soft:i===1}); });   // the caption strip, the area's name, the quest line; the area's name is soft: it bows out early for a number that needs its place
     const hb=env.hypeBtn&&env.hypeBtn(); if(hb) out.push(hb);
     const fl=env.floor?env.floor():SCREEN; out.push({x:0,y:fl,w:SCREEN,h:SCREEN-fl});         // phase C's bottom band (level tab, experience, chips)
-    if(box&&box.vis) out.push({x:box.x-2,y:box.y-2,w:box.w+4,h:box.h+4});
-    /* (when the log grows or rises into a number, that number leaves at once: see drawLog) */
     return out; }
   const hitR=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
   /* the screen box a number sweeps through over its whole drift (so a newer one never catches up with an older one) */
@@ -2269,7 +2277,7 @@ function makeCtext(env){
     if(!place(n)){ /* no room: an ordinary hit adds itself to the youngest number already over that target, so the total is still told */
       const into=o.target!=null&&nums.filter(q=>q.target===o.target&&q.seat===n.seat&&(q.kind==="hit"||q.kind==="crit"||q.kind==="tick")&&q.t<30).pop();
       if(into&&n.v>0){ into.v+=n.v; into.text=String(into.v); into.w=boxW(into.text,into.k,into.mark); into.t=Math.min(into.t,4); stats.merged++; return into; }
-      stats.dropped++; if(stats.why.length<12){ const c=camNow(); stats.why.push(n.kind+':'+n.text+'@'+Math.round(n.x-(c?c.x:0))+','+Math.round(n.y-(c?c.y:0))+' t'+S.t+' nums'+nums.length+' box'+(box?box.y:'-')); } return null; }
+      stats.dropped++; if(stats.why.length<12){ const c=camNow(); stats.why.push(n.kind+':'+n.text+'@'+Math.round(n.x-(c?c.x:0))+','+Math.round(n.y-(c?c.y:0))+' t'+S.t+' nums'+nums.length); } return null; }
     stats.placed++; nums.push(n); return n; }
   /* a hit on a monster: merges into a young number on the same target (ticks, and the same player's hits in the same moment) */
   /* a crit is the on-beat answer: the "In time!" word of the same press steps aside for it (in either order) */
@@ -2356,7 +2364,6 @@ function makeCtext(env){
   function battleBans(){ const st=battleState(); const out=[{x:ST_X,y:ST_Y,w:116,h:34},{x:ST_X+ST_W-150,y:ST_Y,w:150,h:34}]; if(!st) return out;
     for(const r of st.panels||[]) out.push(r); if(st.heroBox) out.push(st.heroBox); return out; }
   const battleArea=()=>({ x:ST_X, y:ST_Y+36, w:ST_W, h:FLOOR_Y+6-36 });
-  function battleNote(){ const st=battleState(); const r=st&&(st.panels||[]).find(q=>q.what==="note"||q.what==="tip"); return r||null; }
   function stepBattle(){ const st=battleState(); if(!st) return;
     if(st.miss!==(stepBattle.miss|0)){ if(st.last&&st.last.who!=="boss"&&st.last.q==="miss") addNum({ x:ST_X+MON_X-28, y:ST_Y+FLOOR_Y-62, text:"miss", kind:"miss", seat:S.local }); stepBattle.miss=st.miss; }
     if(st.phase==="win"&&!bwin){ bwin=true; const fam=FAMILY[st.family]||null; LOG.ko(S.local,nameOf(me()),"boss:"+st.boss,st.name,S.t,{col:fam?fam.color:C.gold,shape:fam?fam.shape:"burst"}); } }
@@ -2370,18 +2377,14 @@ function makeCtext(env){
        menu never also takes the press that closed it, and the screen stays drawn for that last frame */
     if(name&&name.closing){ S.mode=name.closing; name=null; }
     else if(S.mode==="name"){ stepName(); return; }
-    if(S.scene==="title"&&(nums.length||LOG.list().length)){ nums=[]; LOG.clear(); seenKO={}; taken={}; open=null; }   // back at the title (Start over, a new game): nothing carries over
+    if(S.scene==="title"&&(nums.length||LOG.list().length)){ nums=[]; LOG.clear(); seenKO={}; taken={}; }   // back at the title (Start over, a new game): nothing carries over
     for(const n of nums) n.t++; nums=nums.filter(n=>n.t<n.life);
     if(S.scene==="battle"&&S.battle) stepBattle(); else { stepBattle.miss=0; if(!S.battle) bwin=false; }
     /* heals: shown from each player's own health, only where fighting happens */
     const fighting=S.scene==="battle"||(env.wild&&env.wild());
     for(const p of S.players){ const h=Math.round(p.hp), was=lastHp[p.seat]; lastHp[p.seat]=h;
       if(fighting&&was!=null&&h>was&&!p.down&&S.mode!=="pc"&&S.scene!=="battle") addNum({ x:p.x, y:p.y-56, text:"+"+(h-was), kind:"heal", seat:p.seat, onPlayer:true }); }
-    /* the log: a tap on it opens the last eight lines; a tap on the open log closes it */
-    if(open){ open.t++; if(open.t>60*8||!logShown()) open=null; }
-    if(!env.pickingCard()&&box&&box.vis&&S.taps&&S.taps.length&&S.mode==="walk"){   /* on the boss stage a tap is a Clap Along: the log there is read-only */ const r=box, hit=S.taps.find(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y-6&&t.y<r.y+r.h+6);
-      if(hit){ S.taps=S.taps.filter(t=>t!==hit); if(open){ open=null; SND.menuBack&&SND.menuBack(); } else { open={t:0}; SND.menuSelect&&SND.menuSelect(); } } } }
-  const logShown=()=>!!S.set.clog&&S.scene!=="title"&&!S.text&&(S.scene==="battle"?!!S.battle&&(S.mode==="battle"):S.mode==="walk"||S.mode==="ko");
+  }
 
   /* ----- drawing ----- */
   function drawNum(g,n,ox,oy){ const life=n.life, t=n.t, still=!motion();
@@ -2396,84 +2399,13 @@ function makeCtext(env){
     else if(n.mark==="notes") ctNotes(g,x+img.w+5,y+Math.round(img.h/2),CT_LILAC);
     else if(n.mark==="bar") ctBar(g,x+img.w+5,y+Math.round(img.h/2),CT_GREY);
     g.globalAlpha=1; }
-  /* where the log sits: bottom right, above whatever else lives at the bottom */
-  let botMemo=null;
-  function logBottom(cam){ const key=S.t+"|"+(cam?cam.x+","+cam.y:"b"); if(botMemo&&botMemo.key===key) return botMemo.v; const v=logBottomNow(cam); botMemo={key,v}; return v; }
-  function logBottomNow(cam){ if(S.scene==="battle"){ const nr=battleNote(); return nr?nr.y-3:SCREEN-4; }
-    let b=env.floor?env.floor():SCREEN-34; if(env.hypeBtn&&env.hypeBtn()) b=Math.min(b,env.hypeBtn().y-4);
-    /* the caption strip and the quest line stay where they are and the log sits above them; the area's name (index 1) does not
-       hold its place against the log: it bows out early (drawLog), as it does for a number */
-    if(env.captions) env.captions(cam).forEach((r,i)=>{ if(i!==1&&r&&r.y>SCREEN/2&&r.x+r.w>SCREEN-144) b=Math.min(b,r.y-3); });
-    return b; }
-  /* a caption at the bottom (a lesson, a quest step): the log shrinks to its newest line while it is up */
-  const captionLow=cam=>{ const c=env.captions?env.captions(cam):[]; return !!(c[0]&&c[0].y>SCREEN/2); };
-  function lineParts(e){ if(e.kind==="ko") return { left:ctKoText(e), right:"", gold:true };
-    const nm=(e.who?e.who+": ":"")+e.name, cnt=e.count>1?" x"+e.count:"", right=e.dmg>0?String(e.dmg):e.heal>0?"+"+e.heal:"";
-    return { left:nm, cnt, right, gold:e.crit }; }
-  function fit(str,maxW){ if(tw(str)<=maxW) return str; let s=str; while(s.length>3&&tw(s+".")>maxW) s=s.slice(0,-1); return s.replace(/ +$/,"")+"."; }
-  function drawLog(g,cam){ box=null; if(!logShown()) return;
-    const all=LOG.list(), t=S.t, opened=!!open;
-    let rows=opened?all.slice(-CT_OPEN_LINES):all.slice(-(S.scene!=="battle"&&captionLow(cam)?1:CT_SHOW)).filter(e=>t-e.u<CT_FADE_AFTER+40);
-    if(opened){ const mb=S.scene!=="battle"&&env.meterBox&&env.meterBox(), top=S.scene==="battle"?LANE_Y+LANE_H+4:Math.max(66,mb?mb.y+mb.h+14:0), fitN=Math.max(CT_SHOW,Math.floor((logBottom(cam)-top-8-24)/CT_LINE_H)); rows=rows.slice(-fitN); }   // the open log stops under the display and the meter
-    if(!rows.length) return;
-    const parts=rows.map(lineParts), padX=8, chipW=14;
-    let want=0; parts.forEach((pp,i)=>{ want=Math.max(want,chipW+tw(pp.left)+(pp.cnt?tw(pp.cnt)+2:0)+(pp.right?kNumW(pp.right)+(rows[i].star?16:0)+6:rows[i].star?12:0)); });
-    // Cache rows at full resolution for the expanded history. The live feed uses half-size pixels.
-    const scale=opened?1:.5, rowW=clamp(Math.ceil((want+padX*2)/8)*8,152,opened?SCREEN-16:276);
-    const head=opened?24:0, h=(rows.length*CT_LINE_H+8)*scale+head, w=rowW*scale;
-    const x=opened?Math.round((SCREEN-w)/2):SCREEN-w-4, y=logBottom(cam)-h;
-    const bounds={x,y,w,h,vis:true};
-    if(!opened&&S.scene!=="battle"){
-      if(env.keepOut&&hitR(bounds,env.keepOut(cam))) return;
-      if(banned(cam).some(r=>hitR(bounds,r))) return;
-      if(cam&&env.vproj){
-        const proj=env.vproj(cam), k=proj.s;
-        const covered=(p,r,h)=>hitR(bounds,{x:proj.x(p.x)-r*k,y:proj.y(p.y)-h*k,w:2*r*k,h:(h+5)*k});
-        if(S.players.some(p=>p&&covered(p,18,52))) return;
-        if(fight&&fight.mons().some(m=>!m.dead&&!m.asleep&&covered(m,22,42))) return;
-      }
-      if(nums.some(n=>n.t<n.life-8&&hitR(sweep(n,cam),bounds))) return;
-    }
-    box=bounds;
-    if(S.banner&&S.scene!=="battle"&&env.captions){ const bn=env.captions(cam)[1]; if(bn&&hitR(bn,box)) S.banner.t=Math.max(S.banner.t,BANNER_STEPS-12); }   // the area's name gives way to the log
-    /* the log rose (a caption came in under it): a number in its way leaves at once, so the two never sit on each other */
-    for(const n of nums){ if(n.t<n.life-8&&hitR(sweep(n,cam),box)) n.t=n.life-8; }
-    const behind=opened&&env.keepOut&&hitR(box,env.keepOut(cam));
-    ghost+=((behind?.4:1)-ghost)*(motion()?.25:1);
-    g.globalAlpha=ghost*(opened?.94:.8); g.fillStyle=C.ink; g.fillRect(x+1,y,w-2,h); g.fillRect(x,y+1,w,h-2); g.globalAlpha=ghost;
-    /* the rim steps one shade brighter on each beat, two on the first of the bar */
-    const bn=S.scene==="battle"?null:fight&&fight.beat(), bt=fight?fight.beatT():99, lvl=bn==null||!S.fight||!S.fight.wave?0:bt<6?(((bn%4)+4)%4===0?2:1):0;
-    const rim=opened?C.rim:lvl===2?C.rimHi:lvl===1?C.rim:C.rimDim; g.fillStyle=rim; g.fillRect(x+2,y,w-4,1); g.fillRect(x+2,y+h-1,w-4,1); g.fillRect(x,y+2,1,h-4); g.fillRect(x+w-1,y+2,1,h-4);
-    if(opened){ kHead(g,"COMBAT LOG",x+padX,y+6,C.text,14); const hint="tap to close", hw=tw(hint); if(kHeadW("COMBAT LOG",14)+hw+padX*2+12<=w) put(g,hint,x+w-padX-hw,y+5,C.dim); else { const h2="tap"; put(g,h2,x+w-padX-tw(h2),y+5,C.dim); } g.fillStyle=C.rimDim; g.fillRect(x+4,y+head-2,w-8,1); }
-    rows.forEach((e,i)=>{ const pp=parts[i], newest=i===rows.length-1, age=t-e.u, ly0=y+head+(4+i*CT_LINE_H)*scale;
-      let a=opened?1:newest?1:i===rows.length-2?.82:.64; if(!opened&&age>CT_FADE_AFTER) a*=Math.max(0,1-(age-CT_FADE_AFTER)/40);
-      g.globalAlpha=ghost*a;
-      /* each line is drawn once into its own picture and redrawn only when it changes */
-      const sig=[e.kind,pp.left,pp.cnt||"",pp.right,e.col,e.shape,!!e.star,!!e.crit,!!e.dot,e.who||"",rowW].join("|");
-      let pic=CT_ROWS.get(sig); if(!pic){ pic=document.createElement("canvas"); pic.width=rowW; pic.height=CT_LINE_H+2; const pg=pic.getContext("2d"); if(pg&&pg.drawImage) row(pg,e,pp,0,0,rowW); CT_ROWS.set(sig,pic); if(CT_ROWS.size>40) CT_ROWS.delete(CT_ROWS.keys().next().value); }
-      g.drawImage(pic,x,ly0,w,pic.height*scale); });
-    g.globalAlpha=1; }
-  /* one line of the log, drawn at x,ly in a box w wide */
-  function row(g,e,pp,x,ly,w){ const padX=8, chipW=14;
-      const cy=ly+8; drawShape(g,e.shape||"circle",x+padX+4,cy,4,e.col||C.text);
-      const rightW=pp.right?kNumW(pp.right)+(e.star?16:0)+6:0, room=w-padX*2-chipW-rightW-(pp.cnt?tw(pp.cnt)+2:0);
-      if(e.kind==="ko"){ const who=e.who+" ", rest=pp.left.slice(who.length); const wl=fit(e.who,Math.max(30,room-tw(rest)-tw(" ")));
-        put(g,wl,x+padX+chipW,ly+1,C.gold); put(g,fit(rest,room-tw(wl+" ")),x+padX+chipW+tw(wl+" "),ly+1,C.text); }
-      else { const L=fit(pp.left,room); put(g,L,x+padX+chipW,ly+1,e.dot?C.dim:C.text); if(pp.cnt) put(g,pp.cnt,x+padX+chipW+tw(L)+2,ly+1,C.dim);
-        if(pp.right){ const col=e.dmg>0?(e.crit?C.gold:C.white):CT_HEAL; kNumR(g,pp.right,x+w-padX,ly+1,col); if(e.star) ctStar(g,x+w-padX-kNumW(pp.right)-9,cy,C.gold,4); }
-        else if(e.star) ctStar(g,x+w-padX-5,cy,C.gold,4); } }
-
   function draw(g,cam){ drawWorld(g,cam); if(name) drawName(g); }
   function drawWorld(g,cam){ if(name) return;
     if(S.scene==="battle"){ const A=battleArea(); g.save(); g.beginPath(); g.rect(A.x,ST_Y,A.w,ST_H); g.clip(); for(const n of nums) drawNum(g,n,0,0); g.restore(); }
-    else if(cam&&S.scene==="town") for(const n of nums) drawNum(g,n,cam.x,cam.y);
-    if(S.scene==="battle"&&S.battle){ const st=battleState(); if(!st||(st.phase!=="count"&&st.phase!=="play"&&st.phase!=="win")){ box=null; return; } }
-    drawLog(g,cam); }
+    else if(cam&&S.scene==="town") for(const n of nums) drawNum(g,n,cam.x,cam.y); }
 
-  /* ----- More options: two rows ----- */
-  function menuRows(){ return [ {id:"ctname",label:"Screen name: "+ctName(S.set.name)}, {id:"clog",label:"Combat log: "+(S.set.clog?"On":"Off")} ]; }
-  function menuPick(id,m,act){ if(id==="clog"){ S.set.clog=!S.set.clog; if(env.save) env.save(); SND.menuSelect(); m.pop=6; open=null; return true; }
-    if(id==="ctname"){ if(!act) return true; openName(); return true; } return false; }
+  function menuRows(){ return [{id:"ctname",label:"Screen name: "+ctName(S.set.name)}]; }
+  function menuPick(id,m,act){ if(id!=="ctname") return false; if(act) openName(); return true; }
 
   /* ----- the screen name: a letter grid, and the keyboard ----- */
   const GRID_ROWS=[ "ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ", "0123456789" ], GX=26, GY=106, GW=30, GH=30;
@@ -2537,7 +2469,7 @@ function makeCtext(env){
     nameOf:()=>ctName(S.set.name), log:LOG, pure:{ ctName, ctTyping, makeCtLog, ctKoText },
     state:()=>({ nums:nums.map(n=>({ text:n.text, kind:n.kind, seat:n.seat, mark:n.mark, k:n.k, x:Math.round(n.x), y:Math.round(n.y), w:n.w, h:n.h, drift:n.drift, t:n.t, leaving:n.t>=n.life-8 })),
       lines:LOG.list().map(e=>({ kind:e.kind, seat:e.seat, name:e.name||null, text:e.kind==="ko"?ctKoText(e):(e.who?e.who+": ":"")+e.name+(e.count>1?" x"+e.count:""), count:e.count||e.n, dmg:e.dmg||0, star:!!e.star, crit:!!e.crit, u:e.u })),
-      box:box?{x:box.x,y:box.y,w:box.w,h:box.h}:null, open:!!open, ghost:Math.round(ghost*100)/100, name:ctName(S.set.name), screen:name?{text:name.text,r:name.r,c:name.c,lower:name.lower}:null, swept:nums.filter(n=>n.t<n.life-8).map(n=>sweep(n,camNow())) }) };
+      name:ctName(S.set.name), screen:name?{text:name.text,r:name.r,c:name.c,lower:name.lower}:null, swept:nums.filter(n=>n.t<n.life-8).map(n=>sweep(n,camNow())) }) };
   CT_LIVE=api; S.ctext=api; return api; }
 
 /* ===== 47-rules.js ===== */
@@ -2913,7 +2845,12 @@ function makeOnb(o){
   function give(q){ if(!q) return; const lines=GIVE[q.id]||[]; if(lines.length) push({k:"talk",pages:lines,teach:true}); push({k:"banner",id:q.id,teach:true}); }
   function questDone(q,next){ const h=S.qui.hint; if(h&&!/^(chord|dash|guard|everybody|clip|wraith)$/.test(h.key)) hintDone(h.key); push({k:"stamp",id:q.id,last:!next}); if(next){ if(next.id==="door"&&o.venueDoor()) push({k:"look",teach:true}); give(next); } }
   function step(){ const Q=S.qui; if(Q.pop>0) Q.pop--; for(const f of Q.floats) f.t++; Q.floats=Q.floats.filter(f=>f.t<30); if(Q.textOut&&++Q.textOut.t>10) Q.textOut=null;
-    if(Q.hint) Q.hint.t++; if(Q.hintOut&&++Q.hintOut.t>10) Q.hintOut=null; if(Q.meterGlow>0) Q.meterGlow--;
+    if(Q.hint){
+      const h=Q.hint;
+      h.t++;
+      if(LES[h.key].skill!=null&&(h.t>=8*60||!o.skillLessonArea())) hintDone(h.key);
+    }
+    if(Q.hintOut&&++Q.hintOut.t>10) Q.hintOut=null; if(Q.meterGlow>0) Q.meterGlow--;
     if(Q.stamp&&Q.stamp.live&&S.mode==="walk") stepStamp(false);
     if(S.mode!=="walk"||!S.onbQ.length||(Q.stamp&&Q.stamp.live)) return; const it=S.onbQ[0];
     if(it.teach&&o.threat()) return;                                                       // nothing new is taught while a wave is on screen
@@ -3082,7 +3019,7 @@ function makeWorld(env){
   const me=()=>S.players[S.local], kit=p=>CHARS[p.char];
   const calm=()=>({ flash:S.set.lessFlash||reduced(), shake:S.set.lessShake||reduced(), motion:reduced() });
   const SND=audio.S, fx=makeFx(calm);
-  const CT=makeCtext({ S, pickingCard:()=>EN&&EN.cardOpen(), vproj, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:saveName });   /* ctext hook: combat numbers and the combat log (46-ctext.js) */
+  const CT=makeCtext({ S, fx, calm, input, audio, clock, CHARS, CB, camera:()=>camera(), keepOut:cam=>keepOut(cam), wild:()=>!!(map&&map.wild), floor:()=>PC.hudFloor(), hudZones:()=>HUD.zones(),   /* hud hook */ hypeBtn:()=>S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, captions:cam=>{ const L=layoutCaptions(cam); return [L.strip,L.banner,L.track]; }, meterBox:()=>S.meter?MBOX:null, chip:cam=>layoutCaptions(cam).chip, save:saveName });   /* ctext hook: floating combat numbers (46-ctext.js) */
   const tapHit=r=>S.taps.some(t=>t.x>=r.x&&t.x<r.x+r.w&&t.y>=r.y&&t.y<r.y+r.h);
   /* setlist hook: the Setlist (63-setlist.js, 64-setlist-screen.js): rules, the songs in a fight, the screen */
   const SL=makeSetlist({ S, data, audio, clock, calm, me, fx, input, player:me, sheet:n=>sheet(n), openChar:van=>PC.openChar(0,van?{fromVan:true}:{}),   /* NOTES #16: Back from the Talents tab */ toast:(t,gold,now)=>toast(t,gold,now), save:()=>save(), wallet:()=>wallet(), spendTo:v=>PC.spendTo(v),
@@ -3151,7 +3088,7 @@ function makeWorld(env){
   const ONBD=data.onb||{};
   const UI=makeOnb({ S, data:ONBD, sheet, SND, calm, me, beat:()=>clock.going&&clock.going()?clock.beatAt(clock.now()):S.t*STEP_MS/625, keepOut:c=>keepOut(c), frameCam:()=>{ const t=rawCam(me()); if(map&&map.pxH>SCREEN) t.y=clamp(t.y-84,0,map.pxH-SCREEN); return t; }, floor:()=>PC.hudFloor(),
     hudBottom:()=>92, hudTop:()=>false, pressed:()=>input.took("a")||input.took("b")||S.taps.length>0, save:()=>save(), activeQuest:()=>activeQuest(), progress:q=>progress(q), quest:id=>QL().find(q=>q.id===id),
-    threat:()=>threat(), npcDefs:()=>npcs.defs(), npcSheet:()=>data.npcs&&data.npcs.sheet, skillIcon:b=>{ const i=SKILL_KEYS.indexOf(b); const k=i>=0?kit(me()).skills[i]:null; return k?k.icon||k.id:null; }, skill:i=>kit(me()).skills[i]||null,
+    threat:()=>threat(), npcDefs:()=>npcs.defs(), npcSheet:()=>data.npcs&&data.npcs.sheet, skillIcon:b=>{ const i=SKILL_KEYS.indexOf(b); const k=i>=0?kit(me()).skills[i]:null; return k?k.icon||k.id:null; }, skill:i=>kit(me()).skills[i]||null, skillLessonArea:()=>S.scene==="town"&&!!(S.run&&map&&map.route),
     stepsToBeat:min=>{ if(!clock.going||!clock.going()) return min; const bpm=clock.bpm()||120, b=clock.beatAt(clock.now()), per=3600/bpm; let n=Math.ceil((Math.ceil(b)-b)*per); while(n<min) n+=Math.round(per); return n; },
     shake:()=>fx.shake(0,2,5), venueDoor:()=>map&&map.route?{x:map.route.venue.doorAt[0],y:map.route.venue.doorAt[1],name:ONBD.venueName||"The Moth Room"}:null });
   const NIGHT=makeOnbNight({ S, UI, fight, SND, R, CB, fx, data:ONBD, me, kit, activeQuest:()=>activeQuest(), map:()=>map, roadOn:()=>roadOn(), aim:()=>guideAim(), noSpawn:(x,y)=>road?road.noSpawn(x,y):false,
@@ -3159,8 +3096,8 @@ function makeWorld(env){
   const MM=makeMinimap({ S, SND, input, calm, map:()=>map, me, eased:(c,n)=>easedAt(c,n), below:()=>{ let y=S.meter?MBOX.y+MBOX.h+2:0; try{ for(const z of HUD.zones()) if(z.what==="plate"&&z.x<74&&z.y<120) y=Math.max(y,z.y+z.h+2); const line=S.scene==="town"&&S.mode==="walk"?trackLine():null; if(line){ const z=UI.trackSize(), w=z?z.w:tw(line)+12, h=z?z.h:22, t=trackTop(SCREEN-4-w,w,h); if(SCREEN-4-w<74) y=Math.max(y,t+h+2); } }catch(_){} return y; },   /* under the meter, hud-2's plate and the quest tracker */   /* under the Loudness meter and hud-2's top plate */ camera:p=>camera(p), keepOut:cam=>keepOut(cam), captions:cam=>layoutCaptions(cam), plates:cam=>plates(cam), target:()=>questTarget(), beatT:()=>fight.beatT(), toast:(t,gold,now)=>toast(t,gold,now), save:()=>save() });   /* map hook: the minimap, the full map, the view's zoom (62-minimap.js) */
 
   const PK=makePickups({ S, PD:data.pickups, audio, clock, calm, fx, R, fight:()=>fight, map:()=>map, toast:(t,gold,now)=>toast(t,gold,now), caches:()=>S.caches, keepOut:c=>keepOut(c), hudRight:()=>HUD.right(), hudFloor:()=>HUD.floor() });   /* hud hook: hudRight, hudFloor */   /* pickup hook */
-  const HUD=makeHud({ S, data, sheet, input, audio, clock, calm, me, kit, R, CB, PC, PK, pickups:data.pickups, fight:()=>fight, map:()=>map, wallet:()=>wallet(), talents:hooks.talents||(()=>({ free:talentPts(), open:()=>{ if(S.mode==="walk"&&!threat()) openTalents("walk"); } })),   /* NOTES #16 + hud-2: the medallion shows the points and opens the tab (never mid-wave) */ skillInfo:hooks.skillInfo||null });   /* hud hook: the in-play display (66-hud.js) */
-  PC.hudFloor=()=>HUD.floor();   /* hud hook: the top of the bottom band is the display's now (captions, the quest line and the combat log sit above it) */
+  const HUD=makeHud({ S, data, sheet, input, audio, clock, calm, me, kit, R, CB, PC, PK, pickups:data.pickups, fight:()=>fight, map:()=>map, wallet:()=>wallet(), talents:hooks.talents||(()=>({ free:S.en?0:talentPts(), open:()=>{ if(S.mode==="walk") openTalents("walk"); } })),   /* NOTES #16 + hud-2: the medallion shows the points and opens the tab */ skillInfo:hooks.skillInfo||null });   /* hud hook: the in-play display (66-hud.js) */
+  PC.hudFloor=()=>HUD.floor();   /* hud hook: the top of the bottom band is the display's now (captions and the quest line sit above it) */
   /* social hook: partner arrows, text chat, voice chat and open rooms (58-social.js), made before the room so it can sit on the room's socket */
   const SOC=makeSocial({ S, vproj, me, input, audio, clock, fight, calm, SND, CHARS, toast:(t,gold,now)=>toast(t,gold,now), camera:()=>camera(), keepOut:cam=>keepOut(cam), co:()=>CO,
     captions:cam=>{ const L=layoutCaptions(cam); return { strip:L.strip, banner:L.banner, track:L.track, chip:L.chip, hype:S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, meter:S.meter?{x:MBOX.x,y:MBOX.y,w:MBOX.w,h:MBOX.h+12}:null, floor:HUD.floor(), zones:()=>HUD.zones(), hud:S.meter?MBOX.y+MBOX.h+4:46 }; } });
@@ -3438,6 +3375,22 @@ function makeWorld(env){
       if(--d.left<=0||got<1){ p.dash=null; p.x=Math.round(p.x); p.y=Math.round(p.y); p.inv=Math.max(p.inv,8); if(d.surf){ p.surfed=d.surf; fight.land(p); } else SND.dashEnd(); fx.burst(p.x,p.y-2,4,C.cream,1.2,"square",10,()=>p.y-.01); } }   /* slice-05: the landing dust lies round the feet, behind the body */
     else if(p.knock){ slide(p,p.knock.vx,p.knock.vy); if(--p.knock.t<=0){ p.knock=null; p.x=Math.round(p.x); p.y=Math.round(p.y); } }
     else if(rec.dir) walk(p,rec.dir,mine); else { p.walking=false; p.walkT=0; if(rec.face) p.facing=rec.face; } }
+  let attackPointer=null;
+  function releaseMouseAttack(){
+    if(attackPointer==null)return;
+    attackPointer=null;
+    input.set("mouse","a",false);
+  }
+  function applyMouseAttack(rec){
+    const click=S.taps.find(t=>t.mouse);
+    if(!click)return;
+    attackPointer=click.id;
+    input.set("mouse","a",true,click.stamp);
+    if(!input.points()[attackPointer]?.down)releaseMouseAttack();
+    if(input.took("a"))rec.press.a=input.tookAt("a")||0;
+    if(input.held("a"))rec.held.a=true;
+    if(input.let("a"))rec.rel.a=input.letAt("a")||0;
+  }
   function stepWalk(){ const p=me();
     if(S.banner&&++S.banner.t>=BANNER_STEPS) S.banner=null;
     const picking=EN&&EN.cardOpen();
@@ -3445,7 +3398,7 @@ function makeWorld(env){
       if(MM.walk()) return;   /* map hook: map keys, the pinch, taps on the minimap (never A, a door or a strum) */
       if(tapHit(QBTN)){ openLog(); return; }
       if(tapMeter()) return;   /* endless hook: a level-up card takes taps first */
-      if(tapHit(HUD.medTap)&&HUD.openMed()) return;   /* hud hook: the level medallion opens the Setlist (a free slot) or the character screen */
+      if(S.taps.some(HUD.hitMed)&&HUD.openMed()) return;   /* hud hook: the level medallion opens the Setlist (a free slot) or the character screen */
       { const tr=layoutCaptions(camera()).track; if(tr&&tapHit({x:tr.x,y:tr.y-11,w:tr.w,h:44})){ openLog(); return; } }
     }
     const hypeTap=!picking&&S.hype>=CB.hype.max&&tapHit(HYPE_BTN), rec=sources[p.seat].read(), t=facingThing();
@@ -3457,6 +3410,8 @@ function makeWorld(env){
     if(t&&!p.dash&&!p.down&&("a" in rec.press||(S.taps.length&&!hypeTap))){ interact(t); return; }
     { const cq=!t&&!p.dash&&!p.down&&("a" in rec.press||(S.taps.length&&!hypeTap))?cacheNear(p):null; if(cq){ openCache(cq); return; } }
     { const ex=!t&&!p.dash&&!p.down&&"a" in rec.press?exitUnder(p):null; if(ex){ const why=exitShut(ex); if(why){ SND.no(); toast(why,false,true); S.exitDenied=true; } else leave(ex); return; } }
+    // HUD, menus, doors and chests keep their normal click targets.
+    if(!picking&&!hypeTap&&!p.down&&!SOC.view().open)applyMouseAttack(rec);
     if(!rec.dir) S.exitHold=null;
     if(CO) CO.local(p,rec);   /* coop hook: presses to the room, judged here; A by a friend who is down gets them up */
     stepPlayer(p,rec,true); if(S.mode!=="walk") return;
@@ -3576,7 +3531,7 @@ function makeWorld(env){
     ...(CO&&CO.inRoom()?[{id:"leaveroom",label:"Leave room "+(CO.state().room||"")}]:[]),   /* coop hook */
     ...(Object.keys(CHARS).filter(canPlay).length>1&&saves.slot==="tester"?[{id:"playas",label:"Play as: "+CHARS[me().char].name+" (tester)"}]:[]),   /* phase D: the tester's switch */
     ...MM.menuRows(),   /* map hook: Minimap, Map zoom, View */
-    ...CT.menuRows(),   /* ctext hook: Screen name, Combat log */
+    ...CT.menuRows(),   /* ctext hook: Screen name */
     {id:"controls",label:"Controls"},   /* keys hook: keys, controller and the touch buttons */
     {id:"build",label:buildLabel(true)},   /* slice-05: which build this is (written by dev/build_preview.py) */
     {id:"back2",label:"Back"} ];
@@ -3684,9 +3639,10 @@ function makeWorld(env){
 
   function step(){ S.t++; S.play++; input.pollPad(); audio.tick(); fx.step(); if(CO) CO.step();   /* coop hook */
     S.taps=input.gestures().filter(e=>e.type==="down");
+    if(attackPointer!=null&&(S.mode!=="walk"||!input.points()[attackPointer]?.down||(EN&&EN.cardOpen())))releaseMouseAttack();
     MM.step();   /* map hook */
     HUD.step(); HYPE_BTN.y=HUD.hypeY();   /* hud hook: rolls, bumps, the beat pulse; the gold button sits on top of the bottom band */
-    CT.step();   /* ctext hook (a tap on the combat log is taken here, before the walk sees it) */
+    CT.step();   /* ctext hook */
     SOC.step();   /* social hook: chat, voice, the arrows (takes the taps it uses) */
     if(S.shown<S.hype){ S.shown++; if(S.shown%10===0) SND.hype(S.shown/10); } else if(S.shown>S.hype) S.shown=Math.max(S.hype,S.shown-4);
     for(const t of S.toasts.slice(0,1)) if(++t.t>=TOAST_STEPS) S.toasts.shift();
@@ -4068,16 +4024,17 @@ function makeWorld(env){
   function drawBox(g,cam){ return UI.drawBox(g,cam); }
   const dim=g=>{ g.globalAlpha=.66; g.fillStyle=C.ink; g.fillRect(0,0,SCREEN,SCREEN); g.globalAlpha=1; };
   /* a row is a full 44 pixels to the touch; it is drawn 2 pixels smaller all round so neighbours do not run together */
-  function drawRow(g,r0,label,on,nudge){ const r={x:r0.x,y:r0.y+2,w:r0.w,h:r0.h-4}; if(on){ g.fillStyle=C.well; g.fillRect(r.x,r.y,r.w,r.h); frameRect(g,r.x,r.y,r.w,r.h,C.gold,2); g.fillStyle=C.gold; const ay=r.y+(r.h>>1)-7; g.fillRect(r.x+8,ay,2,14); g.fillRect(r.x+10,ay+2,2,10); g.fillRect(r.x+12,ay+4,2,6); g.fillRect(r.x+14,ay+6,2,2); }
+  function drawRow(g,r0,label,on,nudge,reserve=0){ const r={x:r0.x,y:r0.y+2,w:r0.w,h:r0.h-4}; if(on){ g.fillStyle=C.well; g.fillRect(r.x,r.y,r.w,r.h); frameRect(g,r.x,r.y,r.w,r.h,C.gold,2); g.fillStyle=C.gold; const ay=r.y+(r.h>>1)-7; g.fillRect(r.x+8,ay,2,14); g.fillRect(r.x+10,ay+2,2,10); g.fillRect(r.x+12,ay+4,2,6); g.fillRect(r.x+14,ay+6,2,2); }
     else frameRect(g,r.x,r.y,r.w,r.h,C.rimDim,2);
-    put(g,label,r.x+24+(nudge||0),r.y+(r.h>>1)-9,on?C.gold:C.text); }
+    const left=24+(nudge||0);
+    put(g,fitText(label,r.w-left-8-reserve,TS),r.x+left,r.y+(r.h>>1)-9,on?C.gold:C.text); }
   function drawMenu(g){ const m=S.menu, items=menuItems(), L=menuRows(), y=L.y+(reduced()?0:Math.round((1-easeOut(Math.min(1,m.t/8)))*12));
     dim(g); panel(g,L.x,y,MENU_W,L.h,C.rim); putMid(g,m.page==="main"?"PAUSED":"OPTIONS",SCREEN/2,y+(L.head<36?8:12),C.text);
     if(m.page==="main") MM.drawMenuChip(g,L,y);   /* map hook */
     items.forEach((it,n)=>{ const r=L.rows[n], on=n===m.i, nd=on?(m.nudge>0?1:0)+(m.pop>0?2:0):0;
       if(it.split){ const h=(r.w>>1)-2; drawRow(g,{x:r.x,y:r.y+y-L.y,w:h,h:r.h},it.label,on&&!m.half,on&&!m.half?nd:0); drawRow(g,{x:r.x+h+4,y:r.y+y-L.y,w:h,h:r.h},it.split.label,on&&!!m.half,on&&m.half?nd:0);   /* setlist hook: the split row, with the new-slot dot */
         if(SL.dot()){ const dx=r.x+r.w-12, dy=r.y+y-L.y+10; g.fillStyle=C.ink; g.fillRect(dx-4,dy-4,9,9); g.fillStyle=C.gold; g.fillRect(dx-3,dy-3,7,7); } return; }
-      drawRow(g,{x:r.x,y:r.y+y-L.y,w:r.w,h:r.h},it.label,on,nd); if(it.badge) talentBadge(g,r.x+r.w-30,r.y+y-L.y+Math.round((r.h-18)/2)); });
+      drawRow(g,{x:r.x,y:r.y+y-L.y,w:r.w,h:r.h},it.label,on,nd,it.badge&&talentPts()>0?28:0); if(it.badge) talentBadge(g,r.x+r.w-30,r.y+y-L.y+Math.round((r.h-18)/2)); });
     if(L.more){ const ax=L.x+MENU_W-22; if(L.more.up) arrowHead(g,ax,L.y+L.head-6+y-L.y,0,-1,C.gold); if(L.more.down) arrowHead(g,ax,L.y+L.head+L.vis*ROW_H+8+y-L.y,0,1,C.gold); }   /* slice-05: more rows above or below */
     if(menuFoot()){ const foot=!saves.ok()?"Storage is off: not saved":saves.slot==="tester"?"Tester save, on this phone":"Saved on this phone"; putMid(g,foot,SCREEN/2,y+L.h-26,C.dim); } }
   function drawAsk(g){ const a=S.ask, L=askRows(); dim(g); panel(g,L.x,L.y,MENU_W,L.h,C.rimHi);
@@ -4193,7 +4150,7 @@ function makeWorld(env){
     if(S.scene==="title") drawTitle(g);
     else if(S.scene==="battle"&&S.battle) { S.battle.render(g); SOC.drawBattle(g); }   /* social hook: the chat feed over the stage picture, never over the lane */
     else { if(pass!=="hud"){ cam=drawTown(g); drawExits(g,cam); } else cam=camera();   /* map hook: with the view zoomed, the world was drawn in its own pass */
-      drawPlates(g,cam); drawPointer(g,cam); UI.drawLook(g,cam,vproj(cam));   /* at interface size, through the zoomed view when it is zoomed */
+      drawPlates(g,cam); drawPointer(g,cam); const projected=vproj(cam); npcs.drawTurnIn(g,projected); UI.drawLook(g,cam,projected);   /* at interface size, through the zoomed view when it is zoomed */
       drawHud(g); SOC.drawWorld(g,cam);   /* social hook: partners' name plates, edge arrows, chat feed */ MM.drawHud(g); MM.drawViewLabel(g); if(!(EN&&EN.cardOpen())) drawToasts(g,cam);   /* endless hook: no caption over a level-up card */ if(!S.toasts.length) UI.drawHint(g,cam); { const L=layoutCaptions(cam); UI.drawBanner(g,cam,L.track||L.trackAt); UI.drawStamp(g,cam); } drawBox(g,cam);   /* onboarding hook: hint chip, quest banner and stamp, dialogue; map hook: the minimap */
       if(S.mode==="ko"&&S.ko>24) putMid(g,"Out of tune...",SCREEN/2,150,C.text,TS,true); }
     CT.draw(g,cam);   /* ctext hook */
@@ -5185,13 +5142,13 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
    everything else is logic steps. Numbers are in data/characters.json; the design is studio/design/attack-tiers.json. */
 SKILL_KINDS.push("shove","stomp");                                   /* kits hook: the two new kinds (Mosh, Barefoot Stomp) */
 /* kits hook, through the key registry (18-keys.js, slice-05): the attack tiers ride on the same buttons for everybody, so the
-   buttons take the tiers' names, and J K L ; are their second keys beside Z X C V (rebindable on the Controls screen) */
-keyAction("a","Light attack (the fan: hold for a steady stream), and OK in menus",["KeyZ","Enter"],"Fight",{short:"Attack, OK",pad:[0],also:["NumpadEnter","KeyJ"],touch:"A",icon:"a",note:"The fan can hold it for a steady stream. In menus it picks."});
-keyAction("b","Medium attack (hold: charged), and Back in menus",["KeyX","KeyK"],"Fight",{short:"Medium",pad:[1],touch:"B",icon:"skill1",note:"Tap for the medium move; hold to charge it. In menus it goes back."});
-keyAction("c","Area attack",["KeyC","KeyL"],"Fight",{short:"Area",pad:[2],touch:"Skill 2",icon:"skill2"});
-keyAction("d","Move (dash or surf)",["KeyV","Semicolon"],"Fight",{short:"Move",pad:[3],touch:"Skill 3",icon:"skill3"});
+   buttons take the tiers' names, and J K L ; are their second keys beside Z Q E R (rebindable on the Controls screen) */
+keyAction("a","Light attack (the fan: hold for a steady stream), and OK in menus",["KeyZ","Enter"],"Fight",{short:"Attack, OK",pad:[0],also:["NumpadEnter","KeyJ"],touch:"A",icon:"a",note:"Left click attacks on the map. The fan can hold to keep playing."});
+keyAction("b","Medium attack (hold: charged), and Back in menus",["KeyQ","KeyK"],"Fight",{short:"Medium",pad:[1],touch:"B",icon:"skill1",note:"Tap for the medium move; hold to charge it. In menus it goes back."});
+keyAction("c","Area attack",["KeyE","KeyL"],"Fight",{short:"Area",pad:[2],touch:"Skill 2",icon:"skill2"});
+keyAction("d","Move (dash or surf)",["KeyR","Semicolon"],"Fight",{short:"Move",pad:[3],touch:"Skill 3",icon:"skill3"});
 keyAction("e","Finisher (full hype)",["Space",null],"Fight",{short:"Finisher",pad:[5],touch:"the crowd button",icon:"crowd"});
-const KIT_KEYS_HINT="WASD/arrows move · Z light (the fan: hold for steady) · X medium (hold: charge) · C area · V move · Space finisher · 1 2 potions · Esc menu";   /* kits hook: the key line under the screen (J K L ; work too) */
+const KIT_KEYS_HINT="WASD/arrows move · Left click / Z light (the fan: hold for steady) · Q medium (hold: charge) · E area · R move · Space finisher · 1 2 potions · Esc menu";   /* kits hook: the key line under the screen (J K L ; work too) */
 const kitTiered=ch=>!!(ch&&ch.basic&&ch.basic.tier);
 
 /* the skill buttons' faces: the word under each icon, the charge sign on B, and pictures the sheets do not have yet */
@@ -5872,8 +5829,7 @@ function makeLoopHub(opt){ opt=opt||{}; const rooms={}, now=opt.now||(()=>Date.n
      save() / load(o)  their part of the save; reset() for Start over
    They are solid through map.actors, which boxFree in 40-map.js reads. A person the player is already standing in
    (after a load) is not solid until the two are apart, so nobody can ever be shut in.
-   Nothing here draws a shape of its own: frames come from the sheet, and the "something new" cue is the game's own
-   quest-log sticker. If the sheet is missing, nobody is drawn, but they still stand there and talk. */
+   The portraits and poses come from art sheets. Gold bubbles mark new conversation and completed quests. */
 const NPC_HW=10, NPC_UP=16, NPC_DN=6;           /* a person's footprint: 20 wide, from 16 above the feet to 6 below. Deep enough that whoever talks to them stands clear of their sprite, and taller than the player's corner easing (9 pixels), so walking into someone stops rather than slides round them */
 const NPC_SPEED=0.6;                           /* a wanderer's pace in pixels a step: an amble, about a third of the player's */
 const NPC_STUCK=120;                           /* steps a wanderer waits for the way to clear before giving up on that corner */
@@ -5927,8 +5883,9 @@ function makeNpcs(o){
   function setOf(d){ const sets=Array.isArray(d.sets)?d.sets:[]; for(let k=0;k<sets.length;k++) if(holds(sets[k].when)) return {k,say:sets[k].say||[]}; return {k:-1,say:[]}; }
   const ready=g=>{ const G=g.goal||{}, v=G.type==="retuned"?S.retuned|0:G.type==="best"?N().best:G.type==="streak"?Math.max(N().streak,S.streak|0):0; return {n:Math.min(v,G.count|0),of:G.count|0,done:v>=(G.count|0)}; };
   const payable=()=>B.gigs.some(g=>!N().paid[g.id]&&ready(g).done);
+  const turnIn=d=>!!d.board&&payable();
   /* something new to say: never met, a set of lines not yet heard (after the first boss, a bigger crowd), or a gig to be paid */
-  function fresh(d){ if(!N().met[d.id]) return true; const s=setOf(d); if(s.k>=0&&N().heard[d.id]!==s.k) return true; return !!d.board&&N().board&&payable(); }
+  function fresh(d){ if(!N().met[d.id]) return true; const s=setOf(d); if(s.k>=0&&N().heard[d.id]!==s.k) return true; return turnIn(d); }
   function at(x,y){ sync(); for(const n of here){ const r=box(n); if(x>=r[0]-3&&x<r[2]+3&&y>=r[1]-4&&y<r[3]+3) return { type:"npc", key:"npc:"+n.d.id, npc:n, rect:r, pages:[] }; } return null; }
   function talk(t){ const n=t.npc, d=n.d, p=o.me(), st=N(); n.facing=NPC_DIR_FROM[p.facing]||"down"; n.walking=false;
     const s=setOf(d), first=!st.met[d.id], newSet=s.k>=0&&st.heard[d.id]!==s.k; let lines;
@@ -5942,9 +5899,9 @@ function makeNpcs(o){
     if(!lines.length){ after(); return; }
     o.openText(lines.map(l=>({who:d.id,text:l})),after); }   /* onboarding hook: said in the dialogue box, with their name plate and face */
   /* ----- Tock's Gig Board: a short list. A gig that is done pays when picked; any other says what it asks. Nytecoin only. ----- */
-  function gigLabel(g){ const r=ready(g); return g.title+"  "+(N().paid[g.id]?"PAID":r.done?"+"+g.reward:r.n+"/"+r.of); }
+  function gigLabel(g){ const r=ready(g); return !N().paid[g.id]&&r.done?"Turn in: "+g.title+"  +"+g.reward:g.title+"  "+(N().paid[g.id]?"PAID":r.n+"/"+r.of); }
   function openBoard(){ N().board=true;
-    o.openAsk((B.title||"GIG BOARD")+". Pick a gig. Done ones pay "+o.coinName()+".",B.gigs.map(g=>({label:gigLabel(g),fn:()=>pickGig(g)})).concat([{label:"Close",fn:null}])); }
+    o.openAsk((B.title||"GIG BOARD")+(payable()?". Choose a quest to turn in.":". Pick a gig."),B.gigs.map(g=>({label:gigLabel(g),fn:()=>pickGig(g)})).concat([{label:"Close",fn:null}])); }
   function pickGig(g){ const r=ready(g), st=N();
     if(st.paid[g.id]){ o.openText([{who:"tock",text:"That one's paid. Go and play."}],openBoard); return; }
     if(!r.done){ o.openText([g.title+": "+g.text+" ("+r.n+" of "+r.of+")"],openBoard); return; }
@@ -5963,12 +5920,26 @@ function makeNpcs(o){
     return animFrame(a.idle,n.i,ms,beat); }
   function collect(list,cam){ sync(); if(!here.length) return; const sh=o.sheet(D.sheet), p=o.me(), ms=S.t*STEP_MS, beat=o.beat(), cue=D.cue?o.sheet(D.cue.sheet):null, still=o.calm().motion;
     for(const n of here){ if(n.x<cam.x-40||n.x>cam.x+SCREEN+40||n.y<cam.y-10||n.y>cam.y+SCREEN+60) continue;
-      const f=frameOf(n,ms,beat), x=Math.round(n.x-cam.x), y=Math.round(n.y-cam.y), mark=fresh(n.d)&&talking()!==n&&o.aimed()!==n.d.id&&!(Math.abs(p.x-n.x)<30&&Math.abs(p.y-n.y)<34);   /* the sticker gives way to the guide's marker and, close up, to the A cue */
+      const f=frameOf(n,ms,beat), x=Math.round(n.x-cam.x), y=Math.round(n.y-cam.y), mark=!turnIn(n.d)&&fresh(n.d)&&talking()!==n&&o.aimed()!==n.d.id&&!(Math.abs(p.x-n.x)<30&&Math.abs(p.y-n.y)<34);   /* the sticker gives way to the guide's marker and, close up, to the A cue */
       /* onboarding hook: everyone breathes, a pixel on alternate beats, each a beat apart from the next, so the town never moves as one */
       const breath=still||n.walking?0:(Math.floor(beat)+n.i)%2===0?1:0;
       list.push({ y:n.y, kind:1, draw:g=>{ if(sh&&f) drawFrameBreath(g,sh,f,x,y,breath);
         if(mark&&D.cue&&D.cue.draw==="bubble") npcBubble(g,x,y-50-(still?0:(beat-Math.floor(beat))<.2?2:0));
         else if(mark&&cue&&hasFrame(cue,D.cue.frame)){ const bob=still?0:Math.floor(S.t/20)%2; drawFrame(g,cue,D.cue.frame,x,y-48-bob,false,.5); } } }); } }
+  function drawTurnIn(g,proj){
+    if(S.mode!=="walk") return;
+    const n=here.find(q=>q.d.board);
+    if(!n||!turnIn(n.d)) return;
+    const x=proj.x(n.x), y=proj.y(n.y), p=o.me(), near=Math.hypot(n.x-p.x,n.y-p.y)<=80;
+    if(x<0||x>=SCREEN||y<28||y>=SCREEN) return;
+    const top=Math.max(64,y-50*proj.s);
+    npcBubble(g,x,top,true);
+    if(near){
+      const label="Turn in Quest here", w=tw(label)+16, left=clamp(Math.round(x-w/2),4,SCREEN-w-4), ty=top-44;
+      kPanel(g,left,ty,w,24,C.gold,C.well);
+      putMid(g,label,left+w/2,ty+4,C.gold);
+    }
+  }
   /* ----- what the rest of the game asks ----- */
   function rect(id){ sync(); const n=here.find(q=>q.d.id===id); return n?box(n):null; }
   /* where the guide aims for a person: the middle of their body, so its marker bobs over their head, not on their face */
@@ -5979,18 +5950,21 @@ function makeNpcs(o){
       for(const k in (v.heard||{})) if(Number.isFinite(v.heard[k])) s.heard[k]=v.heard[k]|0; for(const k in (v.idx||{})) if(Number.isFinite(v.idx[k])) s.idx[k]=v.idx[k]|0;
       s.best=Math.max(0,v.best|0); s.streak=Math.max(0,v.streak|0); s.board=!!v.board; } S.npc=s; }
   function reset(){ S.npc=blank(); hereMap=null; speaking=null; }
-  function state(){ sync(); return { here:here.map(n=>({ id:n.d.id, x:n.x, y:n.y, facing:n.facing, walking:n.walking, ghost:n.ghost, fresh:fresh(n.d), frame:frameOf(n,S.t*STEP_MS,o.beat()) })),
+  function state(){ sync(); return { here:here.map(n=>({ id:n.d.id, x:n.x, y:n.y, facing:n.facing, walking:n.walking, ghost:n.ghost, fresh:fresh(n.d), turnIn:turnIn(n.d), frame:frameOf(n,S.t*STEP_MS,o.beat()) })),
       met:Object.keys(N().met), best:N().best, streak:N().streak, paid:Object.keys(N().paid), gigs:B.gigs.map(g=>Object.assign({id:g.id,label:gigLabel(g),paid:!!N().paid[g.id]},ready(g))) }; }
-  return { step, at, talk, collect, rect, aim, takesOver, save, load, reset, state, openBoard, has:id=>defs.some(d=>d.id===id), defs:()=>defs };
+  return { step, at, talk, collect, drawTurnIn, rect, aim, takesOver, save, load, reset, state, openBoard, has:id=>defs.some(d=>d.id===id), defs:()=>defs };
 }
 /* The shop screens are phase C's. Until they are connected, a shopkeeper's talk ends here: one line, and no screen. */
 function npcShopStub(id){ return ["The counter's not open yet. Come back soon."]; }
 /* "something new to say": a small gold speech bubble with an exclamation mark, drawn as interface (it replaced the half-size quest-log sticker) */
-function npcBubble(g,x,y){ x=Math.round(x); y=Math.round(y); const w=16, h=16;
+function npcBubble(g,x,y,question=false){ x=Math.round(x); y=Math.round(y); const w=16, h=16;
   g.fillStyle=C.ink; g.fillRect(x-w/2-1,y-h,w+2,h); g.fillRect(x-w/2,y-h-1,w,h+2); g.fillRect(x-3,y+1,6,3); g.fillRect(x-1,y+4,3,2);
   g.fillStyle=C.gold; g.fillRect(x-w/2+1,y-h+1,w-2,h-2); g.fillRect(x-2,y,4,2); g.fillRect(x,y+2,1,2);
   g.fillStyle=C.goldHi; g.fillRect(x-w/2+2,y-h+2,w-5,1);
-  g.fillStyle=C.ink; g.fillRect(x-1,y-h+4,3,6); g.fillRect(x-1,y-h+11,3,2); }
+  g.fillStyle=C.ink;
+  if(question){ g.fillRect(x-3,y-h+4,6,2); g.fillRect(x+1,y-h+6,2,2); g.fillRect(x-1,y-h+8,3,2); }
+  else g.fillRect(x-1,y-h+4,3,6);
+  g.fillRect(x-1,y-h+11,3,2); }
 
 /* ===== 57-coop.js ===== */
 /* ---------- coop: playing together (coop hook: a new part; it reaches the older parts only through the hooks
@@ -7032,7 +7006,7 @@ function makeSocial(c){
   function step(){ const t0=perfNow(); step0++; try{ step1(); }finally{ prof("step",t0); } }
   function step1(){ if(!on()){ if(wheel) wheel=null; if(compose) closeCompose(); }
     while(dq.length) domEvent0(dq.shift());
-    /* the key registry's actions (origin/keybinds reserves chat T, qchat Q, ptt G held): read here, so when that branch is
+    /* the key registry's actions (origin/keybinds reserves chat T, qchat F, ptt G held): read here, so when that branch is
        merged the keys work through it and makeSocialDom's own listener stands aside (it checks for keyAction) */
     if(on()&&S.mode!=="title"){ const I=c.input; if(I.took("chat")&&!compose) openCompose(); if(I.took("qchat")) chatTap();
       const ph=!!I.held("ptt"); if(ph!==pttKey){ pttKey=ph; domEvent({k:"talk",on:ph}); dq.length=0; } }
@@ -7040,7 +7014,7 @@ function makeSocial(c){
     if(wheel) wheel.t++; if(compose) compose.t++; if(pan) stepPan();
     if(on()&&S.taps&&S.taps.length) taps();
     if(on()&&++whereT>=30){ whereT=0; const w=S.scene==="battle"?"venue":S.run?"road":"town"; if(w!==lastWhere){ lastWhere=w; tx({t:"xa",w}); } if(myName()!==sentName){ sentName=myName(); tx({t:"xn",s:sentName}); } }
-    /* every player's screen name on their player, on every phone (the combat log reads p.name) */
+    /* every player's screen name on their player, on every phone */
     if(on()&&step0%15===0){ const p=me(); if(p) p.name=myName(); for(const s of partners()){ const q=playerOf(s); if(q) q.name=rawName(s); } }
     voiceStep(); }
   function taps(){ const used=new Set();
@@ -7384,7 +7358,7 @@ function makeSocial(c){
     else if(e.k==="text"){ draft=String(e.v||"").replace(CHAT_DROP,"").replace(/\s+/g," ").slice(0,SOCIAL.maxChars); }
     else if(e.k==="enter"){ if(compose) send(); }
     else if(e.k==="esc"){ if(compose){ closeCompose(); SND.menuBack(); } else if(wheel){ wheel=null; SND.menuBack(); } }
-    else if(e.k==="key"){ if(!on()||S.mode==="title") return; if(e.code==="KeyT"&&!compose) openCompose(); else if(e.code==="KeyQ") chatTap(); else if(wheel&&/^Digit[1-8]$/.test(e.code)) pickWheel(+e.code.slice(5)-1); } }
+    else if(e.k==="key"){ if(!on()||S.mode==="title") return; if(e.code==="KeyT"&&!compose) openCompose(); else if(e.code==="KeyF") chatTap(); else if(wheel&&/^Digit[1-8]$/.test(e.code)) pickWheel(+e.code.slice(5)-1); } }
   /* what the shell shows: the buttons, the unread mark, where to lay the hidden text field (game pixels) and its text */
   function view(){ const r=on(); let field=null; if(r&&compose&&chatOn) field=composeLayout().field; else if(r&&wheel){ const L=wheelLayout(); field=L.cells[L.cells.length-1]; }
     const f=focusWant; focusWant=0;
@@ -7464,13 +7438,13 @@ function makeSocialDom(ctl,stage,keysEl,get){
   inp.addEventListener("input",()=>{ const v=inp.value.replace(CHAT_DROP,""); if(v!==inp.value) inp.value=v; ev({k:"text",v}); });
   inp.addEventListener("keydown",e=>{ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); ev({k:"enter"}); } else if(e.key==="Escape"){ e.preventDefault(); ev({k:"esc"}); inp.blur(); } });
   inp.addEventListener("keyup",e=>e.stopPropagation());
-  /* keys, ahead of the game's own: T types, Q opens quick chat (1-8 pick), G is push to talk. Only in a room. With the
-     key registry in the build (origin/keybinds: actions chat, qchat, ptt), T, Q and G are left to it and only 1-8 and
+  /* keys, ahead of the game's own: T types, F opens quick chat (1-8 pick), G is push to talk. Only in a room. With the
+     key registry in the build (origin/keybinds: actions chat, qchat, ptt), T, F and G are left to it and only 1-8 and
      Esc on an open pad are taken here. */
   const registry=()=>{ try{ return typeof keyAction==="function"; }catch(_){ return false; } };
   function onKey(e){ if(e.target===inp||e.ctrlKey||e.metaKey||e.altKey) return; const s=S(); if(!s||!s.inRoom()) return; const v=s.view(), reg=registry();
     if(e.code==="KeyG"&&!reg){ e.preventDefault(); e.stopPropagation(); if(!e.repeat&&!keyG){ keyG=true; ev({k:"talk",on:true}); } return; }
-    if(((e.code==="KeyT"||e.code==="KeyQ")&&!reg)||(v.open&&/^Digit[1-8]$/.test(e.code))){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) ev({k:"key",code:e.code}); if(e.code==="KeyT") setTimeout(()=>{ try{ inp.hidden=false; inp.focus(); }catch(_){} },0); return; }
+    if(((e.code==="KeyT"||e.code==="KeyF")&&!reg)||(v.open&&/^Digit[1-8]$/.test(e.code))){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) ev({k:"key",code:e.code}); if(e.code==="KeyT") setTimeout(()=>{ try{ inp.hidden=false; inp.focus(); }catch(_){} },0); return; }
     if(e.code==="Escape"&&v.open){ e.preventDefault(); e.stopPropagation(); ev({k:"esc"}); } }
   function onKeyUp(e){ if(e.code==="KeyG"&&keyG){ keyG=false; ev({k:"talk",on:false}); e.stopPropagation(); } }
   addEventListener("keydown",onKey,true); addEventListener("keyup",onKeyUp,true);
@@ -7483,7 +7457,7 @@ function makeSocialDom(ctl,stage,keysEl,get){
   /* each frame: show what the game says (cheap: only changes touch the page) */
   function sync(){ const s=S(); if(!s) return; const v=s.view(), P=plan, set=(k,val,fn)=>{ if(last[k]!==val){ last[k]=val; fn(val); } };
     set("offerVoice",v.offerVoice,show=>{ choice.hidden=!show; });
-    set("room",v.room,r=>{ chat.hidden=!r; if(keysEl&&keysText) keysEl.textContent=r?keysText.replace(" · Esc: menu"," · T chat · Q quick · G talk · Esc: menu"):keysText; });
+    set("room",v.room,r=>{ chat.hidden=!r; if(keysEl&&keysText) keysEl.textContent=r?keysText.replace(" · Esc: menu"," · T chat · F quick · G talk · Esc: menu"):keysText; });
     set("unread",v.unread>0&&!v.open,u=>chat.classList.toggle("unread",u)); set("open",v.open,o=>chat.classList.toggle("open",o));
     set("talk",v.room&&v.voice>0,t=>{ talk.hidden=!t; });
     set("tlabel",v.voice===2?(v.selfMute?"UNMUTE":"MUTE"):"TALK",l=>{ talk.textContent=l; talk.setAttribute("aria-label",v.voice===2?(v.selfMute?"Unmute microphone":"Mute microphone"):"Push to talk"); });
@@ -8685,7 +8659,7 @@ function makeEndless(env){
     const dm=r?r.stats.dmg:{}, best=r&&r.pairBest;
     const rows=[["Waves",o.waves+(best&&best.waves>o.waves?"  (best "+best.waves+")":"")],["Time",Math.floor(o.secs/60)+":"+String(Math.floor(o.secs%60)).padStart(2,"0")],["Retuned",o.retunes],["Combos",o.combos],
       ["Damage",(r?r.seats:[]).map(s=>Math.round(dm[s]||0)).join(" / ")],["Level",r?r.lvl:1]]; if(r&&r.paid) rows.push(["Nytecoin","+"+r.paid]);
-    if(r) putMid(g,(r.seats||[]).map(s=>r.names[s]||"P"+(s+1)).join(" + "),SCREEN/2,40,C.dim);
+    if(r) putMid(g,fitText((r.seats||[]).map(s=>r.names[s]||"P"+(s+1)).join(" + "),KR-KL,TS),SCREEN/2,40,C.dim);
     rows.forEach((q,i)=>{ if(!still&&t<i*6) return; const y=62+i*21; put(g,q[0],KL+4,y,C.text); kPutR(g,String(q[1]),KR-4,y,C.white); });
     const sy=62+rows.length*21+4, show=still||t>rows.length*6+10; if(show){ kRule(g,sy-2); put(g,"Score",KL+4,sy+8,C.gold); const sc=String(r?r.score:0); kHead(g,sc,KR-4-kHeadW(sc,21),sy+4,C.gold,21); }
     const s2=r&&r.scored, late=still||t>rows.length*6+30, by=sy+34;
@@ -8738,7 +8712,7 @@ function makeEndless(env){
 const TOP_BAR=54;            // room for the loader's 44-point close button
 const CTL_MIN=196;           // least height kept for the on-screen controls (three 44-point rows and Menu)
 const TOP_SLIM=8;            // the same gap in the standalone preview, which has no close button
-const KEYS_BAR=30;           // height of the key hint shown instead, when a keyboard or controller is in use
+const KEYS_BAR=48;           // height of the key hint shown instead, when a keyboard or controller is in use
 const SIDE_MIN=172;          // least width kept each side of the screen when the phone is held sideways
 const SWIPE_PX=22;           // how far a finger must travel on the game screen to count as a swipe
 const REST_PX=7;             // a finger within this of where it landed is still resting
@@ -8790,7 +8764,7 @@ const shellCss=`
 #nqRpg .rg-mmb.on{background:#4b3373;transform:translateY(1px)}#nqRpg .rg-mmb[hidden]{display:none}
 #nqRpg .rg-ctl[data-pad=plain] .rg-mmb{opacity:.35}
 #nqRpg .rg-ctl[data-dot=on] .rg-menu::after{content:attr(data-n);position:absolute;top:-7px;right:-5px;min-width:12px;height:16px;padding:0 3px;border-radius:9px;background:#ffe28a;border:2px solid #150738;box-sizing:content-box;color:#150738;font-size:11px;line-height:16px;letter-spacing:0;text-align:center;font-weight:800}
-#nqRpg .rg-keys{position:absolute;height:${KEYS_BAR}px;display:grid;place-items:center;font-size:12px;color:#8f7fb8;text-align:center;white-space:nowrap;overflow:hidden}
+#nqRpg .rg-keys{position:absolute;height:${KEYS_BAR}px;box-sizing:border-box;padding:4px 6px;font-size:12px;line-height:13px;color:#8f7fb8;text-align:center;overflow-wrap:anywhere;overflow:auto}
 /* left-handed (Controls screen, Touch tab): the D-pad goes right and the A cluster left, mirrored so A stays in the outer corner */
 #nqRpg .rg-ctl[data-hand=left] .rg-dpad{left:auto;right:var(--dx)}
 #nqRpg .rg-ctl[data-hand=left] .rg-act{right:auto;left:var(--ax)}
@@ -8999,14 +8973,19 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   function onWheel(e){ if(!world||!world.pinchOK||!world.pinchOK()) return; e.preventDefault(); if(Math.abs(e.deltaY)<4||e.timeStamp-wheelAt<250) return; wheelAt=e.timeStamp; input.gesture({type:"pinch",dir:e.deltaY<0?1:-1,stamp:e.timeStamp}); }
   function dropPinch(){ pinch=null; for(const f of fingers.values()) if(f.held){ clearTimeout(f.held); f.held=null; } }
   const spread=()=>{ const a=[...fingers.values()]; return a.length>=2?Math.hypot(a[0].cx-a[1].cx,a[0].cy-a[1].cy):0; };
-  function cvDown(e){ e.preventDefault(); wake(); const p=gamePt(e); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  function cvDown(e){
+    const mouse=e.pointerType==="mouse";
+    if(mouse&&e.button!==0)return;
+    e.preventDefault(); wake();
+    if(mouse)input.setMode("keys");
+    const p=gamePt(e); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,t:e.timeStamp,swiped:false,gx:p.x,gy:p.y});
     if(fingers.size===2&&world&&world.pinchOK&&world.pinchOK()){ for(const f of fingers.values()){ f.swiped=true; if(f.held){ clearTimeout(f.held); f.held=null; } } pinch={d0:Math.max(1,spread())}; return; }   /* map hook */
     if(pinch&&fingers.size<2) pinch=null;   /* map hook: a pinch whose fingers were lost is over */
     if(pinch) return;
-    const gd={type:"down",x:p.x,y:p.y,stamp:e.timeStamp,id:e.pointerId};
+    const gd={type:"down",x:p.x,y:p.y,stamp:e.timeStamp,id:e.pointerId,mouse};
     /* map hook: where a pinch is possible a touch waits 70 ms before it counts, so the first finger of a pinch never opens a door */
-    if(world&&world.pinchOK&&world.pinchOK()){ const f=fingers.get(e.pointerId); f.held=setTimeout(()=>{ if(f.held&&!pinch) input.gesture(gd); f.held=null; },70); f.gd=gd; return; }
+    if(!mouse&&world&&world.pinchOK&&world.pinchOK()){ const f=fingers.get(e.pointerId); f.held=setTimeout(()=>{ if(f.held&&!pinch) input.gesture(gd); f.held=null; },70); f.gd=gd; return; }
     input.gesture(gd); }
   function cvMove(e){ const f=fingers.get(e.pointerId); if(!f) return; f.cx=e.clientX; f.cy=e.clientY;
     if(pinch){ const d=spread(); if(!pinch.done&&(d>pinch.d0*PINCH_IN||d<pinch.d0*PINCH_OUT)){ input.gesture({type:"pinch",dir:d>pinch.d0?1:-1,stamp:e.timeStamp}); pinch.done=true; } return; }   /* map hook: one whole step per pinch, past a dead zone; lift the fingers for the next */
@@ -9016,7 +8995,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     if(d>=SWIPE_PX){ f.swiped=true; const p=gamePt(e); input.gesture({type:"swipe",dir:Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down"),x:p.x,y:p.y,stamp:f.t,id:e.pointerId}); } }
   function cvUp(e){ const f=fingers.get(e.pointerId); if(!f){ if(!fingers.size) pinch=null; return; } fingers.delete(e.pointerId); if(f.held){ clearTimeout(f.held); f.held=null; if(!pinch) input.gesture(f.gd); } if(pinch&&fingers.size===0) pinch=null; input.gesture({type:"up",stamp:e.timeStamp,id:e.pointerId,swiped:f.swiped}); }   /* map hook: the pinch ends with its last finger */
   /* where each pointer is, every move: the Controls list scrolls under a dragging finger and its focus follows the mouse */
-  function cvPoint(e){ const mouse=e.pointerType==="mouse", p=gamePt(e); input.point({id:e.pointerId,x:p.x,y:p.y,down:mouse?e.buttons>0:fingers.has(e.pointerId),mouse}); }
+  function cvPoint(e){ const mouse=e.pointerType==="mouse", p=gamePt(e); input.point({id:e.pointerId,x:p.x,y:p.y,down:mouse?!!(e.buttons&1):fingers.has(e.pointerId),mouse}); }
   function cvGone(e){ const mouse=e.pointerType==="mouse"; if(mouse&&e.type==="pointerup"){ cvPoint(e); return; } input.point({id:e.pointerId,gone:true,mouse}); }
   const layer=stage.parentNode||stage, WAKE=["pointerdown","pointerup","touchend","click","keydown"];
 
@@ -9041,8 +9020,8 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
         if(opts.local&&typeof location!=="undefined"&&/[?&]encore=1/.test(location.search)) window.RPG_TEST_ENCORE=true;   /* endless hook: the dev switch, this computer only: "Encore solo (test)" at the van on the tester's save */
         input.listen(); addEventListener("resize",layout); document.addEventListener("visibilitychange",onVis); addEventListener("pagehide",onVis);
         layer.addEventListener("pointerdown",onTouch,true); for(const n of WAKE) (n==="keydown"?window:layer).addEventListener(n,wake,true);
-        cv.addEventListener("pointerdown",cvDown); cv.addEventListener("pointermove",cvMove); cv.addEventListener("pointerup",cvUp); cv.addEventListener("pointercancel",cvUp);   /* map hook: the wheel zooms through the key registry (zin / zout on WheelUp / WheelDown), so no listener of its own here: it would zoom twice */
-        for(const n of ["pointerdown","pointermove"]) cv.addEventListener(n,cvPoint); for(const n of ["pointerup","pointercancel","pointerleave"]) cv.addEventListener(n,cvGone);   /* keys hook */
+        cv.addEventListener("pointerdown",cvDown); cv.addEventListener("pointermove",cvMove); cv.addEventListener("pointerup",cvUp); cv.addEventListener("pointercancel",cvUp); cv.addEventListener("lostpointercapture",cvUp);   /* map hook: the wheel zooms through the key registry (zin / zout on WheelUp / WheelDown), so no listener of its own here: it would zoom twice */
+        for(const n of ["pointerdown","pointermove"]) cv.addEventListener(n,cvPoint); for(const n of ["pointerup","pointercancel","pointerleave","lostpointercapture"]) cv.addEventListener(n,cvGone);   /* keys hook */
         layout(); run(); if(opts.ready) opts.ready(); }); })
     .catch(e=>{ if(alive&&opts.fail) opts.fail(e&&e.plain?e.message:"The game's files could not be loaded. Check your signal and try again."); });
 
@@ -9684,7 +9663,7 @@ function makeSetlistScreen(SL,env){
   let s=null;
   const ch=()=>SL.who(), songAt=(c,t)=>slSong(TD,ch(),SL_BRANCHES[c]+"_"+t);
   const stateOf=id=>slState(TD,ch(),SL.bits(ch()),id,SL.free(ch()));
-  const atVan=()=>!!(s&&s.van)&&!S.run, readOnly=()=>!!S.run;
+  const atVan=()=>!!(s&&s.van)&&!S.run, readOnly=()=>!!S.en;
   const day=()=>slDay(env.now?env.now():Date.now());
   const price=()=>slRewritePrice(TD,SL.sv(),day());
   const REW={x:252,y:10,w:88,h:34};
@@ -9699,7 +9678,7 @@ function makeSetlistScreen(SL,env){
     if(dt>0&&s.tr===5&&atVan()){ s.on="rew"; s.lift=null; s.say=null; SND.move(); return; }
     const c=clamp(s.c+dc,0,2), t=clamp(s.tr+dt,1,5); if(c===s.c&&t===s.tr) return; s.c=c; s.tr=t; s.lift=null; s.say=null; s.breath=2; SND.move(); }
   function pressNode(){ const so=sel(); if(!so) return; const st=stateOf(so.id);
-    if(readOnly()) return nope("On a run, talents can only be read. Change them in town.");
+    if(readOnly()) return nope("Pick Encore upgrades at the breather.");
     if(s.pend&&!s.pend.hit) land(true);                                    // a second song taken before the first one's beat: the first lands at once
     if(st==="taken") return nope(atVan()?"Learned. Rewrite to change it.":"Learned. Rewrite at the van to change it.");
     if(st==="soon") return nope(so.soon||"Coming soon.");
@@ -9750,7 +9729,7 @@ function makeSetlistScreen(SL,env){
      icon whole; can be taken: the icon with the outline breathing on the beat; anything else: the icon dimmed, no busy outline. */
   const ICONS="a11_talent_icons";
   function iconOf(so){ const sh=env.sheet&&env.sheet(ICONS); if(!sh||!sh.img) return null; for(const n of ["tl_"+ch()+"_"+so.id,"tl_"+so.id]) if(hasFrame(sh,n)) return [sh,n]; return null; }
-  /* slice-05: what a talent looks like: "open" (bright, the lilac outline) only when it can be taken right now; on a run nothing can */
+  /* slice-05: what a talent looks like: "open" (bright, the lilac outline) only when it can be taken right now; during Encore it can only be read */
   const looks=id=>{ const st=stateOf(id); return st==="open"&&readOnly()?"poor":st; };
   function node(g,c,t,so){ const ic=iconOf(so); if(!ic) return nodeShape(g,c,t,so);
     const st=looks(so.id), x=COLX[c], y=tierY(t), br=BR[c], pd=s.pend&&s.pend.id===so.id?s.pend:null, lifted=s.lift===so.id, up=lifted&&motion()?-2:0;
@@ -9800,15 +9779,15 @@ function makeSetlistScreen(SL,env){
       const lines=s.say?[s.say]:s.ask?["Rewrite your talents? Every point comes back.",p?p+" Nytecoin. You have "+w+".":"Free: the first rewrite today."]:["Rewrite: unlearn every talent and place your points again.",p?"Today's free one is used. "+p+" Nytecoin.":"The first rewrite each day is free."];
       return words(g,lines,K,y,!!s.say&&/Need/.test(s.say)); }
     if(!so) return; const st=stateOf(so.id), name=big?so.short:so.name, cost=so.cost+" point"+(so.cost>1?"s":"");
-    put(g,name,X,y,C.star,K); kNumR(g,cost,338,y+(big?3:0),st==="taken"?C.gold:C.dim,big?TS:TS);
+    put(g,fitText(name,338-X-kNumW(cost)-8,K),X,y,C.star,K); kNumR(g,cost,338,y+(big?3:0),st==="taken"?C.gold:C.dim);
     y+=big?26:19;
-    const status=s.say?s.say:st==="taken"?"Learned.":st!=="open"?whyNot(so,st):readOnly()?"Change it in town, between runs.":s.lift===so.id?"Press A again to take it.":s.pend&&s.pend.id===so.id?"Learned.":"Press A to choose it.";
-    if(big){ put(g,so.brief,X,y,C.text,3); y+=26; words(g,[status],TS,y+2,false,true); return; }
+    const status=s.say?s.say:st==="taken"?"Learned.":st!=="open"?whyNot(so,st):readOnly()?"Pick Encore upgrades at the breather.":s.lift===so.id?"Press A again to take it.":s.pend&&s.pend.id===so.id?"Learned.":"Press A to choose it.";
+    if(big){ put(g,fitText(so.brief,324,K),X,y,C.text,K); y+=26; put(g,fitText(status,324,TS),X,y+2,C.star); return; }
     /* slice-05: the reason is never cut off: a reason two lines long takes the place of the effect's second line (the brief stands in) */
     const SLn=wrapText(status,324,TS).slice(0,2), L=SLn.length>1?[so.brief]:wrapText(so.line,324,TS).slice(0,2); L.forEach((l,i)=>put(g,l,X,y+i*18,C.text)); y+=L.length*18+1;
     const sc=s.say&&/Need/.test(s.say)?C.down:st==="open"&&!readOnly()?C.star:noneYet()&&st!=="taken"?C.star:C.dim;
-    if(st==="open"&&!readOnly()&&!s.say){ kAChip(g,X,y-3); put(g,status,X+24,y,sc); } else SLn.forEach((l,i)=>put(g,l,X,y+i*18,sc)); }
-  function words(g,lines,K,y,warn,one){ const out=[]; for(const l of lines) for(const w of wrapText(l,324,K)) out.push(w); out.slice(0,one?1:K===3?3:4).forEach((l,i)=>put(g,l,14,y+i*(K===3?24:18),i===out.length-1&&warn?C.down:i===0?C.star:C.text,K)); }
+    if(st==="open"&&!readOnly()&&!s.say){ const offset=kAChipW()+6; kAChip(g,X,y-3); put(g,fitText(status,324-offset,TS),X+offset,y,sc); } else SLn.forEach((l,i)=>put(g,l,X,y+i*18,sc)); }
+  function words(g,lines,K,y,warn){ const out=[]; for(const l of lines) for(const w of wrapText(l,324,K)) out.push(w); out.slice(0,K===3?3:4).forEach((l,i)=>put(g,l,14,y+i*(K===3?24:18),i===out.length-1&&warn?C.down:i===0?C.star:C.text,K)); }
   return { open, step, render, active:()=>!!s, close:()=>{ if(s) close(); }, state:()=>s?{ c:s.c, tr:s.tr, on:s.on, lift:s.lift, pend:s.pend?{id:s.pend.id,hit:s.pend.hit,beat:s.pend.beat}:null, ask:s.ask?s.ask.i:null, say:s.say, van:atVan(), ro:readOnly(), sel:sel()?sel().id:null, freeze:s.freeze, why:sel()&&stateOf(sel().id)!=="open"&&stateOf(sel().id)!=="taken"?whyNot(sel(),stateOf(sel().id)):null, points:SL.free(ch()), takeable:slSongs(TD,ch()).filter(x=>stateOf(x.id)==="open").map(x=>x.id) }:null };
 }
 
@@ -9996,7 +9975,7 @@ function makeHud(env){
     let x=SCREEN-4-HUD_SLOT; for(let i=1;i>=0;i--){ out.potions[i]={x,y:SCREEN-6-HUD_SLOT,s:HUD_SLOT,i}; x-=HUD_SLOT+4; }
     x-=8; for(let i=sk.length-1;i>=0;i--){ out.skills[i]={x,y:SCREEN-6-HUD_SLOT,s:HUD_SLOT,i}; x-=HUD_SLOT+6; }
     return out; }
-  /* the top of the bottom band: the strip, the quest line and the combat log sit above it */
+  /* the top of the bottom band: the strip and the quest line sit above it */
   function floor(){ if(S.mode==="battle") return SCREEN; const I=PC.hudInfo(), L=I.L;
     if(L&&L.hit){ return levelPlate().y-4; }
     return keys()&&S.scene==="town"?SCREEN-6-HUD_SLOT-12:Math.min(HUD_BAR.y,HUD_MED.cy-HUD_MED.r-3)-6; }   /* the medallion's rosette reaches 3 above its disc */
@@ -10228,10 +10207,14 @@ function makeHud(env){
     let bot=y0+h; if(bottomRow()) bot=Math.min(bot,SCREEN-6-HUD_SLOT-7); else if(hypeUp) bot=Math.min(bot,SCREEN-52-4);
     const dy=bot-(y0+h);   /* with keys the skill row holds the bottom right, and on touch the gold button may: the plate rises above them */
     return { x:2, y:HUD_MED.cy-HUD_MED.r-3+dy, w:Math.min(SCREEN-4,wFull), h:HUD_MED.r*2+6, tw0, tal, dy }; }
+  function levelGrow(L){
+    if(!motion()) return 1;
+    return clamp(easeBack(Math.min(1,L.t/9))-(L.out>0?easeIn(L.out/8):0),0,1.2);
+  }
   function drawLevelUp(g,I){ const L=I.L, cm=calm(), full=!motion(), t=L.t, e=beatNow()-L.start, P0=levelPlate();
     const shown=full?3:[1,1.5,2].filter(a=>e>=a).length, talOn=P0.tal&&(full||e>=2.5), want=Math.min(P0.w,HUD_MED.r*2+10+P0.tw0+12+shown*34+(talOn?P0.tal:0)+(shown?16:6));
     if(L.pw==null) L.pw=want; L.pw=full?want:L.pw+(want-L.pw)*.35;
-    const grow=full?1:easeBack(Math.min(1,t/9)), out=L.out>0&&!full?easeIn(L.out/8):0, k=clamp(grow-out,0,1.2), w=Math.round(lerp(HUD_MED.r*2+6,L.pw,k));
+    const k=levelGrow(L), w=Math.round(lerp(HUD_MED.r*2+6,L.pw,k));
     const white=t<=1&&!cm.flash, lift=Math.round(P0.dy*clamp(k,0,1)), py=P0.y-P0.dy+lift, mx=HUD_MED.cx, my=HUD_MED.cy+lift;
     /* the plate grows out of the medallion to the right */
     if(w>HUD_MED.r*2+8){ kShadow(g,P0.x,py,w,P0.h); kPanel(g,P0.x,py,w,P0.h,C.gold,C.well);
@@ -10251,7 +10234,22 @@ function makeHud(env){
 
   /* ----- touch: the medallion opens the Setlist when a slot is free, the character screen otherwise ----- */
   const medTap={x:0,y:SCREEN-46,w:46,h:46};
-  function openMed(){ if(S.scene!=="town"||S.mode!=="walk"||(PC.hudInfo().L&&PC.hudInfo().L.hit)) return false; const T=talents(); if(SND.ok) SND.ok(); if(T&&T.free>0&&T.open){ T.open(); return true; } if(PC.openChar){ PC.openChar(0); return true; } return false; }
+  function hitMed(t){
+    if(kHit(medTap,t)) return true;
+    const L=PC.hudInfo().L, T=talents();
+    if(!L||!L.hit||!T||T.free<=0) return false;
+    const P0=levelPlate(), w=Math.round(lerp(HUD_MED.r*2+6,L.pw||P0.w,levelGrow(L)));
+    const y=P0.y-P0.dy+Math.round(P0.dy*clamp(levelGrow(L),0,1));
+    return kHit({x:P0.x,y,w,h:P0.h},t);
+  }
+  function openMed(){
+    if(S.scene!=="town"||S.mode!=="walk") return false;
+    const T=talents();
+    if(T&&T.free>0&&T.open){ if(SND.ok) SND.ok(); T.open(); return true; }
+    if(PC.hudInfo().L&&PC.hudInfo().L.hit) return true;
+    if(PC.openChar){ if(SND.ok) SND.ok(); PC.openChar(0); return true; }
+    return false;
+  }
 
   /* ----- the skill faces of the touch buttons (40 x 40 art pixels, shrunk by the shell) ----- */
   function faceKey(i){ const p=me(), s=skillSlots(p)[i]; if(!s) return "none"; const gl=s.ready&&clock.going()&&flash()&&motion()?Math.floor((((beatNow()%4)+4)%4)*8):0;
@@ -10278,7 +10276,7 @@ function makeHud(env){
   function state(){ const p=me(); return { plate:plateLayout(), pouch:pouchList().map(e=>({id:e.id,value:e.value,shown:H[e.id].shown,of:e.of||null})), skills:skillSlots(p).map(s=>({id:s.id,icon:s.icon,tier:s.tier,label:s.label,hold:s.hold,charge:s.charge,frac:Math.round(s.frac*100)/100,poor:s.poor,ready:s.ready,cost:s.cost,beats:s.beats==null?null:s.beats,key:keyCap(s.action)})),
     zones:zones(), floor:floor(), row:!!bottomRow(), pulse:H.pulse, xp:H.xpShown }; }
     const right=()=>{ const L=plateLayout(), s=sockets(); return s.length?s[s.length-1].x+s[s.length-1].s:L.x+L.w; };
-  return { step, drawTop, drawMeter, meterBox, drawWave, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, openMed, right, skillSlots };
+  return { step, drawTop, drawMeter, meterBox, drawWave, drawBottom, floor, hypeY, zones, state, faceKey, paintFace, medTap, hitMed, openMed, right, skillSlots };
 }
 
 /* ===== 70-progress.js ===== */
@@ -10687,7 +10685,7 @@ function makePhaseC(env){
   function queueLevel(up){ const g=P.lv&&P.lv.from<up.from?P.lv.gains:null; P.lv={ from:P.lv?P.lv.from:up.from, to:up.to, gains:pgDiffGains(P.lv?P.lv.from:up.from,up.to), start:null, out:0, toast:false }; }
   const pgDiffGains=(a,b)=>{ const x=pgLevelBonus(PD,a), y=pgLevelBonus(PD,b); return {health:y.health-x.health,energy:y.energy-x.energy,power:y.power-x.power}; };
   /* the level-up moment: waits for the next beat; one impact frame, a 3-step hit-stop (sprites only), a banner from the level tab for four beats */
-  function stepLevel(){ if(P.lvGold>0) P.lvGold--; if(!P.lv&&P.pending&&!P.pending.shown&&S.mode==="walk"&&S.scene==="town"){ P.pending.shown=true; queueLevel(P.pending); }   /* onboarding: a level gained during a quest's stamp shows once the field is back */
+  function stepLevel(){ if(P.lvGold>0) P.lvGold--; if(!P.lv&&P.pending&&S.mode==="walk"&&S.scene==="town"){ queueLevel(P.pending); P.pending=null; }   /* onboarding: a level gained during a quest's stamp shows once the field is back */
     const L=P.lv; if(!L) return; const b=beatNow();
     if(L.start==null){ L.start=Math.floor(b)+1; return; }
     const e=b-L.start; if(e<0) return;
@@ -11427,10 +11425,10 @@ function makeControlsScreen(env){
     dot(hx(q-D.b/2),q-D.b/2,D.b,"A"); dot(hx(D.s/2),q-(D.b-D.s)/2-D.s/2,D.s,"B"); dot(hx(D.r*.2929+D.s/2),D.r*.2929+D.s/2,D.s,""); dot(hx(q-(D.b-D.s)/2-D.s/2),D.s/2,D.s,"");
   }
   function drawInfo(g){ g.fillStyle="#35245c"; g.fillRect(12,KS.INFO_Y-4,328,1); g.fillStyle=C.rimDim; g.fillRect(12,KS.INFO_Y-3,328,1);
-    const L=infoLines(), fit=s=>{ s=String(s||""); if(textWidth(s,TS)<=324) return s; while(s.length>3&&textWidth(s+"...",TS)>324) s=s.slice(0,-1); return s+"..."; };
+    const L=infoLines();
     const m=K.msg, col=m?(m.kind==="warn"?C.down:m.kind==="ok"?C.star:C.text):C.dim;
     if(m&&!L[0]){ const w=wrapText(m.text,324,TS).slice(0,2); w.forEach((l,i)=>put(g,l,14,KS.INFO_Y+i*19,col)); return; }
-    put(g,fit(L[0]),14,KS.INFO_Y,C.text); put(g,fit(m?m.text:L[1]),14,KS.INFO_Y+19,col); }
+    put(g,fitText(L[0],324,TS),14,KS.INFO_Y,C.text); put(g,fitText(m?m.text:L[1],324,TS),14,KS.INFO_Y+19,col); }
   function infoLines(){ const tab=tabId(), kind=kindOf();
     if(K.zone==="tabs") return [tab==="keys"?"Keys, for a keyboard.":tab==="pad"?"Buttons, for a controller.":"The buttons under the screen.",tab==="touch"?"Keys need a keyboard: see KEYS.":"Left and right: change tab."];
     if(K.zone==="foot") return K.col===0?["Reset all",tab==="touch"?"Right-handed, medium buttons.":"Everything on this tab, as it came."]:["Done","Saved on this "+(input.mode()==="touch"?"phone.":"device.")];

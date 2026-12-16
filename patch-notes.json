@@ -2,6 +2,15 @@
   "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
   "updates": [
     {
+      "date": "2026-12-16",
+      "title": "NYTEGAZE RPG controls and quests",
+      "items": [
+        "On PC, left click attacks and Q, E, and R use your skills. Quick Chat is on F.",
+        "Spend talent points during Story runs. A gold question mark over Tock shows when you have a quest reward to collect.",
+        "We removed the combat ticker and fixed skill tips that could stick on screen."
+      ]
+    },
+    {
       "date": "2026-12-15",
       "title": "NYTEGAZE RPG",
       "items": [
