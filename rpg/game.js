@@ -3910,6 +3910,31 @@ function makeWorld(env){
   function drawGlows(g,cam){ if(!map||map.wild) return; const k=calm().motion?.6:.45+.35*Math.abs(((S.t%120)/60)-1);
     for(const t of map.things){ if(!t.use) continue; const x0=Math.round(t.rect[0]-cam.x), x1=Math.round(t.rect[2]-cam.x), y=Math.round(t.rect[3]-cam.y); if(x1<0||x0>SCREEN||y<0||y>SCREEN+4) continue;
       g.globalAlpha=k; g.fillStyle=C.gold; for(let x=x0+2;x<x1-2;x+=6) g.fillRect(x,y,3,2); g.fillRect(x0,y-6,2,8); g.fillRect(x1-2,y-6,2,8); g.globalAlpha=1; } }
+  function inSharedTown(){
+    return !S.fresh&&S.scene==="town"&&map?.id===WORLD.start&&!S.run&&!S.hold&&
+      S.mode!=="fade"&&S.mode!=="ko"&&!(CO&&CO.inRoom());
+  }
+  function townSnapshot(){
+    if(!inSharedTown()) return null;
+    const p=me(), walking=S.mode==="walk"&&p.walking;
+    return {char:p.char,look:lookOfP(p),name:CT.nameOf(),x:Math.round(p.x),y:Math.round(p.y),
+      facing:p.facing,walking,running:walking&&(p.walkT>=18||p.speed>2)};
+  }
+  function townVisitors(){
+    if(!inSharedTown()||!env.townPlayers) return [];
+    return [...env.townPlayers()].filter(p=>canPlay(p.char));
+  }
+  function drawTownNames(g,cam){
+    const proj=vproj(cam), player=keepOut(cam);
+    for(const p of townVisitors()){
+      const x=proj.x(p.x), y=proj.y(p.y)-Math.round(56*proj.s);
+      if(x<4||x>SCREEN-4||y<62||y>SCREEN-40) continue;
+      const name=ctName(p.name), w=tw(name)+12, left=clamp(Math.round(x-w/2),3,SCREEN-w-3);
+      if(over({x:left,y,w,h:20},player)) continue;
+      panel(g,left,y,w,20,C.rimHi);
+      putMid(g,name,left+w/2,y+2,C.text);
+    }
+  }
   function drawTown(g){ const sh=fx.offset(), c0=camera(), cam={x:c0.x-sh.x,y:c0.y-sh.y}, p=me();
     const ms=S.t*STEP_MS;
     if(rdraw&&road){ rdraw.ground(g,cam,ms); lifeLow(g,cam,ms,false); road.under(g,cam); } else { drawGround(g,map,img||{},cam); lifeLow(g,cam,ms,true); }   /* life hook: under everything that stands */
@@ -3934,6 +3959,11 @@ function makeWorld(env){
           if(glint){ gg.fillStyle=C.cream; const gx=Math.round(c.x-cam.x)+8, gy=Math.round(c.y-cam.y)-24; gg.fillRect(gx,gy-3,1,7); gg.fillRect(gx-3,gy,7,1); } }}); } }
     PK.collect(list,cam,sheet("road_details"));   /* pickup hook */
     for(const q of S.players){ const v=DIRS[q.facing], qx=Math.round(q.x+(q.nudge>0?v.x:0)-cam.x), qy=Math.round(q.y+(q.nudge>0?v.y:0)-cam.y); list.push({y:q.y,kind:2,draw:gg=>drawPlayer(gg,q,qx,qy)}); }
+    for(const q of townVisitors()){
+      if(q.x<cam.x-32||q.x>cam.x+SCREEN+32||q.y<cam.y-8||q.y>cam.y+SCREEN+64) continue;
+      const frame=walkRef({...q,walkT:q.running?18:0});
+      if(frame) list.push({y:q.y,kind:2,draw:gg=>drawFrame(gg,sheet(frame[0]),frame[1],q.x-cam.x,q.y-cam.y)});
+    }
     list.sort((a,b)=>a.y-b.y||a.kind-b.kind);
     for(const o of list) o.draw(g);
     if(rdraw&&road){ road.over(g,cam); rdraw.over(g,cam,ms); }
@@ -4156,7 +4186,7 @@ function makeWorld(env){
     if(S.scene==="title") drawTitle(g);
     else if(S.scene==="battle"&&S.battle) { S.battle.render(g); SOC.drawBattle(g); }   /* social hook: the chat feed over the stage picture, never over the lane */
     else { if(pass!=="hud"){ cam=drawTown(g); drawExits(g,cam); } else cam=camera();   /* map hook: with the view zoomed, the world was drawn in its own pass */
-      drawPlates(g,cam); drawPointer(g,cam); const projected=vproj(cam); npcs.drawTurnIn(g,projected); UI.drawLook(g,cam,projected);   /* at interface size, through the zoomed view when it is zoomed */
+      drawPlates(g,cam); drawTownNames(g,cam); drawPointer(g,cam); const projected=vproj(cam); npcs.drawTurnIn(g,projected); UI.drawLook(g,cam,projected);   /* at interface size, through the zoomed view when it is zoomed */
       drawHud(g); SOC.drawWorld(g,cam);   /* social hook: partners' name plates, edge arrows, chat feed */ MM.drawHud(g); MM.drawViewLabel(g); if(!(EN&&EN.cardOpen())) drawToasts(g,cam);   /* endless hook: no caption over a level-up card */ if(!S.toasts.length) UI.drawHint(g,cam); { const L=layoutCaptions(cam); UI.drawBanner(g,cam,L.track||L.trackAt); UI.drawStamp(g,cam); } drawBox(g,cam);   /* onboarding hook: hint chip, quest banner and stamp, dialogue; map hook: the minimap */
       if(S.mode==="ko"&&S.ko>24) putMid(g,"Out of tune...",SCREEN/2,150,C.text,TS,true); }
     CT.draw(g,cam);   /* ctext hook */
@@ -4192,7 +4222,7 @@ function makeWorld(env){
   const nightOpening=attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap:()=>map,music,menuItems:()=>menuItems(),menuRows});
   menuItems=()=>nightOpening.rows(baseMenuItems());
   return { step:nightOpening.step, render:nightOpening.render, save, sheet,
-    presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
+    townSnapshot, presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
     view:()=>MM.viewNow(), setViews:v=>MM.setViews(v), viewCost:ms=>MM.viewCost(ms), pinchOK:()=>MM.pinchOK(), wantsDrag:()=>MM.wantsDrag(), mm:MM,   /* map hook: the view's zoom, the pinch, drags on the full map */
     /* which controls the shell should show: the fighting set on the map, A and B anywhere else; and the button the coach is pointing at */
     pad(){ const co=S.mode==="walk"&&fight.coaching(), h=S.mode==="walk"&&S.qui.hint&&/^[abcd]$/.test(S.qui.hint.button)?S.qui.hint.button:""; return { kit:kit(me()), plain:S.mode!=="walk"&&S.mode!=="ko", hint:h||(co?co.hint:""), quick:S.scene!=="battle", dot:S.scene==="town"&&talentPts()>0?talentPts():false, mm:S.scene==="town"&&!(MM.broken&&MM.broken())?(S.set.map?"on":"off"):"" };   /* slice-05: mm: the minimap's button ('' hides it: no map here) */   /* setlist hook: dot; slice-05: the number of unspent talent points (the Menu badge shows it), false when none */ },   /* phase C hook: quick: the potion buttons show (hidden on the boss stage) */
@@ -4238,6 +4268,7 @@ function makeWorld(env){
       quests:QL().map(q=>({id:q.id,done:!!S.qdone[q.id],p:progress(q)})), quest:activeQuest()?activeQuest().id:null, flags:Object.keys(S.flags), seen:Object.keys(S.seen),
       ground:kindAt(map,p.x,p.y)===K_GRASS?"grass":"open", pointer:questTarget(), prompt:S.mode==="walk"&&!p.walking&&!!facingThing(), cam:camera(), frame:(walkRef(p)||[])[1], frameSheet:(walkRef(p)||[])[0], action:(actionRef(p)||[])[1]||null, split:(()=>{ const a=actionRef(p), q=a&&splitRef(p,a); return q?{legs:q.legs,join:q.join[1],torso:a[1],sheet:a[0],dx:q.dx,dy:q.dy,face:faceOf(p),moveDir:p.moveDir,walkDist:p.walkDist||0}:null; })(), anim:p.anim?{k:p.anim.k,face:p.anim.face}:null, drawn:p.drawn||null, set:Object.assign({},S.set), toast:S.toasts[0]?S.toasts[0].text:null, toasts:S.toasts.map(t=>t.text), banner:S.banner?S.banner.text:null,
       text:S.text?{screen:S.text.i,screens:S.text.screens.length,done:S.text.done,lines:S.text.screens[S.text.i].lines,who:S.text.screens[S.text.i].who}:null, onb:UI.state(), heard:(audio.heard||[]).slice(-30), mode2:S.mode, menu:S.menu?S.menu.i:null, menuPage:S.menu?S.menu.page:null, menuItems:S.menu?menuItems().map(i=>i.label):null,
+      townVisitors:townVisitors().map(p=>({name:p.name,char:p.char,x:p.x,y:p.y,facing:p.facing})),
       ask:S.ask?{title:S.ask.title,options:S.ask.options.map(o=>o.label),i:S.ask.i}:null, coach:S.coach, track:(function(){ if(S.scene!=="town"||!map) return null; const r=layoutCaptions(camera()).track; return r?{line:r.line,x:r.x,y:r.y,w:r.w,h:r.h}:null; })(), trackLine:trackLine(), plates:S.scene==="town"&&map?plates(camera()).map(r=>({name:r.name,sub:r.sub,x:r.x,y:r.y,w:r.w,h:r.h})):[],
       guide:(function(){ if(S.scene!=="town"||!map) return {on:!!S.set.guide,shown:false}; const cam=camera(), t=questTarget(), a=guideAim(), near=!!t&&targetInView(cam); return { on:!!S.set.guide, shown:guideShown(), target:t, marker:guideShown()&&near, arrow:guideShown()&&!near, aim:a?{x:a.x,y:a.y,vx:a.vx,vy:a.vy,left:a.left}:null }; })(),
       pickups:PK.state(),   /* pickup hook */
@@ -7518,6 +7549,88 @@ function makeSocialDom(ctl,stage,keysEl,get){
   return { place, sync, release, unlisten };
 }
 
+/* ===== 58-town.js ===== */
+/* Shared town avatars are drawn from snapshots and stay outside the solo simulation. */
+function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
+  let endpoint;
+  try{
+    const url=new URL(room);
+    if(url.protocol==="ws:"||url.protocol==="wss:") endpoint=new URL(tester?"/town?tester=1":"/town",url).href;
+  }catch(_){}
+
+  const peers=new Map(), every=250, heartbeat=12_000, expire=30_000;
+  let socket=null, retryAt=0, backoff=1000, sentAt=-Infinity, sent="", connectingAt=0;
+  function stop(){
+    const old=socket;
+    socket=null;
+    peers.clear();
+    if(old) old.close(1000,"Leaving town");
+  }
+  function disconnect(time){
+    stop();
+    retryAt=time+backoff;
+    backoff=Math.min(backoff*2,30_000);
+  }
+  function update(avatar,time){
+    if(!avatar||typeof avatar.id!=="string"||avatar.id.length>36||
+        typeof avatar.char!=="string"||typeof avatar.name!=="string"||
+        !Object.hasOwn(DIRS,avatar.facing)||!Number.isInteger(avatar.x)||!Number.isInteger(avatar.y)) return;
+    if(!peers.has(avatar.id)&&peers.size>=12) return;
+    const prev=peers.get(avatar.id);
+    const x=avatar.x, y=avatar.y;
+    const nearby=prev&&Math.hypot(prev.x-x,prev.y-y)<=96;
+    const moving=nearby&&(prev.toX!==x||prev.toY!==y);
+    peers.set(avatar.id,{
+      ...avatar, walking:moving||avatar.walking, fromX:nearby?prev.x:x, fromY:nearby?prev.y:y,
+      x:nearby?prev.x:x, y:nearby?prev.y:y, toX:x, toY:y, at:time, walkDist:nearby?prev.walkDist:0
+    });
+  }
+  function open(time){
+    let connection;
+    try{ connection=socketFor(endpoint); }catch(_){ disconnect(time); return; }
+    socket=connection;
+    connectingAt=time;
+    sentAt=-Infinity;
+    sent="";
+    connection.onopen=()=>{ if(socket===connection) backoff=1000; };
+    connection.onclose=()=>{ if(socket===connection) disconnect(now()); };
+    connection.onmessage=event=>{
+      if(socket!==connection) return;
+      let data;
+      try{ data=JSON.parse(event.data); }catch(_){ return; }
+      if(!data) return;
+      const time=now();
+      if(Array.isArray(data.players)) for(const p of data.players.slice(0,12)) update(p,time);
+      if(data.avatar) update(data.avatar,time);
+      if(typeof data.left==="string") peers.delete(data.left);
+    };
+  }
+  function tick(snapshot){
+    if(!snapshot||!endpoint){ if(socket) stop(); return; }
+    const time=now();
+    if(socket?.readyState===0&&time-connectingAt>8000) disconnect(time);
+    if(!socket&&time>=retryAt) open(time);
+    if(socket?.readyState!==1) return;
+
+    if(time-sentAt>=every){
+      const data=JSON.stringify(snapshot);
+      if(data!==sent||time-sentAt>=heartbeat){
+        try{ socket.send(data); sent=data; sentAt=time; }catch(_){ disconnect(time); return; }
+      }
+    }
+    for(const [id,p] of peers){
+      if(time-p.at>=expire){ peers.delete(id); continue; }
+      const progress=Math.min(1,Math.max(0,(time-p.at)/every));
+      const x=p.fromX+(p.toX-p.fromX)*progress, y=p.fromY+(p.toY-p.fromY)*progress;
+      p.walkDist+=Math.hypot(x-p.x,y-p.y);
+      p.x=x;
+      p.y=y;
+      if(time-p.at>every*2) p.walking=false;
+    }
+  }
+  return { available:!!endpoint, tick, stop, players:()=>peers.values() };
+}
+
 /* ===== 59-cutscene.js ===== */
 /* The Night Note. Story timing belongs to night_note.json and the engine's musical clock. */
 // Old saves defaulted dailyOpening to true. Only show a daily short after an explicit opt-in.
@@ -8996,12 +9109,15 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     acc+=Math.min(dt,250);
     let n=0; while(acc>=STEP_MS-.0001&&n<MAX_STEPS_PER_FRAME){ CO_STEP_WALL=ts-acc;   /* coop hook: the moment this step stands for (reports are stamped with it) */ world.step(); acc-=STEP_MS; n++; if(!alive) return; }
     if(n===MAX_STEPS_PER_FRAME) acc=0;
-    if(!document.hidden)presence.tick(world.presenceMode());
+    if(!document.hidden){
+      presence.tick(world.presenceMode());
+      if(town.available) town.tick(world.townSnapshot());
+    }
     draw(); }
   function run(){ if(alive&&world&&!raf&&!document.hidden){ last=0; acc=0; raf=requestAnimationFrame(frame); } }
   function halt(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
   /* the app going to the background (or reloading itself) saves at once, stops the loop and the sound */
-  function onVis(e){ if(!world) return; if(document.hidden||(e&&e.type==="pagehide")){ dropPinch();   /* map hook: a pinch cut off by the app going away never stays half open */ world.hide(); halt(); audio.hush(); input.clear(); controls.release(); quick.release(); sdom.release(); /* phase C hook */ fingers.clear(); } else run(); }
+  function onVis(e){ if(!world) return; if(document.hidden||(e&&e.type==="pagehide")){ town.stop(); dropPinch();   /* map hook: a pinch cut off by the app going away never stays half open */ world.hide(); halt(); audio.hush(); input.clear(); controls.release(); quick.release(); sdom.release(); /* phase C hook */ fingers.clear(); } else run(); }
   function onTouch(e){ if(e.pointerType==="touch"||e.pointerType==="pen") input.setMode("touch"); }
   /* Browsers only let sound start from inside a tap, a click or a key press, so every one of them tries.
      A refusal is swallowed: the game then runs silent and everything still shows the time. */
@@ -9049,6 +9165,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
 
   const presenceUrl=opts.tester?null:(opts.presenceUrl||(!opts.local?roomUrl():null));
   const presence=makePresenceClient(presenceUrl,(...args)=>fetch(...args));
+  const town=makeTownClient(opts.local?opts.townUrl:roomUrl(),opts.tester);
   const assets=makeAssets(opts), saves=makeSaves(!!opts.tester);
   assets.core().then(got=>{ if(!alive) return null;
       const art=(got.data.world&&got.data.world.art)||{}, has=n=>!!art[n], cache={};
@@ -9062,7 +9179,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
         const seed=opts.seed||(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1;
         /* the day (UTC), for the town's once-a-day coins: read out here and handed in, like the seed */
         const day=()=>opts.day!=null?opts.day:Math.floor(Date.now()/86400000);
-        world=makeWorld({ data:got.data, img:got.img, areas, saves, presence:presence.counts, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
+        world=makeWorld({ data:got.data, img:got.img, areas, saves, presence:presence.counts, townPlayers:town.players, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
         /* this computer only: the older checks walk the painted areas, so they ask for the tester's switch before the page loads */
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_PAINTED) world.test.painted(true);
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_CHAR) world.test.playAs(window.RPG_TEST_CHAR);   /* this computer only: the older checks play Dana */
@@ -9077,7 +9194,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
 
   const game={ /* the phone's Back button: true if the game dealt with it (the loader then stays open) */
     back(){ if(!alive||!world) return false; const used=world.back(); if(used&&!raf){ world.step(); draw(); } return used; },
-    unmount(){ if(!alive) return; presence.stop(); if(world) world.save(); sdom.unlisten(); if(world&&world.social) world.social.destroy();   /* social hook: the microphone is let go */ alive=false; halt(); audio.play(null); audio.hush(); audio.release(); input.unlisten();
+    unmount(){ if(!alive) return; presence.stop(); town.stop(); if(world) world.save(); sdom.unlisten(); if(world&&world.social) world.social.destroy();   /* social hook: the microphone is let go */ alive=false; halt(); audio.play(null); audio.hush(); audio.release(); input.unlisten();
       removeEventListener("resize",layout); document.removeEventListener("visibilitychange",onVis); removeEventListener("pagehide",onVis);
       layer.removeEventListener("pointerdown",onTouch,true); for(const n of WAKE) (n==="keydown"?window:layer).removeEventListener(n,wake,true);
       stage.innerHTML=""; } };
