@@ -28,6 +28,10 @@
   ]
  },
  "art": {
+  "josh": {
+   "file": "regions/first-stop/josh.png",
+   "core": true
+  },
   "icons": {
    "file": "ui/icons.png",
    "core": true

@@ -942,6 +942,232 @@
      }
     }
    }
+  },
+  "josh": {
+   "name": "Josh",
+   "who": "band",
+   "family": "LOWEND",
+   "selectable": true,
+   "tester": true,
+   "color": "#ff5fa8",
+   "shape": "square",
+   "art": {
+    "walk": "josh",
+    "actions": "josh"
+   },
+   "looks": {
+    "default": "own",
+    "list": {
+     "own": {
+      "name": "Josh",
+      "sheets": [
+       "josh"
+      ]
+     }
+    }
+   },
+   "stats": {
+    "hp": 100,
+    "energy": 100,
+    "speed": 2,
+    "regen": 3,
+    "iframes": 50
+   },
+   "basic": {
+    "id": "finger_fury",
+    "name": "Finger Fury",
+    "kind": "fury",
+    "tier": "light",
+    "icon": "finger_fury",
+    "label": "FURY",
+    "damage": 4,
+    "inTime": 1.5,
+    "energy": 7,
+    "hype": 5,
+    "range": 120,
+    "reach": 120,
+    "width": 14,
+    "beats": 0.5,
+    "cooldown": 15,
+    "loud": 2,
+    "tags": [
+     "turns_stack"
+    ],
+    "body": "upper"
+   },
+   "skills": [
+    {
+     "id": "bass_fishing",
+     "name": "Bass Fishing",
+     "kind": "fishing",
+     "tier": "medium",
+     "icon": "bass_fishing",
+     "label": "HOOK",
+     "why": "Reel one in. Big foes pull you.",
+     "cost": 20,
+     "damage": 16,
+     "range": 172,
+     "reach": 172,
+     "width": 18,
+     "beats": 1,
+     "cooldown": 90,
+     "cooldownBeats": 3,
+     "loud": 6,
+     "body": "upper"
+    },
+    {
+     "id": "gravity_groove",
+     "name": "Gravity Groove",
+     "kind": "groove",
+     "tier": "area",
+     "icon": "gravity_groove",
+     "label": "PULL",
+     "why": "Pull the crowd into a bass well.",
+     "cost": 25,
+     "damage": 14,
+     "range": 56,
+     "radius": 84,
+     "beats": 2,
+     "cooldown": 240,
+     "cooldownBeats": 8,
+     "loud": 10,
+     "body": "upper"
+    },
+    {
+     "id": "fret_train",
+     "name": "Fret Train",
+     "kind": "train",
+     "tier": "move",
+     "icon": "fret_train",
+     "label": "TRAIN",
+     "why": "Rush through and launch the pack.",
+     "cost": 0,
+     "damage": 12,
+     "range": 96,
+     "distance": 96,
+     "width": 22,
+     "steps": 12,
+     "beats": 0.5,
+     "cooldown": 120,
+     "cooldownBeats": 4,
+     "loud": 6,
+     "body": "full"
+    }
+   ],
+   "passive": {
+    "id": "low_end",
+    "name": "Low End",
+    "kind": "hype_in_time",
+    "on": "basic",
+    "steps": [
+     {
+      "level": 1,
+      "hype": 5
+     },
+     {
+      "level": 5,
+      "hype": 6
+     },
+     {
+      "level": 10,
+      "hype": 7
+     }
+    ],
+    "does": "Finger Fury in time builds 5 hype, then 6 at level 5 and 7 at level 10."
+   },
+   "coach": [
+    {
+     "on": "finger_fury",
+     "text": "Tap {a} for three bass notes."
+    },
+    {
+     "on": "time",
+     "text": "Play as the ring closes for more damage."
+    },
+    {
+     "on": "bass_fishing",
+     "text": "Tap {b} to reel a monster in."
+    },
+    {
+     "on": "gravity_groove",
+     "text": "C: Pull monsters together for two beats."
+    },
+    {
+     "on": "fret_train",
+     "text": "V: Rush the pack and send it flying."
+    }
+   ],
+   "how": [
+    [
+     "a",
+     "{a}: Finger Fury. Three notes."
+    ],
+    [
+     "ring",
+     "On the beat: more damage."
+    ],
+    [
+     "bass_fishing",
+     "{b}: Bass Fishing. Reel in."
+    ],
+    [
+     "gravity_groove",
+     "C: Gravity Groove. Pull."
+    ],
+    [
+     "fret_train",
+     "V: Fret Train. Rush."
+    ],
+    [
+     "crowd",
+     "Full hype: Everybody Now."
+    ]
+   ],
+   "boss": "josh",
+   "finisher": {
+    "name": "Everybody Now"
+   },
+   "stage": {
+    "k": 2,
+    "frames": {
+     "idle_1": [
+      "josh",
+      "right_idle_0"
+     ],
+     "idle_bob": [
+      "josh",
+      "right_idle_1"
+     ],
+     "idle_2": [
+      "josh",
+      "right_idle_0"
+     ],
+     "windup": [
+      "josh",
+      "right_a_0"
+     ],
+     "strum": [
+      "josh",
+      "right_a_2"
+     ],
+     "follow": [
+      "josh",
+      "right_a_5"
+     ],
+     "stomp": [
+      "josh",
+      "right_d_2"
+     ],
+     "hurt": [
+      "josh",
+      "right_b_0"
+     ],
+     "cheer": [
+      "josh",
+      "right_c_3"
+     ]
+    }
+   }
   }
  },
  "about_anim": "anim: frame lists and per-frame times, by name. walk frames advance by distance (stride pixels a frame), so feet never slide; act lists play from the press, and when a list names a hit frame the press waits until that frame shows (its timing is still judged at the moment of the press). {f} is the facing. When data/art9.json has a character's anim (the round 9 art run), it replaces this one.",
