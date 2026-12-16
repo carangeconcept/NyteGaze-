@@ -864,8 +864,9 @@ function makeBinds(){
     const parts=[named(0),named(1)].filter(Boolean); return parts.length?parts.join(" or "):"-"; }
   function fmt(str,mode){ return String(str==null?"":str).replace(/\{([A-Za-z0-9_]+)\}/g,(m,id)=>id==="move"?moveText(mode):KEY_BY[id]?label(id,mode):m); }
   /* the line under the screen when a keyboard or controller is in use */
-  function bar(mode){ const L=id=>label(id,mode), sk=["b","c","d"].map(L);
+  function bar(mode,kit){ const L=id=>label(id,mode), sk=["b","c","d"].map(L);
     if(mode==="pad") return moveText("pad")+" move · "+L("a")+": A · "+sk.join(" ")+": skills · "+L("q1")+" "+L("q2")+": potions · "+L("e")+": crowd · "+L("menu")+": menu";
+    if(kit&&kit.basic&&kit.basic.id==="finger_fury") return moveText("keys")+" move · "+[kit.basic,...kit.skills].map((move,i)=>L("abcd"[i])+" "+move.label).join(" · ")+" · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu";
     return moveText("keys")+" move · "+L("a")+" light · "+L("b")+" medium (hold: charge) · "+L("c")+" area · "+L("d")+" move · "+L("e")+" finisher · "+L("q1")+" "+L("q2")+" potions · "+L("menu")+" menu"; }   /* slice-05: names the attack tiers (the kits check and the keys check agreed on different lines) */
 
   /* the save: only what was changed, with its own version. Unknown ids are kept, so a branch's binding survives a build without it. */
@@ -1035,7 +1036,7 @@ function makeControls(root,input){
   const els={ a:root.querySelector(".rg-a"), b:root.querySelector(".rg-k1"), c:root.querySelector(".rg-k2"), d:root.querySelector(".rg-k3") };
   const faces=["b","c","d"].map(n=>els[n].querySelector("canvas").getContext("2d"));
   const fingers=new Map();   // pointerId -> {zone, btn}
-  let plain=false;
+  let plain=false, shownKit=null;
   function dpadAt(e){ const r=dpad.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
     if(Math.hypot(dx,dy)<r.width*.09) return null;                      // resting on the centre: no direction
     return Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down"); }
@@ -1057,7 +1058,14 @@ function makeControls(root,input){
     el.addEventListener("pointerup",up); el.addEventListener("pointercancel",up); el.addEventListener("lostpointercapture",up); }
   return { release(){ fingers.clear(); paint(); }, faces,
     /* plain: menus, text and the boss stage (A and B only). hint: a button the coach is pointing at ("a".."d"), or "". */
-    mode(isPlain,hint){ if(isPlain!==plain){ plain=isPlain; root.dataset.pad=plain?"plain":"fight"; } if((root.dataset.hint||"")!==(hint||"")) root.dataset.hint=hint||""; } };
+    mode(isPlain,hint,kit){
+      const next=isPlain?null:kit;
+      if(next!==shownKit){
+        shownKit=next;
+        const moves=next?[next.basic,...next.skills]:[];
+        ["a","b","c","d"].forEach((n,i)=>els[n].setAttribute("aria-label",n.toUpperCase()+(moves[i]?", "+moves[i].name:" button")));
+      }
+      if(isPlain!==plain){ plain=isPlain; root.dataset.pad=plain?"plain":"fight"; } if((root.dataset.hint||"")!==(hint||"")) root.dataset.hint=hint||""; } };
 }
 
 /* ===== 30-save.js ===== */
@@ -1971,6 +1979,76 @@ const ICON_FLAT={
   crowd(g,x,y){ drawShape(g,"burst",x,y,7,C.gold); },
   coin(g,x,y){ drawShape(g,"pick",x,y,6,C.gold); }
 };
+// Josh's skill stickers share the same pixel grid on touch, keyboard, controls and stage cards.
+// The touch layout leaves the bottom ten pixels free for the ability name.
+const BASS_STICKERS={
+  finger_fury:[
+    "            gg ",
+    "       gggggwg ",
+    "   ggggwwwpppg ",
+    "   gpppgggpppg ",
+    "   gpg      pg ",
+    "   gpg      pg ",
+    "   gpg   gggpg ",
+    " gggpg  gwpppg ",
+    "gwpppg  gppdg  ",
+    "gppdg    ggg   ",
+    " ggg           "
+  ],
+  bass_fishing:[
+    "       ggg     ",
+    "      gw pg    ",
+    "       gpg     ",
+    "       gwg     ",
+    "       gwg  g  ",
+    "       gwg gpg ",
+    "gggg   gwggwppg",
+    "       gpg  pg ",
+    "  ggg   gpppg  ",
+    "         ggg   ",
+    "               "
+  ],
+  gravity_groove:[
+    "     ggggg     ",
+    "   ggwwpppgg   ",
+    "  gwpg   gdpg  ",
+    " gppg ggg  gpg ",
+    " gpg gpwwg  gg ",
+    " gpg gpppg gpg ",
+    "  gpg ggg  gpg ",
+    "   gdgg   gwg  ",
+    " gg  gppppgg   ",
+    "   ggggggg     ",
+    "               "
+  ],
+  fret_train:[
+    "     ggggg     ",
+    "     gwppg  gg ",
+    " gg  gddpg  gg ",
+    "     gwggggggg ",
+    "ggg  gpgpppgwg ",
+    "     gpgdddggg ",
+    " ggg gppppppg  ",
+    "    gggggggggg ",
+    "     gpg  gpg  ",
+    "      g    g   ",
+    "               "
+  ]
+};
+function bassSticker(g,rows,cx,cy,size){
+  const scale=size>=40?2:1, x0=Math.round(cx-rows[0].length*scale/2), y0=Math.round(cy-rows.length*scale/2);
+  const colors={g:C.gold,w:"#fff9e2",p:"#ff5fa8",d:"#9a286a"};
+  for(let y=0;y<rows.length;y++) for(let x=0;x<rows[y].length;x++){
+    if(rows[y][x]===" ") continue;
+    g.fillStyle=C.ink;
+    g.fillRect(x0+(x-1)*scale,y0+(y-1)*scale,3*scale,3*scale);
+  }
+  for(let y=0;y<rows.length;y++) for(let x=0;x<rows[y].length;x++){
+    const color=colors[rows[y][x]];
+    if(color){ g.fillStyle=color; g.fillRect(x0+x*scale,y0+y*scale,scale,scale); }
+  }
+}
+
 /* which frame of which sheet each icon is (the dash and guard icons live on the effects sheet).
    coin: Nytecoin has no picture of its own yet, so the pick sticker already in the kit stands for it. It is never the Moonshard picture. */
 const ICON_NAMES={ heart:["icons","health_heart"], bolt:["icons","energy_bolt"], quest:["icons","quest_log_scroll"], strum:["icons","open_strum_pick"], chord:["icons","let_it_ring_guitar"],
@@ -1978,7 +2056,9 @@ const ICON_NAMES={ heart:["icons","health_heart"], bolt:["icons","energy_bolt"],
   fan_clap:["fan_skill_icons","clap"], sing_it_back:["fan_skill_icons","sing_it_back"], phone_light:["fan_skill_icons","phone_light"], crowd_surf:["fan_skill_icons","crowd_surf"], front_row:["fan_skill_icons","front_row"] };   /* phase D: the fan's skill stickers (round 6) */
 function iconSource(sheet,name){ const n=ICON_NAMES[name]; if(!n) return null; const sh=sheet(n[0]); return sh&&hasFrame(sh,n[1])?{sh,f:n[1]}:null; }
 /* draw an icon centred on cx,cy. size: the box it should fit, in game pixels (art icons are drawn 1:1, or halved when too big for the box) */
-function drawIcon(g,sheet,name,cx,cy,size){ const s=iconSource(sheet,name);
+function drawIcon(g,sheet,name,cx,cy,size){
+  if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size); return true; }
+  const s=iconSource(sheet,name);
   if(s){ const w=s.sh.rects?s.sh.rects[s.f][2]:s.sh.fw, h=s.sh.rects?s.sh.rects[s.f][3]:s.sh.fh, k=size&&w>size?.5:1;
     if(s.sh.rects){ const r=s.sh.rects[s.f]; g.drawImage(s.sh.img,r[0],r[1],w,h,Math.round(cx-w*k/2),Math.round(cy-h*k/2),Math.round(w*k),Math.round(h*k)); }
     else { const i=s.sh.index[s.f]; g.drawImage(s.sh.img,(i%s.sh.cols)*w,Math.floor(i/s.sh.cols)*h,w,h,Math.round(cx-w*k/2),Math.round(cy-h*k/2),Math.round(w*k),Math.round(h*k)); }
@@ -2961,7 +3041,7 @@ function makeWorld(env){
   let map=null, road=null, rdraw=null, gen=null, guide=null;   // road: the roadside of the generated route being walked; rdraw: its drawing; gen: the route made last; guide: the guide arrow's field
   const sources=[makeLocalSource(input)];           // one input source per seat. These are wires, not state: nothing in them is saved.
   /* can this character be played here: marked ready, every move built, and its sheets in the atlas */
-  const canPlay=id=>{ const ch=CHARS[id]; return !!ch&&ch.selectable===true&&(!ch.tester||saves.slot==="tester")&&kitBuilt(ch)&&!!(ch.art&&ch.art.walk&&sheet(ch.art.walk)); };   /* phase D: a character marked tester (Dana) is played only on the tester save */
+  const canPlay=id=>{ const ch=CHARS[id]; return !!ch&&ch.selectable===true&&(!ch.tester||saves.slot==="tester")&&kitBuilt(ch)&&!!(ch.art&&ch.art.walk&&sheet(ch.art.walk)); };   /* phase D: a character marked tester (Dana or Josh) is played only on the tester save */
   const firstChar=canPlay(data.chars.default)?data.chars.default:Object.keys(CHARS).find(canPlay);
   function playAs(id){ if(!canPlay(id)) return false; const p=me(), q=makePlayer(p.seat,id); q.x=p.x; q.y=p.y; q.facing=p.facing; S.players[S.local]=q; S.char=id; refit(q); q.hp=Math.min(q.hpMax,p.hp); q.energy=Math.min(q.enMax,p.energy); return true; }
   function makePlayer(seat,char){ const k=CHARS[char].stats;
@@ -3312,7 +3392,7 @@ function makeWorld(env){
   /* one player, one step: a dash or a knock-back carries them; otherwise their input record does */
   function stepPlayer(p,rec,mine){ if(p.bump>0) p.bump--; if(p.nudge>0) p.nudge--;
     if(p.remote&&CO&&CO.drive(p)) return;   /* coop hook: a partner goes where their own reports put them (57-coop.js makeRemoteTrack), never walked here */
-    if(p.down){ p.walking=false; return; }
+    if(p.down||p.joshMoving){ p.walking=false; return; }
     if(p.dash){ const d=p.dash; d.trail.push({x:p.x,y:p.y}); if(d.trail.length>4) d.trail.shift(); const got=slide(p,d.vx,d.vy); p.walkT+=2;
       if(--d.left<=0||got<1){ p.dash=null; p.x=Math.round(p.x); p.y=Math.round(p.y); p.inv=Math.max(p.inv,8); if(d.surf){ p.surfed=d.surf; fight.land(p); } else SND.dashEnd(); fx.burst(p.x,p.y-2,4,C.cream,1.2,"square",10,()=>p.y-.01); } }   /* slice-05: the landing dust lies round the feet, behind the body */
     else if(p.knock){ slide(p,p.knock.vx,p.knock.vy); if(--p.knock.t<=0){ p.knock=null; p.x=Math.round(p.x); p.y=Math.round(p.y); } }
@@ -3460,6 +3540,7 @@ function makeWorld(env){
     {id:"build",label:buildLabel(true)},   /* slice-05: which build this is (written by dev/build_preview.py) */
     {id:"back2",label:"Back"} ];
     const rows=[ {id:"resume",label:"Resume"}, {id:"char",label:"Character",badge:true},   /* NOTES #16: Talents is a tab of the Character screen; the row carries the badge */ {id:"log",label:"Quest log"},   /* phase C hook */ {id:"how",label:"How to play"}, {id:"options",label:"Options"} ];
+    if(!S.run&&!CO?.inRoom()&&Object.keys(CHARS).filter(canPlay).length>1) rows.push({id:"playas",label:"Switch character"});
     if(S.run) rows.push({id:"endrun",label:EN&&EN.active()?"Leave the Encore":"End the run"});
     rows.push({id:"close",label:hooks.close?"Close game":"Back to title"}); return rows; }
   /* seven rows (on a run: the Character row is phase C's) fill the screen: the heading is tightened and the footer is dropped */
@@ -3520,7 +3601,17 @@ function makeWorld(env){
     else if(id==="leaveroom"){ CO.leave(); closeMenu(); }   /* coop hook */
     else if(id==="controls") CTL.open(()=>{ S.mode="menu"; if(S.menu){ S.menu.page="more"; S.menu.i=Math.max(0,menuItems().findIndex(x=>x.id==="controls")); S.menu.t=0; } });   /* keys hook */
     else if(id==="social") SOC.openPanel("main");   /* social hook */
-    else if(id==="playas"){ if(S.run){ SND.no(); toast("Change at the van, between runs.",false,true); return; } const ids=Object.keys(CHARS).filter(canPlay), nx=ids[(ids.indexOf(me().char)+1)%ids.length]; playAs(nx); SND.menuSelect(); m.pop=6; save(); return; }
+    else if(id==="playas"){
+      if(S.run||CO?.inRoom()){
+        openAsk(S.run?"Switch between runs.":"Use Swap in the room.",[{label:"Back",fn:null}],"menu");
+        return;
+      }
+      const choices=Object.keys(CHARS).filter(canPlay).map(key=>({
+        label:"Play as "+CHARS[key].name,
+        fn(){ if(key!==me().char) playAs(key); closeMenu(); }
+      }));
+      openAsk("Switch character",choices.concat({label:"Cancel",fn:null}),"menu");
+    }
     else if(id==="build"){ SND.menuSelect(); toast(buildLabel(false),false,true); }   /* slice-05: the full label */
     else if(id==="startover") openAsk("Start over? Your quests, Nytecoin and runs on this phone are erased. This cannot be undone.",[{label:"Keep playing",fn:null},{label:"Start over",fn:()=>openAsk("Erase your options and timing too?",[{label:"Keep my settings",fn:()=>startOver(false)},{label:"Erase everything",fn:()=>startOver(true)},{label:"Cancel",fn:null}],"menu")}],"menu");
     else if(id==="endrun"&&EN&&EN.active()) openAsk("Leave the Encore? You go down; the run ends when everyone is down.",[{label:"Keep playing",fn:null},{label:"Go down",fn:()=>{ S.menu=null; const q=me(); q.hp=0; q.down=true; if(S.players.every(x=>x.down)){ S.ko=1; S.mode="ko"; SND.knockOut(); } }}],"menu");   /* endless hook */
@@ -3661,7 +3752,18 @@ function makeWorld(env){
   /* walking: frames advance by distance (stride pixels a frame), starting on the list's start frame; standing: the idle breath
      on the beat when there is one, else the stand frame */
   function walkRef(p){ return own(p,walkRaw(p)); }
-  function walkRaw(p){ const an=animOf(p), wsn=(an&&an.walkSheet)||artOf(p).walk;
+  // Josh's rig bakes both halves of each stride at one hip. Long presses progress
+  // from steps to a run without changing movement speed or input sensitivity.
+  function bassStride(p){
+    const run=p.walkT>=18||p.speed>2;
+    return (run?"run_":"walk_")+(Math.floor((p.walkDist||0)/8)%6);
+  }
+  function walkRaw(p){
+    if(p.char==="josh"){
+      const idle=calm().motion?"stand":"idle_"+(Math.floor(S.t/27)%2);
+      return ["josh",p.facing+"_"+(p.walking?bassStride(p):idle)];
+    }
+    const an=animOf(p), wsn=(an&&an.walkSheet)||artOf(p).walk;
     if(an&&an.walk&&an.walk[p.facing]){
       if(!p.walking&&!p.dash){ const I=an.idle&&an.idle[p.facing]; if(I&&!calm().motion){ const d=I.beats&&clock.going()?I.beats.map(b=>b*beatMs()):I.ms, tot=d.reduce((a,b)=>a+b,0), t=clock.going()?((clock.beatAt(vnowW())*beatMs())%tot+tot)%tot:(S.t*STEP_MS)%tot; let acc=0; for(let i=0;i<I.frames.length;i++){ acc+=d[i]; if(t<acc){ const r=okRef(an.idleSheet||wsn,I.frames[i]); if(r) return r; break; } } }
         const st=lookStand(an,p.facing,artOf(p)); return (st&&okRef(st[0],st[1]))||[artOf(p).walk,p.facing+"_stand"]; }   /* looks: a frame the look lacks is swapped by own() for the look's nearest */
@@ -3672,7 +3774,15 @@ function makeWorld(env){
     return p.facing+["_step_a","_stand","_step_b","_stand"][Math.floor((p.walkDist||0)/14)%4]; }
   /* an action pose: from the anim when the character has one; otherwise the older fixed poses */
   function actionRef(p){ return own(p,actionRaw(p)); }
-  function actionRaw(p){ const an=animOf(p); if(an&&an.act) return animFrame(p,an); const sn=artOf(p).actions, sh=sheet(sn); if(!sh||!sh.img) return null;
+  function actionRaw(p){
+    if(p.char==="josh"){
+      if(p.down||p.hp<=0) return ["josh",p.facing+"_down"];
+      const a=p.joshAction;
+      if(!a) return null;
+      const phase=clamp(Math.floor(6*a.t/a.duration),0,5);
+      return ["josh",a.dir+"_"+a.key+"_"+phase+(p.walking&&a.key!=="d"?"_"+bassStride(p):"")];
+    }
+    const an=animOf(p); if(an&&an.act) return animFrame(p,an); const sn=artOf(p).actions, sh=sheet(sn); if(!sh||!sh.img) return null;
     const pick=n=>hasFrame(sh,n)?[sn,n]:null;
     if(p.down||p.hp<=0) return S.ko>14||S.mode!=="ko"?pick("down")||pick("hurt"):pick("hurt");
     if(p.dash) return pick("dash_"+p.facing); if(p.guard>0) return pick("guard_"+p.facing); if(p.swing>0) return pick("strum_"+p.facing);
@@ -3687,7 +3797,7 @@ function makeWorld(env){
   function drawPlayer(g,p,x,y){ if(p.ghost){ g.globalAlpha=.45; drawPlayer0(g,p,x,y); g.globalAlpha=1; return; } drawPlayer0(g,p,x,y); }   /* coop hook: a partner gone quiet is drawn faint */
     function drawPlayer0(g,p,x,y){ const act=actionRef(p), white=p.flash>0||(p===me()&&PC.whiteNow());   /* phase C hook: the level-up's impact frame */
     if(p.dash&&!calm().motion){ let a=.15; const r=act||walkRef(p); for(const q of p.dash.trail){ g.globalAlpha=a; a+=.12; drawFrame(g,sheet(r[0]),r[1],x+(q.x-p.x),y+(q.y-p.y)); } g.globalAlpha=1; }
-    if(p.inv>0&&!p.dash&&p.inv%6<2&&!calm().flash&&p.hp>0) return;                                                   // a short blink while they cannot be hurt again
+    if(p.inv>0&&!p.dash&&!p.joshMoving&&p.inv%6<2&&!calm().flash&&p.hp>0) return;                                                   // a short blink while they cannot be hurt again
     /* onboarding hook: motion. A strike lands at once (rhythm needs the press answered now): 3 pixels into the hit, then it eases back
        (follow-through). Walking, the body dips a pixel on each foot fall. Standing, the top of the sprite breathes a pixel on the beat. */
     const v=DIRS[p.anim?faceOf(p):p.facing], sw=p.swing|0, lunge=calm().motion?0:sw>=8?3:sw>=6?2:sw>=3?1:0, lx=x+v.x*lunge, ly=y+v.y*lunge;   /* slice-05: the lunge goes the way the move was cast, not the way the player now walks */
@@ -3695,9 +3805,9 @@ function makeWorld(env){
     const sp=act&&splitRef(p,act);
     if(sp){ const bk=behindArt(g,p,act,lx+sp.dx,ly+sp.dy,white); drawFrame(g,sheet(sp.join[0]),sp.join[1],lx,ly,white); drawDressed(g,sp.torso,act[1],lx+sp.dx,ly+sp.dy,white,p);
       p.drawn={legs:sp.legs,join:sp.join[1],torso:act[1],t:S.t,look:lookOfP(p),sheets:[sp.join[0],sp.torso].concat(bk?[bk]:[]),frame:act[1],move:p.anim?p.anim.k:null,x:lx,y:ly,dx:sp.dx,dy:sp.dy,face:faceOf(p)}; return; }
-    p.drawn={legs:null,torso:act?act[1]:null,t:S.t,look:lookOfP(p),move:act&&p.anim?p.anim.k:null,x:lx,y:ly,face:act?faceOf(p):p.facing};   /* looks: the sheets drawn, read by dev/check_looks.js and check_split_real.py */   /* what the last picture showed (the real-input check reads it) */
+    p.drawn={legs:null,torso:act?act[1]:null,t:S.t,look:lookOfP(p),move:p.joshAction?.key||(act&&p.anim?p.anim.k:null),x:lx,y:ly,face:p.joshAction?.dir||(act?faceOf(p):p.facing)};   /* looks: the sheets drawn, read by dev/check_looks.js and check_split_real.py */   /* what the last picture showed (the real-input check reads it) */
     const an=animOf(p), old=!(an&&an.walk&&an.walk[p.facing]), r0=act?null:walkRef(p), standF=r0&&String(r0[1]).endsWith("_stand");
-    const bob=old&&p.walking&&!calm().motion&&!p.dash&&!act&&!standF?1:0;   /* the older fixed frames only: an anim carries its own bob and idle breath */
+    const bob=p.char!=="josh"&&old&&p.walking&&!calm().motion&&!p.dash&&!act&&!standF?1:0;   /* the older fixed frames only: an anim carries its own bob and idle breath */
     p.drawn.sheets=[(act||r0)[0]]; p.drawn.frame=(act||r0)[1];
     if(act){ const bk=behindArt(g,p,act,lx,ly,white); if(bk) p.drawn.sheets.push(bk); drawDressed(g,act[0],act[1],lx,ly,white,p); } else drawDressed(g,r0[0],r0[1],lx,ly+bob,white,p);
     if(p.guard>0&&!act&&old){ /* no action sheet: the guard flares as a plain bristly fan */
@@ -4063,7 +4173,7 @@ function makeWorld(env){
   return { step:nightOpening.step, render:nightOpening.render, save, sheet, paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
     view:()=>MM.viewNow(), setViews:v=>MM.setViews(v), viewCost:ms=>MM.viewCost(ms), pinchOK:()=>MM.pinchOK(), wantsDrag:()=>MM.wantsDrag(), mm:MM,   /* map hook: the view's zoom, the pinch, drags on the full map */
     /* which controls the shell should show: the fighting set on the map, A and B anywhere else; and the button the coach is pointing at */
-    pad(){ const co=S.mode==="walk"&&fight.coaching(), h=S.mode==="walk"&&S.qui.hint&&/^[abcd]$/.test(S.qui.hint.button)?S.qui.hint.button:""; return { plain:S.mode!=="walk"&&S.mode!=="ko", hint:h||(co?co.hint:""), quick:S.scene!=="battle", dot:S.scene==="town"&&talentPts()>0?talentPts():false, mm:S.scene==="town"&&!(MM.broken&&MM.broken())?(S.set.map?"on":"off"):"" };   /* slice-05: mm: the minimap's button ('' hides it: no map here) */   /* setlist hook: dot; slice-05: the number of unspent talent points (the Menu badge shows it), false when none */ },   /* phase C hook: quick: the potion buttons show (hidden on the boss stage) */
+    pad(){ const co=S.mode==="walk"&&fight.coaching(), h=S.mode==="walk"&&S.qui.hint&&/^[abcd]$/.test(S.qui.hint.button)?S.qui.hint.button:""; return { kit:kit(me()), plain:S.mode!=="walk"&&S.mode!=="ko", hint:h||(co?co.hint:""), quick:S.scene!=="battle", dot:S.scene==="town"&&talentPts()>0?talentPts():false, mm:S.scene==="town"&&!(MM.broken&&MM.broken())?(S.set.map?"on":"off"):"" };   /* slice-05: mm: the minimap's button ('' hides it: no map here) */   /* setlist hook: dot; slice-05: the number of unspent talent points (the Menu badge shows it), false when none */ },   /* phase C hook: quick: the potion buttons show (hidden on the boss stage) */
     quickKey:i=>PC.quickKey(i), paintQuick:(g,i)=>PC.paintQuick(g,i),   /* phase C hook */
     /* the app was hidden or is going away: save, and never resume the boss mid-bar */
     hide(){ save(); if(S.mode==="battle"||S.mode==="walk") openMenu(); },
@@ -4143,7 +4253,7 @@ function makeWorld(env){
    data/combat.json, data/run.json and data/characters.json and are starting values. */
 const SKILL_KEYS=["b","c","d"];
 const COACH_DONE=9;
-const BASIC_KINDS=["sweep"], SKILL_KINDS=["line","dash","guard","chorus_ring","beam","surf"];   /* phase D: the fan's three */
+const BASIC_KINDS=["sweep","fury"], SKILL_KINDS=["fishing","groove","train","line","dash","guard","chorus_ring","beam","surf"];   /* phase D: the fan's three */
 /* can the engine play this character at all? (every move built; the art is checked where the sheets are known) */
 const kitBuilt=ch=>!!ch&&!!ch.basic&&BASIC_KINDS.includes(ch.basic.kind)&&Array.isArray(ch.skills)&&ch.skills.length===3&&ch.skills.every(k=>SKILL_KINDS.includes(k.kind));
 
@@ -4171,7 +4281,7 @@ function makeFight(w){
   const NET=()=>w.netRef?w.netRef():null, SHARE_EV={dmg:1,hype:1,loud:1,sk:1};
   const awakeMax=()=>{ const cap=w.awakeCap?w.awakeCap():null; return cap!=null?cap:S.players.length>1?coop().awake:(map().wild.max||coop().awake); };   /* endless hook: the Encore's own cap */
 
-  function reset(){ F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
+  function reset(){ bass.reset(); F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
     F.wave=map()&&map().wild?{n:0,phase:"rest",lvl:0,left:0,size:0,armed:false}:null; F.lvl=S.run?loudLevel(R,S.run.loud):0; audio.state.heat=F.wave?F.lvl:0; if(audio.setIntensity) audio.setIntensity(F.wave?F.lvl:1); }
 
   /* ----- the beat queue: one-off things happen ON a numbered beat; things that repeat are worked out from the beat number itself -----
@@ -4339,6 +4449,7 @@ function makeFight(w){
     /* pickup hook: Half a Stick's hits land in time (a judged press is left as it is); applied before the attack tiers too (hud-2 note) */
     const auto=(j,ok)=>j!=null?j:ok&&w.pickTime?w.pickTime(p):j;
     if(KT&&KT.tiered&&KT.tiered(p)&&!(p.dash||p.down||p.hp<=0)){ const pr0=rec.press||{}; if(Object.keys(pr0).some(k=>k!=="e")){ const tm2=Object.assign({},rec.timed||{}); for(const key of ["a"].concat(SKILL_KEYS)) if(key in pr0) tm2[key]=auto(tm2[key],true); rec=Object.assign({},rec,{timed:tm2}); } }
+    if(p.char==="josh"){ bass.act(p,rec); return; }
     if(KT&&KT.act(p,rec)) return;   /* kits hook: a character with attack tiers is played by 54-kits.js */
     if(p.dash||p.down||p.hp<=0) return; const pr=rec.press||{}, tm=rec.timed||{}, K=kit(p);
     if("a" in pr&&p.cd.a<=0) basic(p,pr.a,auto(tm.a,true));
@@ -4447,6 +4558,7 @@ function makeFight(w){
     if(F.ringFlash>0) F.ringFlash--; if(F.lvlPop>0) F.lvlPop--; if(F.chip>0) F.chip--;
     if(F.crowdT>0&&--F.crowdT===0) audio.state.crowd=false;
     if(F.gather) F.gather.t++;
+    bass.step();
     if(KT) KT.step();   /* kits hook */
     stepBeats();
     if(F.lvlShow&&F.bn!==null&&F.bn>=F.lvlShow.until) F.lvlShow=null;
@@ -4502,7 +4614,7 @@ function makeFight(w){
   /* collect everything that stands on the ground, for drawing in order of feet */
   function collect(list,cam){ for(const d of F.dying){ const m=d.m; list.push({y:m.y,kind:3,draw:g=>drawDying(g,d,cam)}); }
     for(const m of F.mons){ if(m.x<cam.x-50||m.x>cam.x+SCREEN+50||m.y<cam.y-30||m.y>cam.y+SCREEN+70) continue; list.push({y:m.y+(m.lift&&!m.asleep?40:0),kind:3,draw:g=>drawMon(g,m,cam)}); } }
-  function drawUnder(g,cam){ const p=me();
+  function drawUnder(g,cam){ const p=me(); bass.draw(g,cam,true);
     /* the Clipper shows its line before it flies it */
     for(const m of F.mons){ if(m.st!=="aim"||(m.t%8<3&&!calm().flash)) continue; const b=bodyOf(m), n=14; g.fillStyle=C.red;
       for(let i=1;i<=n;i++){ const px=lerp(b.x,m.tx,i/n)-cam.x, py=lerp(b.y,m.ty,i/n)-cam.y+10; g.fillRect(Math.round(px)-2,Math.round(py)-1,4,2); } }
@@ -4557,7 +4669,7 @@ function makeFight(w){
     /* The expanding ring can cross its caster again as they walk. Keep it behind them for its whole lifetime. */
     if(F.nova) list.push({y:at(ownerY(F.nova)),kind:2,draw:g=>drawNova(g,cam)});
     if(KT) KT.collectBehind(list,cam); }
-  function drawOver(g,cam){ const ef=sheet("effects"), art=!!(ef&&ef.img);
+  function drawOver(g,cam){ bass.draw(g,cam,false); const ef=sheet("effects"), art=!!(ef&&ef.img);
     for(const s of F.swings) if(!behindDir(s.dir)) drawSwing(g,s,cam,ef,art);
     for(const b of F.beams) if(!behindDir(b.dir)) drawBeam(g,b,cam,ef,art);
     for(const s of F.shots){ const x=Math.round(s.x-cam.x), y=Math.round(s.y-cam.y);
@@ -4570,6 +4682,7 @@ function makeFight(w){
   /* setlist hook: what the Setlist's songs may use (63-setlist.js) */
   if(w.sl) w.sl.bind({ at, apply, strike, kit, power, centre, bodyOf, front, inBox, passiveStep, mons:()=>F.mons, bn:()=>F.bn, beat:()=>clock.beatAt(vnow()), level:()=>F.lvl, swing:o=>F.swings.push(o) });
   /* kits hook: the attack tiers (54-kits.js), handed what they need from in here */
+  const bass=makeBassFight({S,F,kit,map,fx,SND,w,clock,calm,front,bodyOf,inBox,coach,addEnergy,addHype,passiveStep,inTime,strike,loud,everybody,refuse,NET,emit,vnow});
   KT=makeKits({ S, CB, R, clock, calm, fx, sheet, SND, F, w, kit, centre, bodyOf, front, inBox, strike, loud, addEnergy, addHype, inTime, beatWin, vnow, refuse, local, coach, basic, skill, everybody, passiveStep, power });
   return { kits:KT, queued:k=>F.q.some(e=>e.k===k), queuedSpawns:()=>F.q.filter(e=>e.k==="spawn"),   /* endless hook */ inTime, addHype, addEnergy, local:p=>local(p), touchMon:touch, land, step, reset, act, hurt, loud, strike, emit, at, apply, wake, collect, collectBehind, drawUnder, drawOver, coaching, everybody, coachTexts:()=>coachList().map(c=>c.text),
     alive:count, wave:()=>F.wave, nextWave:()=>{ if(F.hold||(w.holdWaves&&w.holdWaves())) return null; const e=F.q.find(x=>x.k==="wave"); return e?e.beat:null; }, mons:()=>F.mons, shots:()=>F.shots, beat:()=>F.bn, beatT:()=>F.beatT, level:()=>F.lvl, levelShow:()=>F.lvlShow, front, inBox, bodyOf, newMon, place(id,kind,x,y,o){ const m=newMon(id,kind,x,y,o); F.mons.push(m); return m; },
@@ -4578,6 +4691,294 @@ function makeFight(w){
     state:()=>({ kits:KT.state(), wild:!!F.wave, strums:F.strums, wave:F.wave?{n:F.wave.n,phase:F.wave.phase,queue:F.q.filter(e=>e.k==="spawn").length,lvl:F.wave.lvl,size:F.wave.size}:null, coach:S.coach, coachKey:coaching()?coaching().key:null,
       beat:F.bn, queue:F.q.map(e=>({k:e.k,beat:e.beat})), log:F.log.slice(-12), level:F.lvl, levelName:R.loudness.levels[F.lvl].name, levelShow:F.lvlShow?R.loudness.levels[F.lvlShow.lvl].name:null, gather:!!F.gather,
       mons:F.mons.map(m=>({own:m.own==null?null:m.own,id:m.id,kind:m.kind,x:Math.round(m.x),y:Math.round(m.y),hp:m.hp,max:m.max,st:m.st,stun:m.stun,tg:m.tg,tell:m.tell|0,asleep:m.asleep,shred:m.shred?{n:m.shred.n,beats:m.shred.beats}:null,on:onScreen(m.x,m.y-10,0)})), shots:F.shots.map(s=>({x:Math.round(s.x),y:Math.round(s.y),friendly:s.friendly})) }) };
+}
+
+/* ===== 53-josh.js ===== */
+/* Josh's bass moves. One controller per player per map.
+   The same simulation runs in the headless kit checks. */
+const JoshBass=(()=>{
+// Distances are world pixels. Durations and cooldowns are musical beats.
+const moves = {
+  a: { name: "Finger Fury", cost: 0, cooldown: .5, loud: 2, damage: 4, range: 120, width: 14, notes: 3, spacing: .125 },
+  b: { name: "Bass Fishing", cost: 20, cooldown: 3, loud: 6, damage: 16, range: 172, width: 18, reel: 8, stop: 24 },
+  c: { name: "Gravity Groove", cost: 25, cooldown: 8, loud: 10, damage: 14, range: 56, radius: 84, duration: 2, pull: 2 },
+  d: { name: "Fret Train", cost: 0, cooldown: 4, loud: 6, damage: 12, range: 96, width: 22, speed: 8, launch: 9 }
+};
+const axes = { left: [-1,0], right: [1,0], up: [0,-1], down: [0,1] };
+const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+const alive = m => !m.dead && !m.asleep;
+
+// One controller per local player. The world owns energy regeneration and pause.
+// Pass the real fight interface so kills, damage modifiers and loudness use normal rules.
+function makeJoshKit({ player: p, fight, free, bpm, stats, cue=()=>{} }) {
+  let beat = 0, burst, hook, well, train;
+  const ready = {a:0,b:0,c:0,d:0};
+  const cooldown = key => Math.max(0,ready[key]-beat);
+
+  // Sample the entire path, including thin walls. Never snap an actor through a corner.
+  function travel(actor,dx,dy) {
+    const steps = Math.ceil(Math.hypot(dx,dy));
+    const {x,y} = actor;
+    for(let i=1;i<=steps;i++){
+      const nx=x+dx*i/steps, ny=y+dy*i/steps;
+      if(!free(nx,ny)) return false;
+      actor.x=nx; actor.y=ny;
+    }
+    return true;
+  }
+  function clear(a,b) {
+    return travel({x:a.x,y:a.y},b.x-a.x,b.y-a.y);
+  }
+  function toward(actor,to,speed,stop=0) {
+    const d=distance(actor,to);
+    if(d<=stop) return false;
+    const k=Math.min(speed,d-stop)/d;
+    return travel(actor,(to.x-actor.x)*k,(to.y-actor.y)*k) && d>speed+stop;
+  }
+  function target(move,[vx,vy]) {
+    let nearest=null, best=move.range;
+    for(const m of fight.mons()){
+      if(!alive(m)) continue;
+      const x=m.x-p.x, y=m.y-p.y, ahead=x*vx+y*vy;
+      if(ahead<0 || ahead>best || Math.abs(x*vy-y*vx)>move.width || !clear(p,m)) continue;
+      best=ahead; nearest=m;
+    }
+    return nearest;
+  }
+  function hit(m,cast,force={nostag:true},dir=[0,0]) {
+    const damage=Math.round(cast.move.damage*(p.power??100)/100*(p.boost?.power??1)*(cast.timed?1.5:1));
+    fight.strike(m,damage,dir[0],dir[1],cast.timed?"time":cast.move.name,p,force);
+  }
+  function notes() {
+    while(burst && beat+1e-8>=burst.next){
+      const m=target(burst.move,burst.dir);
+      if(m) hit(m,burst);
+      cue("note",burst,m);
+      burst.next+=burst.move.spacing;
+      if(--burst.left===0) burst=null;
+    }
+  }
+  function press(key,stamp,timed) {
+    const move={...moves[key]}, dir=axes[p.facing];
+    if(stats) for(const k of ["damage","cost","range","width"]) if(Number.isFinite(stats[key][k])) move[k]=stats[key][k];
+    if(!Object.hasOwn(ready,key)||!dir||p.down||p.hp<=0||train||cooldown(key)>1e-8||p.energy<move.cost) return false;
+    if(key!=="d" && (hook||burst)) return false;
+    const cast={move,dir,timed:timed??fight.inTime(stamp)};
+    const [vx,vy]=dir;
+    if(key==="b"){
+      const m=target(move,dir);
+      if(!m) return false;
+      cue("hook",cast,m);
+      hit(m,cast,m.big?{nostag:true}:{nostag:true,stun:24});
+      if(!m.dead) hook={m,move,left:Math.ceil(move.range/move.reel)};
+    } else if(key==="c"){
+      const point={x:p.x,y:p.y};
+      travel(point,vx*move.range,vy*move.range);
+      well={...cast,...point,end:beat+move.duration};
+    } else if(key==="d"){
+      if(!free(p.x+vx,p.y+vy)) return false;
+      burst=hook=null;
+      train={...cast,remaining:move.range,cargo:new Set(),heavy:new Set()};
+      p.inv=Math.max(p.inv||0,Math.ceil(move.range/move.speed));
+    } else {
+      burst={...cast,next:beat,left:move.notes};
+      notes();
+    }
+    p.joshAction={key,dir:p.facing,t:0,duration:{a:12,b:22,c:24,d:14}[key]};
+    p.joshMoving=!!(train||hook?.m.big);
+    p.energy-=move.cost; ready[key]=beat+move.cooldown;
+    fight.loud(move.loud,p);
+    return true;
+  }
+  function rush() {
+    const {move,dir,cargo,heavy}=train, [vx,vy]=dir;
+    const x=p.x,y=p.y, advance=Math.min(train.remaining,move.speed);
+    const open=travel(p,vx*advance,vy*advance);
+    train.remaining-=advance;
+    for(const m of cargo) if(alive(m)&&!travel(m,p.x-x,p.y-y)) cargo.delete(m);
+    for(const m of fight.mons()){
+      if(!alive(m)||distance(m,p)>move.width||!clear(p,m)) continue;
+      if(m.big){
+        // Heavy enemies take the impact once but stay planted.
+        if(!heavy.has(m)){ heavy.add(m); hit(m,train); }
+      } else if(!cargo.has(m)){
+        cargo.add(m);
+        m.stun=Math.max(m.stun||0,Math.ceil(train.remaining/move.speed)+2);
+      }
+    }
+    if(open&&train.remaining>0) return;
+    for(const m of cargo) if(alive(m)) hit(m,train,{knock:move.launch},dir);
+    cue("stop",train);
+    train=null;
+  }
+  function step() {
+    beat+=bpm()/3600; // 60 simulation steps per second
+    if(p.down||p.hp<=0){ cancel(); return; }
+    notes();
+    if(hook){
+      const {m,move}=hook, [actor,to]=m.big?[p,m]:[m,p];
+      if(!alive(m)||!clear(p,m)||!toward(actor,to,move.reel,move.stop)||--hook.left<=0) hook=null;
+    }
+    if(well){
+      const finish=beat+1e-8>=well.end;
+      for(const m of fight.mons()){
+        if(!alive(m)||distance(well,m)>well.move.radius||!clear(well,m)) continue;
+        if(!m.big&&!train?.cargo.has(m)) toward(m,well,well.move.pull);
+        if(finish) hit(m,well);
+      }
+      if(finish){ cue("collapse",well); well=null; }
+    }
+    if(train) rush();
+    p.joshMoving=!!(train||hook?.m.big);
+    if(p.joshAction&&++p.joshAction.t>=p.joshAction.duration) p.joshAction=null;
+  }
+  function cancel(){ burst=hook=well=train=null; p.joshMoving=false; p.joshAction=null; }
+  return {press,step,cancel,cooldown,field:()=>well,tether:()=>hook?.m,controlsMovement:()=>!!(train||hook?.m.big)};
+}
+
+return {moves,makeJoshKit};
+})();
+if(typeof module!=="undefined"&&typeof window==="undefined") module.exports=JoshBass;
+
+/* Press replay may animate a partner and move locally owned monsters. Only the
+   attacking phone awards resources, announces damage or moves that player. */
+function makeBassFight(X){
+  const {S,F,kit,map,fx,SND,w,clock,calm}=X;
+  const pink="#ff5fa8", light="#ffbee3", active=new Map();
+  const bpm=()=>clock.bpm()||120;
+  function create(p){
+    const remote=!!p.remote, actor=remote?{...p}:p;
+    const K=kit(p), stats={a:K.basic,b:K.skills[0],c:K.skills[1],d:K.skills[2]};
+    const rays=[], trail=[];
+    let tether=null;
+    function cue(kind,cast,m){
+      const color=cast.timed?C.gold:pink;
+      if(kind==="note"||kind==="hook"){
+        const [vx,vy]=cast.dir, x=actor.x,y=actor.y-14;
+        const end=m?X.bodyOf(m):{x:x+vx*cast.move.range,y:y+vy*cast.move.range};
+        if(kind==="note"){
+          rays.push({x,y,ex:end.x,ey:end.y,t:0,color});
+          SND.pick(cast.move.notes-cast.left);
+          if(cast.left===cast.move.notes&&!remote){
+            F.strums++;
+            const box=X.front(actor,cast.move.range,cast.move.width*2);
+            let hit=!!m;
+            for(const sh of F.shots) if(!sh.dead&&!sh.friendly&&X.inBox(sh,box,6)){
+              sh.dead=true; hit=true; SND.pop(); fx.burst(sh.x,sh.y,4,C.text,1.3,"square",10);
+            }
+            if(w.onBasic) w.onBasic(p,box,cast.timed,hit?1:0);
+            if(w.sl) w.sl.onBasic(p,cast.timed,m?[m]:[],K.basic);
+            if(hit) X.coach(K.basic.id,p);
+            if(hit&&cast.timed){
+              X.addEnergy(p,(K.basic.energy||0)+(p.perk?.sustain||0));
+              X.addHype(X.passiveStep(p)?.hype??K.basic.hype??0,p);
+              fx.hitStop(2); X.coach("time",p);
+            }
+          }
+        } else tether={...end,t:0,color};
+      } else if(kind==="collapse"){
+        fx.ring(cast.x,cast.y,pink,cast.move.radius,5,16);
+        fx.burst(cast.x,cast.y,12,color,2,"square",14);
+        SND.chord();
+      } else if(kind==="stop"){
+        fx.burst(actor.x,actor.y-6,8,pink,2,"square",12);
+        SND.dashEnd();
+      }
+    }
+    const controller=JoshBass.makeJoshKit({
+      player:actor,free:(x,y)=>feetFree(map(),x,y),bpm,stats,cue,
+      fight:{
+        mons:()=>F.mons, inTime:X.inTime,
+        strike(...args){ if(!remote) X.strike(...args); },
+        loud(n){ if(!remote&&!w.noLoud?.()) X.loud(n,p); }
+      }
+    });
+    function act(rec){
+      const pr=rec.press||{};
+      if(p.down||p.hp<=0) return;
+      if(remote) Object.assign(actor,{x:p.x,y:p.y,facing:p.facing,energy:100,hp:p.hp,down:p.down});
+      if("e" in pr) X.everybody(p);
+      for(const key of ["d","b","c","a"]) if(key in pr){
+        const timed=rec.timed?.[key]??X.inTime(pr[key]);
+        if(!controller.press(key,pr[key],timed)){
+          if(!remote){
+            X.refuse(p);
+            if(key==="b"&&controller.cooldown(key)<=0&&p.energy>=stats.b.cost&&!p.joshMoving)
+              w.toast("Face an enemy to hook it.",false,true);
+          }
+          return;
+        }
+        const steps=Math.round(controller.cooldown(key)*3600/bpm());
+        (p.cdMax||(p.cdMax={}))[key]=p.cd[key]=steps;
+        if(timed&&!remote){ F.ringFlash=8; SND.inTime(); }
+        if(key==="b") SND.strum(timed,true);
+        if(key==="c") SND.guard();
+        if(key==="d") SND.dash();
+        if(!remote&&key!=="a"){
+          const sk=stats[key];
+          X.coach(sk.id,p);
+          if(X.NET()) X.emit("sk",{by:p.seat,sk:sk.id,kind:sk.kind,ob:clock.going()?Math.round(clock.beatAt(X.vnow())):null});
+          if(key==="b"&&w.onLine) w.onLine(p,X.front(p,JoshBass.moves.b.range,JoshBass.moves.b.width*2));
+        }
+        return;
+      }
+    }
+    function step(){
+      if(remote){ actor.hp=p.hp; actor.down=p.down; }
+      if(actor.joshAction?.key==="d"&&!calm().motion) trail.unshift({x:p.x,y:p.y-8,t:0});
+      controller.step();
+      if(remote) p.joshAction=actor.joshAction;
+      if(tether){ const m=controller.tether(); if(m) Object.assign(tether,X.bodyOf(m)); else if(++tether.t>6) tether=null; }
+      for(const list of [trail,rays]) for(let i=list.length-1;i>=0;i--) if(++list[i].t>8) list.splice(i,1);
+      for(const key of Object.keys(stats)) p.cd[key]=Math.max(0,Math.round(controller.cooldown(key)*3600/bpm()));
+    }
+    function draw(g,cam,behind){
+      const z=controller.field(), still=calm().motion;
+      if(behind&&z){
+        const x=Math.round(z.x-cam.x),y=Math.round(z.y-cam.y),r=z.move.radius;
+        g.save();
+        g.globalAlpha=.6; drawRing(g,x,y,r,pink,2);
+        g.globalAlpha=1;
+        for(let i=0;i<18;i++){
+          const a=i*2.4+(still?0:S.t*.06), d=10+((i*13+(still?0:12000-S.t%12000))%(r-10));
+          g.fillStyle=i%3?pink:light;
+          g.fillRect(x+Math.round(Math.cos(a)*d),y+Math.round(Math.sin(a)*d),3,3);
+        }
+        drawRing(g,x,y,10,C.ink,5); drawRing(g,x,y,9,z.timed?C.gold:pink,2);
+        g.restore();
+      }
+      if((p.joshAction?.dir||p.facing)==="up"?!behind:behind) return;
+      const dot=(x,y,c,n)=>{g.fillStyle=c; g.fillRect(Math.round(x-cam.x)-1,Math.round(y-cam.y)-1,n,n);};
+      for(const q of trail) dot(q.x,q.y,pink,Math.max(1,8-q.t));
+      for(const q of rays){
+        const u=q.t/8;
+        for(let i=0;i<5;i++){
+          const k=Math.max(0,u-i*.05);
+          dot(lerp(q.x,q.ex,k),lerp(q.y,q.ey,k),i===0?C.cream:q.color,i===0?4:2);
+        }
+      }
+      if(tether){
+        const t=tether, x=p.x,y=p.y-14, n=Math.ceil(Math.hypot(x-t.x,y-t.y));
+        for(let i=0;i<n;i++){
+          const u=i/n;
+          dot(lerp(x,t.x,u),lerp(y,t.y,u)+Math.sin(u*Math.PI)*t.t,i%8<2?light:t.color,2);
+        }
+        drawRing(g,t.x-cam.x,t.y-cam.y,6,C.gold,2);
+      }
+    }
+    return {act,step,draw,cancel(){ controller.cancel(); p.joshAction=null; }};
+  }
+  return {
+    act(p,rec){
+      if(!active.has(p)) active.set(p,create(p));
+      active.get(p).act(rec);
+    },
+    step(){
+      for(const [p,k] of active) if(!S.players.includes(p)||p.char!=="josh"){ k.cancel(); active.delete(p); } else k.step();
+    },
+    reset(){ for(const k of active.values()) k.cancel(); active.clear(); },
+    draw(g,cam,behind){ for(const k of active.values()) k.draw(g,cam,behind); }
+  };
 }
 
 /* ===== 53-roadside.js ===== */
@@ -4996,7 +5397,7 @@ function makeBattle(env){
   function enterChoose(){ B.phase="choose"; B.t=0; B.bar++; B.card=null; B.marks=[]; B.holding=false; B.endT=0;
     if(B.cursor>=slots().length) B.cursor=0;
     if(canFin()&&!B.toldFull){ B.toldFull=true; toastNote("The crowd is with you: Everybody Now is ready!",true); }
-    if(B.tut===1) B.tip={ text:"Pick a card. Start with Open Strum.", hi:"cards", wait:false };
+    if(B.tut===1) B.tip={ text:"Pick a card. Start with "+KIT.cards.strum.name+".", hi:"cards", wait:false };
     else if(B.tut===4) B.tip={ text:"Pick a card again. Clap Along refills your energy.", hi:"cards", wait:false };
     else B.tip=null; }
   function say(lines,then){ B.msgs=lines.slice(); B.after=then; B.phase="msg"; B.msgT=0; }
@@ -8225,6 +8626,8 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   const clock=makeClock(), audio=makeAudio(()=>world?world.state().set:settings,clock);
   elTop.lastElementChild.textContent=opts.tester?"TESTER SAVE":"";
 
+  let shownKit=null;
+  function keyHint(){ const line=binds.bar(input.mode()==="pad"?"pad":"keys",shownKit); if(elKeys.textContent!==line) elKeys.textContent=line; }
   function layout(){ if(!alive) return; const r=stage.getBoundingClientRect(), cs=getComputedStyle(probe), px=v=>parseFloat(v)||0;
     plan=planLayout({w:r.width,h:r.height,x:r.left,y:r.top},{t:px(cs.paddingTop),r:px(cs.paddingRight),b:px(cs.paddingBottom),l:px(cs.paddingLeft)},window.devicePixelRatio||1,input.mode()==="touch",topGap,{hand:binds.hand(),size:binds.size()});
     const P=plan, st=(el,o)=>{ for(const k in o) el.style[k]=o[k]+"px"; };
@@ -8237,7 +8640,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     if(cv.width!==size||cv.height!==size){ cv.width=cv.height=size; } if(cv.style.width!==size+"px"||cv.style.height!==size+"px") cv.style.width=cv.style.height=size+"px";   /* encore-view-fix: square, and laid out at its own size, always */
     cv.style.transform=`translate(${P.left}px,${P.top}px) scale(${1/P.dpr})`;
     elTop.hidden=!P.top_bar; if(P.top_bar) st(elTop,P.top_bar);
-    elKeys.hidden=!P.keys; if(P.keys){ st(elKeys,P.keys); const line=binds.bar(input.mode()==="pad"?"pad":"keys"); if(elKeys.textContent!==line) elKeys.textContent=line; }   /* keys hook: the line reads the bindings */
+    elKeys.hidden=!P.keys; if(P.keys){ st(elKeys,P.keys); keyHint(); }   /* keys hook: the line reads the bindings */
     elCtl.hidden=!P.ctl; if(P.ctl){ const c=P.ctl; st(elCtl,{left:c.left,top:c.top,width:c.width,height:c.height}); elCtl.dataset.hand=c.hand; elCtl.dataset.size=c.size;
       for(const n of ["c","b","s","r","q","dx","dy","ax","ay","mx","my"]) elCtl.style.setProperty("--"+n,c[n]+"px");
       /* the icons get the same treatment as the screen: laid out in whole device pixels, then shrunk by a transform.
@@ -8278,7 +8681,9 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     if(typeof ctx.setTransform==="function") ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
     if(zoomBroken){ try{ plainDraw(); }catch(err){ if(!drawFails++&&typeof console!=="undefined") console.warn("a frame could not be drawn:",err); ctx.drawImage(buf,0,0,cv.width,cv.height); } }   /* encore-view-fix: a fault drawing one frame never stops the controls below from following */
     else try{ zoomDraw(); }catch(err){ zoomBroken=true; if(world.mm) world.mm.off(err); if(typeof console!=="undefined") console.warn("view zoom switched off:",err); }   /* map hook: a fault in the zoomed drawing falls back to the plain picture, never a frozen one */   /* map hook: (was: world.render(bg), then the native picture enlarged) */
-    const pad=world.pad(); controls.mode(pad.plain,pad.hint); elCtl.dataset.quick=pad.quick?"on":"off"; quick.paint(world);   /* phase C hook */
+    const pad=world.pad(); controls.mode(pad.plain,pad.hint,pad.kit);
+    if(pad.kit!==shownKit){ shownKit=pad.kit; if(!elKeys.hidden) keyHint(); }
+    elCtl.dataset.quick=pad.quick?"on":"off"; quick.paint(world);   /* phase C hook */
     const dot=pad.dot?"on":"off"; if(elCtl.dataset.dot!==dot) elCtl.dataset.dot=dot;
     { const hide=!pad.mm, lit=pad.mm==="on"; if(mmBtn.hidden!==hide) mmBtn.hidden=hide; if(mmBtn.classList.contains("lit")!==lit){ mmBtn.classList.toggle("lit",lit); mmBtn.setAttribute("aria-pressed",lit?"true":"false"); } }   /* slice-05: the minimap's button: lit while the minimap is on */   /* setlist hook: unspent talent points: a gold badge on Menu with their number (slice-05; it was a dot) */
     { const n=pad.dot?String(pad.dot===true?"":pad.dot):""; const mb=elCtl.querySelector(".rg-menu"); if(mb&&mb.dataset.n!==n) mb.dataset.n=n; }
@@ -9577,7 +9982,8 @@ function makeHud(env){
     return s.id+"|"+Math.ceil(s.frac*24)+"|"+(s.poor?1:0)+"|"+(gl<4?gl:9)+"|"+(H.ready[i]>8?1:0)+"|"+s.charge+"|"+(sheet("icons")&&sheet("icons").img?1:0); }
   function paintFace(g,i){ const p=me(), s=skillSlots(p)[i]; g.clearRect(0,0,40,40); g.imageSmoothingEnabled=false; if(!s) return;
     const pop=H.ready[i]>8&&motion()?1:0, kitFace=typeof kitPaintFace==="function", st={charge:s.charge, poor:s.poor, cd:s.cd};
-    if(kitFace&&kitPaintFace(g,sheet,s.k,st)){}   /* kits-2: stand-in faces (the Stomp) */
+    if(Object.hasOwn(BASS_STICKERS,s.icon)) drawIcon(g,sheet,s.icon,20,14-pop,40);
+    else if(kitFace&&kitPaintFace(g,sheet,s.k,st)){}   /* kits-2: stand-in faces (the Stomp) */
     else if(iconSource(sheet,s.icon)) drawIcon(g,sheet,s.icon,20,20-pop,40); else { g.save(); g.translate(20,20); g.scale(2,2); drawIcon(g,sheet,s.icon,0,0,20); g.restore(); }
     if(s.poor||s.cd>0){ g.globalAlpha=.45; g.fillStyle=C.ink; g.fillRect(0,0,40,40); g.globalAlpha=1; }
     sweep(g,20,20,20,s.frac); if(s.ready) glint(g,20,20,19);
@@ -9955,7 +10361,9 @@ function makePhaseC(env){
   S.pc=P;
   const who=()=>P.as||me().char, G=()=>S.prog, ch=()=>{ const g=G(); if(!g.c[who()]) g.c[who()]=pgNewChar(PD,who()); return g.c[who()]; };
   const isFan=()=>who()==="fan", slotNames=()=>isFan()?PD.slots.fan:PD.slots.band, bagLabels=()=>isFan()?PD.slots.bag_labels_fan:PD.slots.bag_labels_band;
-  const itemName=(id,short)=>{ const it=pgItem(PD,id); if(!it) return ""; if(!isFan()&&it.band_name) return it.band_name.replace("{instrument}",PD.slots.instrument_word[who()]||"Guitar"); return short?it.short:it.name; };
+  const instrument=()=>PD.slots.instrument_word[who()]||"Guitar";
+  const ownInstrument=()=>"Your "+instrument().toLowerCase();
+  const itemName=(id,short)=>{ const it=pgItem(PD,id); if(!it) return ""; if(!isFan()&&it.band_name) return it.band_name.replace("{instrument}",instrument()); return short?it.short:it.name; };
   const badgeOf=()=>{ const c=CHARS[who()]||kit(me()); return { color:c.color||C.cream, shape:c.shape||"circle" }; };
   const large=()=>!!S.set.large, motion=()=>!calm().motion;
   const inTown=()=>!S.run, onRoad=()=>!!S.run;
@@ -10155,9 +10563,12 @@ function makePhaseC(env){
     g.fillStyle=C.ink; g.fillRect(x,y,w,h); g.fillStyle=bd.color; g.fillRect(x+2,y+2,w-4,h-4); g.fillStyle="#1e0e48"; g.fillRect(x+4,y+4,w-8,h-8);
     g.fillStyle="#0e0528"; g.fillRect(x+4,y+4,w-8,2); g.fillRect(x+4,y+6,2,h-10);
     const floor=y+h-4-cap-Math.round((h-cap)*.24); g.fillStyle="#2a1560"; g.fillRect(x+6,floor,w-10,y+h-4-cap-floor); g.fillStyle="#3a2278"; g.fillRect(x+6,floor,w-10,1);
-    const cx=x+(w>>1), foot=y+h-12-cap; g.fillStyle="#170936"; g.fillRect(cx-16,foot-2,32,4); g.fillRect(cx-12,foot-3,24,6);
+    const cx=x+(w>>1), foot=y+h-12-cap;
+    // Josh's bass extends right of his feet. Fit the entire 41 by 48 silhouette, including the idle hop.
+    const bass=who()==="josh", scale=bass&&(w<90||h-cap<113)?1.5:(o.k||2), feet=bass?cx-Math.round(7.5*scale):cx;
+    g.fillStyle="#170936"; g.fillRect(feet-16,foot-2,32,4); g.fillRect(feet-12,foot-3,24,6);
     const bob=motion()&&clock.going()&&Math.floor(beatNow())%2?1:0, hop=P.hop>0?Math.round(Math.sin((15-P.hop)/15*Math.PI)*4):0;
-    g.save(); g.beginPath(); g.rect(x+4,y+4,w-8,h-8-cap); g.clip(); drawChar(g,cx,foot+3-hop,o.k||2,o.worn,bob); g.restore();
+    g.save(); g.beginPath(); g.rect(x+4,y+4,w-8,h-8-cap); g.clip(); drawChar(g,feet,foot+3-hop,scale,o.worn,bob); g.restore();
     if(cap){ g.fillStyle=C.ink; g.fillRect(x+4,y+h-4-cap,w-8,cap); putMid(g,o.caption,cx,y+h-2-cap,o.captionColor||C.text); }
     kBadge(g,x+13,y+13,bd); if(o.cover) kCover(g,x+w-22,y+6); }
   /* the character: base sprite plus the gear layers when this character has a dressing atlas (the fan); Dana never gets any */
@@ -10167,7 +10578,7 @@ function makePhaseC(env){
     else drawFrame(g,sh,pic.ref[1],cx,foot-bob,false,k); }
   /* the slot under a look: on a band member, their own instrument always shows over the Instrument slot */
   const coverOf=i=>!isFan()&&i===0;
-  const wornLine=i=>isFan()?"Shown on your character.":i===0?"Your guitar shows over it.":"Not drawn on "+((CHARS[who()]||{}).name||"you")+" yet.";
+  const wornLine=i=>isFan()?"Shown on your character.":i===0?ownInstrument()+" shows over it.":"Not drawn on "+((CHARS[who()]||{}).name||"you")+" yet.";
   function charFrame(g,s){ kBigPanel(g,C.rim,false); g.fillStyle="#150834"; g.fillRect(9,9,334,large()?40:30);
     s.tabRects=kTabs(g,[{label:"STATS"},{label:"BAG"},{label:"",icon:(gg,cx,cy)=>kArt(gg,"icons","moonshard",cx,cy,20)}].concat(env.openTalents?[{label:"TALENTS"}]:[]),s.tab,10,8,332,large()?21:14);   /* NOTES #16: the fourth tab (LOOK is an icon tab in Large text) */
     if(env.talentBadge&&s.tabRects[3]){ const r=s.tabRects[3]; env.talentBadge(g,r.x+r.w-14,r.y-2); }
@@ -10228,7 +10639,7 @@ function makePhaseC(env){
     const a=ch(); PD.looks.coming_soon.forEach((kind,i)=>{ const y=64+i*44, on=s.f===i&&s.tf<0, gearRow=i<3&&a[2+i];
       if(on){ g.fillStyle=C.ink; g.fillRect(117,y,224,44); g.fillStyle=C.gold; g.fillRect(118,y+1,222,42); g.fillStyle=C.well; g.fillRect(120,y+3,218,38); }
       if(gearRow) gearCell(g,124+(on?s.nudge%2:0),y+3,38,a[2+i],{}); else kSlot(g,124,y+3,38,{pic:(gg,cx,cy,box)=>kStandIn(gg,"locked",cx,cy,box)});
-      put(g,kind,172,y+4,C.dim); put(g,i<3&&!coverOf(i)?"Your gear shows":coverOf(i)?"Your guitar":PD.looks.soon,172,y+23,i<3?C.text:C.dim); if(coverOf(i)) kCover(g,316,y+6); });
+      put(g,kind,172,y+4,C.dim); put(g,i<3&&!coverOf(i)?"Your gear shows":coverOf(i)?ownInstrument():PD.looks.soon,172,y+23,i<3?C.text:C.dim); if(coverOf(i)) kCover(g,316,y+6); });
     kRule(g,288); put(g,"Looks are coming soon.",KL,296,C.text); put(g,"More looks: fan app",KL,320,C.dim); kArt(g,"icons","moonshard",KL+tw("More looks: fan app")+14,327,20); }
   function drawCharScreen(g,s){ charFrame(g,s); if(s.tab===0) drawStats(g,s); else if(s.tab===1) drawBag(g,s); else drawLook(g,s); }
 
@@ -10241,7 +10652,7 @@ function makePhaseC(env){
     if(have) kNameLines(itemName(id),226).forEach(l=>{ put(g,l,KL,y,C.star); y+=20; }); else put(g,"Not found yet.",KL,y,C.star);
     const tryWorn=pgWorn(a).slice(); if(have) tryWorn[s.slot]=id;
     charPic(g,246,38,96,130,{worn:tryWorn,caption:wearing?"Wearing":"Try on",cover:coverOf(s.slot)});
-    if(coverOf(s.slot)){ kCover(g,KL,151); put(g,"Your guitar will show over it.",36,150,C.shard); }
+    if(coverOf(s.slot)){ kCover(g,KL,151); put(g,ownInstrument()+" will show over it.",36,150,C.shard); }
     kRule(g,172);
     if(have){ const now=statsOf(), after=statsOf(tryWorn); PD.stats.keys.forEach((k,i)=>{ const yy=178+i*20; K_STAT_ICON[k](g,20,yy+7); put(g,PD.stats.names[i],34,yy,C.text); kDelta(g,338,yy,Math.round(now[k]),Math.round(after[k])); });
       const old=a[2+s.slot]&&pgItem(PD,a[2+s.slot]);
@@ -10290,7 +10701,7 @@ function makePhaseC(env){
     if(sel&&sel.kind==="gear"){ const it=pgItem(PD,sel.id), w=pgWorn(ch()).slice(); w[it.slot]=sel.id; const now=statsOf(), after=statsOf(w), changed=PD.stats.keys.filter(k=>Math.round(after[k])!==Math.round(now[k]));
       const wearingIt=pgWorn(ch()).includes(sel.id);
       if(bought&&s.worn) put(g,"Wearing it.",KL,223,C.gold); else if(bought) put(g,"In your bag. Wear it now?",KL,223,C.gold);
-      else if(coverOf(it.slot)){ kCover(g,KL,224); put(g,"Your guitar will show over it.",36,223,C.shard); }
+      else if(coverOf(it.slot)){ kCover(g,KL,224); put(g,ownInstrument()+" will show over it.",36,223,C.shard); }
       else if(sel.have) put(g,wearingIt?"You are wearing it.":"In your bag. Wear it at the van.",KL,223,C.dim);
       else put(g,slotNames()[it.slot]+", "+PD.tiers[it.tier]+". Against yours:",KL,223,C.dim);
       if(!(coverOf(it.slot)&&false)) changed.slice(0,3).forEach((k,i)=>{ const yy=242+i*19, n=PD.stats.keys.indexOf(k); K_STAT_ICON[k](g,22,yy+7); put(g,PD.stats.names[n],36,yy,C.text); if(bought&&s.worn) kNumR(g,String(Math.round(after[k])),KR,yy,C.star); else kDelta(g,KR,yy,Math.round(now[k]),Math.round(after[k])); }); }

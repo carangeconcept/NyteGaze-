@@ -114,6 +114,107 @@
      }
     ]
    }
+  },
+  "josh": {
+   "cardOrder": [
+    "strum",
+    "clap",
+    "ring"
+   ],
+   "cards": {
+    "strum": {
+     "name": "Finger Fury",
+     "icon": "finger_fury",
+     "why": "Steady damage",
+     "cost": 15,
+     "damage": 10,
+     "marks": [
+      {
+       "beat": 0,
+       "type": "swipe",
+       "dir": "down"
+      },
+      {
+       "beat": 1,
+       "type": "swipe",
+       "dir": "up"
+      },
+      {
+       "beat": 2,
+       "type": "swipe",
+       "dir": "down"
+      },
+      {
+       "beat": 3,
+       "type": "swipe",
+       "dir": "up"
+      }
+     ]
+    },
+    "clap": {
+     "name": "Clap Along",
+     "icon": "clap",
+     "why": "Refills energy",
+     "cost": 0,
+     "damage": 6,
+     "hype": 10,
+     "energy": 14,
+     "mutes": true,
+     "marks": [
+      {
+       "beat": 1,
+       "type": "tap"
+      },
+      {
+       "beat": 3,
+       "type": "tap"
+      }
+     ]
+    },
+    "ring": {
+     "name": "Fret Train",
+     "icon": "fret_train",
+     "why": "One huge hit",
+     "cost": 35,
+     "damage": 64,
+     "marks": [
+      {
+       "beat": 0,
+       "type": "hold",
+       "end": 3
+      }
+     ]
+    }
+   },
+   "finisher": {
+    "name": "Everybody Now",
+    "icon": "crowd",
+    "why": "Crowd joins in!",
+    "damage": 20,
+    "heal": 4,
+    "marks": [
+     {
+      "beat": 0,
+      "type": "swipe",
+      "dir": "down"
+     },
+     {
+      "beat": 1,
+      "type": "swipe",
+      "dir": "up"
+     },
+     {
+      "beat": 2,
+      "type": "swipe",
+      "dir": "down"
+     },
+     {
+      "beat": 3,
+      "type": "swipe",
+      "dir": "up"
+     }
+    ]
+   }
   }
  },
  "bosses": {
