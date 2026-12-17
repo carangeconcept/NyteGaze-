@@ -1055,7 +1055,7 @@ const BAND = {
     { id:"EOJPLOVH7JXZCSSV7HWRD7GT", name:"Lilac NYTEGAZE Logo Shirt", price:"$20", kind:"tee", color:"#c9a6ff",
       image:"https://items-images-production.s3.us-west-2.amazonaws.com/files/a3b65a01b6df6ee1492687c5f4f3e5cef8c3e459/original.jpeg",
       note:"The official NYTEGAZE logo tee in lilac.", perk:"Comes with a free Limited Collectors Card",
-      sizes:[{n:"S",stock:1},{n:"M",stock:1},{n:"L",stock:0},{n:"XL",stock:3},{n:"2XL",stock:0},{n:"3XL",stock:1}], checkout:"https://square.link/u/wO5Ka4Ge" },
+      sizes:[{n:"S",stock:1},{n:"M",stock:1},{n:"L",stock:0},{n:"XL",stock:1},{n:"2XL",stock:0},{n:"3XL",stock:1}], checkout:"https://square.link/u/wO5Ka4Ge" },
     { id:"YOFFOFWF4NZDIV7I6CQJCDZJ", name:"NYTEGAZE Limited Collectors Card", price:"$5–$20", kind:"card", color:"#ffe28a",
       image:"img/cards/2026-12-12-pop-goes-punk.jpg",
       note:"Limited-edition holographic collectors card. A new design every show. Scan it into your Quest Book for 100 stardust.", perk:"Free with any shirt",
@@ -1998,7 +1998,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.16-170";
+const APP_BUILD="2026.12.16-171";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
