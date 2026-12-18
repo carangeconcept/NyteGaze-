@@ -2,6 +2,16 @@
   "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
   "updates": [
     {
+      "date": "2026-12-18",
+      "title": "A quicker start and clearer show nights",
+      "items": [
+        "Your first Quest Book is free. Open it right away.",
+        "Tap the rewards bar to scan or get stamped. It opens automatically on show nights.",
+        "Add a show to your calendar, find directions and keep your place when you switch apps.",
+        "Find privacy and account choices under Help."
+      ]
+    },
+    {
       "date": "2026-12-16",
       "title": "Meet in town in NYTEGAZE RPG",
       "items": [

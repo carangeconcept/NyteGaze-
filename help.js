@@ -36,11 +36,16 @@ const SECTIONS=[
   {id:"save", ic:"img/icons/lock.webp", t:"Saving your progress", s:"New phone? Keep your book", body:()=>`
     <p>Your book is saved on this phone automatically. To keep it on a new phone:</p>
     <ul class="nqh-list"><li><b>Quest key</b><span>Your key brings your book back on a new phone. Screenshot it.</span></li>
-    <li><b>Save my progress</b><span>Optional: sign in with Google to back everything up.</span></li></ul>
+    <li><b>Save my progress</b><span>Google sign-in is optional. It backs up cards, Stardust, Moonshards and cosmetics. RPG saves stay on this device.</span></li></ul>
     <button class="nqh-go" data-key="1">Open my quest key &amp; settings ›</button>`},
   {id:"music", ic:"img/icons/u-sound.webp", t:"Music and sound", s:"Player, autoplay, effects", body:()=>`
     <ul class="nqh-list"><li><b>Music bar</b><span>Play NYTEGAZE songs at the top of the app. AUTO keeps the next song playing.</span></li>
     <li><b>Speaker button</b><span>Turns the app's sound effects on or off.</span></li></ul>`},
+  {id:"privacy", ic:"img/icons/lock.webp", t:"Privacy & account", s:"Your choices and data removal", body:()=>`
+    <p>Play as a guest. Other players can see your RPG screen name. Voice is optional. You can mute it in the game.</p>
+    <p>On show nights, location helps verify attendance. You can decline and still scan a card.</p>
+    <a class="nqh-go" href="privacy.html" target="_blank" rel="noopener">Read the privacy policy ›</a>
+    <a class="nqh-go" href="mailto:band@nytegaze.com?subject=NYTEGAZE%20data%20removal">Request account or data deletion by email ›</a>`},
   {id:"new", ic:"img/icons/f-sparkle.webp", t:"What's new", s:"Big updates to the app", body:()=>`<div class="nqh-notes" id="nqhNotes">Loading…</div>`}
 ];
 
@@ -76,6 +81,7 @@ function addCSS(){ if($("#nqhCss")) return; const st=document.createElement("sty
 .nqh-earn img{width:34px;height:34px}.nqh-earn span{flex:1}.nqh-earn b{display:block;color:#fff}.nqh-earn small{display:block;font-size:12px;color:#d6ccf5}.nqh-earn em{font-style:normal;font-weight:900;color:#ffe28a}
 .nqh-sub{font-family:'Metal Mania',cursive;font-size:17px;color:#ffe28a;margin:6px 0 2px}
 .nqh-go{display:block;width:100%;min-height:46px;margin-top:6px;border-radius:12px;border:0;background:linear-gradient(180deg,#fff0b8,#ffd56a);color:#1a1030;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #8a5a12}
+a.nqh-go{display:grid;place-items:center;text-align:center;padding:10px;text-decoration:none}
 .nqh-go:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a12}
 .nqh-shards .selist{margin:0 0 6px;padding:0}
 .nqh-notes .nqn{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12)}.nqh-notes .nqn:last-child{border:0}

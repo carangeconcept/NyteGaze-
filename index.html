@@ -575,6 +575,25 @@ details.howto summary::-webkit-details-marker{display:none}
 #app>header+#qhudbar{margin-top:6px!important}
 @media (max-width:374px){#app>header .logo{height:42px}#app>header #helpBtn{width:32px;height:32px;font-size:17px}.mini #sfxBtn.iconbtn.stkb,.mini #sfxBtn.iconbtn.stkb img{width:26px;height:26px}}
 </style>
+<style>
+#rewardToggle{display:block;width:100%;min-height:36px;font:700 14px Outfit,sans-serif;background:transparent;color:#ffe28a;border:0;border-top:1px solid #ffe28a40;margin-top:5px}
+#qhudbar:not(.expanded) :is(#qbProg,.qhact){display:none!important}
+#qhudbar .qmini-hd{font-size:13px!important;line-height:1.35}
+#qhudbar #rewardToggle{flex:0 0 100%}
+#app #nav button{font-size:12px}
+#homeTrackCell .muted{font-size:14px!important}
+#homeTrackCell{justify-content:center;gap:14px}
+#homeTrack .np{gap:10px}
+@media(max-width:360px){
+  #homeTrack .np .art{display:none}
+  #homeTrack .np b{font-size:16px!important}
+  #flyers .flyer-actions a.btn{flex-basis:100%!important}
+}
+#videos{display:grid;gap:12px}
+#flyers .flyer-actions{flex-wrap:wrap}
+#flyers .flyer-actions .btn{min-width:100px;padding:10px 8px}
+#flyers .btn{white-space:normal;height:auto;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -613,8 +632,8 @@ details.howto summary::-webkit-details-marker{display:none}
       <button class="card tap nextsoon" id="nextSoon" data-go="shows" hidden><img class="pstk" src="img/icons/u-calendar.webp" alt=""><span><b>New dates soon</b> · follow us to hear first</span><i>Shows ›</i></button>
       <h2>Fresh</h2>
       <div class="fresh" id="fresh">
+        <div class="fcell"><button type="button" class="card tap trackcell" id="homeTrackCell" style="cursor:pointer;text-align:left;color:inherit;font:inherit"><div class="lbl">LATEST DROP</div><div id="homeTrack"></div><div class="muted" style="font-size:12px">Tap to play · more in Media</div></button></div>
         <div class="fcell"><div id="homeUpdate"></div></div>
-        <div class="fcell"><div class="card tap trackcell" id="homeTrackCell" style="cursor:pointer"><div class="lbl">LATEST DROP</div><div id="homeTrack"></div><div class="muted" style="font-size:12px">Tap to play · more in Media</div></div></div>
       </div>
       <div class="fdots" id="freshDots"><i class="on"></i><i></i></div>
       <button type="button" id="rpgEntry" class="card tap qarcade" aria-label="Play NYTEGAZE RPG, new game">
@@ -660,7 +679,7 @@ details.howto summary::-webkit-details-marker{display:none}
     <!-- SHOWS -->
     <section class="view" id="v-shows">
       <h1 class="big">Shows</h1>
-      <p class="muted" style="margin:0 4px 6px">Tap an upcoming flyer to see it full size.</p>
+      <p id="flyerHint" class="muted" style="margin:0 4px 6px">Tap an upcoming flyer to see it full size.</p>
       <div id="flyers"></div>
       <h2>Past shows</h2>
       <p class="muted" style="margin:-4px 4px 10px">Tap a past show to open its page: photos and videos from that night.</p>
@@ -829,7 +848,7 @@ const BAND = {
         { url:"https://drive.google.com/file/d/1MFSs-W33LLCprXfhO3bfsom_UumFj1Ld/view", caption:"📷 photography_by_amauri" },
         { url:"https://drive.google.com/file/d/1OHJKBePcVrgLzHT_e2nFa-Gnr5WRa94M/view", caption:"📷 photography_by_amauri" },
         { url:"https://drive.google.com/file/d/1D1Rann6UmlTG8n6Assp_P33YdGHzekdO/view", caption:"📷 photography_by_amauri" } ],
-      bio:"The voice of NYTEGAZE. Full bio coming soon.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/nyte_gazer/" } ] },
+      bio:"The voice of NYTEGAZE.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/nyte_gazer/" } ] },
     { id:"gtr1",  name:"Dana",  role:"Guitar", color:"#7cc4ff", photo:"img/members/dana-profile.jpg",
       photos:[
         { url:"img/members/dana-1.jpg", caption:"📷 shootwithsilence" },
@@ -871,7 +890,7 @@ const BAND = {
         "https://drive.google.com/file/d/1F6gSE6QClAkp1ndYCeuyZvDrRMP80EMv/view",
         "https://drive.google.com/file/d/10qCcIxczZp2b7q1g2KFh6cf75FVAhL1V/view",
         "https://drive.google.com/file/d/1sGdhCb_INQmXci3WKZ8iw6sn_f4A8EmL/view" ],
-      bio:"The other half of the NYTEGAZE guitar attack. Full bio coming soon.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/augie_music/" } ] },
+      bio:"The other half of the NYTEGAZE guitar attack.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/augie_music/" } ] },
     { id:"bass",  name:"Josh",  role:"Bass",   color:"#5d78ff", photo:"img/members/josh-profile.jpg",
       photos:[
         { url:"img/members/josh-1.jpg", caption:"📷 shootwithsilence" },
@@ -923,7 +942,7 @@ const BAND = {
         { url:"https://drive.google.com/file/d/13IYtt-wBNSvsLCS8ZUk80WlQzvJKYbTG/view", caption:"📷 photography_by_amauri" },
         { url:"https://drive.google.com/file/d/1BH_XUnttSJ6xbyYXmO2rCXdWQ_gGVkMJ/view", caption:"📷 photography_by_amauri" },
         { url:"https://drive.google.com/file/d/15mvU8d5XsfyJbSQSjQP52g7zlRMqFg8r/view", caption:"📷 photography_by_amauri" } ],
-      bio:"Holds down the low end. Full bio coming soon.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/littlerooster.559/" } ] },
+      bio:"Holds down the low end.", facts:{}, socials:[ { name:"Instagram", url:"https://www.instagram.com/littlerooster.559/" } ] },
     { id:"drums", name:"???",   role:"Drums",  color:"#c98bff", photo:"", photos:[],
       bio:"Our drummer is a mystery… for now. Stay tuned.", facts:{}, socials:[] },
   ],
@@ -1023,7 +1042,7 @@ const BAND = {
     // bg:true = part of the soft background shuffle after "tap to enter" (a random bg song plays, then another, never the same twice in a row).
     { title:"Night Menu", type:"original", sub:"App theme · 8-bit", src:"music/night-menu.mp3", bg:true },
     { title:"Beat It", type:"cover", sub:"Cover · Michael Jackson · Instrumental", src:"music/beat-it-cover.mp3", bg:true },
-    { title:"Your Very Own Lullaby", type:"original", sub:"Potential OG song · Demo", src:"music/your-very-own-lullaby.mp3", bg:true, latest:true },
+    { title:"Your Very Own Lullaby", type:"original", sub:"Original demo", src:"music/your-very-own-lullaby.mp3", bg:true, latest:true },
   ],
   // Add  src:"video/clip.mp4"  for real videos
   // QUEST BOOK: one collector card per show. Fans scan the card art with their camera to collect it.
@@ -1270,17 +1289,38 @@ document.addEventListener("click",e=>{ if(e.target.closest("#backBtn")) goBack()
 
 /* ================= home ================= */
 const now=()=>new Date();
-const upcoming=()=>BAND.shows.filter(s=>fmtDate(s.date,s.time)>now()).sort((a,b)=>fmtDate(a.date,a.time)-fmtDate(b.date,b.time));
-const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-// show day: a show dated today, or a collector card whose scan window is open right now
-function tonightShow(){ const t=ymd(now()), cards=(BAND.quest&&BAND.quest.cards)||[], ms=Date.now();
-  return BAND.shows.find(s=>s.date===t) || BAND.shows.find(s=>cards.some(c=>c.show===s.date&&c.opens&&c.closes&&ms>=Date.parse(c.opens)&&ms<=Date.parse(c.closes))) || null; }
+// The current venues are in California. A touring date can specify its own IANA zone.
+const zoneClocks=new Map(), venueTimes=new Map();
+function venueTime(s,time=s.time||"00:00"){
+  const zone=s.zone||"America/Los_Angeles", key=zone+s.date+time;
+  if(!venueTimes.has(key)){
+    if(!zoneClocks.has(zone)) zoneClocks.set(zone,new Intl.DateTimeFormat("en-US",{
+      timeZone:zone, year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+    }));
+    const wall=Date.parse(s.date+"T"+time+"Z");
+    let ms=wall;
+    for(let i=0;i<2;i++){
+      const v=Object.fromEntries(zoneClocks.get(zone).formatToParts(ms).map(p=>[p.type,p.value]));
+      ms+=wall-Date.UTC(+v.year,+v.month-1,+v.day,+v.hour,+v.minute);
+    }
+    venueTimes.set(key,new Date(ms));
+  }
+  return venueTimes.get(key);
+}
+// Use the scan cutoff for show nights. Other shows stay visible through the venue day.
+function showEnd(s){
+  const card=BAND.quest.cards.find(c=>c.show===s.date&&c.closes);
+  const end=Date.parse(s.ends||card?.closes);
+  return Number.isFinite(end)?end:venueTime(s,"24:00").getTime();
+}
+const upcoming=()=>BAND.shows.filter(s=>showEnd(s)>Date.now()).sort((a,b)=>fmtDate(a.date,a.time)-fmtDate(b.date,b.time));
+function tonightShow(){ return upcoming().find(s=>venueTime(s,"00:00")<=now()); }
 let heroMode="";
 function renderCountdown(){
   const tn=tonightShow(), n=tn||upcoming()[0], card=$("#nextCard"), soon=$("#nextSoon");
   if(!n){ card.hidden=true; soon.hidden=false; heroMode="none"; return; }
   card.hidden=false; soon.hidden=true;
-  const mode=tn?"tonight":"next";
+  const mode=(tn?"tonight":"next")+n.date+n.venue;
   if(mode!==heroMode){ heroMode=mode; card.classList.toggle("tonight",!!tn);
     $("#nextTag").innerHTML=tn?`<img class="pstk" src="img/icons/u-calendar.webp" alt="">Tonight`:`<img class="pstk" src="img/icons/u-calendar.webp" alt="">Next show`;
     $("#nextActs").innerHTML=tn?`<button class="btn" data-go="scan"><img class="bi" src="img/icons/scan.webp" alt="">Scan a card</button><button class="btn ghost" data-go="shows">Show info</button>`
@@ -1289,7 +1329,7 @@ function renderCountdown(){
   $("#nextVenue").textContent=n.venue;
   const hf=$("#heroFlyer"); if(n.flyer){ if(hf.getAttribute("src")!==n.flyer) hf.src=n.flyer; hf.hidden=false; hf.onclick=()=>openLB([{kind:"photo",src:n.flyer,cap:n.venue}],0); } else hf.hidden=true;
   $("#nextWhen").textContent=(tn?"Doors "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))+" · "+n.city;
-  let ms=Math.max(0,d-now());
+  let ms=Math.max(0,venueTime(n)-now());
   if(tn){ $("#count").innerHTML=`<p class="tonightmsg">Grab this show's collector card at the merch table and scan it into your Quest Book.</p>`; return; }
   const D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
   $("#count").innerHTML=[[D,"DAYS"],[Hh,"HRS"],[M,"MIN"],[S,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
@@ -1324,9 +1364,9 @@ const flyerBg=i=>[
   "radial-gradient(ellipse at 65% 25%,#7cc4ff88,transparent 45%),radial-gradient(circle at 30% 70%,#8b62ffbb,transparent 55%),radial-gradient(circle at 80% 85%,#ff6fd866,transparent 45%),linear-gradient(200deg,#141070,#04051a)",
   "radial-gradient(ellipse at 50% 35%,#c9a6ff77,transparent 40%),radial-gradient(circle at 25% 60%,#3346ffcc,transparent 55%),radial-gradient(circle at 75% 80%,#ff7fd677,transparent 45%),linear-gradient(180deg,#0a0f50,#04051a)",
 ][i%3];
-let reminders=store.get("rem",[]);
+
 const showId=s=>s.date+"-"+s.venue.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const pastShows=()=>BAND.shows.filter(s=>fmtDate(s.date,s.time)<=now()).sort((a,b)=>fmtDate(b.date,b.time)-fmtDate(a.date,a.time));
+const pastShows=()=>BAND.shows.filter(s=>showEnd(s)<=Date.now()).sort((a,b)=>fmtDate(b.date,b.time)-fmtDate(a.date,a.time));
 function countHTML(ms){ const D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
   return [[D,"DAYS"],[Hh,"HRS"],[M,"MIN"],[S,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join(""); }
 function genFlyer(s,i){ const d=fmtDate(s.date,s.time); return `<div class="flyer" style="background:${flyerBg(i)}">
@@ -1335,20 +1375,22 @@ function genFlyer(s,i){ const d=fmtDate(s.date,s.time); return `<div class="flye
   <div class="fl-date">${MON[d.getMonth()]} ${d.getDate()}</div><div class="fl-venue">${esc(s.venue)}</div><div class="fl-city">${esc(s.city)}</div></div>`; }
 function renderShows(){
   const up=upcoming();
+  $("#flyerHint").hidden=!up.length;
   $("#flyers").innerHTML = up.length ? up.map((s,i)=>{
-    const d=fmtDate(s.date,s.time), key=s.date+s.venue, on=reminders.includes(key);
+    const d=fmtDate(s.date,s.time), doors=venueTime(s);
     return `<div class="card" style="padding:10px">
-      ${i===0?`<span class="pill" style="position:absolute;top:18px;left:18px;z-index:3;background:rgba(4,5,26,.75)">Next up</span>`:""}
+      ${i===0?`<span class="pill" style="position:absolute;top:18px;left:18px;z-index:3;background:rgba(4,5,26,.75)">${s===tonightShow()?"Tonight":"Next up"}</span>`:""}
       ${s.flyer?`<img class="flyer-img" src="${esc(s.flyer)}" alt="Flyer: ${esc(s.venue)}" loading="lazy" data-flyer="${i}">`:`<div data-flyer="${i}" style="cursor:zoom-in">${genFlyer(s,i)}</div>`}
       <div class="show-meta"><div><b>${esc(s.venue)}</b><small>${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${esc(s.city)}</small></div></div>
       ${s.note?`<div class="muted" style="margin:0 4px;font-size:13px">${esc(s.note)}</div>`:""}
       ${s.lineup&&s.lineup.length?`<div class="muted" style="margin:4px 4px 0;font-size:12px">With ${s.lineup.filter(b=>!b.us).map(b=>esc(b.name)).join(", ")}</div>`:""}
-      <div class="minicount" data-count="${d.getTime()}">${countHTML(d-now())}</div>
+      ${doors>now()?`<div class="minicount" data-count="${doors.getTime()}">${countHTML(doors-now())}</div>`:'<p class="pill">Doors open</p>'}
+      ${s.address?`<a class="btn ghost full" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}">Directions · ${esc(s.address)}</a>`:""}
       <div class="flyer-actions">
-        ${s.tickets?`<a class="btn" style="flex:1" href="${esc(s.tickets)}" target="_blank" rel="noopener"><img class="bi" src="img/icons/shows.webp" alt="">Tickets</a>`:""}
-        <button class="btn ghost" style="flex:1" data-rem="${esc(key)}">${on?"✓ Reminded":"Remind me"}</button>
+        ${s.tickets?`<a class="btn" style="flex:1" href="${esc(s.tickets)}" target="_blank" rel="noopener"><img class="bi" src="img/icons/shows.webp" alt="">${s.tickets.includes("instagram.com/")?"Instagram":"Tickets"}</a>`:""}
+        ${doors>now()?`<button class="btn ghost" style="flex:1" data-calendar="${i}">Add to calendar</button>`:""}
         <button class="btn ghost" data-copy="${i}" aria-label="Copy show details">Copy</button>
-      </div></div>`;}).join("") : `<div class="card"><p class="muted">No shows on the calendar right now. Check back soon ✦</p></div>`;
+      </div></div>`;}).join("") : `<div class="card"><p class="muted">New dates are on the way.</p><button class="btn full" id="showAlerts">Get show emails</button></div>`;
   const past=pastShows();
   $("#past").innerHTML = past.length ? `<div class="past-grid">${past.map((s,i)=>{ const d=fmtDate(s.date), m=(s.media||[]).map(parseMedia);
       const ph=m.filter(x=>x.group==="photo").length, vd=m.filter(x=>x.group==="video").length;
@@ -1453,7 +1495,25 @@ addEventListener("keydown",e=>{ if(!$("#lb").classList.contains("show")) return;
 (()=>{ let x0=null; const st=$("#lbStage"); st.addEventListener("touchstart",e=>{ x0=e.touches.length===1?e.touches[0].clientX:null; },{passive:true});
   st.addEventListener("touchend",e=>{ if(x0===null||lbItems[lbI].kind!=="photo") return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>60) (dx<0?$("#lbNext"):$("#lbPrev")).click(); x0=null; }); })();
 document.addEventListener("click",e=>{
-  const r=e.target.closest("[data-rem]"); if(r){ const k=r.dataset.rem; reminders=reminders.includes(k)?reminders.filter(x=>x!==k):[...reminders,k]; store.set("rem",reminders); SFX.open(); renderShows(); toast(reminders.includes(k)?"Saved. We'll keep this one handy ✦":"Reminder removed"); completeTask("remind"); }
+  const add=e.target.closest("[data-calendar]");
+  if(add){
+    const s=upcoming()[+add.dataset.calendar]; if(!s) return;
+    const stamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+    const field=t=>t.replace(/([\\,;])/g,"\\$1").replace(/\r?\n/g,"\\n");
+    const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NYTEGAZE//Shows//EN","BEGIN:VEVENT",
+      "UID:"+showId(s)+"@nytegaze.com","DTSTAMP:"+stamp(now()),
+      "DTSTART:"+stamp(venueTime(s)),"SUMMARY:"+field("NYTEGAZE doors at "+s.venue),
+      "LOCATION:"+field(s.address||s.city),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY",
+      "DESCRIPTION:NYTEGAZE doors in one hour","END:VALARM","END:VEVENT","END:VCALENDAR",""];
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}));
+    a.download=showId(s)+".ics"; document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    toast("Open the calendar file and save the event."); return;
+  }
+  if(e.target.closest("#showAlerts")){
+    go("home"); $("#mailIn").focus(); $("#mailForm").scrollIntoView({block:"center"}); return;
+  }
   const c=e.target.closest("[data-copy]"); if(c){ const s=upcoming()[+c.dataset.copy]; const d=fmtDate(s.date,s.time);
     const txt=`NYTEGAZE live at ${s.venue}, ${s.city}, ${d.toLocaleString([], {dateStyle:"full",timeStyle:"short"})}${s.tickets?" · Tickets: "+s.tickets:""}`;
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{toast("Show details copied. Paste them anywhere!");SFX.tap();},()=>toast("Couldn't copy on this device")); }
@@ -1741,11 +1801,15 @@ function instrumentSound(role){
 }
 
 /* ================= video ================= */
-function renderVideos(){ $("#videos").innerHTML=BAND.videos.map((v,i)=>`<div class="card" style="padding:10px">
-  <div class="vid" style="${v.src?"":flyerBg(i+1).replace(/^/,"background:")}">${v.src?`<video src="${esc(v.src)}" controls playsinline></video>`:`<div style="text-align:center"><div style="width:58px;height:58px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;margin:0 auto 8px;box-shadow:0 0 20px #ff3df2">${PLAY}</div><span class="pill">${esc(v.sub)}</span></div>`}</div>
-  <b style="display:block;margin:10px 4px 2px">${esc(v.title)}</b></div>`).join(""); }
-
-
+function renderVideos(){
+  const clips=BAND.videos.filter(v=>v.src).map(v=>`<div class="card"><video style="width:100%" src="${esc(v.src)}" controls preload="none" playsinline></video><b>${esc(v.title)}</b></div>`);
+  for(const s of pastShows()){
+    const n=(s.media||[]).map(parseMedia).filter(m=>m.group==="video").length;
+    if(n) clips.push(`<button class="btn full" data-go="show-${showId(s)}">Live at ${esc(s.venue)} · ${n} video${n===1?"":"s"} ›</button>`);
+  }
+  $("#videos").innerHTML=clips.join("");
+  $("#mVideos").hidden=$('[data-mj="videos"]').hidden=!clips.length;
+}
 
 /* ================= instagram panel ================= */
 function renderIG(live){ const g=BAND.instagram; if(!g) return;
@@ -1787,8 +1851,8 @@ function renderUpdates(){
   if(!u){ $("#homeUpdate").innerHTML=`<div class="card wu" style="cursor:default"><div class="thumb"><div class="label"><span class="pill"><img class="pstk" src="img/icons/u-news.webp" alt="">Weekly Update</span></div>
       <div class="bigplay stk" style="animation:none;opacity:.6"><img src="img/icons/u-play.webp" alt=""></div><div class="over"><b>First episode coming soon</b><span class="muted" style="font-size:13px">Show recaps, plans for the week and sneak peeks.</span></div></div></div>`;
     $("#updatesList").innerHTML=`<div class="card"><p class="muted">No updates yet. The first one drops soon ✦</p></div>`; return; }
-  const m=updMedia(u), isNew=!updSeen.includes(updKey(u));
-  $("#homeUpdate").innerHTML=`<div class="card wu tap" data-upd="0" role="button" aria-label="Play this week's update">
+  const m=updMedia(u), isNew=now()-fmtDate(u.date)<7*86400000&&!updSeen.includes(updKey(u));
+  $("#homeUpdate").innerHTML=`<div class="card wu tap" data-upd="0" role="button" aria-label="Play the latest update">
     <div class="thumb">${updThumb(u,m)}<div class="label"><span class="pill"><img class="pstk" src="img/icons/u-news.webp" alt="">Weekly Update</span>${isNew?'<span class="pill new">New</span>':""}</div>
       <div class="bigplay stk"><img src="img/icons/u-play.webp" alt=""></div>
       <div class="over"><span class="muted" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">${esc(updDate(u))}</span><b>${esc(u.title||"This week with NYTEGAZE")}</b></div></div>
@@ -1919,24 +1983,15 @@ function askMusic(){ if(store.get("autoplay",null)!==null||$("#musAsk")) return;
 function hideSplash(fromTap){ const sp=$("#splash"); if(sp.classList.contains("gone")) return; flyLogo(sp); tapShield();
   /* brand-new fans get the welcome tour first, then the music question */
   const ask=()=>{ if(store.get("autoplay",null)===null) setTimeout(askMusic,300); };
-  let wel=false; try{ wel=!!(window.NQWELCOME&&NQWELCOME.maybe(ask)); }catch(e){}
+  let wel=direct; try{ wel=direct||!!(window.NQWELCOME&&NQWELCOME.maybe(ask)); }catch(e){}
   if(!wel&&store.get("autoplay",null)===null) setTimeout(askMusic,700);
   if(fromTap===true){ try{ ac(); SFX.win(); startBgm(); }catch(e){} }
   else addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#musAsk,#mini,#playBtn,#prev,#next,[data-play],#homeTrackCell,#apBtn,#sfxBtn")) return; try{ startBgm(); }catch(e){} },{once:true,capture:true}); }
 $("#splash").onclick=()=>hideSplash(true); setTimeout(hideSplash,2600);
-/* every open or return to the app starts fresh: splash first, then Home */
-function replaySplash(){ const sp=$("#splash"); if(!sp) return;
-  try{ if(window.QUEST&&QUEST.closeScanner) QUEST.closeScanner(true); }catch(e){}
-  document.querySelectorAll(".qmodal,.godwrap").forEach(m=>m.remove());
-  const lb=$("#lb"); if(lb) lb.classList.remove("show"); const sb=$("#sheetBg"); if(sb) sb.classList.remove("show");
-  go("home",true); window.scrollTo(0,0);
-  if(!sp.querySelector("img")){ const im=document.createElement("img"); im.src="img/logo.webp"; im.alt=""; sp.prepend(im); }
-  $("#logo").classList.add("await"); sp.classList.remove("gone","flying");
-  clearTimeout(replaySplash.t); replaySplash.t=setTimeout(hideSplash,2600); }
-(()=>{ let hiddenAt=0;
-  document.addEventListener("visibilitychange",()=>{ if(document.hidden){ hiddenAt=Date.now(); return; }
-    if(hiddenAt&&Date.now()-hiddenAt>30000){ if(window.__nyteUpdateWaiting) location.reload(); else replaySplash(); } hiddenAt=0; });
-  addEventListener("pageshow",e=>{ if(e.persisted){ if(window.__nyteUpdateWaiting) location.reload(); else replaySplash(); } }); })();
+// Preserve the page, scroll position, dialogs and drafts on return.
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){ renderCountdown(); renderShows(); renderVideos(); }
+});
 function syncHeaderLogo(){ $("#logo").classList.remove("hide"); } // the header logo is the persistent brand mark: always shown
 (()=>{ const f=$("#fresh"), d=$("#freshDots"); if(!f||!d) return; f.addEventListener("scroll",()=>{ const i=Math.round(f.scrollLeft/(f.scrollWidth-f.clientWidth||1)); d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i)); },{passive:true}); })();
 $("#main").addEventListener("scroll",syncHeaderLogo);
@@ -1998,7 +2053,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.16-171";
+const APP_BUILD="2026.12.18-172";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2036,16 +2091,36 @@ function placeAboveNav(){ const n=document.querySelector("nav"); if(!n) return; 
 addEventListener("resize",placeAboveNav); addEventListener("load",placeAboveNav); setTimeout(placeAboveNav,300); setTimeout(placeAboveNav,1500);
 if(window.ResizeObserver) new ResizeObserver(placeAboveNav).observe(document.querySelector("nav"));
 /* ================= boot ================= */
-renderCountdown(); setInterval(()=>{ renderCountdown(); document.querySelectorAll("[data-count]").forEach(el=>{ const ms=+el.dataset.count-now(); if(ms<=0){ renderShows(); return; } el.innerHTML=countHTML(ms); }); if($("#v-giveaways")&&$("#v-giveaways").classList.contains("on")){ const c=$("#gCount"); if(c){ const ms=Math.max(0,new Date(BAND.giveaway.ends)-now()); c.innerHTML=[[Math.floor(ms/864e5),"DAYS"],[Math.floor(ms/36e5)%24,"HRS"],[Math.floor(ms/6e4)%60,"MIN"],[Math.floor(ms/1e3)%60,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join(""); } } },1000);
+renderCountdown(); setInterval(()=>{ const previous=heroMode; renderCountdown(); if(previous!==heroMode){ renderShows(); renderVideos(); } document.querySelectorAll("[data-count]").forEach(el=>{ const ms=+el.dataset.count-now(); if(ms<=0){ renderShows(); return; } el.innerHTML=countHTML(ms); }); if($("#v-giveaways")&&$("#v-giveaways").classList.contains("on")){ const c=$("#gCount"); if(c){ const ms=Math.max(0,new Date(BAND.giveaway.ends)-now()); c.innerHTML=[[Math.floor(ms/864e5),"DAYS"],[Math.floor(ms/36e5)%24,"HRS"],[Math.floor(ms/6e4)%60,"MIN"],[Math.floor(ms/1e3)%60,"SEC"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join(""); } } },1000);
 renderWall(); renderShows(); renderPoll(); renderVideos(); renderUpdates(); renderMerch(); updatePlayer();
-{ const h0=location.hash.slice(1); go("home",true); if(h0==="scan") setTimeout(()=>{ try{ window.QUEST&&QUEST.openScanner(); }catch(e){} },2800); } syncHeaderLogo();
+const entry=location.hash.slice(1);
+const direct=/^(?:scan|shows|updates|band|member-[\w-]+|show-[\w-]+|media(?:\/(?:videos|music))?|quest(?:\/(?:cards|quests|rewards))?|store(?:\/(?:merch|shards))?|music|video|merch|shop|book)$/.test(entry);
+document.addEventListener("DOMContentLoaded",()=>{
+  // Use the existing Luna Moth entitlement without touching either currency.
+  try{ if(window.SHARDS?.needsBook() && localStorage.getItem("nq_tester")!=="1") SHARDS.grantLegacy(); }catch(_){}
+  const bar=$("#qhudbar");
+  const toggle=document.createElement("button");
+  toggle.id="rewardToggle"; toggle.type="button";
+  toggle.setAttribute("aria-controls","qbProg");
+  function expand(open){
+    bar.classList.toggle("expanded",open);
+    toggle.setAttribute("aria-expanded",String(open));
+    toggle.textContent=open?"Hide rewards ▴":"Scan · Get stamped · Rewards ▾";
+  }
+  toggle.onclick=e=>{ e.stopPropagation(); expand(!bar.classList.contains("expanded")); };
+  expand(!!tonightShow());
+  function attach(){ if(bar.querySelector("#qbProg")&&!bar.contains(toggle)) bar.append(toggle); }
+  attach(); new MutationObserver(attach).observe(bar,{childList:true});
+  go(direct&&entry!=="scan"?entry:"home",true);
+  if(entry==="scan") setTimeout(()=>openScan(false),2800);
+}); syncHeaderLogo();
 </script>
 <script src="shards.js?v=25" defer></script>
 <script src="arcade.js?v=4" defer></script>
 <script src="rpg.js?v=18" defer></script>
 <script src="live.js?v=8" defer></script>
-<script src="help.js?v=4" defer></script>
-<script src="welcome.js?v=36" defer></script>
+<script src="help.js?v=5" defer></script>
+<script src="welcome.js?v=37" defer></script>
 <script src="god.js?v=9" defer></script>
 <script src="quest.js?v=87" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
