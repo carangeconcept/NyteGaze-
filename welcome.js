@@ -283,10 +283,11 @@ function draw(){ if(!el) return;
   el.querySelectorAll(".wdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
   const last=i===N-1, b=el.querySelector(".wbot");
   b.classList.toggle("col",last);
-  b.innerHTML = last ? `<div class="wswipe" role="button" tabindex="0" aria-label="Start my Book: swipe right, or tap, to open your book"><span class="fill"></span><span class="lbl">Swipe to open your Book<i>››</i></span><span class="knob"><img src="${I("u-book")}" alt="" draggable="false"></span></div><button type="button" class="wlook" data-w="look">Not now, let me look around</button>`
+  b.innerHTML = last ? `<div class="wswipe" role="button" tabindex="0" aria-label="Open your free Quest Book"><span class="fill"></span><span class="lbl">Open your free Book<i>››</i></span><span class="knob"><img src="${I("u-book")}" alt="" draggable="false"></span></div><button type="button" class="wlook" data-w="look">Not now, let me look around</button>`
     : `${i?`<button type="button" class="wback" data-w="back" aria-label="Back"><img src="${I("u-back")}" alt=""></button>`:""}<button type="button" class="wgo" data-w="next"><span>${i?"Next":"Let's go"}</span><i class="arr"></i></button>`;
   el.querySelector(".wskip").style.visibility = last ? "hidden" : "visible";
   if(last) bindSwipe();
+  if(el.contains(document.activeElement)) (b.querySelector(".wswipe,.wgo")||el).focus({preventScroll:true});
   el.querySelectorAll(".wpg").forEach((p,k)=>{ p.setAttribute("aria-hidden",k!==i); p.classList.toggle("on",k===i); if(k===i) p.scrollTop=0; });
   el.scrollTop=0; el.scrollLeft=0; const r=el.querySelector(".wrail"); r.scrollLeft=0; if(r.parentNode) r.parentNode.scrollLeft=0; }
 /* "Start my Book": drag the book knob left to right. The strap follows the finger along the app's own path (first 18% of the swipe),
@@ -311,7 +312,7 @@ function bindSwipe(){ const sw=el&&el.querySelector(".wswipe"), bk=el&&el.queryS
   sw.addEventListener("pointercancel",()=>{ x0=null; if(!busy) back(); });
   sw.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIt(); } }); }
 function go(n){ const k=Math.max(0,Math.min(N-1,n)); if(k===i) return; i=k; tap(); draw(); }
-function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
+function finish(how){ if(!el) return; mark(); document.getElementById("app").inert=false; const w=el; el=null; w.classList.remove("on"); setTimeout(()=>w.remove(),350);
   document.removeEventListener("keydown",onKey);
   const cb=onDone; onDone=null;
   if(how==="start"){
@@ -327,11 +328,14 @@ function finish(how){ if(!el) return; mark(); const w=el; el=null; w.classList.r
     return; }
   if(cb) setTimeout(cb,450); }
 function onKey(e){ if(!el) return; if(e.key==="ArrowRight") go(i+1); else if(e.key==="ArrowLeft") go(i-1); else if(e.key==="Escape") finish("skip"); }
-function open(done){ addCSS(); if(el) return; onDone=done||null; const P=pages(); N=P.length; i=0;
+function open(done){ addCSS(); if(el) return; onDone=done||null; const P=done?pages().slice(-1):pages(); N=P.length; i=0;
   el=document.createElement("div"); el.id="nqw"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Welcome to NYTEGAZE");
-  el.innerHTML=`<div class="wtop"><div class="wdots">${P.map(()=>"<i></i>").join("")}</div><button type="button" class="wskip">Skip</button></div>
+  el.innerHTML=`<div class="wtop"><div class="wdots" style="${N===1?"visibility:hidden":""}">${P.map(()=>"<i></i>").join("")}</div><button type="button" class="wskip">Skip</button></div>
     <div class="wrail">${P.map(h=>`<section class="wpg">${h}</section>`).join("")}</div><div class="wbot"></div>`;
-  document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add("on")); draw();
+  el.tabIndex=-1;
+  const app=document.getElementById("app");
+  app.inert=true;
+  document.body.appendChild(el); el.focus(); requestAnimationFrame(()=>el.classList.add("on")); draw();
   el.querySelector(".wskip").onclick=()=>{ tap(); finish("skip"); };
   el.querySelector(".wbot").onclick=e=>{ const b=e.target.closest("[data-w]"); if(!b) return; const w=b.dataset.w;
     if(w==="next") go(i+1); else if(w==="back") go(i-1); else { tap(); finish(w); } };
