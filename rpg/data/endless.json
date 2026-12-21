@@ -167,7 +167,7 @@
       0.8,
       30
     ],
-    "first": 4,
+    "first": 2,
     "unlock": {
       "ear_worm": 1,
       "clip_bat": 2,
@@ -206,6 +206,7 @@
       "fx": 90
     },
     "breatherBeats": 8,
+    "shortRest": 4,
     "pickWaitBeats": 12,
     "loudExtra": 1
   },
