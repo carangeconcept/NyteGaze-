@@ -3314,7 +3314,7 @@ function makeWorld(env){
   /* coop hook: playing together (57-coop.js). Everything it needs from the world, and nothing more. */
   CO=makeCoop({ S, data, input, audio, clock, fight, me, sources, makePlayer, CHARS, fx, calm, SND, toast:(t,gold,now)=>toast(t,gold,now), map:()=>map, canPlay, playAs:id=>{ playAs(id); save(); }, openAsk:(t,o,b)=>openAsk(t,o,b),
     keepOut:()=>keepOut(camera()), onKO:()=>{ S.ko=1; S.mode="ko"; audio.play(null); SND.knockOut(); save(); }, headOut:seed=>headOut(seed), canUse:()=>!!(roadOn()&&map&&!map.wild&&!S.run),
-    socket:SOC.socketFor(env.socket||null), roomUrl:()=>SOC.roomUrl(env.roomUrl||null), social:SOC,   /* social hook: the room's socket and address pass through 58-social.js */
+    avatarId:()=>env.town?.self(), socket:SOC.socketFor(env.socket||null), roomUrl:()=>SOC.roomUrl(env.roomUrl||null), social:SOC,   /* social hook: the room's socket and address pass through 58-social.js */
     endless:seed=>{ callOff(); return EN.start(seed); }, encoreAlone:()=>{ if(!EN) return false; callOff(); return EN.start(mixSeed(S.seedBase,S.runs*31+S.t),{solo:true}); }, endlessOn:()=>!!EN, ownWaves:()=>!!EN&&EN.active(), devEncore:()=>!!EN&&saves.slot==="tester"&&typeof window!=="undefined"&&!!window.RPG_TEST_ENCORE, encoreSolo:()=>{ callOff(); return EN.start(mixSeed(S.seedBase,S.runs*31+S.t),{solo:true,test:true}); }, scores:()=>EN.openBoard("coop"), onScored:m=>EN.onScored(m), reviveBeats:()=>EN&&EN.active()?EN.reviveBeats():null, reviveHp:q=>EN&&EN.active()?EN.reviveHp(q):null });   /* endless hook */
   /* endless hook: Endless Encore (60-endless.js). Everything it needs from the world, and nothing more. */
   EN=data.endless&&KIT?makeEndless({ S, data, CB, R, CHARS, audio, clock, fx, calm, SND, sheet, input, saves, me, fight:()=>fight, net:()=>CO?CO.net():null, co:()=>CO,
@@ -3611,6 +3611,9 @@ function makeWorld(env){
     const picking=EN&&EN.cardOpen();
     if(!picking){
       if(MM.walk()) return;   /* map hook: map keys, the pinch, taps on the minimap (never A, a door or a strum) */
+      if(!S.run&&CO&&plates(camera()).some(r=>r.multiplayer&&tapHit(r))){
+        CO.findGame(); return;
+      }
       if(tapHit(QBTN)){ openLog(); return; }
       if(tapMeter()) return;   /* endless hook: a level-up card takes taps first */
       if(S.taps.some(HUD.hitMed)&&HUD.openMed()) return;   /* hud hook: the level medallion opens the Setlist (a free slot) or the character screen */
@@ -3739,6 +3742,7 @@ function makeWorld(env){
     {id:"more",label:"More options"},
     {id:"back",label:"Back"} ];
     if(S.menu&&S.menu.page==="more") return [
+    {id:"how",label:"How to play"},
     {id:"guide",label:"Guide arrow: "+onOff(S.set.guide)},
     {id:"large",label:"Text size: "+(S.set.large?"Large":"Normal")},   /* phase C hook (moved to More options so Options keeps seven rows) */
     {id:"startover",label:"Start over"},
@@ -3750,7 +3754,7 @@ function makeWorld(env){
     {id:"controls",label:"Controls"},   /* keys hook: keys, controller and the touch buttons */
     {id:"build",label:buildLabel(true)},   /* slice-05: which build this is (written by dev/build_preview.py) */
     {id:"back2",label:"Back"} ];
-    const rows=[ {id:"resume",label:"Resume"}, {id:"char",label:"Character",badge:true},   /* NOTES #16: Talents is a tab of the Character screen; the row carries the badge */ {id:"log",label:"Quest log"},   /* phase C hook */ {id:"how",label:"How to play"}, {id:"options",label:"Options"} ];
+    const rows=[ {id:"resume",label:"Resume"}, {id:"char",label:"Character",badge:true},   /* NOTES #16: Talents is a tab of the Character screen; the row carries the badge */ {id:"log",label:"Quest log"},   /* phase C hook */ ...(S.menu?.back==="walk"&&!EN?.cardOpen()&&online.active()?[{id:"multiplayer",label:CO.inRoom()&&!S.run?"Your room":S.run?"Online players":"Play together"}]:[{id:"how",label:"How to play"}]), {id:"options",label:"Options"} ];
     if(!S.run&&!CO?.inRoom()&&Object.keys(CHARS).filter(canPlay).length>1) rows.push({id:"playas",label:"Switch character"});
     if(S.run) rows.push({id:"endrun",label:EN&&EN.active()?"Leave the Encore":"End the run"});
     rows.push({id:"close",label:hooks.close?"Close game":"Back to title"}); return rows; }
@@ -3789,6 +3793,7 @@ function makeWorld(env){
     if(input.took("up")||input.took("down")){ m.i=(m.i+(input.took("down")?1:items.length-1))%items.length; SND.menuMove(); }
     if(input.took("b")){ if(m.page==="more"){ m.page="options"; m.i=5; SND.menuBack(); } else if(m.page==="options"){ m.page="main"; m.i=4; SND.menuBack();   /* phase C hook: Options moved down one */ } else closeMenu(); return; }
     let tapped=false; L.rows.forEach((r,i)=>{ if(tapHit(r)){ m.i=i; tapped=true; } });
+    m.i=clamp(m.i,0,items.length-1);
     const sp=items[m.i].split;   /* setlist hook: the Character row is split in two (Character | Setlist); left and right move between them */
     if(sp){ if(tapped){ const r=L.rows[m.i]; m.half=S.taps.some(t=>tapHit(r)&&t.x>=r.x+r.w/2)?1:0; } else if(input.took("left")||input.took("right")){ m.half=m.half?0:1; SND.menuMove(); } } else m.half=0;
     const act=input.took("a")||tapped, flip=act||(!sp&&(input.took("left")||input.took("right"))), id=sp&&m.half?sp.id:items[m.i].id;
@@ -3803,6 +3808,10 @@ function makeWorld(env){
     else if(id==="char") PC.openChar(0);   /* phase C hook */
     else if(id==="setlist") openTalents("menu");   /* setlist hook (kept for old saves' menus; the row is gone) */
     else if(id==="log") openLog();
+    else if(id==="multiplayer"){
+      closeMenu();
+      if(S.run||map.wild) online.open(); else CO.findGame();
+    }
     else if(id==="how") openHow();
     else if(id==="options"){ m.page="options"; m.i=0; m.t=0; SND.menuSelect(); }
     else if(id==="back"){ m.page="main"; m.i=4; m.t=0; SND.menuBack(); }
@@ -3870,6 +3879,7 @@ function makeWorld(env){
     else if(S.mode==="ask") stepAsk(); else if(S.mode==="log") stepLog(); else if(S.mode==="how") stepHow(); else if(S.mode==="ko") stepKO(); else if(S.mode==="card"){ if(S.card) stepCard(); else { S.mode="walk"; music(); } }   /* a card mode with no card never stands */ else if(S.mode==="pc") PC.step();   /* phase C hook */ else if(S.mode==="map") MM.stepFull();   /* map hook */ else if(S.mode==="sl") SL.screen.step();   /* setlist hook */ else if(S.mode==="coop") CO.lobby();   /* coop hook */
     else if(S.mode==="quest") UI.stepQuest();   /* onboarding hook: a quest banner, a stamp or a look at a place */
     else if(S.mode==="keys") CTL.step();   /* keys hook */
+    else if(S.mode==="players") online.step();
     else if(S.mode==="social") SOC.stepPanel();   /* social hook */
     else if(S.mode==="encore_end") EN.stepEnd(); else if(S.mode==="encore_board") EN.stepBoard();   /* endless hook */
     if(CO&&CO.bgWanted()) bgStep();   /* coop hook: the room does not wait for a menu */
@@ -4045,7 +4055,7 @@ function makeWorld(env){
   function actionRef(p){ return own(p,actionRaw(p)); }
   function novaPose(p){
     const n=S.fight?.nova;
-    return n?.seat===p.seat&&n.t<30&&!p.dash&&!p.charge&&!p.down&&p.hp>0;
+    return !!n&&n.seat===p.seat&&n.t<30&&!p.dash&&!p.charge&&!p.down&&p.hp>0;
   }
   function actionRaw(p){
     if(p.char==="josh"){
@@ -4258,31 +4268,56 @@ function makeWorld(env){
     const near=map.things.filter(t=>t.plate).map(t=>({t,d:Math.abs((t.rect[0]+t.rect[2])/2-p.x)+Math.abs(t.rect[3]-p.y)})).filter(q=>q.d<PLATE_NEAR).sort((a,b)=>a.d-b.d).slice(0,2);
     for(const q of near){
       const t=q.t, van=map.id===WORLD.start&&t.key==="van", counts=van&&env.presence?env.presence():null;
-      const name=counts?"RPG "+counts.rpg+"   ENCORE "+counts.encore:t.plate;
-      const sub=counts?null:t.opens||t.note||null;
+      const multiplayer=van&&online.active()&&!S.run;
+      const live=multiplayer?online.info():null;
+      const name=multiplayer?(CO.inRoom()?"Your room":"Find a game"):t.plate;
+      const sub=multiplayer?(live.state==="online"?live.count+" online"+(counts?"  "+counts.encore+" Encore":""):live.state==="connecting"?"Connecting...":"Reconnecting..."):t.opens||t.note||null;
       const w=Math.max(tw(name),sub?tw(sub):0)+16, h=sub?46:26, cx=PJ.x((t.rect[0]+t.rect[2])/2);
       let x=clamp(Math.round(cx-w/2),4,SCREEN-4-w);
-      let y=counts?Math.max(62,PJ.y(t.rect[3])-Math.round(82*PJ.s)-h):PJ.y(t.rect[1])-Math.round(44*PJ.s)-h;
+      let y=multiplayer?Math.max(62,PJ.y(t.rect[3])-Math.round(82*PJ.s)-h):PJ.y(t.rect[1])-Math.round(44*PJ.s)-h;
       const box=()=>({x,y,w,h}); if(over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})) y=K.y-36-h; const tl=trackLine(), tb=tl?{x:SCREEN-16-tw(tl),y:60,w:tw(tl)+14,h:26}:null; if(tb&&over(box(),tb)) x=Math.max(4,tb.x-4-w); if(tb&&over(box(),tb)&&y<tb.y+tb.h+4) y=tb.y+tb.h+4; const MB=mmShown(), bad=()=>y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o)); if(MB&&over(box(),MB)){ const x0=x; x=Math.min(SCREEN-4-w,MB.x+MB.w+4); if(bad()) x=x0; }   /* slice-05: off the minimap when there is room; else the plate keeps its place */
-      if(y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o))) continue;   /* integration: never on the quest line */ out.push({x,y,w,h,name,sub,gold:!!t.use,shut:!!t.opens,what:"plate"}); }
+      if(y<62||(tb&&over(box(),tb))||over(box(),{x:K.x-6,y:K.y-32,w:K.w+12,h:K.h+38})||out.some(o=>over(box(),o))) continue;   /* integration: never on the quest line */ out.push({x,y,w,h,name,sub,multiplayer,gold:multiplayer||!!t.use,shut:!!t.opens,what:"plate"}); }
     return out; }
-  function drawPlates(g,cam){ for(const r of plates(cam)){ panel(g,r.x,r.y,r.w,r.h,r.gold?C.gold:C.rim); putMid(g,r.name,r.x+r.w/2,r.y+5,C.text); if(r.sub) putMid(g,r.sub,r.x+r.w/2,r.y+25,r.gold?C.gold:C.dim); } }
+  function drawPlates(g,cam){ for(const r of plates(cam)){
+    if(r.multiplayer){
+      g.save(); g.globalAlpha=calm().motion||calm().flash?.18:.22+.09*Math.sin(S.t/18);
+      g.fillStyle=C.gold; g.fillRect(r.x-3,r.y-3,r.w+6,r.h+6); g.restore();
+    }
+    panel(g,r.x,r.y,r.w,r.h,r.gold?C.gold:C.rim); putMid(g,r.name,r.x+r.w/2,r.y+5,C.text); if(r.sub) putMid(g,r.sub,r.x+r.w/2,r.y+25,r.gold?C.gold:C.dim); } }
   function drawGlows(g,cam){ if(!map||map.wild) return; const k=calm().motion?.6:.45+.35*Math.abs(((S.t%120)/60)-1);
     for(const t of map.things){ if(!t.use) continue; const x0=Math.round(t.rect[0]-cam.x), x1=Math.round(t.rect[2]-cam.x), y=Math.round(t.rect[3]-cam.y); if(x1<0||x0>SCREEN||y<0||y>SCREEN+4) continue;
       g.globalAlpha=k; g.fillStyle=C.gold; for(let x=x0+2;x<x1-2;x+=6) g.fillRect(x,y,3,2); g.fillRect(x0,y-6,2,8); g.fillRect(x1-2,y-6,2,8); g.globalAlpha=1; } }
-  function inSharedTown(){
-    return !S.fresh&&S.scene==="town"&&map?.id===WORLD.start&&!S.run&&!S.hold&&
-      S.mode!=="fade"&&S.mode!=="ko"&&!(CO&&CO.inRoom());
-  }
-  function townSnapshot(){
-    if(!inSharedTown()) return null;
-    const p=me(), walking=S.mode==="walk"&&p.walking;
-    return {char:p.char,look:lookOfP(p),name:CT.nameOf(),x:Math.round(p.x),y:Math.round(p.y),
-      facing:p.facing,walking,running:walking&&(p.walkT>=18||p.speed>2)};
-  }
-  function townVisitors(){
-    if(!inSharedTown()||!env.townPlayers) return [];
-    return [...env.townPlayers()].filter(p=>canPlay(p.char));
+  const online=makeWorldPlayers({
+    S,me,world:()=>map,channel:env.town,co:()=>CO,room:()=>SOC,sound:SND,input,canPlay,
+    look:lookOfP,name:()=>CT.nameOf(),picking:()=>EN?.cardOpen(),
+    canMeet:()=>!!(roadOn()&&map&&!map.wild&&!S.run&&!S.battle),
+    move:p=>{
+      if(p.joshAction) return p.joshAction.key;
+      if(p.dash) return "d";
+      const id=p.anim?.k;
+      if(id==="a") return "a";
+      const i=kit(p).skills.findIndex(sk=>sk.id===id);
+      return i<0?null:SKILL_KEYS[i];
+    },
+    portrait(g,p,x,y){
+      const ref=walkRef({...p,facing:"down",walking:false,walkT:0});
+      if(!ref) return;
+      g.save(); g.translate(x,y); g.scale(.72,.72);
+      drawFrame(g,sheet(ref[0]),ref[1],0,0); g.restore();
+    }
+  });
+  const townVisitors=online.visitors, townSnapshot=online.snapshot;
+  // Play the current gesture through the visitor's own look. The temporary
+  // pose never drives input, collision, damage, audio or another player's save.
+  function visitorFrame(v){
+    const p={...v,seat:-1,walkT:v.running?18:0,hp:1,inv:0};
+    if(p.action){
+      const t=clamp(Math.floor((perfNow()-v.at)/STEP_MS),0,16);
+      if(p.char==="josh") p.joshAction={key:p.action,dir:p.facing,t:t+1,duration:18};
+      else p.anim={k:actId(p,p.action),t0:S.t-t,face:p.facing,contact:true};
+      const r=actionRef(p); if(r) return r;
+    }
+    return walkRef(p);
   }
   function drawTown(g){ const sh=fx.offset(), c0=camera(), cam={x:c0.x-sh.x,y:c0.y-sh.y}, p=me();
     const ms=S.t*STEP_MS;
@@ -4310,7 +4345,7 @@ function makeWorld(env){
     for(const q of S.players){ const v=DIRS[q.facing], qx=Math.round(q.x+(q.nudge>0?v.x:0)-cam.x), qy=Math.round(q.y+(q.nudge>0?v.y:0)-cam.y); list.push({y:q.y,kind:2,draw:gg=>drawPlayer(gg,q,qx,qy)}); }
     for(const q of townVisitors()){
       if(q.x<cam.x-32||q.x>cam.x+SCREEN+32||q.y<cam.y-8||q.y>cam.y+SCREEN+64) continue;
-      const frame=walkRef({...q,walkT:q.running?18:0});
+      const frame=visitorFrame(q);
       if(frame) list.push({y:q.y,kind:2,draw:gg=>drawFrame(gg,sheet(frame[0]),frame[1],q.x-cam.x,q.y-cam.y)});
     }
     list.sort((a,b)=>a.y-b.y||a.kind-b.kind);
@@ -4550,6 +4585,7 @@ function makeWorld(env){
     if(S.mode==="pc"){ dim(g); PC.render(g); }   /* phase C hook */
     if(S.mode==="map") MM.drawFull(g);   /* map hook */
     if(S.mode==="sl"){ dim(g); SL.screen.render(g); }   /* setlist hook */
+    if(S.mode==="players"){ dim(g); online.render(g); }
     if(S.mode==="coop"){ dim(g); CO.render(g); }   /* coop hook */
     if(S.mode==="social"){ dim(g); SOC.render(g); }   /* social hook */
     if(EN&&(S.mode==="encore_end"||S.mode==="encore_board")){ dim(g); EN.render(g); }   /* endless hook */
@@ -4571,7 +4607,7 @@ function makeWorld(env){
   const nightOpening=attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap:()=>map,music,menuItems:()=>menuItems(),menuRows});
   menuItems=()=>nightOpening.rows(baseMenuItems());
   return { step:nightOpening.step, render:nightOpening.render, save, sheet,
-    townSnapshot, presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
+    townSnapshot, online:online.info, openPlayers:online.open, presenceMode:()=>S.fresh||S.scene==="title"?null:S.en&&S.en.ar&&!S.en.ended?"encore":"rpg", paintSkill:(g,i)=>HUD.paintFace(g,i), back:nightOpening.back, skillKey:i=>HUD.faceKey(i), social:SOC,   /* social hook */   /* hud hook: the touch skill buttons' faces */
     view:()=>MM.viewNow(), setViews:v=>MM.setViews(v), viewCost:ms=>MM.viewCost(ms), pinchOK:()=>MM.pinchOK(), wantsDrag:()=>MM.wantsDrag(), mm:MM,   /* map hook: the view's zoom, the pinch, drags on the full map */
     /* which controls the shell should show: the fighting set on the map, A and B anywhere else; and the button the coach is pointing at */
     pad(){ const co=S.mode==="walk"&&fight.coaching(), h=S.mode==="walk"&&S.qui.hint&&/^[abcd]$/.test(S.qui.hint.button)?S.qui.hint.button:""; return { kit:kit(me()), plain:S.mode!=="walk"&&S.mode!=="ko", hint:h||(co?co.hint:""), quick:S.scene!=="battle", dot:S.scene==="town"&&talentPts()>0?talentPts():false, mm:S.scene==="town"&&!(MM.broken&&MM.broken())?(S.set.map?"on":"off"):"" };   /* slice-05: mm: the minimap's button ('' hides it: no map here) */   /* setlist hook: dot; slice-05: the number of unspent talent points (the Menu badge shows it), false when none */ },   /* phase C hook: quick: the potion buttons show (hidden on the boss stage) */
@@ -4617,7 +4653,7 @@ function makeWorld(env){
       quests:QL().map(q=>({id:q.id,done:!!S.qdone[q.id],p:progress(q)})), quest:activeQuest()?activeQuest().id:null, flags:Object.keys(S.flags), seen:Object.keys(S.seen),
       ground:kindAt(map,p.x,p.y)===K_GRASS?"grass":"open", pointer:questTarget(), prompt:S.mode==="walk"&&!p.walking&&!!facingThing(), cam:camera(), frame:(walkRef(p)||[])[1], frameSheet:(walkRef(p)||[])[0], action:(actionRef(p)||[])[1]||null, split:(()=>{ const a=actionRef(p), q=a&&splitRef(p,a); return q?{legs:q.legs,join:q.join[1],torso:a[1],sheet:a[0],dx:q.dx,dy:q.dy,face:faceOf(p),moveDir:p.moveDir,walkDist:p.walkDist||0}:null; })(), anim:p.anim?{k:p.anim.k,face:p.anim.face}:null, drawn:p.drawn||null, set:Object.assign({},S.set), toast:S.toasts[0]?S.toasts[0].text:null, toasts:S.toasts.map(t=>t.text), banner:S.banner?S.banner.text:null,
       text:S.text?{screen:S.text.i,screens:S.text.screens.length,done:S.text.done,lines:S.text.screens[S.text.i].lines,who:S.text.screens[S.text.i].who}:null, onb:UI.state(), heard:(audio.heard||[]).slice(-30), mode2:S.mode, menu:S.menu?S.menu.i:null, menuPage:S.menu?S.menu.page:null, menuItems:S.menu?menuItems().map(i=>i.label):null,
-      townVisitors:townVisitors().map(p=>({name:p.name,char:p.char,x:p.x,y:p.y,facing:p.facing})),
+      online:online.info(), townVisitors:townVisitors().map(p=>({name:p.name,char:p.char,x:p.x,y:p.y,facing:p.facing})),
       ask:S.ask?{title:S.ask.title,options:S.ask.options.map(o=>o.label),i:S.ask.i}:null, coach:S.coach, track:(function(){ if(S.scene!=="town"||!map) return null; const r=layoutCaptions(camera()).track; return r?{line:r.line,x:r.x,y:r.y,w:r.w,h:r.h}:null; })(), trackLine:trackLine(), plates:S.scene==="town"&&map?plates(camera()).map(r=>({name:r.name,sub:r.sub,x:r.x,y:r.y,w:r.w,h:r.h})):[],
       guide:(function(){ if(S.scene!=="town"||!map) return {on:!!S.set.guide,shown:false}; const cam=camera(), t=questTarget(), a=guideAim(), near=!!t&&targetInView(cam); return { on:!!S.set.guide, shown:guideShown(), target:t, marker:guideShown()&&near, arrow:guideShown()&&!near, aim:a?{x:a.x,y:a.y,vx:a.vx,vy:a.vy,left:a.left}:null }; })(),
       pickups:PK.state(),   /* pickup hook */
@@ -6643,15 +6679,20 @@ function makeRoomLink(o){ const now=o.now||perfNow, clock=makeNetClock(now), hs=
   function tick(){ timer=null; if(st!=="open") return; ping(); burst++; timer=setTimeout(tick,burst<10?120:1500); }
   function onMsg(m){ lastIn=now(); got++;
     if(m.t==="pong"){ const s=pend[m.c]; if(s!=null){ delete pend[m.c]; clock.sample(s,m.st,now()); } return; }
-    if(m.t==="welcome"){ st="open"; seat=m.seat; code=m.code; seats=m.seats||[]; host=m.host; t0=m.t0; started=m.started||null; burst=0; if(!timer) tick(); }
+    if(m.t==="welcome"){ st="open"; seat=m.seat; code=m.code; seats=m.seats||[]; host=m.host; t0=m.t0; started=m.started||null; burst=0; clearTimeout(timer); tick(); }
     else if(m.t==="seats"){ seats=m.seats||[]; host=m.host; }
     else if(m.t==="start"){ started={seed:m.seed,st:m.st,run:m.run,mode:m.mode||"story"}; }   /* endless hook */
     fire(m); }
-  function open(join){ close(true); st="connecting"; seat=-1; code=null; seats=[]; started=null;
+  function open(join,publicOnly=false){ close(true); st="connecting"; seat=-1; code=null; seats=[]; started=null;
     const base=o.url||roomUrl(); if(!base){ st="closed"; setTimeout(()=>fire({t:"closed",why:"nourl"}),0); return false; }
-    const url=base+(base.includes("?")?"&":"?")+(join?"code="+join:"create=1");
+    const url=base+(base.includes("?")?"&":"?")+(join?"code="+join+(publicOnly?"&public=1":""):"create=1");
     try{ sock=(o.socket||makeWsSocket)(url); }catch(_){ st="closed"; setTimeout(()=>fire({t:"closed",why:"open"}),0); return false; }
     const me=sock;
+    // A stalled handshake should return to the lobby, including on a half-open phone connection.
+    timer=setTimeout(()=>{
+      if(sock!==me||st!=="connecting") return;
+      close(true); fire({t:"closed",why:"timeout"});
+    },9000);
     sock.onmessage=ev=>{ if(sock!==me) return; let m=null; try{ m=JSON.parse(ev.data); }catch(_){ return; } if(m&&typeof m.t==="string") onMsg(m); };
     sock.onclose=()=>{ if(sock!==me) return; const was=st; st="closed"; sock=null; if(timer){ clearTimeout(timer); timer=null; } fire({t:"closed",was}); };
     sock.onerror=()=>{};
@@ -7030,18 +7071,21 @@ function makeCoop(c){
   function send(d){ if(!on()) return false; return link.send(d); }
 
   /* ----- the link ----- */
-  function connect(code){ if(link) link.close(true); peers.clear(); mySeat=-1; solo=false;
+  function connect(code,publicOnly=false){
+    runMode=null; soloRoom=!!ui?.alone;
+    if(ui){ ui.t=0; ui.i=0; ui.ready=false; }
+    if(link) link.close(true); peers.clear(); mySeat=-1; solo=false;
     link=makeRoomLink({ url:c.roomUrl?c.roomUrl():undefined, socket:c.socket||undefined });
-    link.on(onRoom); return link.open(code||null); }
+    const connecting=link; link.on(m=>{ if(link===connecting) onRoom(m); }); return link.open(code||null,publicOnly); }
   function onRoom(m){
-    if(m.t==="welcome"){ mySeat=m.seat; epoch=m.t0; SND.roomIn(); syncSeats(m.seats); if(ui) ui.page="room"; sendMe(); if(m.started&&S.mode==="coop") begin(m.started.seed,m.started.mode); else if(ui&&ui.alone&&S.mode==="coop"&&isHost()) link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+S.t),mode:"endless"}); return; }   /* endless hook: mode */   /* a room of one: Endless Encore (solo) starts at once */
+    if(m.t==="welcome"){ mySeat=m.seat; epoch=m.t0; SND.roomIn(); syncSeats(m.seats); if(ui){ ui.page="room"; ui.i=0; ui.ready=link.host()===mySeat; } sendMe(); if(m.started&&S.mode==="coop"){ begin(m.started.seed,m.started.mode); if(S.en) S.en.joining=true; } else if(ui&&ui.alone&&S.mode==="coop"&&isHost()) link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+S.t),mode:"endless"}); return; }   /* endless hook: mode */   /* a room of one: Endless Encore (solo) starts at once */
     if(m.t==="seats"){ syncSeats(m.seats); if(m.joined!=null){ SND.roomIn(); if(S.mode!=="coop") toast(look(m.joined).tag+" joined the room.",false,true); } if(m.left!=null){ SND.roomOut(); dropPeer(m.left,true); } return; }
     if(m.t==="start"){ begin(m.seed,m.mode); return; }   /* endless hook: the room's mode travels with the start */
     if(m.t==="scored"){ if(c.onScored) c.onScored(m); return; }   /* endless hook: the room server's answer to a score (server/scores.mjs) */
-    if(m.t==="bye"){ if(ui){ ui.page="msg"; ui.msg=m.why==="full"?"That room is full (four players).":"No room has that code. Check it with whoever is hosting."; } return; }
+    if(m.t==="bye"){ if(ui){ ui.page="msg"; ui.msg=m.why==="private"?"That game is now private. Ask the host for a code.":m.why==="full"?"That room is full (four players).":"No room has that code. Check it with whoever is hosting."; } return; }
     if(m.t==="closed"){ const was=mySeat>=0; mySeat=-1; for(const s of [...peers.keys()]) dropPeer(s,false); peers.clear();
       if(ui&&ui.alone&&S.mode==="coop"&&ui.page==="wait"){ ui=null; S.mode="walk"; soloRoom=false; if(link){ link.close(true); link=null; } toast("No room server: this Encore is played offline, with no high-score board.",false,true); c.encoreAlone(); return; }   /* Endless Encore (solo) with no signal */
-      if(ui&&S.mode==="coop"&&(ui.page==="wait"||ui.page==="room")){ ui.page="msg"; ui.msg=m.why==="nourl"?"Playing together needs the game's own web address. It works from the test address, not from a file or the fan app yet.":"Could not reach the room. Check your signal and try again."; }
+      if(ui&&S.mode==="coop"&&(ui.page==="wait"||ui.page==="room")){ ui.page="msg"; ui.msg=m.why==="nourl"?"Open NYTEGAZE online to play together.":"Could not reach the room. Check your signal and try again."; }
       else if(was&&m.by!=="me"){ solo=true; toast("Playing solo. Your run goes on.",false,true); SND.roomOut(); }
       becomeHostCheck(); return; }
     if(m.t==="m"&&m.d&&typeof m.d==="object") onPeer(m.f,m.d,m.st); }
@@ -7064,9 +7108,11 @@ function makeCoop(c){
 
   /* ----- a partner's messages ----- */
   function onPeer(f,d,st){ let pr=peers.get(f); if(!pr){ pr={seat:f,char:"fan",ready:false,area:null,p:null,lastAt:0,pq:[]}; peers.set(f,pr); }
-    if(d.k==="ps"){ gotN.ps++; pr.lastAt=nowMs(); pr.ghost=false; pr.area=d.a; pr.char=d.ch||pr.char;
+    if(d.k==="ps"){ gotN.ps++; pr.avatar=typeof d.avatar==="string"?d.avatar:null; pr.lastAt=nowMs(); pr.ghost=false; pr.area=d.a; pr.char=d.ch||pr.char;
       if(!inArea(pr)){ if(pr.p){ detach(pr); becomeHostCheck(); } return; }
       const q=attach(pr); if(q.char!==pr.char&&CHARS[pr.char]){ const n=makePlayer(q.seat,pr.char); Object.assign(q,{char:n.char,speed:n.speed}); }
+      const looks=looksOf(CHARS[q.char]);
+      q.look=typeof d.look==="string"&&Object.hasOwn(looks.list,d.look)?lookIdOf(CHARS[q.char],d.look):looks.def;
       q.hp=d.hp; q.hpMax=d.hm||q.hpMax; q.energy=d.en; q.down=!!d.dn; q.lvl=d.lv||1; q.speed=d.sp||q.speed;
       if(pr.trk) pr.trk.push({t:d.t,x:d.x,y:d.y,d:d.d,f:d.f,v:d.v},nowMs()); return; }
     if(d.k==="pm"){ gotN.pm++; pr.lastAt=nowMs(); if(pr.p&&pr.trk&&inArea(pr)) pr.trk.push({t:d.t,x:d.x,y:d.y,d:d.d,f:d.d,v:d.v},nowMs()); return; }
@@ -7122,7 +7168,7 @@ function makeCoop(c){
       next=p.dash||p.knock?undefined:(S.mode==="walk"&&!p.down&&input.dir())||null,
       m=rep.step(p.x,p.y,v,stampNow,p.facing+"|"+(p.down?1:0)+"|"+a+"|"+p.char,force,next); if(!m) return;
     if(m.d&&!m.ch&&!force&&S.t-fullAt<CO_TRACK.fullEvery){ send({k:"pm",x:r1(p.x),y:r1(p.y),d:m.d,v:m.v,t:m.t}); sentN.pm++; return; }   /* walking on: the short report */
-    fullAt=S.t; send({k:"ps",x:r1(p.x),y:r1(p.y),f:p.facing,d:m.d,v:m.v,hp:Math.round(p.hp),hm:p.hpMax,en:Math.round(p.energy),dn:p.down?1:0,ch:p.char,lv:p.lvl,sp,a,t:m.t}); sentN.ps++; }
+    fullAt=S.t; send({k:"ps",avatar:c.avatarId?.()||undefined,x:r1(p.x),y:r1(p.y),f:p.facing,d:m.d,v:m.v,hp:Math.round(p.hp),hm:p.hpMax,en:Math.round(p.energy),dn:p.down?1:0,ch:p.char,look:lookIdOf(CHARS[p.char],p.look),lv:p.lvl,sp,a,t:m.t}); sentN.ps++; }
   function sendMons(){ if(!S.run||!c.map()||!c.map().wild) return; const l=[]; for(const m of fight.mons()){ if(m.dead||!net.mine(m)) continue; if(m.asleep&&!m.net) continue; l.push([m.id,Math.round(m.x),Math.round(m.y),m.st,m.t|0,m.face,m.st==="aim"?Math.round(m.tx):null,m.st==="aim"?Math.round(m.ty):null,m.asleep?0:1]); if(l.length>=40) break; }
     send({k:"ms",a:here(),l,t:Math.round(roomNow()),s:Math.round(stampNow*10)/10}); sentN.ms++; }
 
@@ -7188,8 +7234,18 @@ function makeCoop(c){
     if((mode||roomMode0())==="endless"&&c.endless){ c.endless(seed>>>0); return; }   /* endless hook: Endless Encore (the mode from the start, else the room's) */
     c.headOut(seed>>>0); }
 
-  /* ----- the lobby: from the van in town, "Play together" ----- */
-  function vanAsk(t,rest){ if(!c.canUse()) return false; c.openAsk(on()?"The tour van. Room "+link.code()+".":"The tour van.",[{label:"Rest and gear",fn:rest},{label:on()?"Your room "+link.code():"Play together",fn:openLobby}].concat(!on()&&c.endlessOn&&c.endlessOn()?[{label:"Endless Encore (solo)",fn:pickEncorePlayer}]:[],!on()&&c.devEncore&&c.devEncore()?[{label:"Encore solo (test)",fn:c.encoreSolo}]:[],[{label:"Done",fn:null}])   /* endless hook: the dev switch, testers only */); return true; }
+  /* The van and the online list share one route into public games. */
+  function vanAsk(t,rest){
+    if(!c.canUse()) return false;
+    const rows=[on()?{label:"Your room "+link.code(),fn:openLobby}:{label:"Find a game",fn:findGame}];
+    if(!on()&&c.endlessOn?.()){
+      if(SX) rows.push({label:"Host open Encore",fn:hostEncore});
+      rows.push({label:"Endless Encore (solo)",fn:pickEncorePlayer});
+    }
+    if(!on()&&c.devEncore?.()) rows.push({label:"Encore solo (test)",fn:c.encoreSolo});
+    rows.push({label:"Rest and gear",fn:rest},{label:"Done",fn:null});
+    c.openAsk("Tour van",rows); return true;
+  }
   // Choose before connecting so both the room witness and the offline fallback use the same player.
   function pickEncorePlayer(){
     const ids=charsHere(), current=me().char;
@@ -7206,65 +7262,114 @@ function makeCoop(c){
   function encoreAlone(){ const url=c.roomUrl?c.roomUrl():null; if(!url){ c.encoreAlone(); return; }
     ui={page:"wait",i:0,code:"",t:0,msg:"Opening your Encore...",cur:0,alone:true}; S.mode="coop"; soloRoom=true;
     if(SX&&SX.hostAs) SX.hostAs("endless",false,connect); else connect(null); }
-  function openLobby(){ ui={page:on()?"room":"menu",i:0,code:"",t:0,msg:null,cur:0}; S.mode="coop"; }
+  function openLobby(){
+    const ready=on()&&link.seats().some(p=>p.seat===mySeat&&p.ready);
+    ui={page:on()?"room":"menu",i:0,code:"",t:0,msg:null,cur:0,ready}; S.mode="coop";
+  }
+  function findGame(){
+    if(!c.canUse()) return;
+    openLobby();
+    if(!on()&&SX) SX.openList(ui);
+  }
+  function hostEncore(){
+    if(!c.canUse()||on()||!SX) return;
+    openLobby(); ui.page="wait"; ui.msg="Opening your Encore...";
+    SX.hostAs("endless",true,connect);
+  }
+  async function joinPublic(code){
+    if(!c.canUse()||on()||!SX) return;
+    openLobby(); const u=ui;
+    u.page="wait"; u.msg="Checking for a free spot...";
+    // A map avatar is not authoritative. Only join a room still advertised by the server.
+    let valid=false;
+    try{ valid=await SX.checkPublic(code); }catch(_){ valid=null; }
+    if(ui!==u||u.page!=="wait"||S.mode!=="coop"||on()) return;
+    if(!valid){ u.page="msg"; u.msg=valid===null?"Could not check the room. Try again.":"That room filled up or closed."; return; }
+    u.msg="Joining the room..."; connect(code,true);
+  }
+  function cancelWait(){
+    if(link){ link.close(true); link=null; }
+    soloRoom=false; closeLobby();
+  }
   function closeLobby(){ ui=null; S.mode="walk"; SND.back(); }
   function sendMe(){ if(on()) link.raw({t:"me",char:me().char,ready:!!(ui&&ui.ready)}); }
   const charsHere=()=>Object.keys(CHARS).filter(c.canPlay);
   function lobbyRows(){ const P=ui.page;
-    if(P==="menu") return [{id:"host",label:"Host a room"},{id:"join",label:"Join with a code"},...(SX?[{id:"open",label:"Open rooms"}]:[]),...(c.scores?[{id:"scores",label:"Scores"}]:[]),{id:"back",label:"Back"}];   /* endless hook: High scores */   /* social hook: Open rooms */
-    if(P==="room"){ const all=[...peers.values()], ready=!!ui.ready, canStart=isHost()&&all.length>=1&&ready&&all.every(p=>p.ready);
-      return [{id:"char",label:charsHere().length>1?"Swap: "+charName(me().char)+" >":charName(me().char),off:charsHere().length<2},{id:"ready",label:ready?"Ready!":"Ready?"},{id:"start",label:isHost()?(canStart?"Start!":"Waiting"):"Host starts",off:!canStart},{id:"leave",label:"Leave"}]; }
+    if(P==="menu") return [...(SX?[{id:"open",label:"Find a game"}]:[]),{id:"host",label:"Host Story or Encore"},{id:"join",label:"Join with a code"},...(c.scores?[{id:"scores",label:"High scores"}]:[]),{id:"back",label:"Back"}];
+    if(P==="room"){
+      const host=link.host()===mySeat, all=[...peers.values()], canStart=all.length>0&&all.every(p=>p.ready);
+      return [{id:"char",label:"Swap "+charName(me().char),off:charsHere().length<2},
+        host?{id:"start",label:canStart?"Start!":"Waiting",off:!canStart}:{id:"ready",label:ui.ready?"Unready":"Ready!"},
+        {id:"back",label:"Town"},{id:"leave",label:"Leave room"}];
+    }
     if(P==="msg") return [{id:"ok",label:"OK"}];
     if(P==="wait") return [{id:"cancel",label:"Cancel"}];
     return []; }
   const PAD={x:24,y:118,w:76,h:40,cols:4};
   function padRect(i){ return {x:PAD.x+(i%PAD.cols)*PAD.w,y:PAD.y+Math.floor(i/PAD.cols)*PAD.h,w:PAD.w-4,h:PAD.h-4}; }
   const PAD_DEL={x:24,y:290,w:148,h:44}, PAD_GO={x:180,y:290,w:148,h:44};
-  function rowRect(i,n){ const P=ui.page; if(P==="menu"&&n>4&&i>=3) return {x:i===3?36:180,y:148+3*46,w:136,h:44};   /* endless hook: Scores and Back share the last line, so the rows above stay put */ if(P==="room") return {x:i%2?180:24,y:262+Math.floor(i/2)*44,w:148,h:42}; return {x:36,y:(P==="menu"?(n>3?148:168):236)+i*46,w:280,h:44}; }   /* social hook: four rows on the first page */
+  function rowRect(i,n){
+    if(ui.page==="room") return {x:i%2?180:16,y:253+Math.floor(i/2)*45,w:156,h:44};
+    return {x:24,y:(ui.page==="menu"?102:236)+i*48,w:304,h:46};
+  }
   function lobby(){ const u=ui; if(!u){ S.mode="walk"; return; } u.t++; const tk=n=>input.took(n), taps=S.taps;
-    if(SX&&SX.lobby(u,{connect})) return;   /* social hook: the pages it owns (host settings, open rooms), taps on players */
+    if(SX&&SX.lobby(u,{connect,hostEncore,close:closeLobby})) return;   /* social hook: the pages it owns (host settings, open rooms), taps on players */
     if(u.page==="pad"){ const n=ROOM.letters.length+2; let pick=-1;
       if(tk("left")) u.cur=(u.cur+n-1)%n; if(tk("right")) u.cur=(u.cur+1)%n; if(tk("up")) u.cur=u.cur>=16?12:Math.max(0,u.cur-4); if(tk("down")) u.cur=u.cur>=12&&u.cur<16?(u.cur%4<2?16:17):Math.min(n-1,u.cur+4);
       if(tk("up")||tk("down")||tk("left")||tk("right")) SND.menuMove();
       if(tk("a")) pick=u.cur; for(const t of taps){ for(let i=0;i<16;i++) if(kHit(padRect(i),t)) pick=i; if(kHit(PAD_DEL,t)) pick=16; if(kHit(PAD_GO,t)) pick=17; }
-      if(tk("b")){ if(u.code.length) u.code=u.code.slice(0,-1); else u.page="menu"; SND.menuBack(); return; }
+      if(tk("b")){ if(u.code.length) u.code=u.code.slice(0,-1); else { u.page="menu"; u.i=0; } SND.menuBack(); return; }
       if(pick<0) return; u.cur=pick;
       if(pick<16){ if(u.code.length<ROOM.len){ u.code+=ROOM.letters[pick]; SND.menuSelect(); if(u.code.length===ROOM.len) u.cur=17; } else SND.no(); }
-      else if(pick===16){ u.code=u.code.slice(0,-1); SND.menuBack(); }
+      else if(pick===16){ if(u.code) u.code=u.code.slice(0,-1); else { u.page="menu"; u.i=0; } SND.menuBack(); }
       else { if(u.code.length===ROOM.len){ SND.ok(); u.page="wait"; u.msg="Joining room "+u.code+"..."; connect(u.code); } else SND.no(); }
       return; }
-    const rows=lobbyRows(); if(!rows.length) return;
+    const rows=lobbyRows(); if(!rows.length) return; u.i=clamp(u.i,0,rows.length-1);
     if(tk("up")||tk("left")){ u.i=(u.i+rows.length-1)%rows.length; SND.menuMove(); } if(tk("down")||tk("right")){ u.i=(u.i+1)%rows.length; SND.menuMove(); }
     let pick=tk("a")?u.i:-1; rows.forEach((r,i)=>{ for(const t of taps) if(kHit(rowRect(i,rows.length),t)) pick=i; });
-    if(tk("b")){ if(u.page==="menu"||u.page==="msg") closeLobby(); else if(u.page==="room") closeLobby(); else if(u.page==="wait"){ if(link) link.close(); u.page="menu"; } return; }
+    if(tk("b")){ if(u.page==="wait") cancelWait(); else closeLobby(); return; }
     if(pick<0||u.t<4) return; u.i=pick; const id=rows[pick].id;
     if(id==="host"){ if(SX){ SX.hostPick(u); return; }   /* social hook: Story or Endless, private or open */ SND.ok(); u.page="wait"; u.msg="Opening a room..."; connect(null); }
     else if(id==="open"&&SX) SX.openList(u);   /* social hook */
     else if(id==="join"){ SND.ok(); u.page="pad"; u.code=""; u.cur=0; }
     else if(id==="back"||id==="ok"){ if(u.page==="msg"){ u.page="menu"; u.i=0; SND.back(); } else closeLobby(); }
-    else if(id==="cancel"){ if(link) link.close(); u.page="menu"; SND.back(); }
+    else if(id==="cancel") cancelWait();
     else if(id==="scores"){ c.scores(); }   /* endless hook */
-    else if(id==="char"){ const ids=charsHere(); if(ids.length<2){ SND.no(); return; } const nx=ids[(ids.indexOf(me().char)+1)%ids.length]; c.playAs(nx); SND.menuSelect(); u.ready=false; sendMe(); }
+    else if(id==="char"){ const ids=charsHere(); if(ids.length<2){ SND.no(); return; } const nx=ids[(ids.indexOf(me().char)+1)%ids.length]; c.playAs(nx); SND.menuSelect(); u.ready=link.host()===mySeat; sendMe(); }
     else if(id==="ready"){ u.ready=!u.ready; SND.menuSelect(); sendMe(); }
     else if(id==="start"){ if(rows[pick].off){ SND.no(); return; } SND.ok(); link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+(link.started()?link.started().run:0)),mode:roomMode0()}); }   /* endless hook: the start carries the room's mode */
-    else if(id==="leave"){ leave(); u.page="menu"; u.i=0; } }
+    else if(id==="leave"){ leave(); closeLobby(); } }
   function leave(){ soloRoom=false; if(link){ link.close(); link=null; } mySeat=-1; for(const s of [...peers.keys()]) dropPeer(s,true); peers.clear(); solo=false; SND.roomOut(); }
 
   /* ----- drawing ----- */
-  function render(g){ const u=ui; if(!u) return; kBigPanel(g,C.rim); kHeadMid(g,"PLAY TOGETHER",SCREEN/2,14,C.gold,21);
+  function render(g){ const u=ui; if(!u) return; kBigPanel(g,C.rim); kHeadMid(g,u.page==="open"?"FIND A GAME":u.page==="room"?(roomMode0()==="endless"?"ENDLESS ENCORE":"STORY"):"PLAY TOGETHER",SCREEN/2,14,C.gold,21);
     if(SX&&SX.renderLobby(g,u)) return;   /* social hook */
-    if(u.page==="menu"){ putMid(g,"Play the same road with friends.",SCREEN/2,62,C.text); putMid(g,"Everyone needs the same address",SCREEN/2,90,C.dim); putMid(g,"and a 4-letter room code.",SCREEN/2,110,C.dim); }
+    if(u.page==="menu"){
+      putMid(g,"Play with up to 4 people",176,52,C.text);
+      putMid(g,"Open games or private codes",176,76,C.dim);
+    }
     if(u.page==="wait"||u.page==="msg"){ const L=wrapText(u.msg||"",300,TS); L.forEach((l,i)=>putMid(g,l,SCREEN/2,90+i*22,u.page==="msg"?C.cream:C.text)); if(u.page==="wait"&&!calm().motion){ const k=Math.floor(u.t/10)%3; for(let i=0;i<3;i++) fillShape(g,"diamond",SCREEN/2-16+i*16,190,i===k?4:2,C.gold); } }
     if(u.page==="pad"){ putMid(g,"Type the room code",SCREEN/2,46,C.text); codeBoxes(g,u.code,70);
       for(let i=0;i<16;i++){ const r=padRect(i); kButton(g,r.x,r.y,r.w,r.h+2,ROOM.letters[i],{sel:u.cur===i}); }
-      kButton(g,PAD_DEL.x,PAD_DEL.y,PAD_DEL.w,PAD_DEL.h,"Delete",{sel:u.cur===16}); kButton(g,PAD_GO.x,PAD_GO.y,PAD_GO.w,PAD_GO.h,"Join",{sel:u.cur===17,off:u.code.length<ROOM.len,a:u.code.length===ROOM.len}); return; }
+      kButton(g,PAD_DEL.x,PAD_DEL.y,PAD_DEL.w,PAD_DEL.h,u.code?"Delete":"Back",{sel:u.cur===16}); kButton(g,PAD_GO.x,PAD_GO.y,PAD_GO.w,PAD_GO.h,"Join",{sel:u.cur===17,off:u.code.length<ROOM.len,a:u.code.length===ROOM.len}); return; }
     if(u.page==="room"&&on()){ putMid(g,"Room code",SCREEN/2,42,C.dim); codeBoxes(g,link.code(),60);
       const list=[{seat:mySeat,char:me().char,ready:!!u.ready,you:true}].concat([...peers.values()].map(p=>({seat:p.seat,char:p.char,ready:p.ready}))).sort((a,b)=>a.seat-b.seat);
       const hostSeat=Math.min(...list.map(x=>x.seat));
-      list.forEach((x,i)=>{ const y=136+i*30, L=look(x.seat); drawShape(g,L.shape,40,y+8,8,L.color); put(g,L.tag+(x.you?" (you)":"")+(x.seat===hostSeat?" host":""),56,y,x.you?C.gold:C.text); kPutR(g,charName(x.char),286,y,C.dim); if(x.ready) kTick(g,306,y+6); });
-      if(list.length<2) putMid(g,"Waiting for a friend to join...",SCREEN/2,136+30+4,C.dim);
-      const rtt=link.clock.rtt(); if(rtt!=null) kPutR(g,Math.round(rtt)+" ms",SCREEN-18,113,C.dim); }   /* under the code, inside the panel (it sat on the panel's edge) */
-    lobbyRows().forEach((r,i,a)=>{ const R=rowRect(i,a.length); kButton(g,R.x,R.y,R.w,R.h,r.label,{sel:u.i===i,off:!!r.off,k:u.page==="room"&&r.label.length>12?TS:TS}); }); }
+      list.forEach((x,i)=>{
+        const y=136+i*30,L=look(x.seat);
+        drawShape(g,L.shape,29,y+8,7,L.color);
+        const name=SX?.playerName(x.seat)||L.tag;
+        put(g,fitText(name+(x.you?" (you)":""),151,TS),42,y,x.you?C.gold:C.text);
+        kPutR(g,charName(x.char),261,y,C.dim);
+        if(x.seat===hostSeat) kPutR(g,"Host",326,y,C.cream);
+        else if(x.ready) kTick(g,305,y+6);
+      });
+      if(list.length<2) putMid(g,"Waiting for a friend...",176,185,C.dim);
+    }
+    lobbyRows().forEach((r,i,a)=>{ const R=rowRect(i,a.length);
+      kButton(g,R.x,R.y,R.w,R.h,fitText(r.label,R.w-16,TS),{sel:u.i===i,off:!!r.off,a:r.id==="ready"||r.id==="start"&&!r.off});
+    });
+  }
   function codeBoxes(g,code,y){ for(let i=0;i<ROOM.len;i++){ const x=SCREEN/2-118+i*60; kPanel(g,x,y,56,48,i<code.length?C.gold:C.rimDim); if(code[i]) kHeadMid(g,code[i],x+28,y+10,C.gold,28); } }
   /* under everything standing: a mark in each player's own shape and colour at their feet, the combo lines, a friend being got up */
   function drawUnder(g,cam){ if(!on()&&!lines.length) return;
@@ -7291,7 +7396,10 @@ function makeCoop(c){
     view(){ const pr=[...peers.values()].find(x=>x.trk); return pr?{rt:pr.trk.rt(),rn:roomNow(),delay:pr.trk.delay(),base:pr.trk.base(),tr:pr.trk.transits()}:null; },
     spawn(kind,dx,dy,o){ const p=me(), id="c"+mySeat+":"+S.t, m=fight.place(id,kind,Math.round(p.x+(dx||0)),Math.round(p.y+(dy||0)),Object.assign({age:99},o||{})); m.age=99; net.added(m); return id; },
     anchor };
-  return { net:()=>on()?net:null, on, inRoom:on, away:id=>on()?[...peers.values()].filter(pr=>!pr.ghost&&pr.area!=null&&pr.area!==id).length:0,   /* Go again: partners heard from somewhere other than this area (still out on the road) */
+  return { net:()=>on()?net:null, on, inRoom:on,
+    findGame,joinPublic,hasAvatar:id=>!!id&&[...peers.values()].some(pr=>pr.avatar===id),
+    publicCode:()=>on()&&!soloRoom&&link.host()===mySeat?link.code():null,
+    away:id=>on()?[...peers.values()].filter(pr=>!pr.ghost&&pr.area!=null&&pr.area!==id).length:0,   /* Go again: partners heard from somewhere other than this area (still out on the road) */
     seat:()=>mySeat, isHost, raw:o=>on()&&link.raw(o), bannerOn:()=>!!banner, mode:roomMode0, peerInfo:()=>[...peers.values()].map(pr=>({seat:pr.seat,here:!!pr.p,char:pr.char})),   /* endless hook */
     startMode(){ if(!on()||!isHost()) return false; link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+(link.started()?link.started().run:0)+S.t),mode:roomMode0()}); return true; },   /* endless hook: Go again */ step, local, drive, bgWanted, onEvent, onBeat, applyEvent, vanAsk, openLobby, lobby, render, drawUnder, drawOver, drawHud, leave, anchor,
     isRemote:p=>!!p.remote, offset:p=>on()?roomSeatOf(p)*18:(p.seat?p.seat*18:0), test,
@@ -8205,57 +8313,135 @@ function makeSocial(c){
 
   /* ----- Play together, from the van (coop hooks in 57-coop.js): Host a room (private or open), Join with a code, Open rooms ----- */
   function hostPick(u){ u.page="hosttype"; u.i=0; u.t=0; SND.ok(); return true; }
-  function openList(u){ u.page="open"; u.i=0; u.t=0; u.scroll=0; list={rooms:null,err:false,ms:null,t:0,busy:false}; fetchList(); SND.ok(); return true; }
+  function openList(u){ u.page="open"; u.i=0; u.t=0; u.scroll=0; u.rooms=null; u.moved=false; list={rooms:null,err:false,t:0,busy:false}; fetchList(); SND.ok(); return true; }
   function listUrl(){ const b=roomUrl(); if(!b) return null; return b.replace(/^ws/,"http").replace(/\/room(\?.*)?$/,"/rooms"); }
-  function fetchList(){ const L=list; if(!L||L.busy) return; const url=listUrl(); if(!url||typeof fetch!=="function"){ L.err="nourl"; return; } L.busy=true; const t0=perfNow();
-    fetch(url,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ if(list!==L) return; L.rooms=Array.isArray(j.rooms)?j.rooms:[]; L.ms=Math.round(perfNow()-t0); L.err=false; }).catch(()=>{ if(list===L) L.err=true; }).then(()=>{ L.busy=false; }); }
+  async function loadRooms(){
+    const url=listUrl();
+    if(!url) throw Error("offline");
+    const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),6000);
+    try{
+      const res=await fetch(url,{cache:"no-store",credentials:"omit",signal:abort.signal});
+      if(!res.ok) throw Error("rooms unavailable");
+      const j=await res.json();
+      if(!Array.isArray(j.rooms)) throw Error("bad room list");
+      return j.rooms.filter(r=>r&&typeof r.code==="string"&&cleanRoomCode(r.code)===r.code&&
+        Number.isInteger(r.n)&&r.n>0&&r.n<=ROOM.max).map(r=>({
+        code:r.code, name:cleanName(r.name||""), mode:cleanMode(r.mode), n:r.n, max:ROOM.max,
+        full:!!r.full||r.n>=ROOM.max, started:!!r.started, where:r.where
+      }));
+    }finally{ clearTimeout(timer); }
+  }
+  async function checkPublic(code){ return (await loadRooms()).some(r=>r.code===code&&!r.full); }
+  async function fetchList(){
+    const L=list;
+    if(!L||L.busy) return;
+    if(!listUrl()||typeof fetch!=="function"){ L.err="nourl"; return; }
+    L.busy=true;
+    try{
+      const rooms=await loadRooms();
+      if(list===L){ L.rooms=rooms; L.err=false; }
+    }catch(_){ L.err=true; L.rooms=null; }
+    finally{ L.busy=false; }
+  }
   /* Endless is another team's mode, in its own files; until it is in the build, a room picked as Endless plays Story */
   const endlessHere=()=>{ try{ return typeof makeEndless==="function"||(typeof window!=="undefined"&&!!window.RPG_ENDLESS); }catch(_){ return false; } };
   const HT={ mode:{x:36,y:66,w:280,h:44}, who:{x:36,y:146,w:280,h:44}, go:{x:36,y:240,w:280,h:44}, back:{x:36,y:290,w:280,h:44} };
-  const listCard=i=>({x:14,y:76+i*66,w:324,h:64}), LIST_VIS=3, REFRESH={x:250,y:40,w:94,h:30}, LIST_BACK={x:36,y:294,w:280,h:44};
+  const listCard=i=>({x:14,y:69+i*53,w:324,h:51}), LIST_VIS=3;
+  const listButtons=["Host Encore","Use code","More","Back"];
+  const listButton=i=>({x:i%2?180:14,y:237+Math.floor(i/2)*54,w:158,h:48});
+  const REFRESH={x:237,y:35,w:101,h:32}, NEXT={x:14,y:35,w:213,h:32};
   function lobby(u,api){ const tk=n=>c.input.took(n), taps=S.taps||[];
     if(u.page==="msg"&&lastBye){ const b=lastBye; lastBye=null; if(b==="kicked"){ u.msg="The host removed you from that room."; kickedFrom=true; } else if(b==="locked") u.msg="That room is locked. Ask the host to unlock it."; else if(b==="busy") u.msg="That room is busy. Try again in a moment."; return false; }
     if(u.page==="room"&&on()){ /* a tap on a player in the room's list: their card (mute, block, report; remove for the host) */
       const ps=[mySeat,...partners()].sort((a,b)=>a-b); for(const t of taps) ps.forEach((s,i)=>{ if(s!==mySeat&&kHit({x:24,y:132+i*30,w:310,h:28},t)){ openPanel("people"); if(panel) panel.i=partners().indexOf(s); } }); return S.mode==="social"; }
-    if(u.page==="hosttype"){ u.t++; if(u.mode==null){ u.mode="story"; u.open=false; } const R=[HT.mode,HT.who,HT.go,HT.back];
+    if(u.page==="hosttype"){ if(u.mode==null){ u.mode="story"; u.open=false; } const R=[HT.mode,HT.who,HT.go,HT.back];
       if(tk("up")){ u.i=(u.i+3)%4; SND.menuMove(); } if(tk("down")){ u.i=(u.i+1)%4; SND.menuMove(); }
       let pick=tk("a")||((tk("left")||tk("right"))&&u.i<2)?u.i:-1; R.forEach((r,i)=>{ for(const t of taps) if(kHit(r,t)) pick=i; });
       if(tk("b")||(pick===3&&u.t>=4)){ u.page="menu"; u.i=0; u.mode=null; SND.menuBack(); return true; } if(pick<0||u.t<4) return true; u.i=pick;
       if(pick===0){ u.mode=u.mode==="story"?"endless":"story"; SND.menuSelect(); return true; }
       if(pick===1){ u.open=!u.open; SND.menuSelect(); return true; }
       let m=u.mode; if(m==="endless"&&!endlessHere()){ m="story"; c.toast("Endless Encore is coming soon. This room plays Story.",false,true); }
-      wantOpen=!!u.open; wantMode=m; SND.ok(); u.page="wait"; u.msg=wantOpen?"Opening an open room...":"Opening a room..."; u.mode=null; api.connect(null); wantOpen=false; wantMode="story"; return true; }
-    if(u.page==="open"){ u.t++; const L=list||(list={rooms:null,err:false,t:0}); L.t++; if(L.t%SOC_LIST_EVERY===0) fetchList(); const rs=L.rooms||[], n=rs.length, vis=LIST_VIS;
-      if(tk("up")){ u.i=Math.max(0,u.i-1); SND.menuMove(); } if(tk("down")){ u.i=Math.min(n,u.i+1); SND.menuMove(); } u.scroll=clamp(u.scroll,Math.max(0,u.i-vis+1),Math.min(u.i,Math.max(0,n-vis)));
-      let pick=tk("a")?u.i:-1; for(const t of taps){ for(let k=0;k<Math.min(vis,n-u.scroll);k++) if(kHit(listCard(k),t)) pick=u.scroll+k; if(kHit(LIST_BACK,t)) pick=n; if(kHit(REFRESH,t)){ fetchList(); SND.menuSelect(); } }
-      if(tk("b")){ list=null; u.page="menu"; u.i=2; SND.menuBack(); return true; } if(pick<0||u.t<4) return true; u.i=pick;
-      if(pick>=n){ list=null; u.page="menu"; u.i=2; SND.menuBack(); return true; } const r=rs[pick]; if(r.full){ SND.no(); return true; }
-      wantOpen=false; SND.ok(); u.page="wait"; u.msg="Joining "+(r.name?r.name+"'s room":"the room")+"..."; list=null; api.connect(r.code); return true; }
+      wantOpen=!!u.open; wantMode=m; SND.ok(); u.page="wait"; u.msg="Opening a room..."; u.mode=null; api.connect(null); wantOpen=false; wantMode="story"; return true; }
+    if(u.page==="open"){
+      const L=list; if(!L){ openList(u); return true; }
+      if(++L.t%SOC_LIST_EVERY===0) fetchList();
+      const rs=L.rooms||[], n=rs.length, total=n+listButtons.length;
+      // Keep the same target under the cursor as rooms open, close or fill.
+      if(u.rooms!==rs&&L.rooms){
+        const old=u.rooms||[], ix=old[u.i]?rs.findIndex(r=>r.code===old[u.i].code):-1;
+        if(u.rooms) u.i=u.i>=old.length?n+u.i-old.length:Math.max(0,ix);
+        else if(u.moved) u.i+=n;
+        u.rooms=rs;
+      }
+      u.i=clamp(u.i,0,total-1);
+      const d=tk("up")||tk("left")?-1:tk("down")||tk("right")?1:0;
+      if(d){ u.i=(u.i+d+total)%total; u.moved=true; SND.menuMove(); }
+      if(u.i<n) u.scroll=LIST_VIS*Math.floor(u.i/LIST_VIS);
+      else if(u.scroll>=n) u.scroll=0;
+      let pick=tk("a")?u.i:-1;
+      for(const t of taps){
+        if(kHit(REFRESH,t)){ fetchList(); SND.menuSelect(); return true; }
+        if(n>LIST_VIS&&kHit(NEXT,t)){
+          u.i=u.scroll=u.scroll+LIST_VIS>=n?0:u.scroll+LIST_VIS; SND.menuMove(); return true;
+        }
+        for(let k=0;k<Math.min(LIST_VIS,n-u.scroll);k++) if(kHit(listCard(k),t)) pick=u.scroll+k;
+        listButtons.forEach((b,i)=>{ if(kHit(listButton(i),t)) pick=n+i; });
+      }
+      if(tk("b")){ list=null; api.close(); return true; }
+      if(pick<0||u.t<4) return true;
+      if(pick<n){
+        const r=rs[pick]; if(r.full){ SND.no(); return true; }
+        list=null; SND.ok(); u.page="wait"; u.msg="Joining "+r.name+"..."; api.connect(r.code,true);
+        return true;
+      }
+      list=null; u.i=0; u.t=0;
+      switch(pick-n){
+        case 0: api.hostEncore(); break;
+        case 1: u.page="pad"; u.cur=0; u.code=""; SND.menuSelect(); break;
+        case 2: u.page="menu"; SND.menuSelect(); break;
+        case 3: api.close(); break;
+      }
+      return true;
+    }
     return false; }
   function renderLobby(g,u){ const rm=calm().motion;
-    if(u.page==="room"&&on()){ /* small badges either side of the code: OPEN (anyone can join from the list), LOCK */
-      /* on the "Room code" line, inside the panel at every phone width: the code's own row is left to the code */
-      if(roomOpen){ const w=tw("OPEN")+20; kPanel(g,12,32,w,27,C.gold); put(g,"OPEN",22,38,C.gold); } if(roomLocked){ const w=tw("LOCK")+20; kPanel(g,SCREEN-12-w,32,w,27,C.rimHi); put(g,"LOCK",SCREEN-2-w,38,C.cream); }
-      if(roomMode==="endless") putMid(g,"Endless Encore",SCREEN/2,113,C.cream);
-      if(partners().length&&partners().length<3) put(g,"Tap a player to mute, block"+(isHost()?" or remove":""),24,244,C.dim); return false; }
+    if(u.page==="room"&&on()){
+      put(g,roomLocked?"Locked":roomOpen?"Open":"Private",16,42,roomOpen&&!roomLocked?C.gold:C.cream);
+      kPutR(g,(partners().length+1)+"/"+ROOM.max,334,42,C.text);
+      const prompt=!partners().length?(roomOpen&&!roomLocked?"Listed in Find a game":"Share the code above"):
+        isHost()?"Start when all are ready":u.ready?"Waiting for the host":"Tap Ready to join in";
+      putMid(g,prompt,176,113,C.cream); return false;
+    }
     if(u.page==="hosttype"){ const md=u.mode||"story", op=!!u.open; putMid(g,"Host a room",SCREEN/2,44,C.text);
       kButton(g,HT.mode.x,HT.mode.y,HT.mode.w,HT.mode.h,"Mode: "+(md==="endless"?"Endless Encore":"Story")+"  <>",{sel:u.i===0}); putMid(g,md==="endless"?(endlessHere()?"One road that never ends.":"Endless Encore is coming soon."):"The tour, night by night.",SCREEN/2,HT.mode.y+50,C.dim);
-      kButton(g,HT.who.x,HT.who.y,HT.who.w,HT.who.h,op?"Open room  <>":"Private room  <>",{sel:u.i===1}); putMid(g,op?"Anyone can join from the list.":"Friends join with your code.",SCREEN/2,HT.who.y+50,C.dim); if(op) putMid(g,"Filter, mute, block: all on.",SCREEN/2,HT.who.y+70,C.dim);
+      kButton(g,HT.who.x,HT.who.y,HT.who.w,HT.who.h,op?"Open room  <>":"Private room  <>",{sel:u.i===1}); putMid(g,op?"Anyone can join.":"Join by code only.",SCREEN/2,HT.who.y+50,C.dim); 
       kButton(g,HT.go.x,HT.go.y,HT.go.w,HT.go.h,"Host the room",{sel:u.i===2,color:C.gold}); kButton(g,HT.back.x,HT.back.y,HT.back.w,HT.back.h,"Back",{sel:u.i===3}); return true; }
-    if(u.page==="open"){ const L=list||{}, rs=L.rooms||[]; put(g,"Open rooms",16,48,C.text); kButton(g,REFRESH.x,REFRESH.y,REFRESH.w,REFRESH.h,L.busy?"...":"Refresh",{});
-      if(L.err==="nourl") wrapText("Open rooms need the game's own web address.",300,TS).forEach((l,i)=>putMid(g,l,SCREEN/2,120+i*22,C.dim));
-      else if(L.err&&!L.rooms) wrapText("Couldn't load the list. Check your signal and try Refresh.",300,TS).forEach((l,i)=>putMid(g,l,SCREEN/2,120+i*22,C.dim));
-      else if(!L.rooms){ putMid(g,"Looking for rooms...",SCREEN/2,130,C.dim); if(!rm){ const k=Math.floor((u.t||0)/10)%3; for(let i=0;i<3;i++) fillShape(g,"diamond",SCREEN/2-16+i*16,170,i===k?4:2,C.gold); } }
-      else if(!rs.length){ putMid(g,"No open rooms right now.",SCREEN/2,112,C.text); wrapText("Host one and pick Open, or join a friend with a code.",300,TS).forEach((l,i)=>putMid(g,l,SCREEN/2,148+i*22,C.dim)); }
-      for(let k=0;k<Math.min(LIST_VIS,rs.length-(u.scroll||0));k++){ const i=(u.scroll||0)+k, r=rs[i], R=listCard(k), sel=u.i===i;
-        kPanel(g,R.x,R.y,R.w,R.h,sel?C.gold:r.full?C.rimDim:C.rim); g.globalAlpha=r.full?.5:1;
-        put(g,(r.name||"A player")+"'s room",R.x+10,R.y+6,sel?C.gold:C.text); put(g,r.mode==="endless"?"Endless Encore":"Story",R.x+10,R.y+43,r.mode==="endless"?C.cream:C.dim);
-        for(let j=0;j<(r.max||4);j++){ const L2=SEAT_LOOK[j]; if(j<r.n) drawShape(g,L2.shape,R.x+16+j*14,R.y+32,4,L2.color); else fillShape(g,"circle",R.x+16+j*14,R.y+32,2,C.rimDim); }
-        put(g,r.full?"Full":(r.n+"/"+(r.max||4)),R.x+72,R.y+24,r.full?C.dim:C.text); put(g,({town:"Town",road:"Road",venue:"Venue"}[r.where]||"Town")+(r.started?"":", waiting"),R.x+118,R.y+24,C.dim);
-        g.globalAlpha=1; }
-      if(L.ms!=null&&rs.length) kPutR(g,"ping "+L.ms+" ms",338,274,C.dim);
-      if(rs.length>LIST_VIS) put(g,(u.scroll+1)+"-"+Math.min(rs.length,u.scroll+LIST_VIS)+" of "+rs.length,16,274,C.dim);
-      kButton(g,LIST_BACK.x,LIST_BACK.y,LIST_BACK.w,LIST_BACK.h,"Back",{sel:u.i>=rs.length}); return true; }
+    if(u.page==="open"){
+      const L=list||{},rs=L.rooms||[],n=rs.length;
+      if(n>LIST_VIS) kButton(g,NEXT.x,NEXT.y,NEXT.w,NEXT.h,(u.scroll+1)+"-"+Math.min(u.scroll+LIST_VIS,n)+" of "+n+"  >",{});
+      else put(g,"Open games",18,44,C.cream);
+      kButton(g,REFRESH.x,REFRESH.y,REFRESH.w,REFRESH.h,L.busy?"...":"Refresh",{});
+      if(!n){
+        const title=L.err?"NO CONNECTION":L.rooms?"NO OPEN GAMES":"LOOKING...";
+        kHeadMid(g,title,176,100,C.text,20);
+        const hint=L.err?"Check your connection and tap Refresh.":L.rooms?"Host an Encore or use a friend's room code.":"";
+        wrapText(hint,286,TS).forEach((l,i)=>putMid(g,l,176,141+i*21,C.dim));
+        if(!rm&&!L.err&&!L.rooms) fillShape(g,"diamond",176,148,2+((u.t>>3)%3),C.gold);
+      }
+      for(let i=0;i<LIST_VIS&&i+u.scroll<n;i++){
+        const r=rs[i+u.scroll],b=listCard(i),sel=u.i===i+u.scroll;
+        kPanel(g,b.x,b.y,b.w,b.h,sel?C.gold:r.full?C.rimDim:C.rimHi);
+        put(g,fitText(r.name,209,TS),26,b.y+8,sel?C.gold:C.text);
+        kPutR(g,r.n+"/"+r.max,324,b.y+8,C.cream);
+        put(g,(r.mode==="endless"?"Encore":"Story")+(r.started?" - In play":" - Lobby"),26,b.y+28,C.dim);
+        kPutR(g,r.full?"Full":"Join >",324,b.y+28,r.full?C.dim:C.gold);
+      }
+      listButtons.forEach((label,i)=>{
+        const b=listButton(i);
+        kButton(g,b.x,b.y,b.w,b.h,label,{sel:u.i===n+i,color:i===0?C.gold:null});
+      });
+      return true;
+    }
     return false; }
 
   /* ----- the page's own controls (60-shell.js social hooks): the CHAT and TALK buttons, keys, the hidden text field ----- */
@@ -8294,7 +8480,8 @@ function makeSocial(c){
     async stats(){ const out={}; for(const Q of V.peers.values()){ try{ const r=await Q.pc.getStats(); r.forEach(x=>{ if(x.type==="inbound-rtp"&&(x.kind==="audio"||x.mediaType==="audio")) out[Q.seat]={bytes:x.bytesReceived||0,packets:x.packetsReceived||0,energy:x.totalAudioEnergy||0,level:x.audioLevel||0}; }); }catch(_){} } return out; } };
   return { mode:()=>roomMode,   /* the room's game mode, "story" or "endless", for the Endless team */
     socketFor, roomUrl:roomUrlFor, chooseVoice, step, drawWorld, drawBattle, drawTop, render, stepPanel, openPanel, inRoom:on, camAim, back, view, domEvent, mapMarks, destroy, state, test,
-    hostPick, openList, lobby, renderLobby,
+    hostPick, openList, lobby, renderLobby, checkPublic, playerName:nameOf,
+    isPublic:()=>isHost()&&roomOpen&&!roomLocked,
     /* a room opened in a given mode, private unless asked (Endless Encore solo: a private room of one). connect is the room's own. */
     hostAs(mode,open,connect){ wantMode=cleanMode(mode); wantOpen=!!open; try{ connect(null); } finally { wantMode="story"; wantOpen=false; } } };
 }
@@ -8382,7 +8569,7 @@ function makeSocialDom(ctl,stage,keysEl,get){
 }
 
 /* ===== 58-town.js ===== */
-/* Shared town avatars are drawn from snapshots and stay outside the solo simulation. */
+/* Public avatars are drawn from snapshots and stay outside the solo simulation. */
 function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
   let endpoint;
   try{
@@ -8392,29 +8579,60 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
 
   const peers=new Map(), every=250, heartbeat=12_000, expire=30_000;
   let socket=null, retryAt=0, backoff=1000, sentAt=-Infinity, sent="", connectingAt=0;
-  function stop(){
+  let selfId=null, greeted=false, ackAt=null, townOnly=false;
+  const validId=id=>typeof id==="string"&&/^[a-z0-9_-]{1,36}$/i.test(id);
+  const coord=x=>Number.isInteger(x)&&x>=0&&x<=8192;
+  const inTown=p=>(p.area??"first-stop")==="first-stop"&&(p.activity??"town")==="town"&&!p.grouped;
+  // Never forward a save, seed, private room code or other simulation fields.
+  function pose(p,legacy=false){
+    if(!p||!["fan","dana","josh"].includes(p.char)||typeof p.facing!=="string"||
+        !Object.hasOwn(DIRS,p.facing)||!coord(p.x)||!coord(p.y)) return null;
+    const area=p.area??"first-stop", instance=p.instance??"", activity=p.activity??"town";
+    if(typeof area!=="string"||!/^[a-z][a-z0-9-]{0,23}$/.test(area)||
+        typeof instance!=="string"||(instance&&!/^[a-z][a-z0-9-]{4,23}$/.test(instance))||
+        !["town","road","encore","venue","lobby","away"].includes(activity)) return null;
+    const rawName=cleanName(typeof p.name==="string"?p.name:"");
+    const name=filterChat(rawName).hits||filterChat(rawName.replace(/ /g,"")).hits?"Fan":rawName;
+    const look=typeof p.look==="string"&&/^[a-z0-9_-]{1,24}$/i.test(p.look)&&!Object.hasOwn(Object.prototype,p.look)?p.look:null;
+    const base={char:p.char,look,name,x:p.x,y:p.y,facing:p.facing,walking:p.walking===true,running:p.running===true};
+    if(legacy) return base;
+    const avatar={...base,area,instance,activity,grouped:p.grouped===true,action:["a","b","c","d"].includes(p.action)?p.action:null};
+    if(avatar.grouped&&activity==="lobby"&&typeof p.publicRoom==="string"&&cleanRoomCode(p.publicRoom)===p.publicRoom)
+      avatar.publicRoom=p.publicRoom;
+    return avatar;
+  }
+  function close(){
     const old=socket;
     socket=null;
+    selfId=null;
+    greeted=false;
+    ackAt=null;
     peers.clear();
-    if(old) old.close(1000,"Leaving town");
+    if(old) try{ old.close(1000,"Leaving"); }catch(_){}
+  }
+  function stop(){
+    close();
+    retryAt=0;
+    backoff=1000;
+    townOnly=false;
   }
   function disconnect(time){
-    stop();
+    close();
     retryAt=time+backoff;
     backoff=Math.min(backoff*2,30_000);
   }
-  function update(avatar,time){
-    if(!avatar||typeof avatar.id!=="string"||avatar.id.length>36||
-        typeof avatar.char!=="string"||typeof avatar.name!=="string"||
-        !Object.hasOwn(DIRS,avatar.facing)||!Number.isInteger(avatar.x)||!Number.isInteger(avatar.y)) return;
-    if(!peers.has(avatar.id)&&peers.size>=12) return;
-    const prev=peers.get(avatar.id);
-    const x=avatar.x, y=avatar.y;
-    const nearby=prev&&Math.hypot(prev.x-x,prev.y-y)<=96;
+  function update(p,time){
+    if(!validId(p?.id)||p.id===selfId||(!peers.has(p.id)&&peers.size>=12)) return;
+    const avatar=pose(p);
+    if(!avatar) return;
+    const prev=peers.get(p.id);
+    const {x,y}=avatar;
+    const nearby=prev&&prev.area===avatar.area&&prev.instance===avatar.instance&&
+      prev.activity===avatar.activity&&time-prev.at<expire&&Math.hypot(prev.x-x,prev.y-y)<=96;
     const moving=nearby&&(prev.toX!==x||prev.toY!==y);
-    peers.set(avatar.id,{
-      ...avatar, walking:moving||avatar.walking, fromX:nearby?prev.x:x, fromY:nearby?prev.y:y,
-      x:nearby?prev.x:x, y:nearby?prev.y:y, toX:x, toY:y, at:time, walkDist:nearby?prev.walkDist:0
+    peers.set(p.id,{
+      ...avatar,id:p.id,walking:moving||avatar.walking,fromX:nearby?prev.x:x,fromY:nearby?prev.y:y,
+      x:nearby?prev.x:x,y:nearby?prev.y:y,toX:x,toY:y,at:time,walkDist:nearby?prev.walkDist:0
     });
   }
   function open(time){
@@ -8424,32 +8642,46 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
     connectingAt=time;
     sentAt=-Infinity;
     sent="";
-    connection.onopen=()=>{ if(socket===connection) backoff=1000; };
-    connection.onclose=()=>{ if(socket===connection) disconnect(now()); };
+    connection.onclose=connection.onerror=()=>{ if(socket===connection) disconnect(now()); };
     connection.onmessage=event=>{
       if(socket!==connection) return;
       let data;
       try{ data=JSON.parse(event.data); }catch(_){ return; }
       if(!data) return;
       const time=now();
-      if(Array.isArray(data.players)) for(const p of data.players.slice(0,12)) update(p,time);
+      if(Array.isArray(data.players)){
+        if(!greeted){
+          if(data.id!=null&&!validId(data.id)) return;
+          selfId=data.id??null;
+          greeted=true;
+          townOnly=!selfId; // Previous relays have no ids, acknowledgments or map filtering.
+        }
+        const roster=data.players.slice(0,12);
+        const ids=new Set(roster.map(p=>p?.id));
+        for(const id of peers.keys()) if(!ids.has(id)) peers.delete(id);
+        for(const p of roster) update(p,time);
+      }
+      if(selfId&&data.ack===true) ackAt=time;
       if(data.avatar) update(data.avatar,time);
       if(typeof data.left==="string") peers.delete(data.left);
     };
   }
+  function status(){
+    if(!socket) return "offline";
+    return greeted&&(townOnly||ackAt!==null)?"online":"connecting";
+  }
   function tick(snapshot){
-    if(!snapshot||!endpoint){ if(socket) stop(); return; }
+    if(!snapshot||!endpoint){ stop(); return; }
+    if(townOnly&&!inTown(snapshot)){ if(socket) close(); return; }
     const time=now();
-    if(socket?.readyState===0&&time-connectingAt>8000) disconnect(time);
+    // A socket can stay OPEN through a phone network change. Require the initial
+    // roster, then check our own acknowledgments even when other players move.
+    if(socket&&(socket.readyState>1||(status()==="connecting"&&time-connectingAt>=8000)||
+        (ackAt!==null&&time-ackAt>=expire))) disconnect(time);
     if(!socket&&time>=retryAt) open(time);
-    if(socket?.readyState!==1) return;
+    if(socket?.readyState!==1||!greeted) return;
+    if(status()==="online"&&time-connectingAt>=heartbeat) backoff=1000;
 
-    if(time-sentAt>=every){
-      const data=JSON.stringify(snapshot);
-      if(data!==sent||time-sentAt>=heartbeat){
-        try{ socket.send(data); sent=data; sentAt=time; }catch(_){ disconnect(time); return; }
-      }
-    }
     for(const [id,p] of peers){
       if(time-p.at>=expire){ peers.delete(id); continue; }
       const progress=Math.min(1,Math.max(0,(time-p.at)/every));
@@ -8459,8 +8691,133 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
       p.y=y;
       if(time-p.at>every*2) p.walking=false;
     }
+    if(time-sentAt<every) return;
+    const avatar=pose(snapshot,townOnly);
+    if(!avatar) return;
+    const data=JSON.stringify(townOnly?avatar:{v:2,...avatar});
+    if(data!==sent||time-sentAt>=heartbeat){
+      try{ socket.send(data); sent=data; sentAt=time; }catch(_){ disconnect(time); }
+    }
   }
-  return { available:!!endpoint, tick, stop, players:()=>peers.values() };
+  return {available:!!endpoint,tick,stop,players:()=>peers.values(),self:()=>selfId,status};
+}
+
+/* ===== 58-world-players.js ===== */
+/* Shared exploration is a view of the other players, independent of the
+   four combat seats. Never put a spectator in S.players or the physics map. */
+function makeWorldPlayers(c){
+  const {S,me,world,channel,co,room,sound,input}=c;
+  let screen=null, lastWorld=null, instance="", localMove=null, until=0;
+  const active=()=>!!(channel?.available&&!S.fresh&&S.scene!=="title"&&world());
+  const party=()=>co()?.inRoom();
+  const joinable=()=>c.canMeet()&&!party();
+  const location=p=>({town:"Town",road:"On tour",venue:"On stage",encore:"Encore",lobby:"Lobby",away:"Travelling"})[p.activity]||"Town";
+  const status=()=>active()?channel.status():"offline";
+  function place(){
+    const m=world();
+    if(lastWorld!==m){
+      lastWorld=m;
+      // Different generated roads have different obstacles at the same pixel.
+      // Only compare an opaque map id. Never send the save, room code or run seed.
+      instance=m.route||m.arena?"m"+enHashStr([m.id,m.route?.seed??S.run?.seed,m.arena?.type,m.pxW,m.pxH].join("/")).padStart(7,"0"):"";
+    }
+    const activity=S.scene==="battle"?"venue":S.hold||S.mode==="fade"?"away":
+      S.en?.ar?"encore":S.run||m.wild?"road":party()?"lobby":"town";
+    return {area:m.id,instance,activity};
+  }
+  function snapshot(){
+    if(!active()) return null;
+    const p=me(), where=place(), walking=S.mode==="walk"&&!!(p.walking||p.dash||p.joshMoving);
+    const action=c.move(p);
+    if(action){ localMove=action; until=S.t+16; }
+    const grouped=!!party(), social=room();
+    // Private and locked rooms, active runs and guests never advertise a code.
+    const publicRoom=where.activity==="lobby"&&grouped&&co().isHost()&&social?.isPublic()&&co().peerInfo().length<3?co().publicCode():undefined;
+    return {v:2,...where,char:p.char,look:c.look(p),name:c.name(),x:Math.round(p.x),y:Math.round(p.y),
+      facing:p.facing,walking,running:walking&&(p.walkT>=18||p.speed>2||!!p.dash),grouped,publicRoom,
+      action:S.t<until&&S.mode==="walk"?localMove:null};
+  }
+  const people=()=>active()?[...channel.players()].filter(p=>c.canPlay(p.char)):[];
+  function visitors(){
+    if(!active()||S.scene!=="town") return [];
+    const here=place();
+    if(here.activity==="away") return [];
+    return people().filter(p=>p.area===here.area&&p.instance===here.instance&&
+      p.activity!=="venue"&&p.activity!=="away"&&!co().hasAvatar(p.id));
+  }
+  function info(){
+    if(!active()) return null;
+    const peers=people(), count=peers.length+1, state=status();
+    const p=peers.length?peers[Math.floor(S.t/240)%peers.length]:null;
+    return {count,state,caption:p?p.name+" · "+location(p):"",canOpen:S.mode==="walk"&&!c.picking()||S.mode==="players"};
+  }
+  function open(){
+    if(S.mode==="players"){ close(); return; }
+    if(!active()||S.mode!=="walk"||c.picking()) return;
+    screen={i:0,first:0,t:0}; S.mode="players"; sound.menuSelect();
+  }
+  function close(){ screen=null; S.mode="walk"; sound.menuBack(); }
+  const card=i=>({x:14,y:67+i*48,w:324,h:46});
+  const hasAction=()=>joinable()||party()&&!S.run;
+  const btn=i=>({x:i?180:14,y:291,w:hasAction()?158:324,h:46});
+  const rows=()=>people().sort((a,b)=>Number(!!b.publicRoom)-Number(!!a.publicRoom)||a.id.localeCompare(b.id));
+  function step(){
+    if(!screen){ S.mode="walk"; return; }
+    const u=screen, list=rows(), n=list.length;
+    if(input.took("b")||input.took("menu")) return close();
+    const buttons=hasAction()?2:1, total=n+buttons;
+    u.t++; u.i=Math.min(u.i,total-1);
+    const d=input.took("up")||input.took("left")?-1:input.took("down")||input.took("right")?1:0;
+    if(d){ u.i=(u.i+d+total)%total; sound.menuMove(); }
+    if(u.i<n) u.first=4*Math.floor(u.i/4);
+    else if(u.first>=n) u.first=0;
+    let pick=input.took("a")?u.i:-1;
+    for(const tap of S.taps){
+      if(n>4&&kHit({x:10,y:259,w:332,h:32},tap)){
+        u.first=u.first+4>=n?0:u.first+4; u.i=u.first; sound.menuMove(); return;
+      }
+      for(let i=0;i<Math.min(4,n-u.first);i++) if(kHit(card(i),tap)) pick=u.first+i;
+      for(let i=0;i<buttons;i++) if(kHit(btn(i),tap)) pick=n+i;
+    }
+    if(u.t<5||pick<0) return;
+    u.i=pick;
+    if(pick===n+1) return close();
+    if(pick===n){
+      const can=joinable(), lobby=party()&&!S.run;
+      close();
+      if(lobby) co().openLobby();
+      else if(can) co().findGame();
+      return;
+    }
+    const p=list[pick];
+    if(p?.publicRoom&&joinable()){ close(); co().joinPublic(p.publicRoom); return; }
+    sound.menuMove();
+  }
+  function render(g){
+    if(!screen) return;
+    const u=screen, list=rows(), n=list.length, ok=status()==="online", can=joinable();
+    kBigPanel(g,C.rim); kHeadMid(g,ok?"ONLINE NOW":"PLAYERS",176,13,C.gold,22);
+    putMid(g,ok?(n+1)+" online including you":status()==="connecting"?"Connecting...":"Reconnecting...",176,42,C.cream);
+    if(!n){
+      kHeadMid(g,ok?"JUST YOU":"PLAY OFFLINE",176,112,C.text,20);
+      const note=ok?"Friends appear here as soon as they start playing.":"Keep playing while we reconnect.";
+      wrapText(note,286,TS).forEach((s,i)=>putMid(g,s,176,151+23*i,C.dim));
+    }
+    for(let i=0;i<4&&u.first+i<n;i++){
+      const p=list[u.first+i],r=card(i),sel=u.i===u.first+i,available=can&&p.publicRoom;
+      kPanel(g,r.x,r.y,r.w,r.h,sel?C.gold:available?C.rimHi:C.rimDim);
+      c.portrait(g,p,r.x+24,r.y+41);
+      put(g,fitText(p.name,157,TS),r.x+49,r.y+14,sel?C.gold:C.text);
+      const right=available?"Join":co().hasAvatar(p.id)?"Party":location(p);
+      kPutR(g,right,r.x+r.w-12,r.y+14,available?C.gold:C.dim);
+    }
+    if(n>4) putMid(g,(u.first+1)+"-"+Math.min(n,u.first+4)+" of "+n+"   More >",176,266,C.cream);
+    else if(n&&can) putMid(g,list.some(p=>p.publicRoom)?"Tap Join for an open room":"Find a game or host one",176,266,C.dim);
+    else if(n&&S.run) putMid(g,"Finish your run to join",176,266,C.dim);
+    const actions=hasAction()?[can?"Find game":"My room","Back"]:["Resume"];
+    actions.forEach((label,i)=>{const r=btn(i);kButton(g,r.x,r.y,r.w,r.h,label,{sel:u.i===n+i,a:!i});});
+  }
+  return {snapshot,visitors,info,open,step,render,active,status};
 }
 
 /* ===== 59-cutscene.js ===== */
@@ -9305,7 +9662,8 @@ function makeEndless(env){
   function applyWave(e){ const r=S.en, f=F(), W=f.wave(); if(!W||e.n<=r.n) return; r.queued=null;
     // In co-op the band moves on. Unconfirmed points carry over to the next breather.
     card=null;
-    if(r.n===0){ r.stats.t0=secs(); r.seats=e.seats&&e.seats.length?e.seats.slice():seatList(); }
+    if(r.n===0) r.stats.t0=secs();
+    r.seats=e.seats&&e.seats.length?e.seats.slice():seatList();
     r.riffBeat=null; r.n=e.n; r.pl=e.pl||S.players.length; r.teamCombos=0; r.waveCues.clear(); r.phase="fight"; audio.state.encore=r; r.waveBeat=e.beat; r.waveSec=secs(); r.stats.waves=r.n; S.run.wave=r.n;
     const plan=enPlan(E,R,CB,r.seed,e.n,r.pl,e.lvl|0); r.plans[e.n]=plan;
     // A rush skips the rest. Change arrangement now but keep the spawn clock
@@ -9720,7 +10078,7 @@ function makeEndless(env){
     const p=me(); if(p.enPk&&p.enPk.jar){ let best=null, bd=1e9; for(const c of r.chests){ if(c.open) continue; const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best=c; } } if(best){ let x=best.x-cam.x, y=best.y-20-cam.y; const inV=x>12&&x<SCREEN-12&&y>12&&y<SCREEN-12; if(!inV){ const cx=SCREEN/2, cy=SCREEN/2, dx=x-cx, dy=y-cy, k=Math.min((SCREEN/2-16)/Math.abs(dx||1e-6),(SCREEN/2-16)/Math.abs(dy||1e-6)); x=cx+dx*k; y=cy+dy*k; } mark(g,"diamond",x,y,4,C.gold); } } }
   /* ----- the HUD: the wave line (top right), the level strip (the bottom edge), the Duet meter, the headliner's bar, the banner, the card ----- */
   const DUET_BTN=()=>({x:96,y:S.hype>=CB.hype.max?250:272,w:160,h:44});
-  function hudLine(){ const r=S.en; if(!r) return null; if(r.phase==="wait") return "Get ready"; if(r.phase==="rest"){ const left=Math.max(0,Math.ceil(r.restBeats-(secs()-r.restAt)/beatSec())); return "Breather"+(left>0?" "+left:""); }
+  function hudLine(){ const r=S.en; if(!r) return null; if(r.phase==="wait") return r.joining?"Joining next wave":"Get ready"; if(r.phase==="rest"){ const left=Math.max(0,Math.ceil(r.restBeats-(secs()-r.restAt)/beatSec())); return "Breather"+(left>0?" "+left:""); }
     const W=F().wave(), left=(W&&W.left>0?W.left:0)+F().alive(); return "Wave "+r.n+": "+left+" left"; }
   function trackLine(){ return null; }   /* the wave line (top right) and the level chip say it all; the strip under them is left for the headliner */
   function drawHud(g){ const r=S.en; if(!r||!r.ar||S.scene!=="town") return; const still=calm().motion, K=env.keepOut();
@@ -9833,6 +10191,15 @@ const shellCss=`
 #nqRpg .rg-probe{position:absolute;visibility:hidden;pointer-events:none;padding:var(--rst) var(--rsr) var(--rsb) var(--rsl)}
 #nqRpg{background:#120d1d}
 #nqRpg .rg-top{position:absolute;height:${TOP_BAR}px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#8f7fb8;white-space:nowrap;overflow:hidden}
+#nqRpg .rg-online{box-sizing:border-box;position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:3px 10px;border:1px solid #7662a4;border-radius:12px;background:#201337;color:#ffe28a;cursor:pointer;font:700 13px/1.2 system-ui;letter-spacing:.01em;white-space:nowrap;touch-action:manipulation}
+#nqRpg .rg-online[hidden]{display:none}
+#nqRpg .rg-online:disabled{cursor:default}
+#nqRpg .rg-online:focus-visible{outline:2px solid #ffe28a}
+#nqRpg .rg-online i{flex:none;background:#c9b8ff;width:7px;height:7px;border-radius:50%}
+#nqRpg .rg-online[data-state=online] i{background:#80f5c3;box-shadow:0 0 8px #63dbad}
+#nqRpg .rg-online span{min-width:0;text-align:left;overflow:hidden}
+#nqRpg .rg-online small{font:600 11px/1.2 system-ui;color:#d7caff;display:block;overflow:hidden;text-overflow:ellipsis}
+#nqRpg .rg-online small:empty{display:none}
 #nqRpg .rg-top b{padding:3px 8px;border-radius:6px;border:1px solid #6f5e91;color:#c9b8ff;font-weight:700}
 #nqRpg .rg-cv{position:absolute;left:0;top:0;display:block;background:#150738;transform-origin:0 0;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
 #nqRpg .rg-ctl{position:absolute;--c:52px;--b:62px;--s:48px;--r:68px;--q:124px;pointer-events:none}
@@ -9985,6 +10352,25 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
   let settings=SETTINGS_DEFAULT;
   const clock=makeClock(), audio=makeAudio(()=>world?world.state().set:settings,clock);
   elTop.lastElementChild.textContent=opts.tester?"TESTER SAVE":"";
+  const onlineBtn=document.createElement("button");
+  onlineBtn.type="button"; onlineBtn.className="rg-online"; onlineBtn.hidden=true;
+  onlineBtn.innerHTML='<i aria-hidden="true"></i><span><strong></strong><small></small></span>';
+  const total=onlineBtn.querySelector("strong"), friend=onlineBtn.querySelector("small");
+  stage.appendChild(onlineBtn);
+  onlineBtn.addEventListener("pointerdown",ev=>ev.stopPropagation());
+  onlineBtn.addEventListener("click",ev=>{
+    ev.stopPropagation(); world?.openPlayers(); stage.focus({preventScroll:true});
+  });
+  function syncOnline(){
+    const m=world.online();
+    onlineBtn.hidden=!m||!plan?.online;
+    if(onlineBtn.hidden) return;
+    const label=m.state==="online"?m.count+" online":m.state==="connecting"?"Connecting":"Offline";
+    if(onlineBtn.dataset.state!==m.state) onlineBtn.dataset.state=m.state;
+    if(total.textContent!==label) total.textContent=label;
+    if(friend.textContent!==m.caption) friend.textContent=m.caption;
+    if(onlineBtn.disabled===m.canOpen) onlineBtn.disabled=!m.canOpen;
+  }
 
   let shownKit=null;
   function keyHint(){ const line=binds.bar(input.mode()==="pad"?"pad":"keys",shownKit); if(elKeys.textContent!==line) elKeys.textContent=line; }
@@ -10001,7 +10387,16 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
     const size=Math.max(1,Math.round(SCREEN*P.k));
     if(cv.width!==size||cv.height!==size){ cv.width=cv.height=size; } if(cv.style.width!==size+"px"||cv.style.height!==size+"px") cv.style.width=cv.style.height=size+"px";   /* encore-view-fix: square, and laid out at its own size, always */
     cv.style.transform=`translate(${P.left}px,${P.top}px) scale(${1/P.dpr})`;
-    elTop.hidden=!P.top_bar; if(P.top_bar) st(elTop,P.top_bar);
+    elTop.hidden=!P.top_bar;
+    if(P.top_bar){
+      const bar=P.top_bar, width=Math.min(170,Math.floor(bar.width*.51));
+      P.online={left:bar.left+bar.width-width,top:bar.top+6,width};
+      st(elTop,{...bar,width:bar.width-width-4});
+      elTop.firstElementChild.hidden=bar.width-width<116;
+    } else if(P.side&&P.left>=124){
+      P.online={left:Math.round((P.left-Math.min(158,P.left-14))/2),top:Math.max(3,px(cs.paddingTop)),width:Math.min(158,P.left-14)};
+    }
+    if(P.online) st(onlineBtn,P.online);
     elKeys.hidden=!P.keys; if(P.keys){ st(elKeys,P.keys); keyHint(); }   /* keys hook: the line reads the bindings */
     elCtl.hidden=!P.ctl; if(P.ctl){ const c=P.ctl; st(elCtl,{left:c.left,top:c.top,width:c.width,height:c.height}); elCtl.dataset.hand=c.hand; elCtl.dataset.size=c.size;
       for(const n of ["c","b","s","r","q","dx","dy","ax","ay","mx","my"]) elCtl.style.setProperty("--"+n,c[n]+"px");
@@ -10065,7 +10460,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
       presence.tick(world.presenceMode());
       if(town.available) town.tick(world.townSnapshot());
     }
-    draw(); }
+    syncOnline(); draw(); }
   function run(){ if(alive&&world&&!raf&&!document.hidden){ last=0; acc=0; raf=requestAnimationFrame(frame); } }
   function halt(){ if(raf){ cancelAnimationFrame(raf); raf=0; } }
   /* the app going to the background (or reloading itself) saves at once, stops the loop and the sound */
@@ -10117,7 +10512,10 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
 
   const presenceUrl=opts.tester?null:(opts.presenceUrl||(!opts.local?roomUrl():null));
   const presence=makePresenceClient(presenceUrl,(...args)=>fetch(...args));
-  const town=makeTownClient(opts.local?opts.townUrl:roomUrl(),opts.tester);
+  // A real player using a tester save on the main site can see the band.
+  // Local/dev and standalone test traffic stays isolated and never counts as fans.
+  const mainSite=!opts.local&&!opts.standalone&&/^(www\.)?nytegaze\.com$/i.test(location.hostname);
+  const town=makeTownClient(opts.local?opts.townUrl:roomUrl(),!!opts.tester&&!mainSite);
   const assets=makeAssets(opts), saves=makeSaves(!!opts.tester);
   assets.core().then(got=>{ if(!alive) return null;
       const art=(got.data.world&&got.data.world.art)||{}, has=n=>!!art[n], cache={};
@@ -10131,7 +10529,7 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
         const seed=opts.seed||(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1;
         /* the day (UTC), for the town's once-a-day coins: read out here and handed in, like the seed */
         const day=()=>opts.day!=null?opts.day:Math.floor(Date.now()/86400000);
-        world=makeWorld({ data:got.data, img:got.img, areas, saves, presence:presence.counts, townPlayers:town.players, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
+        world=makeWorld({ data:got.data, img:got.img, areas, saves, presence:presence.counts, town, input, audio, clock, seed, day, name:()=>opts.name||null,   /* endless hook: the app may pass the fan's screen name */ reseed:()=>opts.seed?mixSeed(opts.seed,Date.now()&0xffff):(((Date.now()&0x7fffffff)^Math.floor(Math.random()*0x7fffffff))>>>0)||1, hooks:{close:opts.close?()=>{ if(alive) opts.close(); }:null} });
         /* this computer only: the older checks walk the painted areas, so they ask for the tester's switch before the page loads */
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_PAINTED) world.test.painted(true);
         if(opts.local&&typeof window!=="undefined"&&window.RPG_TEST_CHAR) world.test.playAs(window.RPG_TEST_CHAR);   /* this computer only: the older checks play Dana */
