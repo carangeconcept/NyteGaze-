@@ -35,6 +35,8 @@ including the game-planning one. This repo is public: never put passwords, PINs,
 - **First book**: a brand-new phone (nq_book "new", decided by the first <head> script) has no Quest Book. Welcome → "Start my Book" →
   `SHARDS.startWalk()`: 25 Moonshards gift, shop tip on the Luna Moth starter (`STARTER_BOOK` in shards.js, 25), try-on sheet → Buy →
   "Open my Quest Book". Cards claimed before a book wait by an empty stand (quest.js `nq_bookWait`). Fans from before keep the moth free.
+- `rpg.js` + `rpg/`: the NYTEGAZE RPG. **Generated: never edit these here.** The source is the private `nytegaze-rpg` repo ("Band Game");
+  `python3 sync-game.py` in the project folder copies a new build in.
 - `fx-earn.js`: earn animations. `sw.js`: offline cache.
 - Optional "Save my progress" Google sign-in for fans (`fan_accounts`, `fan_link`). Fans are never forced to log in.
 
@@ -66,7 +68,7 @@ including the game-planning one. This repo is public: never put passwords, PINs,
 - Never use browser `confirm/alert/prompt`; use the in-app `ask()` sheet.
 
 ## Style rules
-- Look: night sky purple, gold (#ffe28a) and lilac. Fonts: Metal Mania (headings), Archivo (UI).
+- Look: night sky purple, gold (#ffe28a) and lilac. Fonts: Metal Mania (headings), Outfit (UI), JetBrains Mono (numbers).
 - Icons are stickers: die-cut, unique colours and borders, worn print, gold rim. Never raw single-colour sheets.
 - Cover logo shape never changes; only its colours adapt to the theme.
 - Photos are sorted by folder/file names only; never identify people by face. Always credit photographers

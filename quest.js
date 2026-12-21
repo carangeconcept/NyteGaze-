@@ -182,7 +182,7 @@ const snd = {
     const b=c.createOscillator(); b.type="sine"; b.frequency.setValueAtTime(95,t); b.frequency.exponentialRampToValueAtTime(34,t+.9); this._env(c,b,t,.008,.55,1.2); b.start(t); b.stop(t+1.3);
     // orchestral brass stab: detuned saws in D minor through a closing lowpass
     const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=1.2; lp.frequency.setValueAtTime(3800,t); lp.frequency.exponentialRampToValueAtTime(500,t+1.6);
-    const g=this._env(c,lp,t,.02,.16,2.2);
+    this._env(c,lp,t,.02,.16,2.2);
     [73.4,110,146.8,174.6,220,293.7].forEach(fr=>[-7,7].forEach(dt=>{ const o=c.createOscillator(); o.type="sawtooth"; o.frequency.value=fr; o.detune.value=dt; o.connect(lp); o.start(t); o.stop(t+2.4); }));
     // big whoosh of the cover swinging through the air
     const s=c.createBufferSource(); s.buffer=this._noiseBuf(c,1.3); const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=.9;
@@ -207,18 +207,7 @@ const css = `
 @keyframes qdeny{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .qslot.cue{animation:qcue 1s ease 2}
 @keyframes qcue{50%{box-shadow:0 0 0 3px #ffe28a,0 0 28px rgba(255,210,110,.9)}}
-
 #v-quest{padding-bottom:30px}
-.qhead{text-align:center;margin:4px 0 10px}
-.qhead .qt{font-family:'Metal Mania',cursive;font-size:38px;line-height:1;background:var(--galaxy);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(120,110,255,.8));animation:drift 9s linear infinite}
-.qhead .qs{color:var(--dim);font-size:13px;letter-spacing:.22em;text-transform:uppercase;margin-top:4px}
-.qbar{margin:12px 2px 6px;padding:10px 12px;border-radius:16px;background:rgba(6,8,34,.75);border:1px solid rgba(255,226,138,.25);display:flex;align-items:center;gap:10px}
-.qbar .lv{font-family:'Metal Mania',cursive;font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,200,90,.6);white-space:nowrap}
-.qbar .track{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);overflow:hidden;position:relative}
-.qbar .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 14px #b98cff;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
-.qbar .fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:qshine 2.6s ease-in-out infinite}
-@keyframes qshine{60%,100%{transform:translateX(220%)}}
-.qbar .num{font-weight:800;font-size:14px;white-space:nowrap}
 .qbook{position:relative;margin:10px auto 0;max-width:430px;perspective:1600px}
 .qcover,.qpage{border-radius:10px 18px 18px 10px}
 .qbookin{position:relative;aspect-ratio:5/7.95;transform-style:preserve-3d}
@@ -246,7 +235,6 @@ const css = `
 .qslot .tag{position:absolute;left:6px;bottom:6px;z-index:2;font-size:9px;font-weight:800;letter-spacing:.12em;padding:2px 6px;border-radius:99px;background:rgba(4,5,26,.8);color:#ffe28a;border:1px solid rgba(255,226,138,.5)}
 .qslot.land .got{animation:qland .9s cubic-bezier(.2,1.4,.3,1)}
 @keyframes qland{0%{transform:scale(1.35) rotate(-8deg);filter:brightness(2.4)}60%{transform:scale(.96) rotate(1deg);filter:brightness(1.3)}100%{transform:none;filter:none}}
-@keyframes qpulse{50%{box-shadow:0 0 22px -2px rgba(255,210,110,.9)}}
 .qnav{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:0 12px 0 20px;z-index:3}
 .qnav button{width:36px;height:36px;border-radius:50%;background:rgba(4,5,26,.7);border:1px solid rgba(255,226,138,.35);color:#ffe28a;font-size:18px;display:grid;place-items:center}
 .qnav button:disabled{opacity:.25}
@@ -261,12 +249,10 @@ const css = `
 .qcover .tapit{margin-top:22px;font-size:12px;letter-spacing:.25em;color:#fff;opacity:.8;animation:qblink 1.8s ease-in-out infinite}
 @keyframes qblink{50%{opacity:.25}}
 .qcover.open{transform:rotateY(-165deg);opacity:0;pointer-events:none}
-.qactions{display:flex;gap:10px;margin:16px 0 0}
 .qscan{flex:1;min-height:54px;padding:10px 16px;border-radius:16px;font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;letter-spacing:.03em;color:#ffeab8;text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45);background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,box-shadow .12s,filter .12s}
 .qscan:active{transform:translateY(3px);box-shadow:var(--gb-shp);filter:brightness(.88)}
 .qscan svg{stroke:#ffe28a!important}
 .qscan svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
-.qword{padding:0 14px;border-radius:16px;border:1px solid var(--line);color:var(--text);background:rgba(10,12,48,.6);font-weight:700;font-size:13px}
 .qdetail{margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(20,18,70,.85),rgba(8,7,30,.9));border:1px solid rgba(255,226,138,.25);box-shadow:0 0 24px -10px rgba(185,140,255,.6);display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;animation:qrise .45s ease-out}
 @keyframes qrise{from{opacity:0;transform:translateY(10px)}}
 .qdetail .art{aspect-ratio:5/7;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,226,138,.5),0 0 16px -4px rgba(255,190,255,.6);position:relative}
@@ -278,119 +264,26 @@ const css = `
 .qdetail .lore{grid-column:1/-1;font-style:normal;font-weight:500;color:#fff4dc;font-size:15.5px;line-height:1.55;border-left:2px solid rgba(255,226,138,.5);padding-left:10px}
 .qdetail .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .qdetail .stats span{font-size:12px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-.qkey{margin-top:16px;padding:12px 14px;border-radius:16px;border:1px dashed rgba(185,140,255,.35);background:rgba(4,5,26,.5);font-size:13px;color:var(--dim)}
-.qkey code{display:block;margin:6px 0 8px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#fff;letter-spacing:.06em;word-break:break-all}
-.qkey button{font-size:13px;color:var(--cyan);text-decoration:underline;margin-right:14px}
+
 #qfx{position:fixed;inset:0;pointer-events:none;z-index:120}
 /* HUD, level track, quest log, vault */
 .qi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.qhud{position:relative;display:flex;gap:14px;align-items:center;margin:2px 0 10px;padding:14px;border-radius:18px;background:linear-gradient(150deg,rgba(28,20,90,.92),rgba(8,7,32,.95));border:1px solid rgba(255,226,138,.35);box-shadow:0 0 30px -10px rgba(185,140,255,.8),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
-.qhud:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 0%,rgba(185,140,255,.25),transparent 60%);pointer-events:none}
-.qcrest{position:relative;width:66px;height:74px;flex:none;display:grid;place-items:center}
-.qcrest svg{position:absolute;inset:0;width:100%;height:100%}
-.qcrest b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;color:#ffe28a;text-shadow:0 0 12px rgba(255,190,90,.8);line-height:1;margin-top:-4px}
-.qcrest small{position:absolute;bottom:9px;font-size:8px;letter-spacing:.2em;color:#fff;opacity:.8}
-.qhud .mid{flex:1;min-width:0;position:relative}
-.qhud .nm{font-family:'Metal Mania',cursive;font-size:24px;line-height:1.05;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.8)}
-.qhud .sub{font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:3px 0 8px}
-.qxp{height:12px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);overflow:hidden;position:relative}
-.qxp i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 12px #b98cff;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
-.qxp i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:qshine 2.6s ease-in-out infinite}
-.qhud .xpl{font-size:11.5px;color:#d9d6ff;margin-top:5px}
 .qonl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-.qstat{padding:9px 6px;border-radius:14px;background:rgba(6,8,34,.7);border:1px solid var(--line);text-align:center;cursor:pointer}
-.qstat .qi{width:18px;height:18px;margin:0 auto 3px;display:block}
-.qstat b{display:block;font-size:17px;color:#fff;line-height:1.1}
-.qstat span{font-size:9.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-.qstat.sd{border-color:rgba(255,226,138,.45);box-shadow:0 0 16px -8px rgba(255,210,110,.9)}
-.qstat.sd .qi,.qstat.sd b{color:#ffe28a}
-.qstat.cd .qi{color:#7cc4ff}.qstat.qs .qi{color:#ff9fe0}.qstat.vc .qi{color:#9dffd0}
-.qtrack{margin:0 0 12px;padding:12px 10px 10px;border-radius:16px;background:rgba(6,8,34,.6);border:1px solid var(--line)}
-.qtrack .hd{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px}
-.qtrack .hd b{font-family:'Metal Mania',cursive;font-weight:400;font-size:18px;color:#ffe28a}
-.qtrack .hd span{font-size:11px;color:var(--dim)}
-.qnodes{position:relative;display:flex;justify-content:space-between;padding:0 2px 28px}
-.qnodes .rail{position:absolute;left:16px;right:16px;top:15px;height:3px;border-radius:3px;background:rgba(255,255,255,.1)}
-.qnodes .rail i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#7cc4ff,#b98cff,#ffe28a);box-shadow:0 0 8px #b98cff}
-.qn{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#0d0b30;border:1.5px solid rgba(255,255,255,.2);color:var(--dim);cursor:pointer}
-.qn.done{border-color:#b98cff;color:#fff;background:linear-gradient(150deg,#3a2a9a,#1a1460);box-shadow:0 0 10px -2px #b98cff}
-.qn.next{border-color:#ffe28a;color:#ffe28a;animation:qpulse 1.6s ease-in-out infinite}
-.qn.ms{width:36px;height:36px;margin-top:-3px;border-radius:50%;border-width:2px;border-color:rgba(255,226,138,.45);color:rgba(255,226,138,.7)}
-.qn.ms .qi{width:18px;height:18px}
-.qn.ms.done{background:radial-gradient(circle at 50% 35%,#8a6a18,#3a2a08);border-color:#ffe28a;color:#ffe28a;box-shadow:0 0 14px -2px #ffd36e}
-.qn.ms.next{border-color:#ffe28a;color:#ffe28a}
-.qn .lb{position:absolute;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#ffe28a}
 .qsec{margin-top:16px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(20,18,70,.85),rgba(8,7,30,.92));border:1px solid rgba(255,226,138,.25)}
 .qsec h3{display:flex;align-items:center;gap:8px;font-family:'Metal Mania',cursive;font-weight:400;font-size:24px;color:#ffe28a;margin:0 0 4px;text-shadow:0 0 12px rgba(255,190,90,.5)}
 .qsec h3 .qi{width:24px;height:24px}
 .qsec .lead{font-size:12.5px;color:var(--dim);margin-bottom:10px}
-.qquest{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-top:8px}
-.qquest .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(185,140,255,.12);border:1px solid rgba(185,140,255,.35);color:#cdb8ff}
-.qquest .ib .qi{width:22px;height:22px}
-.qquest.done .ib{background:rgba(255,226,138,.14);border-color:rgba(255,226,138,.55);color:#ffe28a;box-shadow:0 0 12px -4px #ffd36e}
-.qquest .tx{flex:1;min-width:0}
-.qquest .t{font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px}
-.qquest .t .qi{width:14px;height:14px;color:#9dffd0;stroke-width:2.6}
-.qquest .d{font-size:12px;color:var(--dim);margin:1px 0 6px}
-.qquest .pb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
-.qquest .pb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7cc4ff,#b98cff)}
-.qquest.done .pb i{background:linear-gradient(90deg,#ffe28a,#ff9fe0)}
-.qquest .rw{font-size:10.5px;font-weight:700;color:#ffe28a;margin-top:4px;letter-spacing:.03em}
-.qquest .ct{font-size:12px;font-weight:800;color:#fff;align-self:flex-start;white-space:nowrap}
-.qquest.done{opacity:.8}
-.qlogtabs{display:flex;gap:6px;margin:12px 0 2px}
 .si{display:inline-block;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.qstat .si{width:34px;height:34px;margin:-4px auto 1px;display:block;animation:qbob 3.4s ease-in-out infinite}
-.qstat:nth-child(2) .si{animation-delay:-.8s}.qstat:nth-child(3) .si{animation-delay:-1.6s}.qstat:nth-child(4) .si{animation-delay:-2.4s}
 #qhudbar .st .si{width:24px;height:24px;margin:-4px 0}
 #qhudbar .st.bg span{color:#c8b8ff}
 @media (max-width:370px){#qhudbar .st{font-size:13px!important;gap:2px!important}#qhudbar .st .si{width:20px!important;height:20px!important}}
 .qsec h3 .si.h{width:34px;height:34px;margin:-8px 2px -8px 0;vertical-align:middle}
 .qbal .si{width:28px;height:28px;margin:-6px 4px -6px 0;vertical-align:middle}
-.qstampbtn .sib{background:none!important;width:46px!important;height:46px!important}.qstampbtn .sib .si{width:46px;height:46px}
 .qmodal .si.big{width:110px;height:110px}
-.qyq .scan .si{width:34px;height:34px;margin:-8px 0 -8px -6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.qn.ms{background:none!important;border:none!important;box-shadow:none!important;overflow:visible}
-.qn.ms .msb{width:46px;height:46px;object-fit:contain;filter:grayscale(.75) brightness(.6) drop-shadow(0 2px 4px rgba(0,0,0,.5));transition:filter .4s,transform .3s}
-.qn.ms.next .msb{filter:grayscale(.3) brightness(.85) drop-shadow(0 0 8px rgba(255,226,138,.5));animation:qbob 2.6s ease-in-out infinite}
-.qn.ms.done .msb{filter:drop-shadow(0 0 8px rgba(255,226,138,.6));transform:scale(1.06)}
-.qn.lvs{width:34px;height:34px;background:none!important;border:none!important;box-shadow:none!important;animation:none}
-.qn.lvs img{position:absolute;inset:-3px;width:40px;height:40px;object-fit:contain;filter:grayscale(.8) brightness(.55) drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:filter .4s,transform .3s}
-.qn.lvs span{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:17px;color:rgba(255,255,255,.55);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
-.qn.lvs.done img{filter:drop-shadow(0 0 6px rgba(185,140,255,.6))}.qn.lvs.done span{color:#fff}
-.qn.lvs.next img{filter:grayscale(.2) brightness(.9) drop-shadow(0 0 8px rgba(255,226,138,.6));animation:qbob 2.4s ease-in-out infinite}.qn.lvs.next span{color:#ffe28a}
-#qhudbar .cr.lvc{width:38px;height:38px}.qyq .cr.lvc{width:56px;height:56px}
+#qhudbar .cr.lvc{width:38px;height:38px}
 .cr.lvc img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
 .cr.lvc b{text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9),0 0 10px rgba(255,190,90,.6)!important}
-.qyq .open{display:flex;align-items:center;gap:6px;text-align:left;line-height:1.1}.qyq .open .bk{width:38px;height:38px;margin:-6px -2px -6px -8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.qdeckrow .draw{display:flex;align-items:center;gap:5px}.qdeckrow .draw img{width:30px;height:30px;margin:-8px 0 -8px -6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.qshelf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,226,138,.15)}
-.qshelf img{width:100%;aspect-ratio:1;filter:grayscale(1) brightness(.35);opacity:.7;transition:transform .2s;cursor:pointer}
-.qshelf img.on{filter:none;opacity:1;animation:qpop .6s cubic-bezier(.3,1.8,.5,1) both}
-.qshelf img:active{transform:scale(.9)}
-.qstampbtn{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:14px;background:linear-gradient(100deg,rgba(255,111,181,.18),rgba(255,226,138,.14));border:1px dashed rgba(255,226,138,.55);color:#fff}
-.qstampbtn span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,226,138,.18);color:#ffe28a;flex:none}
-.qstampbtn span .qi{width:20px;height:20px}
-.qstampbtn b{display:block;font-size:14px}.qstampbtn small{color:var(--dim);font-size:12px}
-.qq2list{margin-top:6px}
-.qq2{display:flex;gap:12px;align-items:center;padding:8px 10px 8px 6px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-top:8px;cursor:pointer}
-.qq2 .bd{position:relative;width:64px;height:64px;flex:none}
-.qq2 .bd img{width:100%;height:100%;filter:grayscale(.85) brightness(.5);transition:filter .3s}
-.qq2.done .bd img{filter:none;animation:qwob 4s ease-in-out infinite}
-.qq2 .lk{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#0b0a2c;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;color:var(--dim)}
-.qq2 .lk .qi{width:12px;height:12px}
-.qq2 .tx{flex:1;min-width:0;position:relative}
-.qq2 .t{font-weight:800;font-size:14px}
-.qq2 .d{font-size:12px;color:var(--dim);margin:1px 0 5px}
-.qq2 .pb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-right:38px}
-.qq2 .pb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7cc4ff,#b98cff)}
-.qq2 .ct{position:absolute;right:0;bottom:16px;font-size:11px;font-weight:800}
-.qq2 .rw{font-size:10.5px;font-weight:800;color:#b9a6ff;margin-top:4px;letter-spacing:.04em}
-.qq2.k-stamp .rw{color:#ff9fd0}.qq2.done .rw{color:#9dffd0}
-.qq2.done{background:rgba(255,226,138,.05);border-color:rgba(255,226,138,.22)}
 @keyframes qwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.qbadgebig{width:170px;height:170px;margin:0 auto 6px}.qbadgebig img{width:100%;height:100%;filter:grayscale(.85) brightness(.55)}
-.qbadgebig.on img{filter:drop-shadow(0 0 18px rgba(255,226,138,.45));animation:qwob 4s ease-in-out infinite}
 .qnosig{margin:8px 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,226,138,.25);text-align:center}
 .qnosig p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#fff}
 .qcode{font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:.25em;text-align:center;color:#ffe28a;padding:14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px dashed rgba(255,226,138,.5);margin:8px 0;text-shadow:0 0 14px rgba(255,200,90,.5)}
@@ -402,29 +295,13 @@ const css = `
 .sqbtns button{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid var(--line);color:#fff;font-size:12.5px;font-weight:700;text-align:left}
 .sqbtns button img{width:36px;height:36px}
 .sqbtns button.has{opacity:.45}.sqbtns button.sel{border-color:#ffe28a;background:rgba(255,226,138,.12)}
-.qlogtabs button{flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim);border:1px solid var(--line)}
-.qlogtabs button.on{color:#1a1030;background:linear-gradient(90deg,#ffe28a,#ff9fe0);border-color:transparent}
 .qbal{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);margin-bottom:10px}
 .qbal b{font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,200,90,.6)}
 .qneed{margin-left:auto;padding:6px 11px;border-radius:99px;border:1.5px solid rgba(255,226,138,.65);background:rgba(255,226,138,.1);color:#ffe28a;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;animation:qneedglow 2.4s ease-in-out infinite}
 .qneed.on{background:#ffe28a;color:#1a1030;animation:none}
 @keyframes qneedglow{50%{box-shadow:0 0 14px rgba(255,226,138,.5)}}
-.qneedbox{display:flex;flex-direction:column;gap:8px;margin:-2px 0 12px;padding:10px;border-radius:14px;border:1px dashed rgba(255,226,138,.4);background:rgba(10,8,34,.55)}
-.qneedt{font-family:'Metal Mania',cursive;font-size:17px;color:#ffe28a;margin:0 2px}
-.qnw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(30,22,70,.55);color:#fff;font:inherit;text-align:left;cursor:pointer}
-.qnw:active{transform:scale(.985)}.qnw img{width:38px;height:38px;flex:none}
-.qnw span{flex:1;min-width:0}.qnw b{display:block;font-size:14px}.qnw small{display:block;font-size:12px;color:#d6ccf5;line-height:1.3}
-.qnw em{flex:none;font-style:normal;font-weight:800;color:#ffe28a;font-size:14px}
-
-.qneedbox.lit{animation:qneedbox 1.6s ease-out}
-.qneedbox.lit .qnw{animation:qnwlit 1.7s ease-out both}
-.qneedbox.lit .qnw:nth-of-type(2){animation-delay:.18s}.qneedbox.lit .qnw:nth-of-type(3){animation-delay:.36s}
 @keyframes qneedbox{0%{border-color:#ffe28a;box-shadow:0 0 26px rgba(255,226,138,.45)}100%{box-shadow:none}}
-@keyframes qnwlit{0%{opacity:0;transform:translateY(6px)}18%{opacity:1;transform:none;border-color:#ffe28a;background:rgba(255,226,138,.18);box-shadow:0 0 18px rgba(255,226,138,.55)}
-  55%{border-color:#ffe28a;background:rgba(255,226,138,.12);box-shadow:0 0 14px rgba(255,226,138,.4)}100%{border-color:rgba(255,255,255,.12);background:rgba(30,22,70,.55);box-shadow:none}}
-@media (prefers-reduced-motion: reduce){.qneedbox.lit,.qneedbox.lit .qnw{animation:none}}
 @media (prefers-reduced-motion: reduce){.qneed{animation:none}}
-
 .qbal .qi{color:#ffe28a;width:22px;height:22px}
 .qitems{display:grid;gap:10px}
 .qitem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
@@ -462,25 +339,13 @@ const css = `
 .qlvlup span{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(4,5,26,.85);border:1px solid rgba(255,226,138,.5);color:#fff;font-size:13px;font-weight:700}
 @keyframes qlvl{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}22%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
 /* colorful animated quest icons */
-.qquest .ib{color:var(--qc);border-color:color-mix(in srgb,var(--qc) 55%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 28%,transparent),color-mix(in srgb,var(--qc) 8%,transparent));position:relative;overflow:hidden;animation:qglow 2.8s ease-in-out infinite}
-.qquest .ib .qi{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--qc) 80%,transparent))}
 @keyframes qglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px -2px color-mix(in srgb,var(--qc) 70%,transparent)}}
-.qquest .pb i{background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 60%,#4257ff),var(--qc))}
-.qquest .rw{color:var(--qc)}
-.qquest.done{opacity:1}
-.qquest.done .ib{color:var(--qc);border-color:var(--qc);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 45%,transparent),color-mix(in srgb,var(--qc) 15%,transparent));box-shadow:0 0 14px -3px var(--qc);animation:none}
-.qquest.done .ib:after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.65) 50%,transparent 60%);transform:translateX(-80%);animation:qsweep 3.2s ease-in-out infinite}
 @keyframes qsweep{0%,55%{transform:translateX(-80%)}100%{transform:translateX(80%)}}
-.qquest.done .pb i{background:linear-gradient(90deg,var(--qc),#fff)}
-.qquest.done .t .qi{color:#9dffd0;animation:qpop .6s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes qpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
 .qitem .ib{color:var(--qc);border-color:color-mix(in srgb,var(--qc) 55%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--qc) 25%,transparent),transparent)}
 .qitem.can .ib{animation:qglow 2.4s ease-in-out infinite}
 .qitem.can .ib .qi{animation:qbob 2.4s ease-in-out infinite}
 @keyframes qbob{50%{transform:translateY(-3px) rotate(-4deg)}}
-.qstat .si,.qstat .qi{animation:qbob 3.4s ease-in-out infinite}
-.qstat:nth-child(2) .qi{animation-delay:-.8s}.qstat:nth-child(3) .qi{animation-delay:-1.6s}.qstat:nth-child(4) .qi{animation-delay:-2.4s}
-.qstat .qi{filter:drop-shadow(0 0 6px currentColor)}
 /* persistent HUD bar (every tab) */
 #qhudbar{position:relative;z-index:3;margin:0 16px 8px;padding:6px 12px 8px 6px;border-radius:16px;background:linear-gradient(150deg,rgba(28,20,90,.88),rgba(8,7,32,.9));border:1px solid rgba(255,226,138,.3);box-shadow:0 0 22px -12px rgba(185,140,255,.9);display:flex;align-items:center;gap:10px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #qhudbar[hidden]{display:none}
@@ -517,52 +382,9 @@ const css = `
 #qhudbar .bump{animation:qbump .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes qbump{0%{transform:scale(1)}40%{transform:scale(1.35);text-shadow:0 0 14px currentColor}100%{transform:scale(1)}}
 /* home: Your Quest card */
-.qyq{padding:14px;border-color:rgba(255,226,138,.35);background:radial-gradient(120% 100% at 0% 0%,rgba(185,140,255,.25),transparent 60%),var(--panel);box-shadow:0 0 26px -12px rgba(255,200,110,.7)}
-.qyq .tp{display:flex;align-items:center;gap:12px}
-.qyq .cr{position:relative;width:48px;height:54px;flex:none;display:grid;place-items:center}
-.qyq .cr svg{position:absolute;inset:0;width:100%;height:100%}
-.qyq .cr b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.8);margin-top:-3px}
-.qyq .lbl{font-size:11px;letter-spacing:.24em;color:#ffe28a;font-weight:700}
-.qyq .nm{font-family:'Metal Mania',cursive;font-size:24px;line-height:1.05;color:#fff}
-.qyq .nx{font-size:13px;color:#d9d6ff;margin:10px 0 6px}
-.qyq .nx b{color:#ffe28a}
-.qyq .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
-.qyq .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4257ff,#b98cff,#ff7fd6,#ffe28a);box-shadow:0 0 10px #b98cff}
-.qyq .acts{display:flex;gap:8px;margin-top:12px}
-.qyq .scan{flex:1;min-height:52px;padding:10px 14px;border-radius:14px;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;letter-spacing:.03em;color:#ffeab8;text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45);background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s,filter .12s}
-.qyq .scan:active{transform:translateY(3px);box-shadow:var(--gb-shp);filter:brightness(.88)}
-.qyq .scan svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
-.qyq .open{padding:0 14px;border-radius:14px;border:1px solid rgba(255,226,138,.4);color:#ffe28a;font-weight:800;font-size:13px}
 /* Quest Book panels as die-cut stickers (frames in img/frames) */
-.qhud,.qtrack,.qstat{border-style:solid!important;border-color:transparent!important;border-image-repeat:round!important;background:none!important;box-shadow:none!important;border-radius:0!important}
-.qhud:before{display:none!important}
-.qhud{border-width:18px!important;border-image-source:url(img/frames/qhud.webp)!important;border-image-slice:66 fill!important;padding:2px 4px!important;margin-left:-6px;margin-right:-6px}
-.qtrack{border-width:17px!important;border-image-source:url(img/frames/qtrack.webp)!important;border-image-slice:64 fill!important;padding:4px 0 0!important;margin-left:-6px;margin-right:-6px}
-.qstat{border-width:11px!important;border-image-slice:44 fill!important;padding:2px 0 4px!important}
-.qstat:nth-child(1){border-image-source:url(img/frames/st1.webp)!important}.qstat:nth-child(2){border-image-source:url(img/frames/st2.webp)!important}
-.qstat:nth-child(3){border-image-source:url(img/frames/st3.webp)!important}.qstat:nth-child(4){border-image-source:url(img/frames/st4.webp)!important}
 .qonl{gap:4px!important;margin-left:-4px;margin-right:-4px}
-.qcrest.lvc2{position:relative;width:74px;height:74px;flex:none;display:grid;place-items:center}
-.qcrest.lvc2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(185,140,255,.55))}
-.qcrest.lvc2 b,.qcrest.lvc2 span{position:relative;z-index:1}
-.qcrest.lvc2 b{font-family:'Metal Mania',cursive;font-weight:400;font-size:30px;line-height:1;color:#ffe28a;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.9)}
-.qcrest.lvc2 small,.qcrest.lvc2 .lvl,.qcrest.lvc2 i{display:none}
-.qhud .si.in{width:16px;height:16px;margin:-3px 3px -3px 0;vertical-align:middle}
-.qhud .nxb{width:22px;height:22px;vertical-align:middle;margin:-5px 5px -4px 0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
-.qhud .qxp{height:11px!important;border-radius:7px!important;background:#120e2c!important;box-shadow:inset 0 0 0 2px #34162a,0 0 0 2px rgba(230,170,60,.75)!important;overflow:hidden}
-.qhud .qxp i{border-radius:7px!important;background:repeating-linear-gradient(-45deg,#b98cff 0 6px,#d9c2ff 6px 12px)!important;box-shadow:inset 0 0 0 2px rgba(52,22,42,.45)!important}
 /* level track: equal slots, centered numbers, glow */
-.qtrack .qnodes{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));justify-items:center;align-items:center;padding:4px 0 26px}
-.qtrack .qnodes .rail{left:5%;right:5%;top:19px}
-.qtrack .qn.lvs,.qtrack .qn.ms{width:30px!important;height:30px!important;margin:0!important;display:grid;place-items:center}
-.qtrack .qn.lvs img{inset:-3px;width:36px;height:36px;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px color-mix(in srgb,var(--lc) 45%,transparent))}
-.qtrack .qn.lvs span{display:block;width:100%;text-align:center;line-height:1;margin-top:1px;font-size:15px}
-.qtrack .qn.lvs.done img{filter:drop-shadow(0 0 7px var(--lc)) drop-shadow(0 0 2px var(--lc))}
-.qtrack .qn.lvs.next img{filter:brightness(.95) drop-shadow(0 0 9px var(--lc));animation:qglowpulse 1.8s ease-in-out infinite}
-.qtrack .qn.ms .msb{width:38px!important;height:38px!important;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px rgba(255,226,138,.35))}
-.qtrack .qn.ms.done .msb{filter:drop-shadow(0 0 8px rgba(255,226,138,.8))}
-.qtrack .qn.ms.next .msb{filter:brightness(.95) drop-shadow(0 0 9px rgba(255,226,138,.8))}
-.qtrack .qn .lb{top:38px;font-size:9px}
 /* ================= THE NYTE QUEST BOOK ================= */
 .qbook{filter:drop-shadow(0 22px 30px rgba(0,0,0,.6))}
 /* leather grain used by covers */
@@ -714,16 +536,6 @@ const css = `
 @keyframes qriffle{0%{opacity:1;transform:rotateY(0)}85%{opacity:1}100%{opacity:0;transform:rotateY(-178deg)}}
 @media (prefers-reduced-motion: reduce){.qbook .qcover.painted,.qcover .flapglow,.qcover .flapglow::after{animation:none!important}}
 /* level trail */
-.qrule{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px auto 8px;padding:6px 12px;width:max-content;max-width:100%;border-radius:10px;
-  background:#ffe28a;color:#1a1030;font-size:13px;font-weight:700;transform:rotate(-1.2deg);box-shadow:0 3px 0 #34162a,0 0 18px -4px rgba(255,226,138,.7);
-  background-image:radial-gradient(rgba(52,22,42,.18) 1px,transparent 1.4px);background-size:5px 5px}
-.qrule b{font-weight:900}.qrule b.sd{color:#4a1f8a}.qrule .sdl{font-weight:800;letter-spacing:.04em;margin-left:-3px}
-.qrule .si{width:24px;height:24px;margin:-6px 0}
-.qtrail{position:relative;height:128px;margin:2px 0 6px}
-.qtrail .path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.qtrail .path polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.qtrail .path .all{stroke:rgba(255,226,138,.35);stroke-width:3;stroke-dasharray:2 7}
-.qtrail .path .done{stroke:#ffe28a;stroke-width:3.5;filter:drop-shadow(0 0 4px rgba(255,226,138,.8))}
 .tn{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer}
 .tn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(.55) brightness(.62) drop-shadow(0 0 4px color-mix(in srgb,var(--lc) 45%,transparent));transition:filter .4s}
 .tn.ms{width:46px;height:46px}
@@ -737,10 +549,9 @@ const css = `
 @keyframes qspin{to{transform:rotate(360deg)}}
 .tn.cur img{filter:brightness(1.05) drop-shadow(0 0 10px var(--lc)) drop-shadow(0 0 3px var(--lc));animation:qglowpulse 2.2s ease-in-out infinite}
 .tn.cur::after{content:"YOU";position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.12em;color:#1a1030;background:#ffe28a;padding:1px 5px 2px;border-radius:5px;box-shadow:0 2px 0 #34162a;white-space:nowrap}
-.tn.cur.lo::after{top:auto;bottom:-16px}
 .tn.ms.next img{filter:grayscale(.55) brightness(.62)}
 .tn .lb{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#ffe28a;text-shadow:0 1px 2px #000}
-.tn.hi .lb{top:-14px}.tn.lo .lb{top:48px}
+.tn.hi .lb{top:-14px}
 @media (prefers-reduced-motion: reduce){.tn.cur img,.tn.next::before{animation:none}}
 @keyframes qglowpulse{50%{filter:brightness(1.1) drop-shadow(0 0 14px var(--lc))}}
 /* Quest Book -> Store links, Stardust panel (Store > Merch) and pop-up */
@@ -749,19 +560,12 @@ const css = `
 .qsl .si{width:42px;height:42px;flex:none}.qsl span{flex:1;min-width:0}.qsl b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:19px;color:#ffe28a;line-height:1.1}
 .qsl small{display:block;font-size:12.5px;color:#d6ccf5}.qsl i{font-style:normal;font-size:12px;font-weight:800;color:#1a1030;background:#ffe28a;border-radius:8px;padding:4px 9px;box-shadow:0 2px 0 #6a4a10;flex:none}
 .qsl.ms{border-color:rgba(217,184,255,.5)}.qsl.ms i{background:#d9b8ff;box-shadow:0 2px 0 #34162a}
-.sdx .sebal b{text-shadow:0 0 12px rgba(255,200,110,.85)}.sdx .sebal span{color:#ffe28a}
-.sdbody[hidden]{display:none}
-.sdsub{font-family:'Metal Mania',cursive;font-size:18px;color:#ffe28a;margin:14px 2px 8px;text-align:left}
 .ew>img.ph{border-radius:10px;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,226,138,.5)}
-.ew.sdget.can{border-color:rgba(157,255,208,.6)}.ew.sdget.can small{color:#9dffd0}
 .qmodal .sebal.sdmbal{margin:10px 0 0;padding:10px 0;border:1.5px dashed rgba(255,226,138,.35);border-radius:12px}
-.sdfoot{font-size:13px;color:#d6ccf5;margin:10px 2px 0;text-align:left}.sdfoot b{color:#ffe28a}
 .qmodal:has(.sdmlist) .box{max-height:calc(100dvh - 24px);overflow:auto}
-.qmodal .sdmlist{max-height:34vh;overflow:auto;margin:8px 0 14px;text-align:left}
-.qmodal .sdmlist .selist{max-height:none;overflow:visible;margin:0}.qmodal .sdmlist .sdsub{margin-top:12px}
-#qvault.flash,#sdearn.flash{animation:seflash 1.4s ease-out}
-#qvault,#sdearn{scroll-margin-top:150px}
-@media (prefers-reduced-motion: reduce){.qstat .si,.qq2.done .bd img,.qbadgebig.on img,.qshelf img.on,.qquest .ib,.qquest.done .ib:after,.qquest.done .t .qi,.qitem.can .ib,.qitem.can .ib .qi,.qstat .qi,#qhudbar .bump,.qyq .scan{animation:none!important}}
+#qvault.flash{animation:seflash 1.4s ease-out}
+#qvault{scroll-margin-top:150px}
+@media (prefers-reduced-motion: reduce){.qitem.can .ib,.qitem.can .ib .qi,#qhudbar .bump{animation:none!important}}
 /* card backs, flips, deck */
 .qslot .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
 .qslot .flip>.got,.qslot .flip>.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -777,18 +581,10 @@ const css = `
 .qslot .downlock{position:absolute;top:6px;right:6px;font-size:12px;opacity:.85}
 .qslot.future .down{filter:saturate(.3) brightness(.35)}
 .qslot:hover .down{filter:saturate(.8) brightness(.75)}
-.qdeckrow{display:flex;align-items:center;gap:16px;margin:12px 2px 4px;padding:10px 14px;border-radius:16px;background:rgba(6,8,34,.6);border:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.qdeck{position:relative;width:58px;height:80px;flex:none}
-.qdeck i{position:absolute;inset:0;border-radius:6px;background:url(img/cards/back.jpg) center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 4px 10px -3px #000;transition:transform .3s}
-.qdeck.shuffle i:nth-child(odd){animation:qriffL .5s ease-in-out 2}
-.qdeck.shuffle i:nth-child(even){animation:qriffR .5s ease-in-out 2}
+
 @keyframes qriffL{50%{transform:translateX(-26px) rotate(-12deg)}}
 @keyframes qriffR{50%{transform:translateX(26px) rotate(12deg)}}
-.qdeck.empty i{filter:brightness(.4) saturate(.4)}
-.qdeckrow .cnt{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:linear-gradient(90deg,#ffe28a,#ff9fe0);color:#1a1030;font-weight:900;font-size:12px;display:grid;place-items:center;padding:0 5px;z-index:6;box-shadow:0 0 10px rgba(255,200,120,.7)}
-.qdeckrow .txt{flex:1;font-size:13px;color:var(--dim);line-height:1.4}
-.qdeckrow .txt b{color:#fff;font-size:16px;font-family:'Metal Mania',cursive;font-weight:400;letter-spacing:.03em}
-.qdeckrow .draw{font-size:12px;font-weight:800;letter-spacing:.14em;color:#ffe28a;border:1px solid rgba(255,226,138,.45);padding:7px 10px;border-radius:10px}
+
 #qreveal{position:fixed;inset:0;z-index:128;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(60,40,140,.6),rgba(2,3,16,.92) 70%);backdrop-filter:blur(5px);perspective:1200px;animation:qfade .3s}
 #qreveal .big{position:relative;width:min(72vw,330px);aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.2,.4,1);transform:rotateY(180deg) translateY(40px) scale(.6)}
 #qreveal .big.up{transform:rotateY(0) translateY(0) scale(1)}
@@ -878,7 +674,6 @@ const css = `
 #qscanner{position:fixed;inset:0;z-index:110;background:#000;display:none}
 #qscanner.on{display:block}
 #qscanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#qscanner .shade{position:absolute;inset:0;pointer-events:none}
 #qscanner .frame{position:absolute;left:50%;top:46%;width:min(66vw,340px);aspect-ratio:5/7;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 0 0 2000px rgba(3,4,20,.62);pointer-events:none}
 #qscanner .frame:before{content:"";position:absolute;inset:-3px;border-radius:18px;padding:3px;background:conic-gradient(from var(--qa,0deg),#4257ff,#b98cff,#ff7fd6,#ffe28a,#4257ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:qspin 3s linear infinite;filter:drop-shadow(0 0 10px #b98cff)}
 @property --qa{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -921,11 +716,6 @@ const css = `
 .qmodal .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}
 .qmodal .gbtn .gg{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.qmodal .gbtn .gg svg{width:15px;height:15px}
 /* home entry */
-.qhome{display:flex;align-items:center;gap:14px;cursor:pointer;border-color:rgba(255,226,138,.35);box-shadow:0 0 26px -12px rgba(255,200,110,.7)}
-.qhome .ic{width:54px;height:66px;border-radius:6px 10px 10px 6px;flex:none;background:linear-gradient(150deg,#2a1d7a,#0b0930);box-shadow:inset 0 0 0 1.5px rgba(255,226,138,.6),inset 6px 0 8px -4px #000,0 0 14px -2px rgba(139,98,255,.8);display:grid;place-items:center;font-size:24px}
-.qhome b{display:block;font-size:17px}
-.qhome .mini{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}
-.qhome .mini i{display:block;height:100%;background:linear-gradient(90deg,#4257ff,#b98cff,#ffe28a)}
 /* staff */
 .qstaff{max-width:420px;margin:0 auto}
 .qstaff input{width:100%;margin-top:8px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(4,5,26,.8);color:#fff;font:inherit;font-size:18px;text-align:center;letter-spacing:.08em}
@@ -994,7 +784,6 @@ const css = `
 .qbook.slam{animation:qslam .55s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes qslam{0%{transform:scale(1.045)}18%{transform:scale(1.01) translateY(4px)}40%{transform:scale(1.02) translateY(-2px)}70%{transform:translateY(1px)}100%{transform:none}}
 @media (prefers-reduced-motion: reduce){.qcover.charge,.qbook.charge,.qbook.slam,.qcover.flipopen,.qbook.spill .qspill{animation:none!important}}
-
 .qbook.prep .qslot{opacity:0!important}
 /* ===== clean binder frame (matches the painted covers) ===== */
 .qbook .qcover.painted{border-radius:5px 9px 9px 5px!important;
@@ -1008,7 +797,6 @@ const css = `
 /* clasp glow sits exactly on the NG button (measured per cover art) */
 .qcover .flapglow{left:var(--gx,86.5%)!important;top:var(--gy,47%)!important;right:auto!important;width:15.8%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;translate:-50% -50%}
 .qcover .flapglow::after{inset:-18%!important}
-
 .qbook[data-cover="serpent"] .qcover .flapglow{--gx:86.5%;--gy:47%}
 .qbook[data-cover="raven"] .qcover .flapglow{--gx:85.6%;--gy:47.1%}
 .qbook[data-cover="frost"] .qcover .flapglow{--gx:85.4%;--gy:47%}
@@ -1016,7 +804,6 @@ const css = `
 .qbook[data-cover="midnight"] .qcover .flapglow{--gx:83.9%;--gy:46.5%}
 .qbook[data-cover="blood"] .qcover .flapglow{--gx:85%;--gy:46.3%}
 .qbook[data-cover="leviathan"] .qcover .flapglow{--gx:86.4%;--gy:46.8%}
-
 /* engraved title page: the art carries "The Nyte Quest" in gold foil, so the HTML title is kept only for screen readers */
 .qbook .qpage.first{background:url(img/book/page-title.webp) center top/100% 100% no-repeat,linear-gradient(160deg,#151348,#0b0a2c 55%,#07061c)!important}
 .qbook .qpage.first>h3,.qbook .qpage.first>.ch{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important}
@@ -1024,20 +811,11 @@ const css = `
 /* chapter pages: gold-foil engraved look for the HTML headings */
 .qbook .qpage:not(.first)>h3{font-family:'Metal Mania',cursive!important;font-weight:400!important;letter-spacing:.04em;background:linear-gradient(180deg,#fff3c4 0%,#f2c86a 38%,#b07a22 62%,#ffe7a3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(255,200,90,.35))}
 .qbook .qpage:not(.first)>.ch{color:#d9b46a!important;letter-spacing:.28em!important;text-transform:uppercase;font-size:10px!important;opacity:.85}
-
 /* Quests tab backdrop: painted moonlit observatory library, darkened toward the bottom so text stays readable */
 html[data-view="quest"] #app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,5,26,.35) 0%,rgba(4,5,26,.55) 38%,rgba(4,5,26,.82) 70%,rgba(4,5,26,.92)),url(img/bg/quest-bg.webp) center top/cover no-repeat}
 html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 /* ---- Quests hub: segment tabs (the old stat tiles) + gear ---- */
-.qhubtop{display:flex;align-items:stretch;gap:8px;margin:2px 0 12px}
-.qsegs{flex:1;grid-template-columns:repeat(3,1fr)!important;margin:0!important}
-.qsegs .qstat{font:inherit;color:inherit;opacity:.62;filter:saturate(.6);transition:opacity .2s,filter .2s,transform .2s}
-.qsegs .qstat.on{opacity:1;filter:none;transform:translateY(-2px)}
-.qsegs .qstat.on span{color:#ffe28a;font-weight:800}
-.qsegs .qstat b{font-size:15px}
-.qgear{flex:none;width:44px;align-self:center;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3b2384,#170b40 75%);box-shadow:0 0 0 2px #d9b25a,0 3px 0 #0b0624,0 0 14px -4px rgba(255,205,110,.7)}
-.qgear svg{width:24px;height:24px;fill:none;stroke:#ffe28a;stroke-width:1.7;stroke-linejoin:round}
-.qgear:active{transform:scale(.92)}
+
 .qkeycode{font-family:'JetBrains Mono',monospace;font-size:16px;color:#fff;letter-spacing:.06em;word-break:break-all;margin:12px 0 0;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,226,138,.5);background:rgba(0,0,0,.3)}
 /* zero-card empty state */
 /* no book yet: an empty display stand with a faint book outline (inviting, not an error) */
@@ -1062,7 +840,6 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 .qsteps img{width:48px;height:48px;flex:none}
 .qsteps b{display:block;font-size:15px;color:#fff}.qsteps small{display:block;font-size:13px;color:#d6ccf5;line-height:1.35}.qsteps small b{display:inline;font-size:inherit;color:#ffe28a}
 .qsteps em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#ffe28a;margin-top:3px}
-
 /* ===== rewards always in reach ===== */
 #qrewstrip{margin:2px 0 10px}
 #qhudbar .qhact{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px;margin:6px 0 0}
@@ -1075,26 +852,14 @@ html[data-view="quest"] #sky{opacity:.35;transition:opacity .4s}
 .qha:active{transform:translateY(2px)}.qha.scan:active{box-shadow:0 1px 0 #8a5a12}
 html.qintro[data-view="quest"] #qhudbar .qhact{display:none}
 @media (max-width:405px){.qha b{display:none}}@media (max-width:380px){.qha span{font-size:12.5px}}
-
 /* Book page: just the book. No floating Scan/Stamp bar (scan lives on the cover, stamps inside the book) */
 html[data-view="quest"] #qdock{display:none!important}
-.qcovscan{position:relative;z-index:4;display:inline-flex;align-items:center;gap:6px;margin:0 auto 6px;min-height:40px;padding:4px 14px 4px 6px;border-radius:99px;
-  border:1.5px solid rgba(255,226,138,.75);background:rgba(8,5,24,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 14px rgba(255,226,138,.3);animation:qcsglow 2.6s ease-in-out infinite}
-.qcovscan .si{width:28px;height:28px}
-.qcovscan span{font-size:13px;font-weight:900;letter-spacing:.02em}
-.qcovscan b{font-size:11px;font-weight:800;color:#ffe28a;padding-left:6px;border-left:1px solid rgba(255,226,138,.35)}
-.qcovscan:active{transform:scale(.96)}
+
 @keyframes qcsglow{50%{box-shadow:0 0 22px rgba(255,226,138,.55)}}
-@media (prefers-reduced-motion: reduce){.qcovscan{animation:none}}
 
 /* Book page: settings cog + guide row, Quests bookmark, back links, reward code card */
-.qbooktop{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-.qbooktop .qguide{margin:0;flex:1;width:auto;justify-content:space-around}
-.qcog{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,226,138,.3);background:rgba(12,8,38,.55);cursor:pointer}
-.qcog svg{width:26px;height:26px;fill:none;stroke:#ffe28a;stroke-width:1.5;stroke-linejoin:round;transition:transform .35s}
-.qcog:active svg{transform:rotate(70deg)}
+
 .qback{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,226,138,.35);background:rgba(12,8,38,.55);color:#ffe28a;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.qfsq{display:inline-flex;align-items:center;gap:4px}.qfsq .si{width:22px;height:22px}
 .qcodecard{display:block;width:100%;margin:0 0 12px;padding:14px 12px;border-radius:16px;border:2px solid #ffe28a;background:linear-gradient(160deg,rgba(255,226,138,.16),rgba(185,140,255,.12));color:#fff;font:inherit;text-align:center;cursor:pointer;box-shadow:0 0 20px rgba(255,226,138,.3);animation:qccglow 2.4s ease-in-out infinite}
 .qcodecard .qcc-k{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffe28a}
 .qcodecard code{display:block;margin:6px 0 4px;font-size:34px;font-weight:900;letter-spacing:.22em;color:#fff;text-shadow:0 0 14px rgba(255,226,138,.7)}
@@ -1102,10 +867,8 @@ html[data-view="quest"] #qdock{display:none!important}
 @keyframes qccglow{50%{box-shadow:0 0 32px rgba(255,226,138,.55)}}
 /* readable sizes in the top panel */
 #qhudbar .st.cur small{font-size:10px!important;line-height:1.15}#qhudbar .st.cur small i{font-size:10px!important}
-.qguide b{font-size:12px}.qguide small{font-size:11px}
 #qhudbar .pl .qmini-lb em{font-size:10px}
 @media (prefers-reduced-motion: reduce){.qcodecard{animation:none}}
-
 #qhudbar .ttrow .hbst{margin-top:0;margin-left:0;gap:5px;font-size:11px}#qhudbar .ttrow .hbst .si{width:14px!important;height:14px!important}#qhudbar .ttrow .tt{flex:none;white-space:nowrap;overflow:visible}#qhudbar .ttrow{gap:2px 6px;flex-wrap:wrap}
 @media (max-width:380px){#qhudbar .ttrow .tt{font-size:15px!important}#qhudbar .ttrow .hbst{gap:4px;font-size:10.5px}}
 #qhudbar .xl.wave{height:15px;display:flex;align-items:center;gap:2px;background:none;overflow:visible;margin-top:5px;border-radius:0}
@@ -1114,7 +877,6 @@ html[data-view="quest"] #qdock{display:none!important}
 #qhudbar .xl.wave i.pop{animation:qwpop .26s ease-out}
 @keyframes qwpop{50%{transform:scaleY(1.45);box-shadow:0 0 12px #ffe28a}}
 #qhudbar .xl.wave.jam i.on{box-shadow:0 0 9px rgba(255,226,138,.8)}
-
 .qjny{position:relative;text-align:center}
 .qjburst{position:absolute;left:50%;top:-30px;width:220px;height:220px;margin-left:-110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,226,138,.45),rgba(185,140,255,.18) 45%,transparent 70%);animation:qjb 1.4s ease-out both}
 @keyframes qjb{from{transform:scale(.2);opacity:0}40%{opacity:1}to{transform:scale(1);opacity:.55}}
@@ -1133,48 +895,10 @@ html[data-view="quest"] #qdock{display:none!important}
 .qjpath li.me .qjtx b{color:#ffe28a}
 .qjpath em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#1a1030;background:#ffe28a;padding:3px 8px;border-radius:99px}
 @media (prefers-reduced-motion: reduce){.qjburst,.qjkick,.qjny h3,.qjpath li{animation:none;opacity:1}}
-
 /* switch inside the top panel */
-#qhudbar .qtabs.mini{--kw:40px;--tw:calc((100% - 6px - var(--kw))/4);flex:1 0 100%;width:auto;min-width:calc(100% + 4px);max-width:none;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) var(--kw)!important;overflow:visible;gap:0;margin:6px -2px 0;padding:3px;border-radius:12px;background:rgba(4,3,20,.55);border:1px solid rgba(255,226,138,.2)}
-#qhudbar .qtabs.mini .qtab{flex-direction:row;justify-content:center;gap:4px;padding:5px 2px;border-radius:9px;min-height:32px}
-#qhudbar .qtabs.mini .qtab .si,#qhudbar .qtabs.mini .qtab img.si{width:18px;height:18px}
-#qhudbar .qtabs.mini .qtab span{font-size:11px;font-weight:800}
-#qhudbar .qtabs.mini .qtab b{display:none}
-#qhudbar .qtabs.mini .qtab{min-width:0}#qhudbar .qtabs.mini .qtab span{white-space:nowrap}
-#qhudbar .qtabs.mini .qtabglide{top:3px;bottom:3px;left:3px;width:var(--tw);border-radius:9px;box-shadow:0 2px 0 #8a5a12;transform:none!important;transition:left .32s cubic-bezier(.3,1.3,.5,1)}
-#qhudbar .qtabs.mini[data-on="log"] .qtabglide{left:calc(3px + 2*var(--tw))}#qhudbar .qtabs.mini[data-on="rewards"] .qtabglide{left:calc(3px + 3*var(--tw))}
-html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtabglide{opacity:0}
-html:not([data-view="quest"]) #qhudbar .qtabs.mini .qtab.on{color:#cfc6f2}
-#qhudbar .qtabs.mini .qkey{align-self:center;justify-self:center;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;margin:0;border-radius:50%;background:none}
-#qhudbar .qtabs.mini .qkey svg{width:24px;height:24px;fill:none;stroke:#ffe28a;stroke-width:1.5;stroke-linejoin:round;opacity:.9;transition:transform .3s}
-#qhudbar .qtabs.mini .qkey:active svg{transform:rotate(60deg)}
-html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
-@media (max-width:370px){#qhudbar .qtabs.mini .qtab span{font-size:10px}#qhudbar .qtabs.mini .qtab .si{width:15px;height:15px}}
 /* how-it-works guide on the book */
-.qguide{display:flex;align-items:center;justify-content:center;gap:2px;margin:0 auto 8px;padding:5px 6px;width:max-content;max-width:100%;border-radius:14px;background:rgba(12,8,38,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,226,138,.25)}
-.qguide button{display:flex;align-items:center;gap:4px;padding:3px 5px;border:0;border-radius:9px;background:none;color:#fff;font:inherit;cursor:pointer;text-align:left}
-.qguide button:active{background:rgba(255,226,138,.15)}
-.qguide img{width:24px;height:24px;flex:none}
-.qguide b{display:block;font-size:11.5px;line-height:1.05;color:#ffe28a}.qguide small{display:block;font-size:9.5px;line-height:1.1;color:#d6ccf5}
-.qguide i{font-style:normal;color:rgba(255,226,138,.6);font-size:13px}
-
 /* ===== Quests screen, decluttered ===== */
-.qhubtop.slim{align-items:center;gap:8px;margin:2px 0 10px}
-.qtabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:16px;background:rgba(8,6,30,.72);border:1px solid rgba(255,226,138,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.qtab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;border:0;border-radius:12px;background:none;color:#cfc6f2;font:inherit;cursor:pointer;transition:color .2s}
-.qtab .si{width:24px;height:24px;transition:transform .2s}
-.qtab span{font-size:12.5px;font-weight:800;letter-spacing:.02em}
-.qtab b{font-size:10.5px;font-weight:700;opacity:.75}
-.qtab.on{color:#1a1030}.qtab.on .si{transform:scale(1.08)}.qtab.on b{opacity:.9}
-.qtab.hot:not(.on) b{color:#ffe28a;opacity:1}
-.qtabglide{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:12px;background:linear-gradient(180deg,#fff0b8,#ffd56a);box-shadow:0 2px 0 #8a5a12,0 0 14px rgba(255,226,138,.35);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
-.qtabs[data-on="log"] .qtabglide{transform:translateX(200%)}.qtabs[data-on="rewards"] .qtabglide{transform:translateX(300%)}
-.qdecktab.off{opacity:.55}.qdecktab:not(.off) b{color:#ffe28a;opacity:1}
-.qtab span{font-size:12px}
-.qhubtop.slim .qgear{width:46px;height:46px;flex:none}
-#v-quest.qintro > .qhubtop{display:none}
-#v-quest.qintro-out > .qhubtop{animation:qhubin .5s cubic-bezier(.3,1.3,.5,1)}
-@keyframes qhubin{from{opacity:0;transform:translateY(-10px)}}
+
 #qarcslot:empty{display:none}#qarcslot{margin-bottom:12px}
 #qsegbody{position:relative}
 .qintroov{position:absolute;z-index:8;top:10px;left:10px;right:10px;padding:10px 12px 12px;border-radius:18px;
@@ -1191,9 +915,6 @@ html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
 .qintroov .qsteps img{width:38px;height:38px}
 .qintroov .qsteps b{font-size:14px}.qintroov .qsteps small{font-size:12px}.qintroov .qsteps em{font-size:11.5px}
 @media (prefers-reduced-motion: reduce){.qiostart{animation:none}}
-
-.qmini{width:100%;display:block;padding:8px 12px 6px;border-radius:14px;border:1px solid rgba(255,226,138,.3);background:rgba(10,8,34,.55);color:#fff;font:inherit;text-align:left;cursor:pointer}
-.qmini:active{transform:scale(.985)}
 .qmini-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#d6ccf5}
 .qmini-hd b{color:#ffe28a}.qmini-hd i{font-style:normal;font-weight:800;font-size:12px;color:#ffe28a;white-space:nowrap}
 .qmini-path{position:relative;display:block;height:30px;margin:6px 12px 0}
@@ -1210,13 +931,10 @@ html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
 @keyframes qmeglow{50%{box-shadow:0 0 0 5px rgba(255,226,138,.15),0 0 18px rgba(255,226,138,.95)}}
 .qmini-lb{position:relative;display:block;height:13px;margin:1px 12px 0}
 .qmini-lb em{position:absolute;transform:translateX(-50%);font-style:normal;font-size:9.5px;letter-spacing:.04em;color:#ffe28a;opacity:.85;white-space:nowrap}
-.qmini.ready{border-color:#ffe28a;box-shadow:0 0 16px rgba(255,226,138,.35)}
-
 .qsteps li[data-step]{cursor:pointer;transition:background .15s,border-color .15s}
 .qsteps li[data-step]:active{transform:scale(.985)}
 .qsteps li[data-step]:hover{border-color:rgba(255,226,138,.7);background:rgba(30,22,70,.6)}
 .qsteps .qgo{margin-left:auto;flex:none;font-size:22px;color:#ffe28a;opacity:.8;padding-left:4px}
-#qbProg .qbgo{color:#ffe28a;font-weight:800;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 .qbook.qfresh{position:relative}
 .qbook.qfresh::after{content:"";position:absolute;inset:-7px;border-radius:22px;pointer-events:none;z-index:6;border:2px solid rgba(217,184,255,.55);
   box-shadow:0 0 18px rgba(217,184,255,.45),inset 0 0 14px rgba(217,184,255,.25);animation:qfreshring 2s ease-in-out infinite}
@@ -1225,10 +943,6 @@ html.qintro[data-view="quest"] #qhudbar .qtabs.mini{display:none}
 @keyframes qtapglow{50%{text-shadow:0 1px 4px #000,0 0 14px rgba(255,226,138,.95)}}
 @media (prefers-reduced-motion: reduce){.qbook.qfresh::after,.qmn.me,.qmn.you0,.qbook.qfresh .qcover.painted .tapit{animation:none}}
 /* Quest Log groups */
-.qgrp{display:flex;align-items:center;gap:10px;margin:16px 2px 8px;text-align:left}
-.qgrp .si{width:40px;height:40px;flex:none}
-.qgrp b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:20px;color:#ffe28a;line-height:1.1}
-.qgrp small{display:block;font-size:12.5px;color:#d6ccf5}.qgrp small b{display:inline;font-family:inherit;font-size:inherit;font-weight:800}
 .qspend{margin-top:12px}
 /* pinned dock above the nav (Quests tab only) */
 #qdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navtop,86px) + 40px);width:calc(100% - 28px);max-width:452px;z-index:6;display:none;gap:8px}
@@ -1271,7 +985,6 @@ html[data-view="quest"] #qdock{display:flex}
 #qtabrow .qonl .livestats #lsTotalWrap::before{content:"·";margin:0 4px;color:rgba(255,226,138,.6)}
 @media (max-width:374px){#qtabrow .qlive{font-size:10px;padding:0 8px}}
 @media (prefers-reduced-motion:reduce){#qhudbar .qnametab{animation:none}#qtabrow .qlive .sl{transition:none}}
-
 @media (max-width:430px){#qhudbar .hbst em{display:none}}
 #qhudbar .pl{flex:1 0 100%;font-size:11.5px;line-height:1.2;color:#d9d6ff;margin:3px 0 -2px;padding:4px 4px 0;border-top:1px dashed rgba(255,226,138,.25);cursor:pointer;display:block}
 #qhudbar .pl .qmini-hd{font-size:11.5px}#qhudbar .pl .qmini-hd i{font-size:11px}
@@ -1307,14 +1020,12 @@ html[data-view="quest"] #qdock{display:flex}
 /* the Close book tag only shows once the cover is open */
 .qbookin:has(.qcover:not(.open)) .qclose{display:none}
 /* bigger tap areas without changing the look */
-.qnav button,.qdeckrow .draw{position:relative}
+.qnav button{position:relative}
 .qnav button::before{content:"";position:absolute;inset:-5px}
 .qclose::before{content:"";position:absolute;inset:-9px -4px}
 /* Chapter headings sit on the gold moon in the page art: a dark ink outline keeps them readable */
 .qbook .qpage:not(.first)>h3{filter:drop-shadow(0 0 1px #0d0620) drop-shadow(0 0 1px #0d0620) drop-shadow(0 1px 1.5px #0d0620) drop-shadow(0 0 7px rgba(8,4,24,.95))!important}
-.qdeckrow .draw::before{content:"";position:absolute;inset:-6px -4px}
 .qitem button.can{background:var(--gb-fill)!important;border:1.5px solid var(--gb-rim,#d9b25a)!important;color:#ffeab8!important;animation:none!important}
-#sdearn{scroll-margin-top:20px}
 /* ---------- full-screen Collector's Book + card viewer ---------- */
 .qinsp .qix.qfsx,.qfsarr{-webkit-tap-highlight-color:transparent;font-family:'Metal Mania',cursive;font-weight:400;color:#ffe28a;background:var(--gb-fill);border:2px solid #ffe28a;
   box-shadow:0 0 0 2.5px #f3eeff,0 4px 0 2.5px #0b0624,0 9px 18px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,236,170,.2);text-shadow:0 1px 0 #0b0624}
@@ -1412,23 +1123,8 @@ html.qfs-lock #qfx{z-index:168}html.qfs-lock .qdrop{z-index:165}html.qfs-lock .q
 .qinsp.qfs .qbook{margin-top:40px!important}
 html.qfs-lock .qmodal{z-index:160}
 /* Book tab: the guide row + cog ride on the book's top edge as a glass strip, so the whole closed book fits above the dock */
-.qbook>.qbooktop{position:absolute;z-index:7;top:2.2%;left:4%;right:4%;margin:0;gap:6px;pointer-events:none}
-.qbook>.qbooktop>*{pointer-events:auto}
-.qbook>.qbooktop .qguide{flex:1;min-width:0;justify-content:space-around;padding:3px 4px;border-radius:12px;background:rgba(10,6,30,.5);border-color:rgba(255,226,138,.3);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.qbook>.qbooktop .qguide button{min-height:40px;padding:2px 4px;gap:4px}
-.qbook>.qbooktop .qguide img{width:22px;height:22px}
-.qbook>.qbooktop .qguide b{font-size:12px}.qbook>.qbooktop .qguide small{font-size:11px}
-.qbook>.qbooktop .qguide i{font-size:12px}
-.qbook>.qbooktop .qcog{width:44px;height:44px;background:rgba(10,6,30,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.qfs .qbook>.qbooktop,.qbook:has(.qcover.open)>.qbooktop,.qbook.prep>.qbooktop{display:none}
 /* narrow books (short phones): the strip drops its second lines, then the arrows, so it always fits on the cover */
-.qbook.qb-narrow>.qbooktop{left:3%;right:3%;gap:4px}
-.qbook.qb-narrow>.qbooktop .qguide{padding:2px 3px}.qbook.qb-narrow>.qbooktop .qguide small{display:none}
-.qbook.qb-narrow>.qbooktop .qguide button{min-height:38px;padding:2px 3px;gap:3px}.qbook.qb-narrow>.qbooktop .qguide img{width:20px;height:20px}
-.qbook.qb-tiny>.qbooktop .qguide{display:none}.qbook.qb-tiny>.qbooktop{justify-content:flex-end}
 #v-quest .qbook{margin-bottom:var(--qbmb,44px)!important}
-.qbook.qb-narrow>.qbooktop .qcog{position:relative;width:38px;height:38px}.qbook.qb-narrow>.qbooktop .qcog::before{content:"";position:absolute;inset:-3px}
-.qbook.qb-narrow>.qbooktop .qcog svg{width:22px;height:22px}
 /* ===== index tabs: stitched leather tabs that slide out of the top edge once the book is open ===== */
 .qidx{display:none}
 .qfs .qidx{display:flex;position:absolute;z-index:0;right:7%;bottom:100%;gap:5px;align-items:flex-end;pointer-events:none}
@@ -1496,9 +1192,6 @@ html.qfs-lock .qmodal{z-index:160}
 .qqhd{display:flex;flex-direction:column;align-items:center;margin-top:13cqh;text-align:center}
 .qqttl{font-family:'Metal Mania',cursive;font-size:clamp(34px,15cqw,86px);line-height:1;letter-spacing:.03em;background:linear-gradient(180deg,#fff8dc 0%,#ffe08a 38%,#c48a2c 62%,#ffeeb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 1px #0d0620) drop-shadow(0 2px 1px #0d0620) drop-shadow(0 0 10px rgba(255,190,90,.35))}
-.qqflo{width:62cqw;height:auto;margin:1.2cqh 0 .6cqh;fill:#e7b453;stroke:#e7b453;stroke-width:1.2;filter:drop-shadow(0 1px 0 #0d0620)}
-.qqflo path{fill:none}
-.qqsub{font-size:clamp(11px,2.9cqw,16px);font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#d9b46a;text-shadow:0 1px 0 #000}
 .qqprog{position:relative;width:min(46cqw,30cqh);aspect-ratio:1;margin:3.2cqh 0 2.4cqh;display:grid;place-items:center}
 .qqprog svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .qqprog .arc{fill:none;stroke:url(#qqgold);stroke-width:33;stroke-linecap:butt;opacity:.86;filter:drop-shadow(0 0 2.5px rgba(255,205,100,.75))}
@@ -1508,19 +1201,10 @@ html.qfs-lock .qmodal{z-index:160}
 .qqpn b{font-family:'Metal Mania',cursive;font-weight:400;font-size:clamp(30px,12cqw,70px);background:linear-gradient(180deg,#fff8dc,#ffe08a 45%,#c48a2c 70%,#fff1c2);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0d0620)}
 .qqpn small{font-family:'Metal Mania',cursive;font-size:clamp(13px,4.2cqw,24px);color:#f3d48a;margin-top:2px}
 .qqpn em{font-style:normal;font-size:clamp(11px,2.6cqw,14px);font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:#d6ccf5;margin-top:3px}
-.qqtoc{list-style:none;margin:0;padding:0;width:84%;display:flex;flex-direction:column;gap:.4cqh}
-.qqtoc button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:max(44px,7.6cqh);padding:0 6px;border:0;border-radius:8px;background:none;color:#f6eedb;font:inherit;text-align:left;cursor:pointer;align-items:center}
-.qqtoc button:active,.qqtoc button:hover{background:rgba(255,226,138,.08)}
-.qqtoc i{flex:none;width:2.2em;font-family:'Metal Mania',cursive;font-style:normal;font-size:clamp(15px,4.6cqw,26px);color:#e7b453;text-align:center}
-.qqtoc span{flex:none;font-family:'Metal Mania',cursive;font-size:clamp(15px,4.6cqw,26px);color:#fff1c2;text-shadow:0 1px 0 #000,0 0 8px rgba(0,0,0,.8)}
-.qqtoc em{flex:1;min-width:10px;align-self:center;height:0;border-bottom:2px dotted rgba(231,180,83,.55);margin-top:.5em}
-.qqtoc b{flex:none;font-size:clamp(12px,3.5cqw,19px);font-weight:900;color:#ffe28a;text-shadow:0 1px 0 #000}
-.qqfoot{display:flex;align-items:center;gap:5px;margin:auto 0 1.6cqh;font-size:clamp(11px,3.1cqw,17px);color:#d6ccf5;text-shadow:0 1px 2px #000;background:rgba(8,5,26,.6);padding:3px 12px;border-radius:99px}
-.qqfoot img{width:1.5em;height:1.5em}
 /* list pages: equal rows, ruled like a ledger */
 .qql .qqlist{flex:1 1 auto;min-height:0;align-self:stretch;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));padding:0 2.2% 0 1%}
-.qqrow,.qqarc{position:relative;display:grid;grid-template-columns:var(--md) minmax(0,1fr) auto;align-items:center;column-gap:3.4cqw;min-height:0;padding:0 1.5cqw;border:0;background:none;color:#f6eedb;font:inherit;text-align:left;cursor:pointer;--md:min(15.5cqw,10cqh);-webkit-tap-highlight-color:transparent}
-.qqrow::after,.qqarc::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(231,180,83,.5) 20%,rgba(231,180,83,.5) 80%,transparent)}
+.qqrow{position:relative;display:grid;grid-template-columns:var(--md) minmax(0,1fr) auto;align-items:center;column-gap:3.4cqw;min-height:0;padding:0 1.5cqw;border:0;background:none;color:#f6eedb;font:inherit;text-align:left;cursor:pointer;--md:min(15.5cqw,10cqh);-webkit-tap-highlight-color:transparent}
+.qqrow::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(231,180,83,.5) 20%,rgba(231,180,83,.5) 80%,transparent)}
 .qqlist>*:last-child::after{display:none}
 .qqrow:active{background:rgba(255,226,138,.07)}
 @media (hover:hover){.qqrow:hover{background:radial-gradient(80% 100% at 30% 50%,rgba(255,226,138,.09),transparent 70%)}}
@@ -1528,11 +1212,6 @@ html.qfs-lock .qmodal{z-index:160}
 .qqn{font-family:'Metal Mania',cursive;font-weight:400;font-size:clamp(14.5px,4.7cqw,27px);line-height:1.05;color:#fff1c2;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qqrow.done .qqn{background:linear-gradient(180deg,#fff8dc,#ffe08a 45%,#d39a3c 70%,#fff1c2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #0d0620) drop-shadow(0 0 4px rgba(0,0,0,.8))}
 .qqd{font-size:clamp(11.5px,3.4cqw,19px);line-height:1.2;color:#ddd5f3;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.qqr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:1px}
-.qqr i{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:clamp(11px,3.1cqw,17px);font-weight:900;color:#ffe28a;text-shadow:0 1px 0 #000;white-space:nowrap}
-.qqr i.ms{color:#e3cbff}.qqr i.un{color:#ffb9e8}.qqr i.pg{color:#cfe8ff;font-weight:800}
-.qqr img{width:1.35em;height:1.35em;margin:-2px 0}
-.qqrow.done .qqr i{opacity:.78}
 /* the medallion frame: earned = full colour + gold foil; not yet = a blind-embossed impression in an empty frame */
 .qqmed{position:relative;width:var(--md);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 45%,rgba(30,20,70,.9),rgba(6,4,20,.95) 70%);
@@ -1578,13 +1257,6 @@ html.qfs-lock .qmodal{z-index:160}
 .qqrow.qqact::after{display:none}
 .qqact .qqmed{box-shadow:inset 0 0 0 1.5px rgba(255,159,208,.6),inset 0 3px 8px rgba(0,0,0,.8)}
 .qqact .qqn{color:#ffc4e6}
-.qqgo{align-self:center;padding:5px 10px;border-radius:10px;font-family:'Metal Mania',cursive;font-size:clamp(13px,3.8cqw,20px);line-height:1;text-align:center;color:#ffeab8;background:var(--gb-fill,linear-gradient(180deg,#3b2384,#170b40));box-shadow:inset 0 0 0 1.5px #d9b25a,0 2px 0 #0b0624;text-shadow:0 1px 0 #0b0624}
-.qqarc{grid-row:span 2;cursor:default;margin:1cqh 0;padding:1.4cqh 3cqw;border-radius:14px;background:linear-gradient(160deg,rgba(40,22,80,.55),rgba(8,5,26,.75));box-shadow:inset 0 0 0 1.5px rgba(231,180,83,.55),inset 0 0 0 4px rgba(8,5,26,.6),inset 0 0 0 5px rgba(231,180,83,.18);--md:min(17cqw,12cqh)}
-.qqarc::after{display:none}
-.qqarc .qqmed{box-shadow:0 0 0 1.5px #b98cff,0 0 14px rgba(185,140,255,.5),inset 0 3px 8px rgba(0,0,0,.8)}
-.qqarc .qqmed .bdg{filter:drop-shadow(0 0 6px rgba(201,184,255,.6))}
-.qqplay{min-width:64px;min-height:44px;padding:0 14px;border-radius:14px;font-family:'Metal Mania',cursive;font-size:clamp(18px,5.4cqw,28px);color:#ffeab8;background:var(--gb-fill,linear-gradient(180deg,#3b2384,#170b40));border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh,0 3px 0 #0b0624);text-shadow:0 1px 0 #1a0b3a,0 0 10px rgba(255,200,110,.45);cursor:pointer}
-.qqplay:active{transform:translateY(2px)}
 /* quest card (tap a quest) */
 .qinsp.qqv{z-index:150;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:stretch;align-items:stretch;justify-content:stretch;align-content:stretch;gap:0;padding:calc(var(--safe-t,0px) + 10px) 0 calc(var(--safe-b,0px) + 12px);background:rgba(3,2,14,.74);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .qqvstage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:4px 12px 0;min-height:0;touch-action:pan-y}
@@ -1612,7 +1284,6 @@ html.qfs-lock .qmodal{z-index:160}
 .qqvrw .qqrw .lb{display:block;width:100%;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.2em;color:#d9b46a}
 .qqvrw .qqc{height:22px;padding:0 7px 0 4px;font-size:13px;letter-spacing:0;background:rgba(255,250,236,.92);color:#2e1a0a;border-color:rgba(231,180,83,.7)}
 .qqvrw .qqc img{width:16px;height:16px}
-.qqvrw .qqr i{font-size:15px}
 .qqvst{font-size:clamp(12px,3.9cqw,14px);line-height:1.35;color:#d6ccf5;max-width:30ch;text-shadow:0 1px 2px #000}
 .qqvcard.done .qqvst{font-family:'Metal Mania',cursive;font-size:20px;color:#ffe28a;text-shadow:0 1px 0 #000,0 0 10px rgba(0,0,0,.9)}
 .qqvgo{display:inline-flex;align-items:center;gap:8px;margin-top:1.6cqh;min-height:46px;padding:0 16px;flex:none;border-radius:14px;font-family:'Metal Mania',cursive;font-size:19px;color:#ffeab8;background:var(--gb-fill);border:2px solid var(--gb-rim,#d9b25a);box-shadow:var(--gb-sh);cursor:pointer}
@@ -1746,7 +1417,6 @@ html:not(.qart-ready) .qbook .qpage.qq{background:linear-gradient(160deg,#151348
 .qfsarr.jump{width:auto;min-width:52px;padding:0 14px;border-radius:26px;display:flex;align-items:center;gap:2px}
 .qfsarr.jump .jl{font-family:'Metal Mania',cursive;font-size:19px;line-height:1}
 @media (prefers-reduced-motion: reduce){.qit,.qfs .qbook .qit[data-to="quests"],.qqrise.rise,.qqmed .foil::after,.qit .nw,.qqrow.stamping,.qqrow.stamping *,.qqrow.stamping .qqmed::after,.qpage.qthump,.qqvcard{animation:none!important;transition:none!important}}
-
 `;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 /* optional painted quest-page art: used once the files exist, otherwise the book's own page art stays */
@@ -2096,20 +1766,14 @@ function render(seg){
   const v=$("#v-quest"); if(!v) return; let toQuests=false; if(seg==="log"){ seg="cards"; toQuests=!fsEl; } if(seg&&SEGS.includes(seg)) qSeg=seg; ensureDock();
   v.classList.toggle("qintro",!qStarted()); document.documentElement.classList.toggle("qintro",!qStarted());
   v.innerHTML=`
-    <div id="qrewstrip"></div><div id="qsegbody"></div>`; refreshHud();
-  bindSegs(); renderSeg(); if(toQuests) setTimeout(openBookToQuests,60); }
-function segTabsHTML(){ const have=owned(), qs=questList(), qd=qs.filter(q=>q.done).length, ready=(state.vouchers||[]).filter(x=>!x.redeemed).length;
-  return `<button class="qtab" data-seg="cards" role="tab">${SI("card")}<span>Book</span><b>${have}</b></button><button class="qtab qdecktab${have?"":" off"}" data-deck="1" type="button" aria-label="Your deck: shuffle and draw a card"><img class="si" src="img/icons/u-draw.webp" alt=""><span>Deck</span><b>${have?"Draw":"Empty"}</b></button><button class="qtab" data-seg="log" role="tab">${SI("scroll")}<span>Quests</span><b>${qd}/${qs.length}</b></button><button class="qtab${ready?" hot":""}" data-seg="rewards" role="tab">${SI("chest")}<span>Rewards</span><b>${ready?ready+" ready":"Lv "+have}</b></button><i class="qtabglide"></i><button class="qtab qkey" data-key="1" type="button" aria-label="Settings and your quest key"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg></button>`; }
-const COG=`<svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.2 4.7-.1-2.4 2-1.6-2-3.4-2.4.9-2-1.2L13.3 3H9.8l-.4 2.5-2 1.2-2.4-.9-2 3.4 2 1.6v2.4l-2 1.6 2 3.4 2.4-.9 2 1.2.4 2.5h3.5l.4-2.5 2-1.2 2.4.9 2-3.4Z"/></svg>`;
+    <div id="qrewstrip"></div><div id="qsegbody"></div>`;
+  renderSeg(); if(toQuests) setTimeout(openBookToQuests,60); }
 const qStarted=()=>S.get("qstarted",false)||owned()>0;
 function startQuest(){ if(S.get("qstarted",false)) return; S.set("qstarted",true); snd.open();
   const ov=$("#qintroov"), v=$("#v-quest"); if(ov){ ov.classList.add("gone"); setTimeout(()=>{ ov.remove(); if(qSeg==="cards") renderSeg(); },420); }
   document.documentElement.classList.remove("qintro"); if(v){ v.classList.remove("qintro"); v.classList.add("qintro-out"); setTimeout(()=>v.classList.remove("qintro-out"),700); }
   try{ bookFit(); }catch(_){} }
-function bindSegs(){ const t=$("#qsegs"); if(t) t.dataset.on=qSeg;
-  const dk=t&&t.querySelector("[data-deck]"); if(dk) dk.onclick=e=>{ e.stopPropagation(); if(owned()) drawCard(); else { snd.tick(); toast("Scan a card first, then draw it from your deck ✦"); } };
-  const gk=t&&t.querySelector("[data-key]"); if(gk) gk.onclick=e=>{ e.stopPropagation(); openKeyModal(); }; document.querySelectorAll("#qsegs [data-seg]").forEach(b=>{ const on=b.dataset.seg===qSeg; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.onclick=e=>{ e.stopPropagation(); if(onQuest()) setSeg(b.dataset.seg); else { if(typeof SFX!=="undefined") SFX.open(); qSeg=b.dataset.seg; go("quest/"+b.dataset.seg); } }; }); }
-function setSeg(s){ if(s==="log"){ openBookToQuests(); return; } if(!SEGS.includes(s)||s===qSeg) return; qSeg=s; snd.page(); bindSegs(); renderSeg(); const m=$("#main"); if(m) m.scrollTop=0;
+function setSeg(s){ if(s==="log"){ openBookToQuests(); return; } if(!SEGS.includes(s)||s===qSeg) return; qSeg=s; snd.page(); renderSeg(); const m=$("#main"); if(m) m.scrollTop=0;
   try{ if(typeof curView!=="undefined") curView="quest/"+s; history.replaceState(history.state,"","#quest/"+s); }catch(_){} }
 /* level-reward path: lives inside the top RPG panel on every page; tap it for the merch rewards */
 function rewStrip(){ const el=$("#qrewstrip"); if(el) el.innerHTML=""; }
@@ -2178,12 +1842,7 @@ function renderCards(b){ if(window.SHARDS&&SHARDS.needsBook&&SHARDS.needsBook())
     if(!qStarted()){ startQuest(); return; }
     if(!owned()&&!(fsEl&&fsEl.contains(e.currentTarget))){ snd.tick(); openScanner(); return; }  /* empty book: "Scan a card to get started" */
     if(fsEl&&fsEl.contains(e.currentTarget)){ if(!fsBusy&&!fsClosing) openCover(); return; } enterFs({open:true}); }; prepOpenArt(); bookSfx.load("open"); bookSfx.load("close"); bookSfx.load("appear"); bookSfx.load("sparkle"); bookSfx.load("coin");
-  const dr=$("#qdeckrow"); if(dr) dr.onclick=drawCard;
-  b.querySelectorAll(".qguide [data-gd]").forEach(x=>x.onclick=()=>{ snd.tick(); const k=x.dataset.gd;
-    if(k==="scan") (typeof startScan==="function"?startScan():openScanner()); else if(k==="sd") curInfo("stardust"); else if(k==="merch") openVault(); else { const c=$("#qcover"); if(c) c.click(); } });
   bindQuestPages(b);
-  const cg=$("#qcog"); if(cg) cg.onclick=e=>{ e.stopPropagation(); openKeyModal(); };
-  const cs=$("#qcovscan"); if(cs) cs.onclick=e=>{ e.stopPropagation(); snd.tick(); (typeof startScan==="function"?startScan():openScanner()); };
   const qs0=$("#qiostart"); if(qs0) qs0.onclick=e=>{ e.stopPropagation(); startQuest(); };
   b.querySelectorAll(".qsteps [data-step]").forEach(li=>{ const go2=()=>{ snd.tick(); const k=li.dataset.step;
       if(k==="scan") openScanner(); else if(k==="merch") openVault(); else if(typeof go==="function") go("shows"); };
@@ -2247,10 +1906,10 @@ async function joinedLoad(){ if(Date.now()-joinedAt<120000) return; joinedAt=Dat
   try{ const r=await rpc("fan_recent",{p_limit:6}); if(Array.isArray(r)){ S.set("recentNames",r); if(!joinedT) joinedPaint(); } }catch(_){} }
 /* the pill takes turns: live count, then each recent name, about 4s each */
 function joinedPaint(){ const k=document.querySelector("#qtabrow .qlive"); if(!k) return;
-  const L=S.get("recentNames",[]).filter(x=>x&&x.name), ls=document.getElementById("liveStats"), live=!!(ls&&!ls.hidden);
+  const L=S.get("recentNames",[]).filter(x=>x&&x.name);
   const slides=[]; L.forEach((_,n)=>slides.push(n));
   k.hidden=!slides.length; tabsFit(); if(!slides.length){ clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedPaint(); },3000); return; }
-  const cur=slides[joinedI%slides.length], s0=null, sN=[k.querySelector(".s1"),k.querySelector(".s2")];
+  const cur=slides[joinedI%slides.length], sN=[k.querySelector(".s1"),k.querySelector(".s2")];
   let show=null; if(cur>=0){ const x=L[cur], el=sN[joinedI%2]; el.innerHTML=`<span class="dot"></span><b>${esc(x.name)}</b><span>joined</span><small>${agoShort(x.at)}</small>`; k.title=`${x.name} joined the night crew`; show=el; } else k.title="Fans in the app right now";
   sN.forEach(e=>{ if(e===show){ e.classList.remove("off"); e.classList.add("on"); } else if(e.classList.contains("on")){ e.classList.remove("on"); e.classList.add("off"); } else if(e.classList.contains("off")) setTimeout(()=>{ if(!e.classList.contains("on")) e.classList.remove("off"); },460); });
   clearTimeout(joinedT); joinedT=setTimeout(()=>{ joinedT=0; joinedI++; joinedPaint(); },slides.length>1?4200:3000); }
@@ -2297,7 +1956,7 @@ const bookFit=(()=>{ let on=false, force=false, lastY=0, sc=null;
     document.documentElement.style.setProperty("--qbmb",Math.max(44,Math.round(innerHeight-(y0+bw*7.95/5)))+"px"); };
   const tick=()=>{ const d=$("#qdock"); if(!d) return; const bk=document.querySelector(".qbook"), cv=$("#qcover"); let hide=false;
     if(document.documentElement.dataset.view==="quest"){
-      if(bk&&cv&&coverOpen&&!force){ const r=bk.getBoundingClientRect(), vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); hide=vis>Math.min(r.height,innerHeight)*.3&&Math.max(r.bottom,($("#qclose")||bk).getBoundingClientRect().bottom)>dockTop()-8; }
+      if(bk&&cv&&coverOpen&&!force){ const r=bk.getBoundingClientRect(), vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); hide=vis>Math.min(r.height,innerHeight)*.3&&r.bottom>dockTop()-8; }
       if(document.querySelector(".qinsp,#qreveal")) hide=true; }
     d.classList.toggle("qhide",hide); };
   const onScroll=()=>{ const y=sc?sc.scrollTop:0; if(y<lastY-8){ force=true; } else if(y>lastY+8){ force=false; } if(Math.abs(y-lastY)>8) lastY=y; tick(); };
@@ -2307,30 +1966,14 @@ const bookFit=(()=>{ let on=false, force=false, lastY=0, sc=null;
     const dy=bk.getBoundingClientRect().top-top-10; if(Math.abs(dy)>4) s.scrollTo({top:s.scrollTop+dy,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
   return ()=>{ fit(); bindScroll(); tick(); if(on) return; on=true;
     addEventListener("resize",()=>{ fit(); tick(); }); addEventListener("hashchange",()=>setTimeout(()=>{ fit(); bindScroll(); tick(); },60));
-    document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#qcover,#qprev,#qnext,#qclose,.qslot");
+    document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#qcover,#qprev,#qnext,.qslot");
       if(!t) return; if(t.id==="qcover"&&!t.classList.contains("open")){ focusBook(); force=false; } if(t.id==="qclose") setTimeout(focusBook,80); if(t.id==="qprev"||t.id==="qnext"||t.classList.contains("qslot")) force=false;
       [60,700,1700].forEach(ms=>setTimeout(()=>{ bindScroll(); tick(); },ms)); },true);
     setInterval(()=>{ if(document.documentElement.dataset.view==="quest"&&!document.hidden){ bindScroll(); tick(); } },600);
     if(window.ResizeObserver){ const ro=new ResizeObserver(()=>fit()); [document.querySelector("nav"),$("#qhudbar"),$("#qdock")].forEach(x=>x&&ro.observe(x)); }
     setTimeout(fit,400); setTimeout(fit,1600); }; })();
-function trackHTML(){ const have=owned(), ms={}; shopItems().forEach(it=>{ const L=unlockLv(it); if(L<=10) ms[L]=it; });
-  const max=10, short={sticker:"Sticker",discount5:"$5 off",shirt:"Shirt"};
-  const Y=k=>k%2?72:30;                       // zigzag: odd slots low, even slots high (viewBox height 100)
-  const pts=[...Array(max)].map((_,k)=>`${(k+.5)*10},${Y(k)}`);
-  const donePts=pts.slice(0,Math.max(1,Math.min(have,max)));
-  return `<div class="qtrack"><div class="hd"><b>Level rewards</b></div>
-    <div class="qrule">${SI("card")}<span><b>1 card</b> = <b>1 level</b> = <b class="sd">${PER_CARD}</b></span>${SI("gem")}<span class="sdl">stardust</span></div>
-    <div class="qtrail">
-      <svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" class="all"/>${have>1?`<polyline points="${donePts.join(" ")}" class="done"/>`:""}</svg>
-      ${[...Array(max)].map((_,k)=>{ const L=k+1, it=ms[L], st=(L<=have?"done":L===have+1?"next":"")+(L===have?" cur":"");
-        const pos=`left:${(k+.5)*10}%;top:${Y(k)}%;--lc:${LV_COL[L]}`;
-        return it?`<div class="tn ms ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(it.name)} unlocks (${fmtN(it.cost)} ✦)"><img src="img/badges/${({sticker:"regular",discount5:"devoted",shirt:"nytecrew"})[it.id]||"treasure"}.webp" alt=""><span class="lb">${esc(short[it.id]||it.name)}</span></div>`
-                 :`<div class="tn lv ${st} ${k%2?"lo":"hi"}" style="${pos}" data-tip="Level ${L}: ${esc(titleFor(L))} (+${PER_CARD} ✦)"><img src="img/icons/lv-${L}.webp" alt=""><span class="n">${L}</span></div>`; }).join("")}
-    </div></div>`; }
-let logTab="active";
 function questDone(flag){ if(S.get(flag,false)) return; S.set(flag,true); const q=questList().find(x=>x.id===(flag==="keysaved"?"key":"draw"));
-  if(q){ if(!bookSfx.play("coin")) snd.slot(); toast(`Quest complete: ${q.t} ✦`); } refreshQuestPages(); if(isOn()) refreshHud(); }
-function refreshHud(){ const t=$("#qsegs"); if(!t) return; t.innerHTML=segTabsHTML(); bindSegs(); }
+  if(q){ if(!bookSfx.play("coin")) snd.slot(); toast(`Quest complete: ${q.t} ✦`); } refreshQuestPages(); }
 const onQuest=()=>document.documentElement.dataset.view==="quest";
 
 /* a ready reward code, big, for the merch table */
@@ -2347,7 +1990,6 @@ const QCAP=6, BADGE_MS=25;   /* quest panels per page (one per painted ledger ro
 const UNL_SHORT={sticker:"a sticker",discount5:"$5 off merch",shirt:"a free shirt"};
 let lastCard=0;
 const QWHERE={card:["cards","Collect cards"],stamp:["show","Get stamped"],auto:["app","In the app"]};
-const TAGS_VENUE="At a show";
 const qWhere=q=>q.id==="double"||q.id==="road"?QWHERE.card:q.id==="venue"?["venue","At a show"]:QWHERE[q.kind]||QWHERE.auto;
 const QUNIT={double:"shows",road:"venues",listener:"songs"};
 const qUnit=q=>q.id.startsWith("u-")||q.id==="first"?"cards":QUNIT[q.id]||"";
@@ -2368,8 +2010,6 @@ function turnStep(d){ const [a,b]=secRange(), t=page+d;
   if(t>=a&&t<=b){ showPage(t); return; }
   if(d>0&&!inQuests()){ snd.tick(); flipTo(pagesCount()); } else if(d<0&&inQuests()){ snd.tick(); flipTo(Math.min(lastCard,pagesCount()-1)); } else snd.bonk(); }
 const qSeen=()=>S.get("qseen",[])||[];
-function qRewardHTML(q){ const sd=q.kind==="stamp"?STAMP_PTS:q.id==="first"?PER_CARD:0, it=q.id.startsWith("u-")?shopItems().find(x=>"u-"+x.id===q.id):null;
-  return `<span class="qqr">${sd?`<i class="sd"><img src="img/icons/gem.webp" alt="Stardust">+${sd}</i>`:""}${it?`<i class="un">Unlocks ${esc(UNL_SHORT[it.id]||it.name)}</i>`:""}<i class="ms"><img src="img/icons/m-shard.webp" alt="Moonshards">+${BADGE_MS}</i><i class="bd">+ badge</i></span>`; }
 /* tidy reward line: inked chips, each icon + a number or word, no stray plus signs */
 function qChips(q){ const sd=q.kind==="stamp"?STAMP_PTS:q.id==="first"?PER_CARD:0, it=q.id.startsWith("u-")?shopItems().find(x=>"u-"+x.id===q.id):null;
   return `<span class="qqrw" aria-label="Reward: ${esc(qRewardWords(q))}"><span class="lb">Reward</span>${sd?`<i class="qqc sd"><img src="img/icons/gem.webp" alt="">${sd}</i>`:""}<i class="qqc ms"><img src="img/icons/m-shard.webp" alt="">${BADGE_MS}</i>${it?`<i class="qqc un"><img src="img/icons/gift.webp" alt="">${esc(({sticker:"Sticker",discount5:"$5 off",shirt:"Free shirt"})[it.id]||it.name)}</i>`:""}<i class="qqc bd"><img src="${BADGE(q.b)}" alt="">Badge</i></span>`; }
@@ -2387,7 +2027,7 @@ function qMedHTML(q){ return `<span class="qqmed"><img class="bdg" src="${BADGE(
 /* the summary ring: one gold-ink arc that fills the painted channel of quest-title.webp exactly.
    Measured from the art: centre (380.3, 545.4) px of 768x1152, channel between r 136 and 172, 18 painted segments with dividers every 20° from 12 o'clock.
    The SVG covers the 360x360 px square around that centre and stretches with the page like the art does. */
-const RING_R=154, RING_W=33;
+const RING_R=154;
 function ringArc(f){ f=Math.max(0,Math.min(1,f)); if(f<=0) return ""; if(f>=.9999) return `M180 ${180-RING_R} A${RING_R} ${RING_R} 0 1 1 180 ${180+RING_R} A${RING_R} ${RING_R} 0 1 1 180 ${180-RING_R}`;
   const a=f*2*Math.PI, x=180+RING_R*Math.sin(a), y=180-RING_R*Math.cos(a); return `M180 ${180-RING_R} A${RING_R} ${RING_R} 0 ${f>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`; }
 function setRing(pr,f,n){ const a=pr.querySelector(".arc"), h=pr.querySelector(".arch"), c=pr.querySelector(".cap"); const d=ringArc(f); a.setAttribute("d",d); h.setAttribute("d",d);
@@ -2406,7 +2046,7 @@ function renderArcadeTile(){ const home=$("#v-home"); if(!home) return; let t=$(
   t.innerHTML=`<img class="ico" src="img/icons/f-controller.webp" alt=""><span class="tx"><b>Skull Arcade</b><small><img src="img/icons/m-shard.webp" alt="">Catch Moonshards · ${won}/50 won today</small>${(()=>{ const bd=A&&A.board?A.board():null, top=bd&&bd.top&&bd.top[0]; return top?`<em class="hstop">👑 #1 ${esc(top.name)} · ${fmtN(top.score)}</em>`:best?`<em>Best ${fmtN(best)}</em>`:""; })()}</span><span class="go">PLAY</span>`; }
 function questPagesHTML(n0){ const B=questBook(), qs=B.qs, dn=qs.filter(q=>q.done).length, seen=qSeen();
   const cls=i=>n0+i<page?"gone":n0+i>page?"next":"";
-  const row=q=>{ const w=qWhere(q); return `<button type="button" class="qqrow qqrise ${q.done?"done":"todo"} k-${q.kind}${q.done&&!seen.includes(q.id)?" qqnew":""}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}. Details">${qMedHTML(q)}${qBodyHTML(q)}</button>`; };
+  const row=q=>{ return `<button type="button" class="qqrow qqrise ${q.done?"done":"todo"} k-${q.kind}${q.done&&!seen.includes(q.id)?" qqnew":""}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}. Details">${qMedHTML(q)}${qBodyHTML(q)}</button>`; };
   return B.pages.map((P,i)=>{
     if(P.type==="title"){ const nx=nextQuests(qs);
       return `<div class="qpage qq qqt ${cls(i)}" data-qp="${i}"><h3 class="qqsr">Your quests</h3>
@@ -2416,10 +2056,10 @@ function questPagesHTML(n0){ const B=questBook(), qs=B.qs, dn=qs.filter(q=>q.don
         ${nx.length?nx.map(q=>`<button type="button" class="qqrow qqmini todo k-${q.kind}" data-q="${esc(q.id)}" aria-label="${esc(q.t)}: ${esc(q.d)}. ${esc(qProgWords(q))}">${qMedHTML(q)}${qBodyHTML(q,true)}</button>`).join(""):`<p class="qqall">Every quest done. Legend.</p>`}</div></div>`; }
     const sub=P.sec==="prog"?(P.count?`${P.count} quest${P.count===1?"":"s"} to do`:"All caught up"):P.sec==="stamp"?`${P.items.filter(q=>q.done).length} of ${P.items.length} stamped`:`${dn} of ${qs.length} quests done`;
     const act=P.action?`<button type="button" class="qqrow qqact qqrise" data-act="stamp" aria-label="Get stamped: show the band your stamp code"><span class="qqmed"><img class="bdg" src="img/icons/crest.webp" alt=""></span><span class="qqtx"><span class="qql1"><b class="qqn">Get stamped</b><em class="qqtag"><span class="l">Merch table</span><span class="s">Merch table</span></em></span><small class="qqd">Did a quest at a show? Show the band your code.</small><span class="qql3"><span class="qqpg"><b>Open my stamp code ›</b></span></span></span></button>`:"";
-    const arc="";
+    
     const empty=P.sec==="done"&&!P.items.length?`<p class="qqempty">Your first badge lands here. Pick a quest from <b>In progress</b>.</p>`:"";
     return `<div class="qpage qq qql qs-${P.sec} ${cls(i)}" data-qp="${i}"><h3><span>${esc(P.t)}</span></h3><div class="ch">${sub}</div>
-      <div class="qqlist" style="--rows:${QCAP}">${arc}${P.items.map(row).join("")}${act}${empty}</div></div>`; }).join(""); }
+      <div class="qqlist" style="--rows:${QCAP}">${P.items.map(row).join("")}${act}${empty}</div></div>`; }).join(""); }
 function idxTabsHTML(){ const qs=questList(), dn=qs.filter(q=>q.done).length, seen=qSeen(), nw=qs.filter(q=>q.done&&!seen.includes(q.id)).length, inQ=page>=pagesCount();
   return `<div class="qidx" role="tablist" aria-label="Book sections"><button type="button" class="qit${inQ?"":" on"}" data-to="cards" role="tab" aria-label="Cards: ${owned()} collected"><span>Cards</span><b>${owned()}</b></button><button type="button" class="qit${inQ?" on":""}" data-to="quests" role="tab" aria-label="Quests: ${dn} of ${qs.length} earned${nw?`, ${nw} new`:""}"><span>Quests</span><b>${dn}/${qs.length}</b>${nw?`<i class="nw" aria-hidden="true"></i>`:""}</button></div>`; }
 function bindQuestPages(root){ const ok=e=>{ e.stopPropagation(); return Date.now()-fsDragAt>350&&!fsBusy&&!fsClosing&&!isQuiet(); };
@@ -2526,23 +2166,7 @@ function renderVault(){ const el=$("#qvault"); if(!el) return; const bal=state.b
   bindCodeCard(el); el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
   el.querySelectorAll("[data-zoom]").forEach(z=>z.onclick=()=>{ const it=shopItems().find(x=>x.id===z.dataset.zoom); if(it&&typeof openLB==="function") openLB([{kind:"photo",src:shopImg(it),cap:it.name}],0); });
   el.querySelectorAll(".v[data-code]").forEach(r=>r.onclick=()=>{ const x=vs.find(y=>y.code===r.dataset.code); if(x&&!x.redeemed) openChest(x); }); }
-const SD_OPEN_KEY="sdEarnOpen";
-function sdRows(){ const have=owned(), st=(state.stamps||[]).length;
-  const ways=[
-    {ic:"img/icons/scan.webp",t:"Scan a collector card",s:`At NYTEGAZE shows. 1 card = 1 level = ${PER_CARD} Stardust`,r:`+${PER_CARD}`,per:"per card",prog:`${have} card${have===1?"":"s"} scanned`},
-    {ic:"img/icons/crest.webp",t:"Get a quest stamped",s:"Do a merch-table quest, show the band your stamp code",r:`+${STAMP_PTS}`,per:"per stamp",prog:`${st}/${STAMPED.length} stamped`,pct:st/STAMPED.length},
-    {ic:"img/icons/card.webp",t:"Where to get cards",s:"Free with every shirt, or grab one at the merch table",r:"",per:"",prog:""}];
-  return ways.map(w=>`<li class="ew"><img src="${w.ic}" alt=""><div class="et"><b>${esc(w.t)}</b><small>${esc(w.s)}</small>${w.prog?`<span class="ep">${w.pct!=null?`<span class="epb"><i style="width:${w.pct*100}%"></i></span>`:""}<span class="ept">${esc(w.prog)}</span></span>`:""}</div><span class="er">${w.r?`<strong>${w.r}<img src="img/icons/gem.webp" alt=""></strong><i>${w.per}</i>`:""}</span></li>`).join(""); }
-function sdGetRows(){ const bal=state.balance||0;
-  return shopItems().map(it=>{ const can=bal>=it.cost; return `<li class="ew sdget${can?" can":""}">${shopImg(it)?`<img class="ph" src="${esc(shopImg(it))}" alt="" loading="lazy">`:`<img src="img/icons/hanger.webp" alt="">`}<div class="et"><b>${esc(it.name)}</b><small>${can?"You can get this now":`${fmtN(it.cost-bal)} more to go`}</small></div><span class="er"><strong>${fmtN(it.cost)}<img src="img/icons/gem.webp" alt=""></strong><i>Stardust</i></span></li>`; }).join(""); }
-function sdEarnHTML(){ return `<ul class="selist">${sdRows()}</ul><div class="sdsub">What you can get</div><ul class="selist">${sdGetRows()}</ul>`; }
-function renderSdEarn(){ const el=$("#sdearn"); if(!el) return; el.innerHTML=""; el.hidden=true; return; const open=S.get(SD_OPEN_KEY,false), bal=state.balance||0;
-  el.innerHTML=`<h3>${SI("gem","h")}Stardust</h3><div class="lead">Stardust is the <b style="color:#ffe28a">real merch currency</b>. Earn it at shows, spend it in the Merch Vault below. Moonshards can't buy real merch.</div>
-    <div class="shearn sdx${open?" open":""}" id="sdpanel"><div class="sebal"><img src="img/icons/gem.webp" alt=""><div><b>${fmtN(bal)}</b><span>Stardust</span></div></div>
-    <button class="sehead" id="sdToggle" aria-expanded="${open}"><span>How Stardust works</span><i>${open?"Hide":"Show"}</i></button>
-    <div class="sdbody"${open?"":" hidden"}><ul class="selist">${sdRows()}</ul><p class="sdfoot">What it buys: see the <b>Merch Vault</b> below.</p></div></div>`;
-  $("#sdToggle").onclick=()=>{ S.set(SD_OPEN_KEY,!S.get(SD_OPEN_KEY,false)); snd.tick(); renderSdEarn(); }; }
-function renderStore(){ renderSdEarn(); renderVault(); }
+function renderStore(){ renderVault(); }
 function buy(id){ const it=shopItems().find(x=>x.id===id); if(!it) return; const bal=state.balance||0;
   if(bal<it.cost){ snd.lock(); toast(`You need ${fmtN(it.cost-bal)} more stardust ✦`); return; }
   const m=modal(`${shopImg(it)?`<div class="vimg"><img src="${esc(shopImg(it))}" alt="" class="${/logo/.test(shopImg(it))?"contain":""}"></div>`:`<div style="color:#ffe28a;display:grid;place-items:center">${ICON(it.icon||"star","big")}</div>`}<h3>${esc(it.name)}</h3><p style="font-size:13px">${esc(SHOP_INFO[it.id]||"")}</p><p>Spend <b style="color:#ffe28a">${fmtN(it.cost)} ✦</b>? You'll get a one-time code to show at the NYTEGAZE merch table.</p><p style="font-size:12px">You'll have ${fmtN(bal-it.cost)} ✦ left.</p><div class="err" id="qbe"></div><div class="row2"><button class="no">Not yet</button><button class="go">Redeem</button></div>`);
@@ -2603,9 +2227,9 @@ function renderDetail(){ const d=$("#qdetail"); if(!d) return; const c=cardById(
   const sc=$("#qdScanCta"); if(sc) sc.onclick=e=>{ e.stopPropagation(); startScan(); };
   const ib=$("#qinspBtn"); if(ib) ib.onclick=()=>openInspect(c); }
 function drawCard(btn){
-  const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=btn||document.querySelector(".qfs .qdrawtab")||$("#qdeck");
+  const owned=(state.claims||[]).map(x=>cardById(x.card)).filter(Boolean), dk=btn||document.querySelector(".qfs .qdrawtab");
   if(!owned.length){ snd.bonk(); if(dk) dk.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300}); toast("Scan your first card to start your deck ✦"); return; }
-  const tab=document.querySelector("#qsegs [data-deck]"); if(tab) tab.animate([{transform:"rotate(0)"},{transform:"rotate(-6deg) scale(1.06)"},{transform:"rotate(6deg) scale(1.06)"},{transform:"rotate(0)"}],{duration:500,iterations:2});
+ 
   setTimeout(()=>questDone("drew"),2500);
   if(owned.length<2){ snd.tick(); if(dk) dk.animate([{transform:"none"},{transform:"translateY(5px)"},{transform:"none"}],{duration:260,easing:"ease-out"}); setTimeout(()=>reveal(owned[0],true),220); return; }
   if(dk){ dk.classList.remove("shuffle"); void dk.offsetWidth; dk.classList.add("shuffle"); } snd.shuffle();
@@ -2711,10 +2335,7 @@ function cloudBoot(){ let q; try{ q=new URLSearchParams(location.search); }catch
   document.addEventListener("visibilitychange",()=>{ if(cloud&&(cloud.on||cloud.setup)&&Date.now()-lastLink>30000) cloudLink(false); }); }
 
 /* ---------- crest, persistent HUD bar, home card ---------- */
-let crestN=0;
-const LV_COL=["#9aa6ff","#5cf2d6","#c3ff57","#ffcc4d","#ff9550","#ff5f7a","#ff79d9","#bc8cff","#55bfff","#7dff8c","#ffd94a"];
 const lvImg=n=>`img/icons/lv-${Math.max(0,Math.min(10,n|0))}.webp`;
-function crestSVG(){ const id="qcb"+(++crestN); return `<svg viewBox="0 0 66 74"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#ff9fe0"/><stop offset="1" stop-color="#8b62ff"/></linearGradient></defs><path d="M33 2 63 14v24c0 17-13 28-30 34C16 66 3 55 3 38V14z" fill="#140f4a" stroke="url(#${id})" stroke-width="3"/></svg>`; }
 function nextUnlock(){ const have=owned(), steps=shopItems().map(unlockLv).sort((a,b)=>a-b), nextL=steps.find(L=>L>have), prevL=[0,...steps].filter(L=>L<=have).pop()||0;
   return {have, nextL, prevL, it:shopItems().find(x=>unlockLv(x)===nextL), pct: nextL?(have-prevL)/(nextL-prevL)*100:100}; }
 let barShown={bal:null,cards:null};
@@ -2728,10 +2349,7 @@ function curInfo(k){ snd.tick(); if(k==="stardust") k="sd";
   const m=modal(k==="sd"?`<div style="display:grid;place-items:center">${SI("gem","big")}</div><h3>Stardust</h3><p style="font-size:14px"><b style="color:#ffe28a">The real merch currency.</b> Spend it in the Merch Vault on stickers, discounts and shirts, then show your code at the merch table. Moonshards can't buy real merch.</p><div class="sebal sdmbal"><img src="img/icons/gem.webp" alt=""><div><b>${fmtN(state.balance||0)}</b><span>Your Stardust</span></div></div><button class="btn ghost full qhelpgo" data-help="stardust" style="margin:10px 0 8px">How to earn it ›</button><button class="btn full sdgo" style="margin-bottom:8px">${SI("chest")}Store · Merch</button><button class="btn ghost full no">Got it</button>`
     :`<div style="display:grid;place-items:center"><img class="si big" src="img/icons/m-shard.webp" alt=""></div><h3>Moonshards</h3><p style="font-size:14px"><b style="color:#e3cbff">For cosmetics in the app.</b> Spend them in the Moonshard Shop on app skins, Quest Book covers, card sleeves and titles. They can't buy real merch.</p><button class="btn ghost full qhelpgo" data-help="moonshards" style="margin:10px 0 8px">How to earn them ›</button><button class="btn full shgo" style="margin-bottom:8px"><img class="si" src="img/icons/m-shard.webp" alt="">Store · Moonshard Shop</button><button class="btn ghost full no">Got it</button>`);
   m.querySelector(".no").onclick=()=>m.remove(); const hg=m.querySelector(".qhelpgo"); if(hg) hg.onclick=()=>{ m.remove(); helpOpen(hg.dataset.help); }; const sg=m.querySelector(".shgo"); if(sg) sg.onclick=()=>{ m.remove(); if(window.SHARDS&&SHARDS.showEarn) SHARDS.showEarn(); };
-  const sd=m.querySelector(".sdgo"); if(sd) sd.onclick=()=>{ m.remove(); S.set(SD_OPEN_KEY,true); if(typeof openStore==="function") openStore("merch","#sdearn"); }; }
-function progressLine(n){ const have=n.have;
-  if(!have) return `Collect cards at shows, earn <b>free merch</b>`;
-  return n.nextL?`${n.nextL-have} more card${n.nextL-have>1?"s":""} to unlock <b>${esc(n.it.name)}</b>`:`Every reward unlocked. Keep collecting!`; }
+  const sd=m.querySelector(".sdgo"); if(sd) sd.onclick=()=>{ m.remove(); openVault(); }; }
 // gold dot on the Store tab when there's something to claim: a reward code waiting, or enough Stardust for a reward
 function updateStoreDot(){ const d=document.querySelector("nav .ndot"); if(!d) return; const bal=state.balance||0, costs=shopItems().map(i=>i.cost);
   d.hidden=!(((state.vouchers||[]).some(x=>!x.redeemed))||(costs.length&&bal>=Math.min(...costs))); }

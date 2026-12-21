@@ -22,36 +22,10 @@ const css=`
 #nqw .wpg{flex:0 0 100%;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 10px;display:flex;flex-direction:column;align-items:center;text-align:center}
 #nqw .wpg::-webkit-scrollbar{display:none}
 #nqw .wpg::before,#nqw .wpg::after{content:"";flex:1 1 0;min-height:0}
-#nqw .whero{width:112px;height:112px;object-fit:contain;margin:8px 0 6px;filter:drop-shadow(0 8px 22px rgba(140,100,255,.55));animation:nqwbob 4s ease-in-out infinite}
-#nqw .wlogo{width:min(50vw,210px);max-height:22vh;object-fit:contain;margin:8px 0 2px;filter:drop-shadow(0 0 24px rgba(110,120,255,.6))}
 @keyframes nqwbob{50%{transform:translateY(-6px) rotate(-2deg)}}
 #nqw h2::before{display:none}
 #nqw h2{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:33px;line-height:1.05;margin:4px 0 6px;letter-spacing:.02em;text-transform:none;color:#ffe28a;text-shadow:0 0 16px rgba(255,200,110,.45)}
 #nqw .wkick{font:800 11px Outfit,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#c9b8ff;margin-top:6px}
-#nqw p.wlead{font-size:16px;line-height:1.45;color:#d6d2f5;max-width:330px;margin:0 0 14px}
-#nqw p.wlead b{color:#fff}
-#nqw .wbox{width:100%;max-width:360px;border-radius:18px;padding:12px 14px;margin-bottom:10px;text-align:left;
-  background:linear-gradient(180deg,rgba(43,26,96,.75),rgba(20,12,52,.85));border:1.5px solid rgba(217,178,90,.55);box-shadow:inset 0 0 0 1px rgba(255,236,170,.12),0 8px 22px rgba(0,0,0,.35)}
-#nqw .wbox h4{font:800 12px Outfit,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffe28a;margin:0 0 8px}
-#nqw .wrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(201,184,255,.12);font-size:14.5px;line-height:1.3}
-#nqw .wrow:first-of-type{border-top:0}
-#nqw .wrow img{width:34px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-#nqw .wrow span{flex:1}
-#nqw .wrow small{display:block;color:#a9a3d6;font-size:12.5px}
-#nqw .wrow b.amt{flex:none;font:800 15px Outfit,sans-serif;color:#ffe28a;white-space:nowrap}
-#nqw .wrow b.amt.ms{color:#d7b8ff}
-#nqw .wpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;margin-bottom:10px}
-#nqw .wcur{border-radius:18px;padding:12px 10px;text-align:center;background:linear-gradient(180deg,rgba(43,26,96,.75),rgba(20,12,52,.85));border:1.5px solid rgba(217,178,90,.55)}
-#nqw .wcur img{width:44px;height:44px;object-fit:contain}
-#nqw .wcur b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;color:#ffe28a;margin-top:2px}
-#nqw .wcur.ms b{color:#d7b8ff}
-#nqw .wcur small{display:block;font-size:12.5px;color:#c4bdea;line-height:1.3;margin-top:2px}
-#nqw .wladder{display:flex;justify-content:space-between;gap:6px;margin-top:4px}
-#nqw .wladder div{flex:1;text-align:center;border-radius:12px;padding:8px 4px;background:rgba(255,226,138,.08);border:1px solid rgba(255,226,138,.3);font-size:12.5px;color:#e9e4ff;line-height:1.25}
-#nqw .wladder div b{display:block;font:800 18px Outfit,sans-serif;color:#ffe28a}
-#nqw .wtags{display:flex;flex-wrap:wrap;gap:6px}
-#nqw .wtags span{font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(215,184,255,.12);border:1px solid rgba(215,184,255,.35);color:#efe6ff}
-#nqw .wnote{font-size:13px;color:#a9a3d6;max-width:330px;margin:2px 0 6px;line-height:1.4}
 #nqw .wbot{flex:none;display:flex;gap:10px;padding:10px 18px 0}
 #nqw .wbot button{flex:1;min-height:52px;border-radius:14px;font-family:'Metal Mania',cursive;font-size:21px;letter-spacing:.03em;color:#ffeab8;cursor:pointer;
   background:radial-gradient(120% 90% at 50% 0%,rgba(185,140,255,.32),transparent 60%),linear-gradient(180deg,#3b2384,#24135e 55%,#170b40);border:2px solid #d9b25a;
@@ -59,7 +33,6 @@ const css=`
 #nqw .wbot button:active{transform:translateY(3px);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #0b0624}
 #nqw .wbot button.ghost{flex:0 0 34%;background:rgba(255,255,255,.04);border-color:rgba(201,184,255,.4);color:#d6ccff;box-shadow:none}
 #nqw .wbot button.gold{background:linear-gradient(180deg,#ffe9a6,#f2c866 60%,#c99a3a);color:#2a1546;text-shadow:none;border-color:#fff2c4}
-
 #nqw .wpg h2{font-size:30px}
 #nqw p.wsub{font-size:14.5px;line-height:1.42;color:#cfc9f2;max-width:320px;margin:10px 0 0}
 #nqw p.wsub b{color:#ffe28a}
@@ -196,12 +169,8 @@ const css=`
 @keyframes nqwknob{0%,70%,100%{margin-left:0}35%{margin-left:14px}}
 #nqw .wswipe:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#nqw .wpg.on .wbook,#nqw .wswipe .knob,#nqw .wswipe .lbl i{animation:none!important}}
-@keyframes nqwshut{to{opacity:0;transform:perspective(600px) rotateY(-70deg);transform-origin:left center}}
-@keyframes nqwopen{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @media (max-height:760px){#nqw .wfan{height:min(38vh,210px)}#nqw .wbadges figure{width:28%}#nqw .wbadges img{max-width:76px}#nqw .wbook{width:min(44vw,170px)}#nqw .wloot figcaption{font-size:10.5px}#nqw .wcurx{padding:9px;margin-top:8px}#nqw .wico{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){#nqw .wc,#nqw .wcurx,#nqw .wbadges figure{opacity:1!important;animation:none!important}#nqw .wc.l{transform:translate(-112%,-44%) rotate(-13deg)}#nqw .wc.r{transform:translate(12%,-44%) rotate(13deg)}}
-
-
 /* buttons: gold-trimmed leather plaques with a light sweep */
 #nqw .wbot{align-items:center;gap:10px}
 #nqw .wbot button.wgo{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;
@@ -226,14 +195,11 @@ const css=`
 #nqw .wbot button.wback:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0624}
 #nqw .wbot button.wlook{flex:none;width:auto;min-height:56px;padding:0 10px;background:none;border:0;box-shadow:none;font:600 15px Outfit,sans-serif;color:#cfc4ff;text-decoration:underline;text-underline-offset:4px;text-shadow:none}
 @media (prefers-reduced-motion:reduce){#nqw .wbot button.wgo::before,#nqw .wbot button.wgo.gold{animation:none}}
-
-@media (max-height:900px){#nqw .whero{width:76px;height:76px;margin:2px 0 2px}#nqw h2{font-size:29px;margin:2px 0 4px}#nqw p.wlead{font-size:15px;margin-bottom:10px}
-  #nqw .wrow{padding:4px 0;font-size:14px}#nqw .wrow img{width:28px;height:28px}#nqw .wbox{padding:9px 12px;margin-bottom:8px}#nqw .wbox h4{margin-bottom:4px}#nqw .wladder div{padding:6px 3px}}
-@media (max-height:760px){#nqw .whero{width:58px;height:58px}#nqw h2{font-size:26px}#nqw p.wlead{font-size:14px;line-height:1.38;margin-bottom:8px}#nqw .wkick{margin-top:0}
-  #nqw .wrow{padding:3px 0;font-size:13.5px}#nqw .wrow small{font-size:11.5px}#nqw .wrow img{width:24px;height:24px}#nqw .wnote{font-size:12px;margin:0 0 4px}#nqw .wtags span{font-size:12px;padding:4px 9px}
-  #nqw .wbot button{min-height:48px;font-size:19px}#nqw .wlogo{max-height:18vh}}
-@media (max-height:690px){#nqw .whero{display:none}#nqw .wrow small{display:none}}
-@media (prefers-reduced-motion:reduce){#nqw .whero{animation:none}#nqw .wrail{transition:none}}
+@media (max-height:900px){#nqw h2{font-size:29px;margin:2px 0 4px}
+  }
+@media (max-height:760px){#nqw h2{font-size:26px}#nqw .wkick{margin-top:0}
+  #nqw .wbot button{min-height:48px;font-size:19px}}
+@media (prefers-reduced-motion:reduce){#nqw .wrail{transition:none}}
 `;
 
 function pages(){
@@ -294,7 +260,7 @@ function draw(){ if(!el) return;
    then the cover opens with the finger. Past halfway it finishes opening and starts; let go early and it springs back.
    A tap (or Enter) plays the same opening by itself. */
 function bindSwipe(){ const sw=el&&el.querySelector(".wswipe"), bk=el&&el.querySelector(".wpg:last-child .wbook"); if(!sw) return;
-  let x0=null, p=0, moved=false, busy=false, off=false, tw=0; const cov=bk&&bk.querySelector(".c");
+  let x0=null, p=0, moved=false, busy=false, off=false, tw=0; 
   const set=v=>{ p=Math.max(0,Math.min(1,v)); sw.style.setProperty("--s",p); if(!bk) return; bk.style.setProperty("--p",p); bk.classList.toggle("moving",p>0.005);
     const now=p>=.18; if(now!==off){ off=now; if(off){ try{ SFX.tap(); }catch(_){} try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){} } } };   /* a click as the strap comes clear */
   const tween=(to,T,done)=>{ cancelAnimationFrame(tw); const from=p, t0=performance.now();

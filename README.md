@@ -3,7 +3,7 @@
 The official NYTEGAZE fan app: shows, music, band pages, merch, giveaways and video.
 It's a web app, so fans don't need an app store. They scan the QR code, open the app and save it to their home screen.
 
-**Live app:** https://carangeconcept.github.io/NyteGaze-/
+**Live app:** https://nytegaze.com
 
 ## Get it on your phone
 - **iPhone:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
@@ -52,12 +52,13 @@ Share each file or folder as **Anyone with the link → Viewer**, or it won't ap
 Shows move from Upcoming to Past on their own once the date passes.
 
 ## Still to do
-- Giveaway entries, fan wall posts and mailing-list signups are only saved on each fan's phone for now.
-  They need a small backend (for example Firebase or Supabase) before a real giveaway runs.
-- Real songs, videos, photos, flyers and member info.
+- See the "NYTEGAZE app review and game plan" doc.
 
 ## Files
-- `index.html`: the whole app
+- `index.html`: the core app, the band info block and Home
+- `quest.js` (Quest Book), `shards.js` (Moonshards and Looks), `arcade.js` (Skull Arcade), `welcome.js`, `help.js`, `live.js`, `fx-earn.js`, `god.js`
+- `rpg.js` and `rpg/`: the NYTEGAZE RPG, copied in from the Band Game folder. Don't edit it here.
+- `band/`: the private Band Room
 - `manifest.webmanifest`: app name, colors and icons for "Add to Home Screen"
 - `sw.js`: lets the app open offline and load fast
 - `img/`: logo and app icons

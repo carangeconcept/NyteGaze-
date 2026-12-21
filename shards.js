@@ -47,7 +47,6 @@ const ITEMS=[
   {id:"fl-void",type:"flair",name:"Void Vortex",cost:300,desc:"A swirling purple vortex opens behind your crest, with stars caught in orbit."},
   {id:"fl-storm",type:"flair",name:"Storm Crown",cost:450,desc:"Live lightning crackles around your crest in white-hot arcs."}
 ];
-const TABS=[["cover","Book covers"],["skin","App skins"],["sleeve","Card sleeves"],["title","Titles"],["flair","Crest flair"]];
 /* shop rows: each look type gets its own headed, swipeable row with a sticker icon */
 const CATS=[
   {k:"cover", name:"Book covers", ic:"img/icons/u-book.webp", sub:"Dress your Quest Book"},
@@ -83,8 +82,7 @@ const LEGACY_COVER="cov-luna";
 const DEFAULTS={cover:STARTER_BOOK.id,skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
 /* Ghost Light frames: silver copies of the sticker frames (img/frames/ghost, same names) */
 const GHOST_FRAMES={".sp-g0":"g0",".sp-g1":"g1",".sp-g2":"g2",".sp-g3":"g3",".sp-g4":"g4",".sp-g5":"g5",".sp-g6":"g6",".sp-g7":"g7","nav.stkp":"nav","#qhudbar.stkp":"hudbar",
-  ".sp-player":"player",".sp-tracks":"tracks",".sp-poll":"poll",".sp-chips":"chips",".sp-mini":"mini",".qhud":"qhud",".qtrack":"qtrack",
-  ".qstat:nth-child(1)":"st1",".qstat:nth-child(2)":"st2",".qstat:nth-child(3)":"st3",".qstat:nth-child(4)":"st4"};
+  ".sp-player":"player",".sp-tracks":"tracks",".sp-poll":"poll",".sp-chips":"chips",".sp-mini":"mini"};
 
 /* ---------- crest flair: animated effects layered around the level crest ----------
    Each flair = a back layer (behind the crest art) and a front layer (over it), built from a few
@@ -402,9 +400,6 @@ ${skinCSS()}
 .sebal>img{width:52px;height:52px;margin:-6px 0;filter:drop-shadow(0 0 8px rgba(185,140,255,.7))}
 .sebal b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:36px;line-height:1;color:#fff;text-shadow:0 0 12px rgba(185,140,255,.9)}
 .sebal span{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e3cbff;margin-top:2px}
-.sehead{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 6px;text-align:left}
-.sehead span{font-family:'Metal Mania',cursive;font-size:21px;line-height:1.1;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.5)}
-.sehead i{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#1a1030;background:#ffe28a;border-radius:8px;padding:4px 10px;box-shadow:0 2px 0 #6a4a10}
 .selist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .selist[hidden]{display:none}
 .ew{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:11px;border:1.5px dashed rgba(217,184,255,.38);background:rgba(10,8,34,.55);text-align:left}
@@ -427,22 +422,11 @@ ${skinCSS()}
 .ew .er .elk{width:34px;height:34px;opacity:.85}
 @media (max-width:370px){.ew{gap:8px;padding:7px 8px 7px 6px}.ew>img{width:40px;height:40px}.ew .et b{font-size:14.5px}.ew .et small{font-size:12.5px}.ew .er{min-width:50px}.ew .er strong{font-size:20px}.ew .epb{flex-basis:48px}}
 .qmodal .selist{margin:10px 0 14px;max-height:52vh;overflow:auto}
-.shtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 10px;padding:2px}
-.shtabs::-webkit-scrollbar{display:none}
-.shtabs button{flex:none;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--dim);border:1.5px dashed rgba(217,184,255,.35)}
-.shtabs button.on{color:#1a1030;background:#d9b8ff;border-style:solid;border-color:#34162a;box-shadow:0 2px 0 #34162a;transform:rotate(-1deg)}
 .shgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shitem{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;border:1.5px dashed rgba(217,184,255,.3);background:rgba(255,255,255,.025);text-align:left}
 .shitem.on{border-style:solid;border-color:#d9b8ff;box-shadow:0 0 14px -4px #b98cff}
 .shitem b{font-size:13px;line-height:1.2}.shitem small{font-size:11px;color:var(--dim);line-height:1.3;flex:1}
-.shbtn{margin-top:4px;padding:7px;border-radius:8px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(217,184,255,.14);color:#e9dcff;border:1px solid rgba(217,184,255,.4)}
-.shbtn img{width:20px;height:20px;margin:-4px 0}
-.shbtn.buy{background:#d9b8ff;color:#1a1030;border-color:#34162a;box-shadow:0 2px 0 #34162a}.shbtn.buy.short{background:#3a2f63;color:#e6dcff;border-color:#6b5a9e;box-shadow:0 2px 0 #1a1030}
 /* all five shop tabs stay visible (wrap instead of scrolling off), with bigger tap areas */
-.shtabs{flex-wrap:wrap;overflow:visible;row-gap:7px}
-.shtabs button{padding:9px 12px;position:relative}.shtabs button::before{content:"";position:absolute;inset:-4px -3px}
-.shbtn{min-height:36px;position:relative}.shbtn::before{content:"";position:absolute;inset:-4px 0}
-.shbtn.eq{background:none;color:#9dffd0;border-color:rgba(157,255,208,.5)}
 /* previews */
 .pv{height:74px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:#0b0a26}
 .pv-art{height:auto;aspect-ratio:2/3;background:#05040f}.pv-art img{width:100%;height:100%;object-fit:cover;display:block}
@@ -452,7 +436,6 @@ ${skinCSS()}
 .pv-cover[data-cover="bone"] i{background:linear-gradient(150deg,#efe6d2,#b9ab8c);outline:2px solid #b07a2a;outline-offset:-5px}
 .pv-cover[data-cover="neon"] i{background:#07060f;box-shadow:0 0 0 2px #3dffb0,0 0 14px #3dffb0,inset 0 0 12px #ff3df2}
 .pv-cover[data-cover="gold"] i{background:linear-gradient(150deg,#ffe28a,#b8862a 55%,#6a4a10)}
-@keyframes shglitch{50%{transform:translate(-48%,-50%) skewX(4deg)}}
 `;
 const css2=`
 /* shop layout: looks first */
@@ -461,8 +444,6 @@ const css2=`
 .shbal{display:flex;align-items:center;gap:2px;min-height:44px;padding:4px 12px 4px 6px;border-radius:999px;border:2px solid #ffe28a;background:linear-gradient(160deg,#3c2478,#140c3a);box-shadow:0 2px 0 #6a4a10,0 0 14px -4px rgba(255,226,138,.7)}
 .shbal img{width:34px;height:34px;margin:-4px 0}.shbal b{font-family:'Metal Mania',cursive;font-weight:400;font-size:22px;color:#fff;text-shadow:0 0 10px rgba(185,140,255,.9)}
 .shaff{margin:8px 2px 10px;font-size:14px;line-height:1.35;color:#d6ccf5}.shaff b{color:#ffe28a;font-size:16px}.shaff.yes{color:#fff}
-.shsub{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px;font-family:'Metal Mania',cursive;font-size:19px;color:#ffe28a;text-shadow:0 0 10px rgba(255,190,90,.45)}
-.shsub i{font-family:Archivo,sans-serif;font-style:normal;font-size:12px;font-weight:800;color:#d6ccf5;letter-spacing:.04em}
 .shrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px 14px;padding:4px 14px 10px;scroll-padding:0 14px}
 .shrow::-webkit-scrollbar{display:none}
 .shrow .shitem{flex:0 0 38%;max-width:150px;scroll-snap-align:start}
@@ -476,12 +457,10 @@ button.shitem:active{transform:scale(.97)}
 .shtag.can{background:#ffe28a;color:#1a1030;border-color:#6a4a10;box-shadow:0 2px 0 #6a4a10}
 .shtag.eq{background:none;color:#9dffd0;border-color:rgba(157,255,208,.55)}
 .shtag.own{background:none;color:#d9b8ff;border-color:rgba(217,184,255,.5)}
-#qshop .shtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#qshop .shtabs button{min-height:46px;padding:4px 4px;font-size:12.5px;line-height:1.15;text-align:center;letter-spacing:.02em}
 .shhelp{display:flex;align-items:center;gap:8px;min-height:44px;margin:16px auto 8px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,226,138,.4);background:rgba(12,8,38,.55);color:#ffe28a;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
 .shhelp .q{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#ffe28a;color:#1a1030;font-weight:900;font-size:13px}
 #shearn{text-align:center}#shearn .shhelp{display:inline-flex}
-.shearn{margin:18px 0 10px}.shearn .sehead{min-height:44px;padding:4px 2px}
+.shearn{margin:18px 0 10px}
 .shearn:not(.open){padding:6px 12px}
 .shnote{font-size:12px;margin-top:8px}
 /* earn toast */
@@ -510,23 +489,12 @@ button.shitem:active{transform:scale(.97)}
 .pvspine{position:absolute;left:0;top:0;bottom:0;width:11%;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.12) 60%,rgba(0,0,0,.25))}
 .pvpages{position:absolute;right:-7px;top:4px;bottom:4px;width:7px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(180deg,#efe6d2 0 2px,#c9bda0 2px 3px);transform:rotateY(60deg);transform-origin:left}
 @keyframes pvfloat{50%{transform:rotateY(-8deg) rotateX(1deg) translateY(-5px)}}
-.pvphone{position:relative;width:128px;height:220px;border-radius:22px;border:3px solid #2a2450;background:var(--sbg);overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 2px #ffe28a}
-.pvsky{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 60%,#fff,transparent),radial-gradient(1px 1px at 30% 78%,#fff,transparent),var(--sg);opacity:.55}
-.pvlogo{position:relative;display:block;margin-top:18px;font-family:'Metal Mania',cursive;font-weight:400;font-size:16px;background:var(--sg);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
-.pvbar{position:relative;height:8px;margin:12px 16px 0;border-radius:6px;background:var(--sg)}
-.pvcards{position:relative;display:flex;justify-content:center;gap:6px;margin-top:14px}.pvcards i{width:28px;height:40px;border-radius:5px;box-shadow:0 0 10px -2px currentColor}
-.pvnav{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-around;padding:6px;border-radius:12px;background:rgba(0,0,0,.45)}.pvnav i{width:12px;height:12px;border-radius:50%}
-.pvbig{transform:scale(2.2);margin:50px 0}.pvbig .pv{background:none;width:80px}
-.pvplate{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:16px;border:2px solid #ffe28a;background:linear-gradient(160deg,#3c2478,#140c3a);box-shadow:0 3px 0 #6a4a10;text-align:left}
-.pvplate img{width:58px;height:58px}.pvplate small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d9b8ff}
-.pvplate b{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:24px;color:#ffe28a;line-height:1.1}.pvplate span{display:block;font-size:11px;color:#d6ccf5}
 .shburst{position:absolute;left:50%;top:50%;pointer-events:none}
 .shburst i{position:absolute;width:12px;height:12px;margin:-6px;opacity:0;background:#ffe28a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .shpv.won .shburst i{animation:shb .9s ease-out var(--d) forwards}
 @keyframes shb{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-120px) scale(1.3)}}
 .shpv.won .shpvstage>div:first-child{animation:shpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes shpop{40%{transform:scale(1.08)}}
-.shpv.won .pvbig{animation:none}
 `;
 const css3=`
 /* ===== shop rows: one headed, swipeable row per look type ===== */
@@ -563,7 +531,6 @@ const css3=`
 .shcoach p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.38;color:#efeaff}
 .shcoach p b:first-child{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:19px;color:#ffe28a;line-height:1.1;margin-bottom:2px}
 .shcoach p b{color:#ffe28a}
-.shcoach .coskip{flex:1 0 100%;min-height:40px;margin-top:2px;background:none;border:0;font:700 13.5px Outfit,sans-serif;color:#cfc4ff;text-decoration:underline;text-underline-offset:3px}
 .shcoach .cowait{position:relative;flex:none;width:36px;height:50px}
 .shcoach .cowait img{width:36px;height:50px;object-fit:cover;border-radius:4px;border:1.5px solid #ffe28a;transform:rotate(6deg);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 10px rgba(255,226,138,.5)}
 .shcoach .cowait i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:10px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:6px;padding:1px 4px}
@@ -599,7 +566,6 @@ const css3=`
 .shgo2.shbuyglow:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:shsweep 1.8s ease-in-out infinite}
 @keyframes shbuypulse{0%,100%{box-shadow:0 4px 0 #8a5a14,0 0 16px 2px rgba(255,214,120,.6);transform:scale(1)}50%{box-shadow:0 4px 0 #8a5a14,0 0 40px 12px rgba(255,214,120,.95);transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.shitem.shstart,.shstart .shsweep:after,.shstart .shsparks i,.shstart .shtapme,.shbuytap,.shgo2.shbuyglow,.shgo2.shbuyglow:after{animation:none}}
-
 .shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
 #qshop .shrow{padding-top:9px}
 .pv.pv-skin2,.pv.pv-sleeve2,.pv.pv-title2{height:auto;background:none;overflow:visible}
@@ -713,8 +679,8 @@ html[data-ttl="neon"] .ttrow:has(> #qbTitle)::before{background-image:url(img/ba
 const FLAIR_CSS=`
 .fx{position:absolute;inset:-40%;pointer-events:none;container-type:size;display:block}
 .flb{z-index:0}.flf{z-index:2}
-.lvc>img,.lvc2>img,.fxc>img{z-index:1}
-.lvc>b,.lvc2>b,.fxc>b{position:relative;z-index:3}
+.lvc>img,.fxc>img{z-index:1}
+.lvc>b,.fxc>b{position:relative;z-index:3}
 #qhudbar .md{position:relative;z-index:4}
 .fx i,.fx svg{position:absolute;left:50%;top:50%;display:block}
 .fx svg{left:0;top:0;width:100%;height:100%;overflow:visible}

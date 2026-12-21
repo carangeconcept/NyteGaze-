@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <script>
 /* First book: decided once, before anything below saves a thing. A phone that has never opened the app (nothing saved at all)
    starts with no Quest Book and gets one in the Moonshard Shop ("Start my Book"); any saved data means a fan from before, who keeps theirs. */
@@ -14,7 +15,6 @@
     .forEach(function(k){ localStorage.removeItem("nq_"+k); });
   localStorage.setItem("nq_resetEpoch",E); }catch(e){} })();
 </script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04051a">
 <title>NYTEGAZE</title>
@@ -28,7 +28,7 @@
 <meta name="description" content="The official NYTEGAZE app: shows, music, videos, the band and the merch store.">
 <meta property="og:title" content="NYTEGAZE">
 <meta property="og:description" content="Shows, music, videos, the band and the merch store.">
-<meta property="og:image" content="img/icon-512.png">
+<meta property="og:image" content="https://nytegaze.com/img/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -63,10 +63,7 @@ header{padding:calc(12px + var(--safe-t)) 18px 6px;display:flex;align-items:cent
 .logo{height:52px;cursor:pointer;transition:opacity .4s,transform .4s}
 .logo img{height:100%;display:block}
 .logo.hide{opacity:0;transform:translateY(-6px);pointer-events:none}
-.hero-logo{display:block;width:36%;max-width:150px;margin:0 auto 2px;animation:pulse 5s ease-in-out infinite}
 @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.15)}}
-.logo-wrap{position:relative}
-.logo-wrap::before{content:"";position:absolute;left:15%;right:15%;top:15%;bottom:15%;border-radius:50%;background:radial-gradient(closest-side,rgba(90,100,255,.35),transparent);animation:aura 5s ease-in-out infinite;pointer-events:none}
 @keyframes aura{50%{transform:scale(1.15);opacity:.6}}
 @keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
 .iconbtn[hidden]{display:none!important}
@@ -126,7 +123,6 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 }
 @media(max-width:375px){#rpgEntry{gap:8px}#rpgEntry b{font-size:20px}#rpgEntry .go{padding:0 12px}}
 .tap{transition:transform .15s}.tap:active{transform:scale(.97)}
-
 /* hero */
 .hero{padding:18px 16px;text-align:center}
 .hero .tag{font-size:13px;letter-spacing:.35em;color:var(--dim);text-transform:uppercase}
@@ -134,11 +130,7 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .count div{min-width:62px;padding:10px 6px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
 .count b{display:block;font-size:26px;font-family:"JetBrains Mono",monospace;color:#fff;text-shadow:0 0 12px #6a7bff}
 .count span{font-size:10px;letter-spacing:.2em;color:var(--dim)}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.quick button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.quick svg{width:30px;height:30px}
 .gx{filter:drop-shadow(0 0 3px rgba(90,120,255,.9)) drop-shadow(0 0 8px rgba(120,90,255,.45))}
-
 /* flyers */
 .flyer{aspect-ratio:4/5;border-radius:18px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background-size:cover;background-position:center}
 .flyer .fl-date{font-family:'Metal Mania',cursive;font-size:48px;line-height:1;text-shadow:0 0 14px #5c6bff,0 0 30px #8b62ff}
@@ -146,24 +138,20 @@ span.btn.ghost{min-height:0;box-shadow:none;transform:none!important}
 .flyer .fl-city{color:#ddd;font-size:14px}
 .flyer .stamp{position:absolute;top:14px;right:14px}
 .flyer-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-
 /* player */
 .np{display:flex;gap:14px;align-items:center}
 /* die-cut sticker panels (frames in img/frames, same style rule as the badges) */
-
 /* RULE: every panel is a die-cut sticker (frames in img/frames). Panels are tagged automatically in page order, 8 colors repeating. */
 .sp-g0{border-image-source:url(img/frames/g0.webp)!important}.sp-g1{border-image-source:url(img/frames/g1.webp)!important}.sp-g2{border-image-source:url(img/frames/g2.webp)!important}.sp-g3{border-image-source:url(img/frames/g3.webp)!important}.sp-g4{border-image-source:url(img/frames/g4.webp)!important}.sp-g5{border-image-source:url(img/frames/g5.webp)!important}.sp-g6{border-image-source:url(img/frames/g6.webp)!important}.sp-g7{border-image-source:url(img/frames/g7.webp)!important}
 .sp-auto{border-width:15px!important;border-image-slice:64 fill!important;overflow:visible!important}
 .card.sp-auto{padding:6px 4px!important;margin-left:-6px;margin-right:-6px}
-.qsec.sp-auto,.qdeckrow.sp-auto{padding:4px 2px!important;margin-left:-6px;margin-right:-6px}
+.qsec.sp-auto{padding:4px 2px!important;margin-left:-6px;margin-right:-6px}
 .sp-auto.wu,.sp-auto.wu-row{padding:0!important}
 .sp-auto .thumb{border-radius:6px;overflow:hidden}
-.quick button.sp-auto{border-width:10px!important;padding:4px 0 6px!important;margin:0!important}
 .past.sp-auto{border-width:11px!important;margin:0!important;padding:0!important;overflow:hidden!important}
 .past.sp-auto .cover,.past.sp-auto img.cover{border-radius:4px}
 /* rows inside sticker panels: dashed ink outlines instead of a second frame */
-.qq2,.qitem,.qquest,.sp-auto .v,.qstampbtn{border:1.5px dashed rgba(255,226,138,.32)!important;border-radius:10px!important;background:rgba(255,255,255,.025)!important}
-.qq2.done{border-color:rgba(157,255,208,.5)!important}
+.qitem,.sp-auto .v{border:1.5px dashed rgba(255,226,138,.32)!important;border-radius:10px!important;background:rgba(255,255,255,.025)!important}
 nav.stkp{border-width:12px!important;border-image-source:url(img/frames/nav.webp)!important;border-image-slice:60 fill!important;padding:0!important}
 nav.stkp button{padding:3px 0!important}
 nav.stkp{background:rgba(9,8,34,.94)!important;background-clip:border-box!important;border-radius:22px!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -210,7 +198,6 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;padding:9px;border-radius:999px;font-size:14px;color:var(--dim)}
 .seg button.on{background:linear-gradient(100deg,#3346ff,#7b5cff 55%,#d86fe6);color:#fff}
-
 /* band */
 .member{display:flex;align-items:center;gap:14px}
 .avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:'Metal Mania',cursive;font-size:34px;flex:none;position:relative}
@@ -227,7 +214,6 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .facts .fstk{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transition:transform .25s}
 .facts div:active .fstk{transform:rotate(-8deg) scale(.92)}
 .facts small{display:block;color:var(--dim);font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px}
-
 /* socials */
 .socials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .socials.round{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
@@ -257,7 +243,6 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 #mVideos{scroll-margin-top:120px}
 .soc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--text);font-size:12px}
 .soc svg{width:32px;height:32px}
-
 /* merch */
 .merch-item{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
 .merch-img{aspect-ratio:1;display:grid;place-items:center;position:relative}
@@ -265,7 +250,6 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .merch-item .info{padding:10px 12px}
 .merch-item .info b{display:block;font-size:14px}
 .soon{position:absolute;top:8px;left:8px}
-
 /* giveaway */
 .gwtier{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
 .gwtier .gwi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:rgba(185,140,255,.12);border:1px solid rgba(185,140,255,.35)}
@@ -286,11 +270,9 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .task .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:14px}
 .task.done .chk{background:var(--cyan);border-color:var(--cyan);color:#000}
 .task .t{flex:1;font-size:14px}.task .pts{color:var(--gold);font-size:12px;font-family:"JetBrains Mono"}
-
 /* video */
 .vid{border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;display:grid;place-items:center;position:relative}
 .vid video{width:100%;height:100%;object-fit:cover}
-
 /* fan wall */
 .note{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);margin-bottom:8px;border-left:3px solid #6a7bff}
 .note b{font-size:13px;color:var(--cyan)}.note p{font-size:14px;margin-top:3px}
@@ -305,7 +287,6 @@ main{padding-bottom:calc(var(--navtop,86px) + 64px)!important}
 .poll .cp-sug{text-align:center!important;font-weight:800;letter-spacing:.04em;color:#ffe28a;border-color:rgba(255,226,138,.55)!important}
 .cp-msg{text-align:center;padding:16px 12px 12px}.cp-msg b{display:block;font-family:"Metal Mania",serif;font-weight:400;font-size:21px;color:#ffe28a;letter-spacing:.02em}.cp-msg span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
 .cp-err{display:none;margin:-2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,110,199,.1);border:1px solid rgba(255,110,199,.35);font-size:13px;color:#ffd1ec}.cp-err.on{display:block}
-
 /* nav */
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));width:calc(100% - 24px);max-width:456px;z-index:5;
   display:flex;justify-content:space-around;padding:8px;border-radius:26px;background:rgba(8,10,40,.8);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -315,7 +296,6 @@ nav svg{width:26px;height:26px;opacity:.55;transition:.25s}
 nav button.on .nstk{opacity:1;filter:drop-shadow(0 0 6px rgba(140,120,255,.8));transform:translateY(-3px) scale(1.18) rotate(-4deg)}
 .stk{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:transform .2s}
 .tap:active .stk,.member:active .stk{transform:scale(.9) rotate(-6deg)}
-.quick .stk{width:44px;height:44px}
 .member .stk{width:48px;height:48px;margin:-4px}
 h2.hs::before{display:none}
 .hstk{width:26px;height:26px;margin:-6px 0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
@@ -366,7 +346,6 @@ header>.row{flex:none}
 .apsw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#8a80a8;box-shadow:0 2px 0 #34162a;transition:transform .25s,background .25s}
 .aprow.on .apsw{background:#c3ff57;background-image:radial-gradient(rgba(52,22,42,.22) 1px,transparent 1.4px);background-size:5px 5px}
 .aprow.on .apsw::after{transform:translateX(22px);background:#ffe28a}
-
 #splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#141a6a 0%,#04051a 65%);transition:opacity .7s,visibility .7s;cursor:pointer}
 #splash img{width:70%;max-width:320px;animation:zin 1.4s cubic-bezier(.2,.8,.2,1) both,pulse 4s 1.4s ease-in-out infinite}
 @keyframes zin{from{opacity:0;transform:scale(.6) rotate(-4deg);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
@@ -543,23 +522,10 @@ details.howto summary::-webkit-details-marker{display:none}
 .logo.hasls{height:58px;margin-bottom:-6px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:2px 3px 3px;border-radius:12px;border:1px solid rgba(255,226,138,.4);background:linear-gradient(180deg,rgba(28,20,90,.78),rgba(8,7,32,.85));box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
 .logo.hasls>img{height:calc(100% - 21px)!important;width:auto;max-width:56px;object-fit:contain}
 @media (max-width:374px){.logo.hasls{height:51px;margin-bottom:-7px}}
-.logo .livestats.inlogo{display:flex;flex-direction:column;align-items:center;margin:2px 0 0!important;padding:0;opacity:1!important;font-size:8.5px;line-height:8.5px;letter-spacing:.02em;color:#d6ccf5;white-space:nowrap;text-align:center}
-.logo .livestats.inlogo[hidden]{display:none}
 .logo.hasls:has(.livestats[hidden])>img{height:100%!important}
-.logo .livestats.inlogo b{color:#fff;font-size:9.5px;font-weight:800}
-.logo .livestats.inlogo .ldot{width:5px;height:5px;margin-right:3px;vertical-align:1px}
-.logo .livestats.inlogo #lsTotalWrap{margin-top:1px}
-.logo .livestats.inlogo #lsTotalWrap::before{content:none!important}
-#qhudbar .livestats.ontab{position:absolute!important;z-index:5;top:0!important;left:50%!important;transform:translate(-50%,calc(-50% - 8px))!important;opacity:1!important;flex:none!important;display:flex;align-items:center;gap:6px;margin:0!important;padding:2px 10px;border-radius:99px;border:1px solid rgba(255,226,138,.45);background:#120c34;font-size:10px;line-height:1.3;letter-spacing:.03em;color:#d6ccf5;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-.livestats.ontab[hidden]{display:none}
-.livestats.ontab b{color:#fff;font-size:10.5px}.livestats.ontab .ldot{width:6px;height:6px;margin-right:4px;display:inline-block;vertical-align:0}
-.livestats.ontab #lsTotalWrap::before{content:"· ";color:rgba(255,226,138,.6)}
-.livestats.inhdr{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0 0 0 -6px;padding:2px 5px;border-radius:8px;border:1px solid rgba(255,226,138,.22);background:rgba(10,7,30,.5);font-size:9px;line-height:1.15;letter-spacing:.02em;color:#d6ccf5;white-space:nowrap}
-.livestats.inhdr[hidden]{display:none}
-.livestats.inhdr b{color:#fff;font-size:10px}.livestats.inhdr .ldot{width:6px;height:6px;margin-right:4px;display:inline-block;vertical-align:1px}
 .livestats .ls1{display:inline}
 .livestats:not(.inhdr) #lsTotalWrap::before{content:" · "}
-.livestats.inhud{flex:1 0 100%;margin:1px 0 -3px;font-size:10.5px;letter-spacing:.05em;opacity:.9}.livestats.inhud .ldot{width:6px;height:6px;margin-right:5px}.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
+.livestats{margin:-4px auto 10px;text-align:center;font-size:11.5px;letter-spacing:.06em;color:var(--dim,#a99cc9);opacity:.85}.livestats b{color:#e9e2ff;font-weight:800}.livestats .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:6px;vertical-align:1px;animation:ldp 2s ease-in-out infinite}@keyframes ldp{50%{opacity:.4}}
 /* framed header panel (styled like the RPG panel): logo, music player (sound button inside it), ? top right; slim "just joined" ticker centred underneath */
 #app>header{position:relative;z-index:5;flex-wrap:wrap;row-gap:0;align-items:center;margin:calc(4px + var(--safe-t)) 16px 0;padding:0 2px!important;gap:6px!important;border-style:solid;border-color:transparent;border-width:12px;border-image:url(img/frames/hudbar.webp) 56 fill round}
 #app>header .logo{height:46px;align-self:center}
@@ -747,15 +713,14 @@ details.howto summary::-webkit-details-marker{display:none}
       <h1 class="big">Shop</h1>
       <div class="seg stkp sp-chips stabs" id="storeSeg" role="tablist"><button data-st="shards" role="tab"><img src="img/icons/m-shard.webp" alt="">Looks</button><button data-st="merch" role="tab"><img src="img/icons/hanger.webp" alt="">Merch</button></div>
       <div class="stpane" id="stMerch">
-        <div class="qsec" id="sdearn"></div>
         <h2 class="hs"><img class="hstk" src="img/icons/hanger.webp" alt="" decoding="async">Official merch</h2>
         <p class="muted" style="margin:-4px 4px 12px">Official NYTEGAZE gear. Every shirt comes with a free collector card.</p>
         <div class="grid2" id="merch"></div>
-        <div class="qsec" id="qvault"></div>
+        <div class="qsec stkp sp-auto sp-g1" id="qvault"></div>
         <button class="tap" data-go="staff" style="display:block;margin:26px auto 6px;padding:10px 16px;border-radius:12px;border:1px dashed var(--line);color:var(--dim);font-size:13px"><img class="tstk" src="img/icons/lock.webp" alt="" decoding="async"> Merch table (band only)</button>
       </div>
       <div class="stpane" id="stShards" hidden>
-        <div class="qsec" id="qshop"></div>
+        <div class="qsec stkp sp-auto sp-g2" id="qshop"></div>
       </div>
     </section>
   </main>
@@ -1109,7 +1074,6 @@ function confetti(n=40){
   }
 }
 const STK=(n,c="stk")=>`<img class="${c}" src="img/icons/${n}.webp" alt="" decoding="async">`;
-const ICO = { home:STK("home"), shows:STK("shows"), music:STK("music"), band:STK("band"), store:STK("hanger"), gift:STK("gift"), merch:STK("hanger"), video:STK("video") };
 const ICONS = {
   Instagram:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M7 1.5 L17 1.5 L22.5 7 L22.5 17 L17 22.5 L7 22.5 L1.5 17 L1.5 7 Z M12 6.6 A5.4 5.4 0 1 0 12.01 6.6 Z M12 9 A3 3 0 1 1 11.99 9 Z M17.6 4.4 L18.4 5.6 L19.6 6.4 L18.4 7.2 L17.6 8.4 L16.8 7.2 L15.6 6.4 L16.8 5.6 Z"/></svg>',
   TikTok:'<svg class="gx" viewBox="0 0 24 24"><path fill="url(#gx)" stroke="#141a6a" stroke-width=".7" stroke-linejoin="miter" fill-rule="evenodd" d="M13 1 L17 1 C17.3 4.2 19.4 6.3 22.5 6.6 L22.5 10.6 C20.4 10.6 18.6 9.9 17 8.7 L17 16 C17 20.2 13.6 23 9.7 23 C5.4 23 2 19.8 2 15.8 C2 11.2 6.2 8.2 10.4 9 L10.4 13 C8.3 12.4 6 13.7 6 15.8 C6 17.8 7.7 19.2 9.6 19.2 C11.6 19.2 13 17.7 13 15.6 Z"/></svg>',
@@ -1145,7 +1109,7 @@ drawSfxBtn();
 
 /* ================= neon star sky ================= */
 const sky=$("#sky"), sx=sky.getContext("2d");
-let stars=[], shooting=[], lit=0, W, H, DPR=Math.min(devicePixelRatio||1,2);
+let stars=[], shooting=[], W, H, DPR=Math.min(devicePixelRatio||1,2);
 function sizeSky(){ W=innerWidth; H=innerHeight; sky.width=W*DPR; sky.height=H*DPR; sky.style.width=W+"px"; sky.style.height=H+"px"; sx.setTransform(DPR,0,0,DPR,0,0);
   stars=[]; const n=Math.round(W*H/5200);
   const cols=["#ffffff","#7cc4ff","#8b9bff","#b58cff","#ff8ad9"];
@@ -1339,9 +1303,9 @@ $("#bandSocials").innerHTML=socialTiles(BAND.instagram&&(BAND.instagram.posts||[
 
 /* Fan wall: shared between every phone and computer, stored in Supabase (table public.fan_wall).
    The publishable key is meant to be public; the table's security rules only allow reading visible posts and adding new ones. */
-const WALL_API="https://esvvokfsfawespsetiea.supabase.co/rest/v1/fan_wall";
-const WALL_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
-const wallHdr={apikey:WALL_KEY,"Content-Type":"application/json"};
+const DB_API="https://esvvokfsfawespsetiea.supabase.co/rest/v1/", DB_RPC=DB_API+"rpc/", DB_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
+const WALL_API=DB_API+"fan_wall";
+const wallHdr={apikey:DB_KEY,"Content-Type":"application/json"};
 let wall=store.get("wallCache",[]);
 function ago(t){ const s=(Date.now()-new Date(t))/1000; if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; const d=Math.floor(s/86400); return d<7?d+"d ago":new Date(t).toLocaleDateString([], {month:"short",day:"numeric"}); }
 function renderWall(){ $("#wall").innerHTML=wall.length?wall.slice(0,6).map(w=>`<div class="note"><b>${esc(w.name)}</b>${w.created_at?` <span class="muted" style="font-size:11px">${ago(w.created_at)}</span>`:""}<p>${esc(w.message)}</p></div>`).join(""):`<p class="muted">Be the first to post ✦</p>`; }
@@ -1522,7 +1486,6 @@ document.addEventListener("click",e=>{
 /* ================= music player ================= */
 const audio=new Audio(); audio.crossOrigin="anonymous";
 let cur=0, playing=false, filter="all", analyser=null, mediaSrc=null, seqTimer=null, seqStart=0, demoLen=48, demoBus=null, userTrack=null;
-const PAL=[["#ff7fd6","#3346ff"],["#7cc4ff","#6b55ff"],["#c9a6ff","#2f3cff"],["#ff86d9","#5b3cff"]];
 const artCss=i=>`background:url(img/icons/cover-${((i%6)+6)%6}.webp) center/contain no-repeat;border-radius:0;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))`;
 function getAnalyser(){ ac(); if(!analyser){ analyser=AC.createAnalyser(); analyser.fftSize=128; analyser.connect(AC.destination);} return analyser; }
 // Demo synthwave loops so the player works before you upload real songs
@@ -1647,12 +1610,11 @@ requestAnimationFrame(drawViz);
 // cover poll: real and shared (Supabase cover_poll / cover_vote / cover_suggest, tools/sql/cover-poll.sql).
 // Starts empty; fans add songs (checked on the server, no approval step). One vote per fan, keyed by the quest key.
 // Test phones (any host but nytegaze.com, or a God-mode/tester phone) see the poll but never vote or suggest.
-const POLL_API="https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/", POLL_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
 const pollTester=()=>{ try{ return location.hostname!=="nytegaze.com"||localStorage.getItem("nq_tester")==="1"||localStorage.getItem("nq_god")==="1"; }catch(e){ return false; } };
 const pollKey=()=>{ try{ if(window.QUEST&&QUEST.key) return QUEST.key(); const v=localStorage.getItem("nq_key"); return v?JSON.parse(v):null; }catch(e){ return null; } };
 const PL={ c:store.get("pollCache",null), st:"loading", busy:false, at:0 };
 async function pollRpc(fn,body){
-  let r; try{ r=await fetch(POLL_API+fn,{method:"POST",headers:{apikey:POLL_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}); }
+  let r; try{ r=await fetch(DB_RPC+fn,{method:"POST",headers:{apikey:DB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}); }
   catch(e){ const x=new Error("offline"); x.kind="offline"; throw x; }
   let j=null; try{ j=await r.json(); }catch(e){}
   if(!r.ok){ const code=String(j&&j.code||""), x=new Error((j&&j.message)||"poll error");
@@ -1890,10 +1852,9 @@ document.addEventListener("click",e=>{ const m=e.target.closest("[data-merch]");
 /* ================= giveaways ================= */
 // Entries live on the server (Supabase gw_* functions), tied to the fan's Quest Book key.
 // Join +1 · Follow the signal +2 (honor system) · Real fan +3 per collector card (verified by scans).
-const GW_API="https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/", GW_KEY="sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id";
 let gw=store.get("gwState",null);
 function gwFan(){ if(window.QUEST&&QUEST.key) return QUEST.key(); try{ return JSON.parse(localStorage.getItem("nq_key")||"null"); }catch(e){ return null; } }
-async function gwCall(fn,body){ const r=await fetch(GW_API+fn,{method:"POST",headers:{apikey:GW_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}); let j=null; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error((j&&j.message)||"Couldn't reach the giveaway server."); return j; }
+async function gwCall(fn,body){ const r=await fetch(DB_RPC+fn,{method:"POST",headers:{apikey:DB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}); let j=null; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error((j&&j.message)||"Couldn't reach the giveaway server."); return j; }
 async function gwRefresh(){ const k=gwFan(); if(!k) return; try{ gw=await gwCall("gw_state",{p_fan:k,p_gid:BAND.giveaway.id}); store.set("gwState",gw); renderGift(); }catch(e){} }
 function renderGift(){ if(!$("#giftCard")) return; // giveaways are retired: no UI anywhere, code kept dormant
   const g=BAND.giveaway, end=new Date(g.ends), ms=Math.max(0,end-now()), D=Math.floor(ms/864e5),Hh=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
@@ -1925,7 +1886,7 @@ function completeTask(){ return false; } // old bonus-task hooks elsewhere in th
 /* ================= booking + mailing list (Band and Home pages) ================= */
 $("#bookingEmail").innerHTML=`<a href="mailto:${esc(BAND.bookingEmail)}?subject=${encodeURIComponent("Booking NYTEGAZE")}" style="color:inherit">${esc(BAND.bookingEmail)}</a>`;
 $("#mailForm").onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector("button"), em=$("#mailIn").value.trim(); if(!em) return; btn.disabled=true;
-  try{ const r=await fetch("https://esvvokfsfawespsetiea.supabase.co/rest/v1/rpc/mail_join",{method:"POST",headers:{apikey:"sb_publishable_VCwK0mSUrG74lo6j-VseGw_2R17j2id","Content-Type":"application/json"},body:JSON.stringify({p_email:em})});
+  try{ const r=await fetch(DB_RPC+"mail_join",{method:"POST",headers:{apikey:DB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_email:em})});
     let j=null; try{ j=await r.json(); }catch(_){}
     if(!r.ok) throw new Error((j&&j.message)||"Couldn't join right now. Try again in a bit.");
     store.set("mailJoined",true); SFX.win(); confetti(30); toast(j&&j.status==="already"?"You're already on the list ✦":"Welcome to the night crew ✦"); $("#mailIn").value=""; }
@@ -2053,7 +2014,7 @@ addEventListener("appinstalled",()=>{ store.set("installed",true); hideInstall()
 syncInApp(); try{ ["standalone","fullscreen","minimal-ui"].forEach(m=>matchMedia("(display-mode: "+m+")").addEventListener("change",syncInApp)); }catch(e){}
 // Updates: check for a new version on open and whenever the app comes back to the screen,
 // then reload once so fans always run the newest version.
-const APP_BUILD="2026.12.21-175";
+const APP_BUILD="2026.12.21-176";
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hadController=!!navigator.serviceWorker.controller; let reloaded=false;
   /* a new version installed in the background: never reload in front of the fan (that replayed the splash right after they tapped it).
@@ -2081,10 +2042,9 @@ setInterval(checkForUpdate,10*60*1000);
 
 
 // RULE: every panel gets a sticker frame. Tag new panels as pages render (8 frame colors, in order).
-const PANEL_SEL='.card:not(.qstat),.qsec,.qdeckrow,.quick button,.past';
+const PANEL_SEL='.card,.qsec,.past';
 function tagPanels(){ document.querySelectorAll('.view, .sheet, .qmodal').forEach(v=>{ let i=0;
-  v.querySelectorAll(PANEL_SEL).forEach(el=>{ if(el.closest('.qhud,.qtrack')||el.matches('.qhud,.qtrack')) return;
-    if(!el.classList.contains('stkp')){ el.classList.add('stkp','sp-auto','sp-g'+(i%8)); } i++; }); }); }
+  v.querySelectorAll(PANEL_SEL).forEach(el=>{ if(!el.classList.contains('stkp')){ el.classList.add('stkp','sp-auto','sp-g'+(i%8)); } i++; }); }); }
 let tagQ=0; new MutationObserver(()=>{ if(tagQ) return; tagQ=requestAnimationFrame(()=>{ tagQ=0; tagPanels(); }); }).observe(document.body,{childList:true,subtree:true});
 // keep the Quests dock (and page bottom) just above the nav, whatever the nav's height is
 function placeAboveNav(){ const n=document.querySelector("nav"); if(!n) return; const r=n.getBoundingClientRect(); if(r.height) document.documentElement.style.setProperty("--navtop",Math.round(innerHeight-r.top)+"px"); }
@@ -2115,14 +2075,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(entry==="scan") setTimeout(()=>openScan(false),2800);
 }); syncHeaderLogo();
 </script>
-<script src="shards.js?v=25" defer></script>
+<script src="shards.js?v=26" defer></script>
 <script src="arcade.js?v=4" defer></script>
-<script src="rpg.js?v=21" defer></script>
-<script src="live.js?v=8" defer></script>
+<script src="rpg.js?v=22" defer></script>
+<script src="live.js?v=9" defer></script>
 <script src="help.js?v=5" defer></script>
-<script src="welcome.js?v=37" defer></script>
+<script src="welcome.js?v=38" defer></script>
 <script src="god.js?v=9" defer></script>
-<script src="quest.js?v=87" defer></script>
+<script src="quest.js?v=88" defer></script>
 <script src="fx-earn.js?v=4" defer></script>
 </body>
 </html>

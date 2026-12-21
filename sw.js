@@ -1,7 +1,7 @@
 // NYTEGAZE offline support.
 // The app always checks GitHub for a newer page first, so updates show up the next time it opens.
 // Bump VERSION when you change images or icons so phones pick up the new files.
-const VERSION = "nytegaze-v97";
+const VERSION = "nytegaze-v98";
 const CORE = ["./", "index.html", "manifest.webmanifest", "img/logo.webp", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png", "img/favicon.png",
   // the Quest Book, Moonshards and earn effects, so a first visit still works offline
   "quest.js", "shards.js", "fx-earn.js", "god.js", "arcade.js", "rpg.js", "live.js", "help.js", "welcome.js",
@@ -9,7 +9,7 @@ const CORE = ["./", "index.html", "manifest.webmanifest", "img/logo.webp", "img/
   "img/badges/treasure.webp", "img/book/cover-luna-open.webp", "img/book/cover-luna.webp", "img/book/page-title.webp", "img/book/page.webp", "img/frames/chips.webp",
   "img/frames/g0.webp", "img/frames/g1.webp", "img/frames/g2.webp", "img/frames/g3.webp", "img/frames/g4.webp", "img/frames/g5.webp",
   "img/frames/g6.webp", "img/frames/g7.webp", "img/frames/hudbar.webp", "img/frames/mini.webp", "img/frames/nav.webp", "img/frames/player.webp",
-  "img/frames/poll.webp", "img/frames/st1.webp", "img/frames/st2.webp", "img/frames/st3.webp", "img/frames/tracks.webp", "img/icons/band.webp",
+  "img/frames/poll.webp", "img/frames/tracks.webp", "img/icons/band.webp",
   "img/icons/card.webp", "img/icons/crest.webp", "img/icons/gem.webp", "img/icons/hanger.webp", "img/icons/home.webp", "img/icons/lock.webp",
   "img/icons/lv-0.webp", "img/icons/m-shard.webp", "img/icons/mail.webp", "img/icons/music.webp", "img/icons/p-next.webp", "img/icons/p-play.webp",
   "img/icons/p-pause.webp", "img/icons/p-prev.webp", "img/icons/quill.webp", "img/icons/scan.webp", "img/icons/scroll.webp", "img/icons/shows.webp",

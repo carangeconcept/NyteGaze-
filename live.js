@@ -35,9 +35,6 @@ async function presence(){
     .subscribe(async st=>{ if(st==="SUBSCRIBED"){ if(!isTester()){ try{ await ch.track({at:Date.now()}); }catch(_){} } count(); } });
   document.addEventListener("visibilitychange",()=>{ try{ if(isTester()) return; if(document.hidden) ch.untrack(); else ch.track({at:Date.now()}); }catch(_){} });
 }
-/* lives in the live pill on the top panel's edge (quest.js moves it there and takes turns with "just joined");
-   until that pill exists it waits, hidden, where it is */
-function mount(){}
 function start(){ setTimeout(()=>{ presence(); total(); },1500); }
 if(document.readyState==="complete") start(); else addEventListener("load",start);
 })();
