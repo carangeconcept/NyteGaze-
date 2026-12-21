@@ -3711,7 +3711,7 @@ function makeWorld(env){
   function stepAsk(){ const a=S.ask, L=askRows(); a.t++;
     if(input.took("up")||input.took("down")){ a.i=(a.i+(input.took("down")?1:a.options.length-1))%a.options.length; SND.move(); }
     let pick=input.took("a")?a.i:-1; L.rows.forEach((r,i)=>{ if(tapHit(r)) pick=i; }); if(input.took("b")) pick=a.options.findIndex(o=>!o.fn);
-    if(pick<0||a.t<6) return; const o=a.options[pick]; S.ask=null; S.mode=a.back; if(o.fn){ SND.ok(); o.fn(); } else SND.back(); }
+    if(pick<0||a.t<6) return; const o=a.options[pick]; S.ask=null; S.mode=a.back; if(o.fn){ SND.ok(); o.fn(); } else { SND.back(); if(o.back) o.back(); } }   /* invite hook: the way out of a question can carry an answer of its own (o.back) */
 
   /* ----- the boss stage ----- */
   function startBoss(id){ PK.clear();   /* pickup hook */ if(!S.run) S.run=newRun(nextSeed(),S.runs+1,map.id); save(); SND.encounter(); S.wipe={n:0,boss:id}; S.mode="wipe"; }
@@ -3871,6 +3871,7 @@ function makeWorld(env){
     if(S.shown<S.hype){ S.shown++; if(S.shown%10===0) SND.hype(S.shown/10); } else if(S.shown>S.hype) S.shown=Math.max(S.hype,S.shown-4);
     for(const t of S.toasts.slice(0,1)) if(++t.t>=TOAST_STEPS) S.toasts.shift();
     if(S.qflash&&++S.qflash.t>90) S.qflash=null;
+    online.tick();   /* invite hook: an invite from the online list asks only while walking */
     const menu=input.took("menu");
     if(menu&&S.mode==="menu") closeMenu();
     else if(menu&&(S.mode==="walk"||S.mode==="text"||S.mode==="battle"||S.mode==="quest")) openMenu();
@@ -4290,6 +4291,7 @@ function makeWorld(env){
   const online=makeWorldPlayers({
     S,me,world:()=>map,channel:env.town,co:()=>CO,room:()=>SOC,sound:SND,input,canPlay,
     look:lookOfP,name:()=>CT.nameOf(),picking:()=>EN?.cardOpen(),
+    ask:(t,o,b)=>openAsk(t,o,b),toast:(t,gold,now)=>toast(t,gold,now),encoreOn:()=>!!EN,   /* invite hook */
     canMeet:()=>!!(roadOn()&&map&&!map.wild&&!S.run&&!S.battle),
     move:p=>{
       if(p.joshAction) return p.joshAction.key;
@@ -4614,7 +4616,7 @@ function makeWorld(env){
     quickKey:i=>PC.quickKey(i), paintQuick:(g,i)=>PC.paintQuick(g,i),   /* phase C hook */
     /* the app was hidden or is going away: save, and never resume the boss mid-bar */
     hide(){ save(); if(S.mode==="battle"||S.mode==="walk") openMenu(); },
-    test:{ npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */
+    test:{ npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */ online:()=>online,   /* invite hook: the online list, for the checks */
       looks:{ moves:id=>Object.keys((ANIMS[id||me().char]||{}).act||{}), stage:()=>stageFrames(me(),CHARS[me().char]), pic:cid=>lookPic(cid||me().char), own:(r,f)=>ownRef(me().char,lookOfP(me()),r,f||"down"), swaps:()=>S.lookSwaps|0,   /* looks: dev/check_looks.js */
         pose(o){ const p=me(); Object.assign(p,o||{}); const act=actionRef(p); return { act, split:act?splitRef(p,act):null, walk:act?null:walkRef(p), look:lookOfP(p), anim:p.anim?p.anim.k:null }; } },
       auto(v){ S.auto=v; if(S.battle) S.battle.auto(v); }, seed(v){ S.seedBase=(v>>>0)||1; if(S.run) S.run.seed=nextSeed(); }, offset(ms){ S.set.offset=ms; }, fight:()=>fight, battle:()=>S.battle, root:()=>S, chars:()=>CHARS, canPlay,
@@ -7032,6 +7034,7 @@ function makeCoop(c){
   let link=null, mySeat=-1, epoch=0, solo=false, soloRoom=false, ui=null, banner=null, lastAnchor=0, hbStep=0, sentN={ps:0,pm:0,pr:0,ms:0}, gotN={ps:0,pm:0,pr:0,ms:0}, stA=null, stampNow=0, fullAt=-99;
   const rep=makeMoveReporter();
   let runMode=null;   /* the mode the room's last start carried */
+  let afterOpen=null;   /* invite hook: what to do with the room's code once a room opened for an invite is up */
   const roomMode0=()=>SX&&SX.mode&&SX.mode()==="endless"?"endless":runMode||"story";   /* endless hook: the room's mode is the social core's (58-social.js), the one source */
   const peers=new Map();          // room seat -> { seat, char, ready, area, p (the player while in this area), last, lastAt, dir, press, timed, ghost }
   const lines=[], combos=[], seen={}, ref={ hits:new Map(), done:{}, mon:{}, sings:{}, lits:{} };
@@ -7072,18 +7075,20 @@ function makeCoop(c){
 
   /* ----- the link ----- */
   function connect(code,publicOnly=false){
+    afterOpen=null;
     runMode=null; soloRoom=!!ui?.alone;
     if(ui){ ui.t=0; ui.i=0; ui.ready=false; }
     if(link) link.close(true); peers.clear(); mySeat=-1; solo=false;
     link=makeRoomLink({ url:c.roomUrl?c.roomUrl():undefined, socket:c.socket||undefined });
     const connecting=link; link.on(m=>{ if(link===connecting) onRoom(m); }); return link.open(code||null,publicOnly); }
   function onRoom(m){
-    if(m.t==="welcome"){ mySeat=m.seat; epoch=m.t0; SND.roomIn(); syncSeats(m.seats); if(ui){ ui.page="room"; ui.i=0; ui.ready=link.host()===mySeat; } sendMe(); if(m.started&&S.mode==="coop"){ begin(m.started.seed,m.started.mode); if(S.en) S.en.joining=true; } else if(ui&&ui.alone&&S.mode==="coop"&&isHost()) link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+S.t),mode:"endless"}); return; }   /* endless hook: mode */   /* a room of one: Endless Encore (solo) starts at once */
+    if(m.t==="welcome"){ mySeat=m.seat; epoch=m.t0; SND.roomIn(); syncSeats(m.seats); if(ui){ ui.page="room"; ui.i=0; ui.ready=link.host()===mySeat||!!ui.invited; } sendMe();
+      if(afterOpen){ const then=afterOpen; afterOpen=null; if(link.host()===mySeat) then(link.code()); }   /* invite hook: the room is up, so the invite can go out */ if(m.started&&S.mode==="coop"){ begin(m.started.seed,m.started.mode); if(S.en) S.en.joining=true; } else if(ui&&ui.alone&&S.mode==="coop"&&isHost()) link.raw({t:"start",seed:mixSeed(S.seedBase^(epoch>>>0),(S.runs+1)*7919+S.t),mode:"endless"}); return; }   /* endless hook: mode */   /* a room of one: Endless Encore (solo) starts at once */
     if(m.t==="seats"){ syncSeats(m.seats); if(m.joined!=null){ SND.roomIn(); if(S.mode!=="coop") toast(look(m.joined).tag+" joined the room.",false,true); } if(m.left!=null){ SND.roomOut(); dropPeer(m.left,true); } return; }
     if(m.t==="start"){ begin(m.seed,m.mode); return; }   /* endless hook: the room's mode travels with the start */
     if(m.t==="scored"){ if(c.onScored) c.onScored(m); return; }   /* endless hook: the room server's answer to a score (server/scores.mjs) */
-    if(m.t==="bye"){ if(ui){ ui.page="msg"; ui.msg=m.why==="private"?"That game is now private. Ask the host for a code.":m.why==="full"?"That room is full (four players).":"No room has that code. Check it with whoever is hosting."; } return; }
-    if(m.t==="closed"){ const was=mySeat>=0; mySeat=-1; for(const s of [...peers.keys()]) dropPeer(s,false); peers.clear();
+    if(m.t==="bye"){ if(ui){ ui.page="msg"; ui.msg=m.why==="private"?"That game is now private. Ask the host for a code.":m.why==="full"?"That room is full (four players).":ui.invited?"That invite has ended. Ask them to invite you again.":"No room has that code. Check it with whoever is hosting."; } return; }
+    if(m.t==="closed"){ afterOpen=null; const was=mySeat>=0; mySeat=-1; for(const s of [...peers.keys()]) dropPeer(s,false); peers.clear();
       if(ui&&ui.alone&&S.mode==="coop"&&ui.page==="wait"){ ui=null; S.mode="walk"; soloRoom=false; if(link){ link.close(true); link=null; } toast("No room server: this Encore is played offline, with no high-score board.",false,true); c.encoreAlone(); return; }   /* Endless Encore (solo) with no signal */
       if(ui&&S.mode==="coop"&&(ui.page==="wait"||ui.page==="room")){ ui.page="msg"; ui.msg=m.why==="nourl"?"Open NYTEGAZE online to play together.":"Could not reach the room. Check your signal and try again."; }
       else if(was&&m.by!=="me"){ solo=true; toast("Playing solo. Your run goes on.",false,true); SND.roomOut(); }
@@ -7276,6 +7281,22 @@ function makeCoop(c){
     openLobby(); ui.page="wait"; ui.msg="Opening your Encore...";
     SX.hostAs("endless",true,connect);
   }
+  /* invite hook (58-world-players.js): tap a player in the online list to invite them. The inviter gets a private
+     Endless Encore room without the host screens; then(code) runs when the room is up. The invited player joins by
+     that code and arrives ready, so the host only has to press Start. */
+  function hostInvite(then){
+    if(!c.canUse()||on()||!SX||!c.endlessOn?.()) return false;
+    openLobby(); ui.page="wait"; ui.msg="Opening your Encore...";
+    SX.hostAs("endless",false,connect); afterOpen=then;
+    return true;
+  }
+  function joinInvite(code,name){
+    if(!c.canUse()||on()) return false;
+    openLobby(); ui.page="wait"; ui.msg="Joining "+name+"...";
+    connect(code); ui.invited=true;
+    return true;
+  }
+  const inviteCode=()=>on()&&!soloRoom&&!S.run&&link.host()===mySeat&&peers.size<ROOM.max-1?link.code():null;
   async function joinPublic(code){
     if(!c.canUse()||on()||!SX) return;
     openLobby(); const u=ui;
@@ -7288,6 +7309,7 @@ function makeCoop(c){
     u.msg="Joining the room..."; connect(code,true);
   }
   function cancelWait(){
+    afterOpen=null;
     if(link){ link.close(true); link=null; }
     soloRoom=false; closeLobby();
   }
@@ -7397,7 +7419,7 @@ function makeCoop(c){
     spawn(kind,dx,dy,o){ const p=me(), id="c"+mySeat+":"+S.t, m=fight.place(id,kind,Math.round(p.x+(dx||0)),Math.round(p.y+(dy||0)),Object.assign({age:99},o||{})); m.age=99; net.added(m); return id; },
     anchor };
   return { net:()=>on()?net:null, on, inRoom:on,
-    findGame,joinPublic,hasAvatar:id=>!!id&&[...peers.values()].some(pr=>pr.avatar===id),
+    findGame,joinPublic,hostInvite,joinInvite,inviteCode,hasAvatar:id=>!!id&&[...peers.values()].some(pr=>pr.avatar===id),
     publicCode:()=>on()&&!soloRoom&&link.host()===mySeat?link.code():null,
     away:id=>on()?[...peers.values()].filter(pr=>!pr.ghost&&pr.area!=null&&pr.area!==id).length:0,   /* Go again: partners heard from somewhere other than this area (still out on the road) */
     seat:()=>mySeat, isHost, raw:o=>on()&&link.raw(o), bannerOn:()=>!!banner, mode:roomMode0, peerInfo:()=>[...peers.values()].map(pr=>({seat:pr.seat,here:!!pr.p,char:pr.char})),   /* endless hook */
@@ -8580,6 +8602,9 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
   const peers=new Map(), every=250, heartbeat=12_000, expire=30_000;
   let socket=null, retryAt=0, backoff=1000, sentAt=-Infinity, sent="", connectingAt=0;
   let selfId=null, greeted=false, ackAt=null, townOnly=false;
+  // Invites: one player to another, relayed by the town service. The name shown
+  // is the one already filtered for the roster, never the one in the message.
+  const inbox=[], asked=new Map(), inviteEvery=5000;
   const validId=id=>typeof id==="string"&&/^[a-z0-9_-]{1,36}$/i.test(id);
   const coord=x=>Number.isInteger(x)&&x>=0&&x<=8192;
   const inTown=p=>(p.area??"first-stop")==="first-stop"&&(p.activity??"town")==="town"&&!p.grouped;
@@ -8608,6 +8633,8 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
     greeted=false;
     ackAt=null;
     peers.clear();
+    inbox.length=0;
+    asked.clear();
     if(old) try{ old.close(1000,"Leaving"); }catch(_){}
   }
   function stop(){
@@ -8664,8 +8691,28 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
       if(selfId&&data.ack===true) ackAt=time;
       if(data.avatar) update(data.avatar,time);
       if(typeof data.left==="string") peers.delete(data.left);
+      const from=data.invite;
+      if(from&&validId(from.id)&&peers.has(from.id)&&cleanRoomCode(from.room)===from.room&&inbox.length<4&&
+          !inbox.some(e=>e.invite&&e.id===from.id)){
+        inbox.push({invite:true,id:from.id,name:peers.get(from.id).name,room:from.room,mode:cleanMode(from.mode),at:time});
+      }
+      if(validId(data.declined)&&asked.delete(data.declined)&&inbox.length<8){
+        inbox.push({declined:true,id:data.declined,name:peers.get(data.declined)?.name||"Fan"});
+      }
     };
   }
+  function tell(data){
+    if(townOnly||!selfId||socket?.readyState!==1||status()!=="online") return false;
+    try{ socket.send(JSON.stringify(data)); return true; }catch(_){ return false; }
+  }
+  function invite(id,room,mode){
+    const time=now();
+    if(!peers.has(id)||cleanRoomCode(room)!==room||time-(asked.get(id)??-Infinity)<inviteEvery) return false;
+    if(!tell({invite:id,room,mode:cleanMode(mode)})) return false;
+    asked.set(id,time);
+    return true;
+  }
+  const decline=id=>validId(id)&&tell({decline:id});
   function status(){
     if(!socket) return "offline";
     return greeted&&(townOnly||ackAt!==null)?"online":"connecting";
@@ -8699,7 +8746,8 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
       try{ socket.send(data); sent=data; sentAt=time; }catch(_){ disconnect(time); }
     }
   }
-  return {available:!!endpoint,tick,stop,players:()=>peers.values(),self:()=>selfId,status};
+  return {available:!!endpoint,tick,stop,players:()=>peers.values(),self:()=>selfId,status,
+    invite,decline,events:()=>inbox.splice(0)};
 }
 
 /* ===== 58-world-players.js ===== */
@@ -8708,6 +8756,9 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
 function makeWorldPlayers(c){
   const {S,me,world,channel,co,room,sound,input}=c;
   let screen=null, lastWorld=null, instance="", localMove=null, until=0;
+  // Invites (tap a player in the list). Quiet for a minute after "Not now", and
+  // for the rest of the session after "Mute invites".
+  const waiting=[], quiet=new Map(), muted=new Set(), INVITE_KEEP=45_000, INVITE_QUIET=60_000;
   const active=()=>!!(channel?.available&&!S.fresh&&S.scene!=="title"&&world());
   const party=()=>co()?.inRoom();
   const joinable=()=>c.canMeet()&&!party();
@@ -8757,6 +8808,48 @@ function makeWorldPlayers(c){
     screen={i:0,first:0,t:0}; S.mode="players"; sound.menuSelect();
   }
   function close(){ screen=null; S.mode="walk"; sound.menuBack(); }
+  // Hosting an Encore of my own, or already the host of a room with a free seat.
+  const inviteRoom=()=>party()&&!S.run?co().inviteCode?.():null;
+  const canInvite=p=>!!p&&!!channel.invite&&status()==="online"&&!co().hasAvatar(p.id)&&
+    (joinable()&&!!c.encoreOn?.()||!!inviteRoom());
+  function invite(p){
+    const send=code=>{
+      const ok=!!code&&channel.invite(p.id,code,co().mode?.()||"endless");
+      c.toast(ok?"Invite sent to "+p.name+". Press Start when they join.":p.name+" can't be reached right now.",false,true);
+    };
+    screen=null; S.mode="walk";
+    const code=inviteRoom();
+    if(code){ send(code); co().openLobby(); }
+    else if(!co().hostInvite?.(send)) c.toast("Finish what you're doing to host an Encore.",false,true);
+  }
+  function askInvite(p){
+    sound.menuSelect();
+    c.ask("Invite "+p.name+" to play "+(inviteRoom()&&co().mode?.()!=="endless"?"Story":"Endless Encore")+"?",
+      [{label:"Invite "+fitText(p.name,150,TS),fn:()=>invite(p)},{label:"Back",fn:null}],"players");
+  }
+  function answer(e,time){
+    const who=fitText(e.name,150,TS), no=()=>{ quiet.set(e.id,time); channel.decline(e.id); };
+    c.ask(e.name+" invited you to play "+(e.mode==="endless"?"Endless Encore":"Story")+".",[
+      {label:"Join "+who,fn:()=>{ if(!co().joinInvite?.(e.room,e.name)) no(); }},
+      {label:"Not now",fn:null,back:no},
+      {label:"Mute invites from "+who,fn:()=>{ muted.add(e.id); no(); }}
+    ]);
+  }
+  // Every frame: take what the town service passed on, and ask when the player
+  // is free to answer. Never over a fight, a menu or another question.
+  function tick(time=perfNow()){
+    if(!active()||!channel.events) return;
+    for(const e of channel.events()){
+      if(e.declined){ c.toast(e.name+" can't join right now.",false,true); continue; }
+      if(!e.invite||muted.has(e.id)) continue;
+      if(time-(quiet.get(e.id)??-Infinity)<INVITE_QUIET||!joinable()){ channel.decline(e.id); continue; }
+      if(!waiting.some(w=>w.id===e.id)) waiting.push({...e,at:time});
+    }
+    while(waiting.length&&time-waiting[0].at>=INVITE_KEEP) channel.decline(waiting.shift().id);
+    if(!waiting.length||S.mode!=="walk"||c.picking()) return;
+    const e=waiting.shift();
+    if(joinable()) answer(e,time); else channel.decline(e.id);
+  }
   const card=i=>({x:14,y:67+i*48,w:324,h:46});
   const hasAction=()=>joinable()||party()&&!S.run;
   const btn=i=>({x:i?180:14,y:291,w:hasAction()?158:324,h:46});
@@ -8791,6 +8884,7 @@ function makeWorldPlayers(c){
     }
     const p=list[pick];
     if(p?.publicRoom&&joinable()){ close(); co().joinPublic(p.publicRoom); return; }
+    if(canInvite(p)){ askInvite(p); return; }
     sound.menuMove();
   }
   function render(g){
@@ -8812,12 +8906,13 @@ function makeWorldPlayers(c){
       kPutR(g,right,r.x+r.w-12,r.y+14,available?C.gold:C.dim);
     }
     if(n>4) putMid(g,(u.first+1)+"-"+Math.min(n,u.first+4)+" of "+n+"   More >",176,266,C.cream);
-    else if(n&&can) putMid(g,list.some(p=>p.publicRoom)?"Tap Join for an open room":"Find a game or host one",176,266,C.dim);
+    else if(n&&can) putMid(g,list.some(p=>p.publicRoom)?"Tap Join, or a player to invite":canInvite(list[0])?"Tap a player to invite them":"Find a game or host one",176,266,C.dim);
+    else if(n&&canInvite(list[0])) putMid(g,"Tap a player to invite them",176,266,C.dim);
     else if(n&&S.run) putMid(g,"Finish your run to join",176,266,C.dim);
     const actions=hasAction()?[can?"Find game":"My room","Back"]:["Resume"];
     actions.forEach((label,i)=>{const r=btn(i);kButton(g,r.x,r.y,r.w,r.h,label,{sel:u.i===n+i,a:!i});});
   }
-  return {snapshot,visitors,info,open,step,render,active,status};
+  return {snapshot,visitors,info,open,step,render,active,status,tick};
 }
 
 /* ===== 59-cutscene.js ===== */

@@ -3,6 +3,14 @@
   "updates": [
     {
       "date": "2026-12-21",
+      "title": "Invite a friend to Encore",
+      "items": [
+        "In the RPG, tap the online count, tap a player, and invite them to Endless Encore. Your room opens by itself, with no code to share.",
+        "Got an invite? Tap Join and you're in, ready to go. Tap Not now to pass, or mute invites from that player."
+      ]
+    },
+    {
+      "date": "2026-12-21",
       "title": "See who's playing NYTEGAZE RPG",
       "items": [
         "See other players moving around the same map. Tap the online count to see who's in town, out on tour or playing Encore.",
