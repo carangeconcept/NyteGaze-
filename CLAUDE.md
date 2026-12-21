@@ -37,17 +37,23 @@ including the game-planning one. This repo is public: never put passwords, PINs,
   "Open my Quest Book". Cards claimed before a book wait by an empty stand (quest.js `nq_bookWait`). Fans from before keep the moth free.
 - `rpg.js` + `rpg/`: the NYTEGAZE RPG. **Generated: never edit these here.** The source is the private `nytegaze-rpg` repo ("Band Game");
   `python3 sync-game.py` in the project folder copies a new build in.
+- `last-played.js`: "Last played by" on the game tiles. Reads and writes `/last-played` on the game server; only named fans, never testers.
 - `fx-earn.js`: earn animations. `sw.js`: offline cache.
 - Optional "Save my progress" Google sign-in for fans (`fan_accounts`, `fan_link`). Fans are never forced to log in.
 
-## Fan app layout (Dec 14)
+## Fan app layout (Dec 21 redesign)
 - Bottom nav: Home · Shows · **Book** (centre) · Media · **Shop**.
-- Top panel (#qhudbar) on every page: level crest + title, sound-wave XP bar, Stardust/Moonshards, a 10-step reward path
-  ("Rewards ›"), and **Scan a card / Get stamped** buttons. "Set name" is a see-through glowing tag on the level crest (quest.js `paintTabs`).
-- Header is its own framed panel (same frame as #qhudbar): logo, music bar with the sound button inside it, **?** top right;
-  then a row of two pills: "N online · N fans" (live.js #liveStats, moved in) left, "name joined 5m" ticker (`fan_recent`) right.
-- Help: **?** help button (help.js → `NQHELP.open(section)`: book, stardust, moonshards, rewards, save,
-  music, new) holding Settings/quest key and the patch notes, then the sound-effects speaker.
+- Header: logo (Back takes its place on inner pages), music bar, sound button, **?** help. No frame. It slides away while a fan
+  scrolls down (`html.tight`) and comes back on the way up.
+- Top panel (#qhudbar, quest.js `refreshBar`) on every page: one slim row with the level crest (tap: set your name), title, sound-wave
+  progress, Stardust and Moonshards (tap: what they are).
+- Home, top to bottom: who's online (#liveStats, tap for the list, live.js) and "name joined 5m" (`paintLive`); next show; the crew card
+  (#homeCrew, `renderCrew`: set a name, **Scan a card / Get stamped**, the 10-step reward path); the two game tiles with "Last played by"
+  (last-played.js, names kept by the game server); latest song and weekly update; the band; fan wall; Instagram and socials; email; install; booking.
+- Panels: sticker frames only for the top panel, nav, next show, game tiles, player and posters. Everything else is `.card.calm`. Tabs use `.tabs`.
+  Text is 12px or bigger and buttons are 44px or taller, outside the painted book pages.
+- A social button shows only when its link in `BAND.socials` goes to the band's own page, not just the site's front page.
+- Help: **?** (help.js → `NQHELP.open(section)`: book, stardust, moonshards, rewards, save, music, new) holds Settings/quest key and the patch notes.
 - Book page: just the closed book (whole book fits on phones). Tapping opens the fullscreen book: Cards pages, then the
   **Quest Log** (parchment art img/book/quest-page.webp + quest-title.webp, purple wax-seal.webp), reached by leather
   Cards/Quests index tabs that match the equipped cover. Badges = rewards for finishing quests.

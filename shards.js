@@ -52,7 +52,7 @@ const CATS=[
   {k:"cover", name:"Book covers", ic:"img/icons/u-book.webp", sub:"Dress your Quest Book"},
   {k:"skin",  name:"App skins",   ic:"img/icons/phone.webp",  sub:"Recolor the whole app"},
   {k:"sleeve",name:"Card sleeves",ic:"img/icons/card.webp",   sub:"Every card in your book"},
-  {k:"title", name:"Titles",      ic:"img/icons/scroll.webp", sub:"Your name on the top panel"},
+  {k:"title", name:"Titles",      ic:"img/icons/scroll.webp", sub:"Shown on your top panel"},
   {k:"flair", name:"Crest flair", ic:"img/icons/crest.webp",  sub:"A glow for your level crest"}];
 /* app skins: ONE palette per skin. The real app CSS (below) and the shop's phone mock are both built
    from this, so the preview is exactly what the skin does: theme colors, page color, sky filter. */
@@ -82,7 +82,7 @@ const LEGACY_COVER="cov-luna";
 const DEFAULTS={cover:STARTER_BOOK.id,skin:"skin-galaxy",sleeve:"slv-clear",title:"ttl-none",flair:"fl-none"};
 /* Ghost Light frames: silver copies of the sticker frames (img/frames/ghost, same names) */
 const GHOST_FRAMES={".sp-g0":"g0",".sp-g1":"g1",".sp-g2":"g2",".sp-g3":"g3",".sp-g4":"g4",".sp-g5":"g5",".sp-g6":"g6",".sp-g7":"g7","nav.stkp":"nav","#qhudbar.stkp":"hudbar",
-  ".sp-player":"player",".sp-tracks":"tracks",".sp-poll":"poll",".sp-chips":"chips",".sp-mini":"mini"};
+  ".sp-player":"player",".sp-mini":"mini"};
 
 /* ---------- crest flair: animated effects layered around the level crest ----------
    Each flair = a back layer (behind the crest art) and a front layer (over it), built from a few
@@ -249,8 +249,7 @@ function skinMock(k,big){ const p=SKINS[k]||SKINS.galaxy, m=me(), e=equip(), ts=
     <div class="skm-hd"><img class="skm-logo" src="img/logo.webp" alt=""><span class="skm-mini"><img src="img/icons/music.webp" alt=""><i></i><i></i></span><img class="skm-snd" src="img/icons/u-sound.webp" alt=""></div>
     <div class="skm-pn"><div class="skm-top"><span class="skm-cr"><img src="${esc(m.lvImg)}" alt=""><b>${esc(m.lv)}</b></span>
       <span class="skm-md"><span class="skm-tt">${ts&&ts.icon?`<img src="${esc(ts.icon)}" alt="">`:""}<b class="ttx" data-tl="${tl}">${esc(tt)}</b></span><span class="skm-wave">${WAVE.map((h,i)=>`<i style="height:${h*100}%"${i<6?' class="on"':""}></i>`).join("")}</span></span>
-      <span class="skm-cur"><span><img src="img/icons/gem.webp" alt=""><b>${esc(m.stardust)}</b></span><span class="msh"><img src="${ICON}" alt=""><b>${fmt(bal)}</b></span></span></div>
-      <div class="skm-path"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+      <span class="skm-cur"><span><img src="img/icons/gem.webp" alt=""><b>${esc(m.stardust)}</b></span><span class="msh"><img src="${ICON}" alt=""><b>${fmt(bal)}</b></span></span></div></div>
     <div class="skm-h2">Quest Book</div>
     <div class="skm-book"><img src="img/book/cover-${esc((e.cover||STARTER_BOOK.id).replace("cov-",""))}.webp" alt=""></div>
     <div class="skm-nav"><img src="img/icons/home.webp" alt=""><img src="img/icons/shows.webp" alt=""><span class="skm-orb"><img src="img/icons/u-book.webp" alt=""></span><img src="img/icons/music.webp" alt=""><img src="img/icons/hanger.webp" alt=""></div></div>`; }
@@ -415,17 +414,17 @@ ${skinCSS()}
 .ew .er{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:58px}
 .ew .er strong{display:flex;align-items:center;gap:1px;font-size:22px;font-weight:900;line-height:1;color:#ffe28a;text-shadow:0 0 8px rgba(255,190,90,.5)}
 .ew .er strong img{width:26px;height:26px;margin:-4px -3px -4px 0}
-.ew .er i{font-style:normal;font-size:11.5px;font-weight:700;color:#d6ccf5;margin-top:2px;line-height:1.15}
+.ew .er i{font-style:normal;font-size:12px;font-weight:700;color:#d6ccf5;margin-top:2px;line-height:1.15}
 .ew.ewsoon{opacity:.72;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.03)}
 .ew.ewsoon>img{filter:grayscale(.6)}
-.ew.ewsoon em{display:inline-block;vertical-align:2px;margin-left:7px;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;color:#1a1030;background:#9dffd0;border-radius:6px;padding:2px 6px;transform:rotate(-3deg)}
+.ew.ewsoon em{display:inline-block;vertical-align:2px;margin-left:7px;font-style:normal;font-size:12px;font-weight:900;letter-spacing:.08em;color:#1a1030;background:#9dffd0;border-radius:6px;padding:2px 6px;transform:rotate(-3deg)}
 .ew .er .elk{width:34px;height:34px;opacity:.85}
 @media (max-width:370px){.ew{gap:8px;padding:7px 8px 7px 6px}.ew>img{width:40px;height:40px}.ew .et b{font-size:14.5px}.ew .et small{font-size:12.5px}.ew .er{min-width:50px}.ew .er strong{font-size:20px}.ew .epb{flex-basis:48px}}
 .qmodal .selist{margin:10px 0 14px;max-height:52vh;overflow:auto}
 .shgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shitem{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;border:1.5px dashed rgba(217,184,255,.3);background:rgba(255,255,255,.025);text-align:left}
 .shitem.on{border-style:solid;border-color:#d9b8ff;box-shadow:0 0 14px -4px #b98cff}
-.shitem b{font-size:13px;line-height:1.2}.shitem small{font-size:11px;color:var(--dim);line-height:1.3;flex:1}
+.shitem b{font-size:13px;line-height:1.2}.shitem small{font-size:12px;color:var(--dim);line-height:1.3;flex:1}
 /* all five shop tabs stay visible (wrap instead of scrolling off), with bigger tap areas */
 /* previews */
 .pv{height:74px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:#0b0a26}
@@ -472,7 +471,7 @@ button.shitem:active{transform:scale(.97)}
 #shToast .sgo{flex:none;margin-left:4px;padding:8px 12px;border-radius:999px;background:#ffe28a;color:#1a1030;font-size:13px;font-weight:900}
 /* try-it-on sheet */
 .shpv{text-align:center}
-.shpvk{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#d9b8ff}
+.shpvk{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#d9b8ff}
 .shpvstage{position:relative;display:grid;place-items:center;min-height:120px;margin:8px 0 6px}
 .shpvn{font-family:'Metal Mania',cursive;font-weight:400;font-size:28px;line-height:1.1;margin:4px 0 4px;color:#ffe28a;text-shadow:0 0 12px rgba(255,190,90,.5)}
 .shpvd{margin:0 8px 10px;font-size:14px;line-height:1.4;color:#d6ccf5}
@@ -522,7 +521,7 @@ const css3=`
 /* first-book walk: the starter book glows gold, with a ribbon, and a tip sits right under "Book covers" */
 .shitem.shstart{outline:3px solid #ffe28a;outline-offset:3px;animation:shstartglow 1.6s ease-in-out infinite;z-index:2}
 @keyframes shstartglow{0%,100%{box-shadow:0 0 14px rgba(255,226,138,.45)}50%{box-shadow:0 0 0 5px rgba(255,226,138,.2),0 0 30px rgba(255,226,138,.85)}}
-.shstarter{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-3deg);z-index:5;white-space:nowrap;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.05em;color:#1a1030;background:#9dffd0;border-radius:7px;padding:2px 8px;box-shadow:0 2px 0 #1a4a3a}
+.shstarter{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-3deg);z-index:5;white-space:nowrap;font-style:normal;font-size:12px;font-weight:900;letter-spacing:.05em;color:#1a1030;background:#9dffd0;border-radius:7px;padding:2px 8px;box-shadow:0 2px 0 #1a4a3a}
 .shcoach{position:relative;display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:11px 12px;border-radius:14px;border:2px solid #ffe28a;background:linear-gradient(170deg,#2c1f62,#130d34);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 22px -6px rgba(255,226,138,.7);flex-wrap:wrap;animation:shcopop .4s cubic-bezier(.2,1.3,.4,1)}
 .shcoach:after{content:"";position:absolute;bottom:-9px;left:42px;width:14px;height:14px;background:#130d34;border-right:2px solid #ffe28a;border-bottom:2px solid #ffe28a;transform:rotate(45deg)}
 @keyframes shcopop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
@@ -533,7 +532,7 @@ const css3=`
 .shcoach p b{color:#ffe28a}
 .shcoach .cowait{position:relative;flex:none;width:36px;height:50px}
 .shcoach .cowait img{width:36px;height:50px;object-fit:cover;border-radius:4px;border:1.5px solid #ffe28a;transform:rotate(6deg);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 10px rgba(255,226,138,.5)}
-.shcoach .cowait i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:10px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:6px;padding:1px 4px}
+.shcoach .cowait i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:12px;font-weight:900;color:#1a1030;background:#9dffd0;border-radius:6px;padding:1px 4px}
 @media (prefers-reduced-motion:reduce){.shitem.shstart,.shcoach,.shcoach .cogift{animation:none}}
 /* louder: the starter book pulses, shines and sparkles, with a bouncing "Tap me"; the other covers step back */
 .s-cover.walking .shitem:not(.shstart){opacity:.38;filter:saturate(.5) brightness(.8);transform:scale(.94)}
@@ -566,7 +565,7 @@ const css3=`
 .shgo2.shbuyglow:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:shsweep 1.8s ease-in-out infinite}
 @keyframes shbuypulse{0%,100%{box-shadow:0 4px 0 #8a5a14,0 0 16px 2px rgba(255,214,120,.6);transform:scale(1)}50%{box-shadow:0 4px 0 #8a5a14,0 0 40px 12px rgba(255,214,120,.95);transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.shitem.shstart,.shstart .shsweep:after,.shstart .shsparks i,.shstart .shtapme,.shbuytap,.shgo2.shbuyglow,.shgo2.shbuyglow:after{animation:none}}
-.shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
+.shnew{position:absolute;top:-5px;right:-4px;z-index:4;padding:2px 7px;border-radius:7px;background:#ffe28a;color:#1a1030;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 0 #6a4a10;transform:rotate(5deg);pointer-events:none}
 #qshop .shrow{padding-top:9px}
 .pv.pv-skin2,.pv.pv-sleeve2,.pv.pv-title2{height:auto;background:none;overflow:visible}
 /* see-all sheet */
@@ -597,9 +596,6 @@ const css3=`
 .skm-wave{display:flex;align-items:center;gap:.14em;height:1.5em}.skm-wave i{flex:1;border-radius:.1em;background:rgba(255,255,255,.16)}.skm-wave i.on{background:linear-gradient(180deg,#ffe28a,#ff7fd6 55%,#b98cff)}
 .skm-cur{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:.15em;padding-left:.5em;border-left:.12em dashed rgba(255,226,138,.35)}.skm-cur>span{display:flex;align-items:center;gap:.15em}
 .skm-cur img{width:1.6em;height:1.6em}.skm-cur b{font-size:1.2em;font-weight:900;color:#ffe28a}.skm-cur .msh b{color:#e3cbff}
-.skm-path{position:relative;display:flex;justify-content:space-between;margin:.7em .6em .1em;padding-top:.1em}
-.skm-path::before{content:"";position:absolute;left:0;right:0;top:50%;height:.18em;margin-top:-.04em;background:rgba(255,255,255,.18)}
-.skm-path i{position:relative;width:1.1em;height:1.1em;border-radius:50%;background:#1a1440;border:.18em solid rgba(255,255,255,.35)}.skm-path i.on{background:#ffe28a;border-color:#ffe28a;box-shadow:0 0 .6em #ffe28a}
 .skm-h2{position:relative;display:flex;align-items:center;gap:.4em;margin:1.1em 1.2em .4em;font-size:.95em;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);text-shadow:0 0 .6em var(--blue)}
 .skm-h2::before{content:"";width:1.1em;height:1.1em;background:var(--galaxy);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .skm-h2::after{content:"";flex:1;height:.14em;border-radius:.1em;background:var(--galaxy);opacity:.7}
@@ -616,7 +612,7 @@ const css3=`
 .ttpic{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center}
 .ttpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 .ttpic b{position:relative;font-family:'Metal Mania',cursive;font-weight:400;font-size:18px;color:#ffe28a;text-shadow:0 0 4px #000,0 0 8px #000}
-.ttpt{flex:1;min-width:0}.ttpt small{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#d9b8ff}
+.ttpt{flex:1;min-width:0}.ttpt small{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#d9b8ff}
 .ttpt .ttx{display:block;font-family:'Metal Mania',cursive;font-weight:400;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
 .ttp.big{width:100%;max-width:340px;padding:10px 20px 10px 10px;border-radius:18px;gap:12px}.ttp.big .ttpic{width:70px;height:70px}.ttp.big .ttpic b{font-size:26px}.ttp.big .ttpt .ttx{font-size:clamp(24px,7.4vw,30px);white-space:normal;line-height:1.05;padding-bottom:2px}.ttp.big .ttpt small{font-size:12px}
 .ttp[data-tl="foil"]{--tb:#ffd36e;--tg:rgba(255,200,80,.7)}
@@ -783,14 +779,12 @@ ${GH}{--gb-fill:radial-gradient(120% 90% at 50% 0%,rgba(168,245,226,.28),transpa
   --gb-rim:#cfe2e6;--gb-sh:inset 0 0 0 1.5px rgba(220,250,245,.28),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 6px rgba(0,0,0,.35),0 4px 0 #031014,0 0 20px -6px rgba(160,255,230,.55);
   --gb-shp:inset 0 0 0 1.5px rgba(220,250,245,.22),inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #031014,0 0 12px -6px rgba(160,255,230,.5)}
 ${GH} #logo img{filter:grayscale(1) sepia(.25) hue-rotate(125deg) saturate(1.6) brightness(1.4) drop-shadow(0 0 6px rgba(160,255,230,.55))}
-${GH} .mini #miniAp b{background:linear-gradient(180deg,#ffffff,#c3d9de);border-color:#2f4a52;color:#0b1a20}
-${GH} .mini #miniAp[aria-pressed="false"] b{background:rgba(6,20,24,.7);border-color:rgba(220,240,240,.45);color:rgba(230,241,244,.7)}
 ${GH} :is(#nav .qcen.on,.qarcade .go){color:#eef7f9!important}
 /* gold trim becomes moonlit silver with a mint glow */
-${GH} :is(#miniT span,#helpBtn,#qbProg .qmini-hd b,#qbProg .qmn b,#homeArcade .tx b,#homeArcade .go,#qshop .shtop h3,.shct h4,.shpvn,.qpage h3,.qpage h3 span,.qreward b,#qbLv,.fxc>b,#apBtn .apt b,.shall,.shaff b,.sehead span){color:#eef7f9!important;text-shadow:0 0 10px rgba(140,255,225,.5),0 1px 2px #000!important}
-${GH} :is(#qhudbar .st.sd,#qhudbar .st.sd *,#qhudbar .qha.stamp,#qhudbar .qha.stamp *,#qhudbar .pl i,#qhudbar .pl em){color:#e2eef1!important}
-${GH} #qhudbar .qha.stamp{border-color:rgba(200,240,235,.55)!important}
-${GH} :is(#qhudbar .qha.scan,#nextSoon>i,.shtag.can,.shnew,.shct small em,.shpv .shgo2:not([disabled]):not(.ok),#shToast .sgo,#shLive button){background:linear-gradient(180deg,#ffffff,#c3d9de)!important;color:#0b1a20!important;border-color:#3c5a62!important;box-shadow:0 3px 0 #2f4a52,0 0 14px -4px rgba(160,255,230,.7)!important}
+${GH} :is(#miniT span,#helpBtn,#qbProg .qmini-hd b,#qbProg .qmn b,.qarcade .tx b,.qarcade .go,#v-home h2,#qshop .shtop h3,.shct h4,.shpvn,.qpage h3,.qpage h3 span,.qreward b,#qbLv,.fxc>b,#apBtn .apt b,.shall,.shaff b,.sehead span){color:#eef7f9!important;text-shadow:0 0 10px rgba(140,255,225,.5),0 1px 2px #000!important}
+${GH} :is(#qhudbar .sd,#qhudbar .sd *,.qha.stamp,.qha.stamp *,.crew .pl i,.crew .pl em){color:#e2eef1!important}
+${GH} .qha.stamp{border-color:rgba(200,240,235,.55)!important}
+${GH} :is(.qha.scan,.shtag.can,.shnew,.shct small em,.shpv .shgo2:not([disabled]):not(.ok),#shToast .sgo,#shLive button){background:linear-gradient(180deg,#ffffff,#c3d9de)!important;color:#0b1a20!important;border-color:#3c5a62!important;box-shadow:0 3px 0 #2f4a52,0 0 14px -4px rgba(160,255,230,.7)!important}
 ${GH} :is(.shbal,#shToast,#shLive,#helpBtn,.shall,.shhelp){border-color:#cfe6ea!important}
 ${GH} .shbal,${GH} #shToast,${GH} #shLive{background:linear-gradient(160deg,#16363c,#071519)!important;box-shadow:0 2px 0 #2f4a52,0 0 16px -4px rgba(160,255,230,.7)!important}
 ${GH} .qmn.you0{background:#eef7f9!important;box-shadow:0 0 10px #a8f5e2!important}
@@ -809,7 +803,6 @@ ${GH} .sheet{background:radial-gradient(120% 50% at 50% 0%,rgba(110,230,205,.12)
 .skm[data-sk="ghost"] :is(.skm-cr b,.skm-cur b,.skm-cur .msh b){color:#eef7f9;text-shadow:0 0 .4em rgba(140,255,225,.7)}
 .skm[data-sk="ghost"] .skm-cur{border-left-color:rgba(220,240,240,.4)}
 .skm[data-sk="ghost"] .skm-wave i.on{background:linear-gradient(180deg,#ffffff,#a8f5e2 55%,#4f9a94)}
-.skm[data-sk="ghost"] .skm-path i.on{background:#eef7f9;border-color:#eef7f9;box-shadow:0 0 .6em #a8f5e2}
 .skm-fog,.skm-wisp{position:absolute;pointer-events:none}
 .skm-fog{left:-40%;right:-40%;bottom:6em;height:16em;background:radial-gradient(30% 45% at 25% 55%,rgba(215,248,242,.2),transparent 70%),radial-gradient(28% 40% at 70% 45%,rgba(215,248,242,.16),transparent 70%);animation:ghFog 14s ease-in-out infinite alternate}
 .skm-wisp{left:8%;top:30%;width:6em;height:10em;border-radius:50%;background:radial-gradient(42% 22% at 50% 20%,rgba(235,255,250,.38),transparent 100%),radial-gradient(28% 60% at 50% 58%,rgba(170,245,225,.18),transparent 100%);animation:skmWisp 7s ease-in-out infinite alternate}

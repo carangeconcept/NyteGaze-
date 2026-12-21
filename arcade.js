@@ -289,7 +289,7 @@ function showTitle(){ G.state="title"; const best=LS.get(K_BEST,0)||0, won=wonTo
     <button class="go" id="arcGo">Play</button></div>`); bindName(); loadBoard().then(paintBoard);
   const sk=G.panel.querySelector(".skc"); if(sk){ const x=sk.getContext("2d"); drawSkull(x,40,26,25); }
   G.panel.querySelector("#arcGo").onclick=start; setTimeout(()=>{ const b=G&&G.panel.querySelector("#arcGo"); b&&b.focus({preventScroll:true}); },50); }
-function start(){ if(!G) return; actx(); loadSfx(); G.R=newRound(); G.state="play"; setPanel(""); G.px=G.tx=G.fx+G.fw/2; play("appear",.25); if(!G.raf){ G.last=0; loop(); } }
+function start(){ if(!G) return; actx(); loadSfx(); G.R=newRound(); G.state="play"; setPanel(""); document.dispatchEvent(new CustomEvent("nytegaze:arcade-play")); G.px=G.tx=G.fx+G.fw/2; play("appear",.25); if(!G.raf){ G.last=0; loop(); } }
 function pause(){ if(!G||!G.R||G.R.over) return; G.R.paused=true;
   setPanel(`<div class="card"><h2 style="font-size:40px">Paused</h2><div class="sub">The skulls will wait</div><button class="go" id="arcRes">Resume</button><button class="ghost" id="arcQuit">Quit round</button></div>`);
   G.panel.querySelector("#arcRes").onclick=resume; G.panel.querySelector("#arcQuit").onclick=()=>{ G.R=null; showTitle(); }; }

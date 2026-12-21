@@ -3,6 +3,17 @@
   "updates": [
     {
       "date": "2026-12-21",
+      "title": "A cleaner, easier NYTEGAZE",
+      "items": [
+        "Home has big buttons for Scan a card and Get stamped, with your road to free merch right under them.",
+        "Tap “online” on Home to see who's here. Set a name to show up on the list.",
+        "The game tiles show who played last.",
+        "The top of the screen is slimmer and tucks away while you scroll, so you see more.",
+        "Bigger text and bigger buttons everywhere."
+      ]
+    },
+    {
+      "date": "2026-12-21",
       "title": "Invite a friend to Encore",
       "items": [
         "In the RPG, tap the online count, tap a player, and invite them to Endless Encore. Your room opens by itself, with no code to share.",

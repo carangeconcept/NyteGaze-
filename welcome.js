@@ -60,8 +60,8 @@ const css=`
 #nqw .wsteps span{position:relative;justify-content:flex-start;padding:10px 4px 8px}
 #nqw .wsteps span>img{width:30px;height:30px;object-fit:contain}
 #nqw .wsteps span>b{font-size:12.5px;line-height:1.2;color:#fff;font-weight:700}
-#nqw .wsteps span>small{font-size:11px;line-height:1.2;color:#b9b0e6}
-#nqw .wsteps span>small.gain{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;color:#ffe28a;font-size:11.5px;white-space:nowrap}
+#nqw .wsteps span>small{font-size:12px;line-height:1.2;color:#b9b0e6}
+#nqw .wsteps span>small.gain{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;color:#ffe28a;font-size:12px;white-space:nowrap}
 #nqw .wsteps span>small.gain img{width:14px;height:14px;flex:none}
 #nqw .wsteps em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px Outfit,sans-serif;font-style:normal;color:#2a1546;background:linear-gradient(180deg,#fff0b8,#f2c866);box-shadow:0 2px 0 #8a5a14}
 /* page 2: currencies */
@@ -90,8 +90,8 @@ const css=`
 #nqw .wloot figure{flex:1;margin:0;text-align:center}
 #nqw .wloot img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1.5px solid rgba(255,226,138,.5);background:#120a33;display:block}
 #nqw .wloot img.ct{object-fit:contain;padding:4px}
-#nqw .wloot figcaption{font-size:11.5px;line-height:1.15;color:#efe9ff;margin-top:3px}
-#nqw .wloot figcaption small{color:#a9a3d6;font-size:10.5px}
+#nqw .wloot figcaption{font-size:12px;line-height:1.15;color:#efe9ff;margin-top:3px}
+#nqw .wloot figcaption small{color:#a9a3d6;font-size:12px}
 #nqw .wloot.covers img{aspect-ratio:2/3;object-fit:cover;border-color:rgba(215,184,255,.5)}
 /* page 3: badges */
 #nqw .wbadges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;max-width:340px;margin:8px 0 2px}
@@ -169,7 +169,7 @@ const css=`
 @keyframes nqwknob{0%,70%,100%{margin-left:0}35%{margin-left:14px}}
 #nqw .wswipe:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#nqw .wpg.on .wbook,#nqw .wswipe .knob,#nqw .wswipe .lbl i{animation:none!important}}
-@media (max-height:760px){#nqw .wfan{height:min(38vh,210px)}#nqw .wbadges figure{width:28%}#nqw .wbadges img{max-width:76px}#nqw .wbook{width:min(44vw,170px)}#nqw .wloot figcaption{font-size:10.5px}#nqw .wcurx{padding:9px;margin-top:8px}#nqw .wico{width:48px;height:48px}}
+@media (max-height:760px){#nqw .wfan{height:min(38vh,210px)}#nqw .wbadges figure{width:28%}#nqw .wbadges img{max-width:76px}#nqw .wbook{width:min(44vw,170px)}#nqw .wloot figcaption{font-size:12px}#nqw .wcurx{padding:9px;margin-top:8px}#nqw .wico{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){#nqw .wc,#nqw .wcurx,#nqw .wbadges figure{opacity:1!important;animation:none!important}#nqw .wc.l{transform:translate(-112%,-44%) rotate(-13deg)}#nqw .wc.r{transform:translate(12%,-44%) rotate(13deg)}}
 /* buttons: gold-trimmed leather plaques with a light sweep */
 #nqw .wbot{align-items:center;gap:10px}

@@ -4,8 +4,9 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+window.RPG_ROOM_URL="wss://nytegaze-rpg-test.nytegaze.workers.dev/room";   /* also used by last-played.js on Home */
 const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const ENGINE_SRC="rpg/game.js", ENGINE_V="2026.12.21-cleanup"; // bump with every game change
+const ENGINE_SRC="rpg/game.js", ENGINE_V="2026.12.21-last-played"; // bump with every game change
 /* live.js's rule, read-only: anywhere but nytegaze.com, or a phone God mode has marked, is a tester */
 function isTester(){ try{ return location.hostname!=="nytegaze.com" || localStorage.getItem("nq_tester")==="1" || localStorage.getItem("nq_god")==="1"; }catch(_){ return false; } }
 
@@ -55,12 +56,12 @@ function start(){ const me=L; if(!me) return; panel("<p>Loading the game…</p>"
   loadEngine().then(E=>{ if(L!==me) return;
       me.game=E.mount({ stage:me.stage, base:"rpg/", v:ENGINE_V, tester:isTester(), local:LOCAL, close,
         ready(){ if(L!==me) return; me.live=true; panel(""); try{ me.stage.focus({preventScroll:true}); }catch(_){} },
+        onPlay(name){ if(L===me) document.dispatchEvent(new CustomEvent("nytegaze:rpg-play",{detail:name||""})); },
         fail(msg){ if(L===me) failed(msg||"The game hit a problem and had to stop."); } }); })
     .catch(()=>{ if(L===me) failed("The game could not be loaded. Check your signal and try again."); }); }
 
 function open(){
   if(L) return; addCSS();
-  window.RPG_ROOM_URL="wss://nytegaze-rpg-test.nytegaze.workers.dev/room";
   const el=document.createElement("div"); el.id="nqRpg"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","NYTEGAZE RPG");
   el.innerHTML=`<div class="rs" tabindex="-1"></div>
     <button class="rx" type="button" aria-label="Close game and return to app" title="Back to app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

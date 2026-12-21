@@ -15,7 +15,7 @@ function rewardsList(){ let shop=[]; try{ const st=window.QUEST&&QUEST.state&&QU
 const SECTIONS=[
   {id:"book", ic:"img/icons/u-book.webp", t:"Your Book", s:"How collecting works", body:()=>`
     <ol class="nqh-steps"><li><b>Get a card at a show</b><span>Free with every shirt, or grab one at the merch table. Every show has a new design.</span></li>
-    <li><b>Scan it</b><span>Tap <b>Scan a card</b> in the top panel and hold the card inside the frame.</span></li>
+    <li><b>Scan it</b><span>Tap <b>Scan a card</b> on Home and hold the card inside the frame.</span></li>
     <li><b>Fill your book</b><span>Each card drops into its sleeve and gives you <b>100 Stardust</b>. Open the book and flip to <b>Quests</b> for badges.</span></li></ol>
     <button class="nqh-go" data-go2="quest/cards">Open my Book ›</button>`},
   {id:"stardust", ic:"img/icons/gem.webp", t:"Stardust", s:"Real merch currency", body:()=>`
@@ -39,7 +39,7 @@ const SECTIONS=[
     <li><b>Save my progress</b><span>Google sign-in is optional. It backs up cards, Stardust, Moonshards and cosmetics. RPG saves stay on this device.</span></li></ul>
     <button class="nqh-go" data-key="1">Open my quest key &amp; settings ›</button>`},
   {id:"music", ic:"img/icons/u-sound.webp", t:"Music and sound", s:"Player, autoplay, effects", body:()=>`
-    <ul class="nqh-list"><li><b>Music bar</b><span>Play NYTEGAZE songs at the top of the app. AUTO keeps the next song playing.</span></li>
+    <ul class="nqh-list"><li><b>Music bar</b><span>Play NYTEGAZE songs at the top of the app. Turn on Autoplay in Media to keep them going.</span></li>
     <li><b>Speaker button</b><span>Turns the app's sound effects on or off.</span></li></ul>`},
   {id:"privacy", ic:"img/icons/lock.webp", t:"Privacy & account", s:"Your choices and data removal", body:()=>`
     <p>Play as a guest. Other players can see your RPG screen name. Voice is optional. You can mute it in the game.</p>
@@ -114,7 +114,7 @@ function open(which){ addCSS(); tap(); if(el) close();
 
 function mount(){ addCSS(); if($("#helpBtn")) return; const s=document.querySelector("#app>header"); if(!s) return;
   const b=document.createElement("button"); b.id="helpBtn"; b.type="button"; b.setAttribute("aria-label","Need help? How Stardust, Moonshards and the Book work"); b.textContent="?";
-  b.onclick=()=>open(); const t=document.getElementById("qtabrow"); s.insertBefore(b,t&&t.parentNode===s?t:null); }   /* top right of the header panel */
+  b.onclick=()=>open(); s.appendChild(b); }   /* top right of the header */
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
 window.NQHELP={ open, close };
 })();
