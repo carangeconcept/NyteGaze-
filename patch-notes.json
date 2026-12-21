@@ -2,6 +2,16 @@
   "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
   "updates": [
     {
+      "date": "2026-12-21",
+      "title": "Play to the beat in Endless Encore",
+      "items": [
+        "Land four basic attacks on the beat to stun nearby enemies and get energy back. Watch the four diamonds at the bottom of the screen.",
+        "Dana sends guitar strings rippling across the stage. Josh reels enemies in on a bass line. Fan rides a wave of raised hands.",
+        "Waves start sooner. Enemies find their way around the stage, and flying foes stay inside the arena.",
+        "Hear the music change as bosses arrive and the crowd takes a breather. Look for smoother attacks and trails behind incoming shots."
+      ]
+    },
+    {
       "date": "2026-12-18",
       "title": "A quicker start and clearer show nights",
       "items": [
