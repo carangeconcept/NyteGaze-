@@ -3,6 +3,15 @@
   "updates": [
     {
       "date": "2026-12-21",
+      "title": "See who's playing NYTEGAZE RPG",
+      "items": [
+        "See other players moving around the same map. Tap the online count to see who's in town, out on tour or playing Encore.",
+        "Tap Join beside an open host in town, or pick Find a game at the van to see open rooms.",
+        "Host an open Encore right from the van. For a private game, choose More and share the room code with your friends."
+      ]
+    },
+    {
+      "date": "2026-12-21",
       "title": "Play to the beat in Endless Encore",
       "items": [
         "Land four basic attacks on the beat to stun nearby enemies and get energy back. Watch the four diamonds at the bottom of the screen.",
