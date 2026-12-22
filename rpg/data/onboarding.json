@@ -20,8 +20,10 @@
    "kindFrom": {
     "clip_bat": 3,
     "amp_ghost": 5,
-    "skip_beat": 7,
-    "mud_mix": 7
+    "skip_beat": 99,
+    "mud_mix": 99,
+    "snapback": 99,
+    "click_track": 99
    },
    "standIn": "ear_worm",
    "gapBeats": 2,

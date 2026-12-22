@@ -56,7 +56,9 @@
    "ear_worm"
   ],
   "standIn": {
+   "snapback": "ear_worm",
    "skip_beat": "clip_bat",
+   "click_track": "amp_ghost",
    "mud_mix": "amp_ghost"
   },
   "bands": {
@@ -65,13 +67,17 @@
      [
       "ear_worm",
       "ear_worm"
+     ],
+     [
+      "ear_worm",
+      "snapback"
      ]
     ],
     "heard": [
      [
       "ear_worm",
       "ear_worm",
-      "ear_worm"
+      "snapback"
      ],
      [
       "ear_worm",
@@ -83,36 +89,36 @@
      [
       "ear_worm",
       "ear_worm",
-      "ear_worm",
-      "clip_bat",
+      "snapback",
+      "snapback",
       "clip_bat"
      ],
      [
       "ear_worm",
       "ear_worm",
       "ear_worm",
-      "ear_worm",
-      "clip_bat"
+      "clip_bat",
+      "skip_beat"
      ]
     ],
     "roaring": [
      [
       "ear_worm",
       "ear_worm",
-      "ear_worm",
-      "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
       "clip_bat",
-      "amp_ghost"
+      "skip_beat"
      ],
      [
       "ear_worm",
       "ear_worm",
-      "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
-      "clip_bat",
-      "clip_bat",
-      "ear_worm"
+      "amp_ghost",
+      "click_track"
      ]
     ]
    },
@@ -123,36 +129,36 @@
       "clip_bat"
      ],
      [
-      "ear_worm",
-      "amp_ghost"
+      "snapback",
+      "skip_beat"
      ]
     ],
     "heard": [
      [
       "ear_worm",
-      "ear_worm",
+      "snapback",
       "clip_bat",
       "amp_ghost"
      ],
      [
       "ear_worm",
-      "clip_bat",
-      "clip_bat",
-      "ear_worm"
+      "skip_beat",
+      "skip_beat",
+      "clip_bat"
      ]
     ],
     "loud": [
      [
       "ear_worm",
       "ear_worm",
-      "clip_bat",
+      "snapback",
       "clip_bat",
       "amp_ghost",
-      "amp_ghost"
+      "click_track"
      ],
      [
-      "ear_worm",
-      "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
       "amp_ghost",
       "skip_beat",
@@ -163,9 +169,9 @@
      [
       "ear_worm",
       "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
-      "clip_bat",
-      "amp_ghost",
       "amp_ghost",
       "skip_beat",
       "skip_beat"
@@ -173,11 +179,11 @@
      [
       "ear_worm",
       "ear_worm",
-      "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
       "clip_bat",
-      "amp_ghost",
-      "amp_ghost",
+      "click_track",
       "mud_mix"
      ]
     ]
@@ -185,74 +191,74 @@
    "C": {
     "quiet": [
      [
-      "ear_worm",
+      "snapback",
       "clip_bat",
       "amp_ghost"
      ],
      [
-      "clip_bat",
-      "clip_bat",
-      "ear_worm"
+      "ear_worm",
+      "click_track",
+      "clip_bat"
      ]
     ],
     "heard": [
      [
       "ear_worm",
-      "ear_worm",
+      "snapback",
       "clip_bat",
       "amp_ghost",
-      "amp_ghost"
+      "click_track"
      ],
      [
-      "ear_worm",
+      "snapback",
       "clip_bat",
-      "clip_bat",
-      "amp_ghost",
-      "skip_beat"
+      "skip_beat",
+      "skip_beat",
+      "amp_ghost"
      ]
     ],
     "loud": [
      [
       "ear_worm",
-      "ear_worm",
+      "snapback",
       "clip_bat",
       "clip_bat",
       "amp_ghost",
-      "amp_ghost",
+      "click_track",
       "mud_mix"
      ],
      [
-      "ear_worm",
-      "clip_bat",
+      "snapback",
+      "snapback",
       "clip_bat",
       "amp_ghost",
       "skip_beat",
       "skip_beat",
-      "skip_beat"
+      "click_track"
      ]
     ],
     "roaring": [
      [
       "ear_worm",
       "ear_worm",
+      "snapback",
+      "snapback",
       "clip_bat",
       "clip_bat",
       "amp_ghost",
-      "amp_ghost",
-      "skip_beat",
-      "skip_beat",
+      "click_track",
       "mud_mix"
      ],
      [
-      "ear_worm",
-      "ear_worm",
-      "ear_worm",
+      "snapback",
+      "snapback",
+      "snapback",
       "clip_bat",
       "clip_bat",
-      "clip_bat",
+      "skip_beat",
+      "skip_beat",
       "amp_ghost",
-      "amp_ghost",
-      "amp_ghost"
+      "click_track"
      ]
     ]
    }
@@ -313,7 +319,12 @@
    "clip_bat": "A Clipper shows its line first. Step off it.",
    "feedback_patch": "Dash across a humming patch.",
    "late": "It gets late after six minutes. Head for the venue.",
-   "default": "The campfire gives one full rest. Find it."
+   "default": "The campfire gives one full rest. Find it.",
+   "ear_worm": "An Earworm rears back first. Step off its line.",
+   "snapback": "A Snapback whips one long line. Step aside.",
+   "skip_beat": "A Skipbeat always jumps on beat one.",
+   "click_track": "A Clicktrack counts itself in. Leave its ring.",
+   "mud_mix": "A Mudmix slams on beat one. Dash out of it."
   }
  },
  "farmCheck": {

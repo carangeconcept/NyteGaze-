@@ -23,6 +23,10 @@
   "lit": {
    "name": "Lit",
    "taken": 1.25
+  },
+  "slowed": {
+   "name": "Slowed",
+   "speed": 0.5
   }
  },
  "stagger": {
@@ -39,22 +43,33 @@
    "family": "VOICE",
    "hp": 20,
    "speed": 0.9,
-   "touch": 8,
-   "behave": "crawl"
+   "touch": 10,
+   "behave": "crawl",
+   "attack": {
+    "kind": "lunge",
+    "from": 54,
+    "tell": 1,
+    "reach": 50,
+    "steps": 9,
+    "wide": 18,
+    "open": 46,
+    "rest": 20
+   }
   },
   "clip_bat": {
    "name": "Clipper",
    "family": "NOISE",
    "hp": 14,
    "speed": 1.8,
-   "touch": 10,
+   "touch": 11,
    "behave": "swoop",
    "range": 118,
    "aim": 36,
    "swoop": 4.2,
    "swoopSteps": 58,
    "rest": 50,
-   "lift": 14
+   "lift": 14,
+   "only": "swoop"
   },
   "amp_ghost": {
    "name": "Feedback Wraith",
@@ -72,7 +87,134 @@
     "speed": 1.5,
     "damage": 9,
     "life": 230
-   }
+   },
+   "only": "none"
+  },
+  "snapback": {
+   "name": "Snapback",
+   "family": "STRINGS",
+   "hp": 12,
+   "speed": 1.55,
+   "touch": 8,
+   "behave": "crawl",
+   "attack": {
+    "kind": "lunge",
+    "from": 98,
+    "tell": 1,
+    "reach": 104,
+    "steps": 10,
+    "wide": 14,
+    "open": 40,
+    "rest": 30
+   },
+   "about": "A snapped string. Fast and frail; it whips a long, thin line."
+  },
+  "skip_beat": {
+   "name": "Skipbeat",
+   "family": "RHYTHM",
+   "hp": 18,
+   "speed": 0,
+   "touch": 11,
+   "behave": "hop",
+   "hop": 30,
+   "lunge": 54,
+   "attack": {
+    "kind": "lunge",
+    "from": 72,
+    "tell": 1,
+    "one": true,
+    "reach": 70,
+    "steps": 10,
+    "wide": 26,
+    "open": 50,
+    "rest": 20
+   },
+   "about": "A record that skips. It moves only on the beat and always jumps on beat one."
+  },
+  "click_track": {
+   "name": "Clicktrack",
+   "family": "RHYTHM",
+   "hp": 28,
+   "speed": 0.95,
+   "touch": 12,
+   "behave": "crawl",
+   "count": true,
+   "attack": {
+    "kind": "ring",
+    "from": 44,
+    "tell": 3,
+    "ring": 52,
+    "reach": 0,
+    "open": 56,
+    "rest": 30
+   },
+   "about": "A metronome on legs. It counts itself in, one tick a beat, and swings all the way round. Step out, or hit it in time while it counts."
+  },
+  "mud_mix": {
+   "name": "Mudmix",
+   "family": "LOWEND",
+   "hp": 64,
+   "speed": 0.5,
+   "touch": 14,
+   "behave": "slam",
+   "every": 8,
+   "ring": 64,
+   "ringDamage": 16,
+   "big": true,
+   "attack": {
+    "kind": "ring",
+    "from": 64,
+    "tell": 2,
+    "one": true,
+    "ring": 66,
+    "reach": 0,
+    "open": 70,
+    "rest": 40
+   },
+   "about": "A muddy mix. Slow and tough; it slams the ground on beat one."
+  }
+ },
+ "loop": {
+  "about": "How monsters fight (src/engine/53-monsters.js): read the wind-up, answer it, punish the miss. turns: how many monsters may attack at once, by Loudness level (encoreTurns: the start and the most in Endless Encore); gap: steps between two starting. counter: a hit in time on a monster winding up. close: the move button through an attack as it strikes. open: how much harder hits land on a monster whose attack found nobody. pocket: hits in time in a row; at: where it steps up, more: the damage it adds, beats: how long it lasts without one.",
+  "turns": [
+   1,
+   2,
+   2,
+   3
+  ],
+  "encoreTurns": [
+   2,
+   6
+  ],
+  "gap": 12,
+  "counter": {
+   "damage": 1.5,
+   "stun": 40,
+   "energy": 8,
+   "hype": 6,
+   "heavy": 200
+  },
+  "close": {
+   "energy": 12,
+   "hype": 6,
+   "every": 40
+  },
+  "open": 1.5,
+  "pocket": {
+   "at": [
+    4,
+    8
+   ],
+   "more": [
+    0.15,
+    0.3
+   ],
+   "max": 8,
+   "beats": 8,
+   "words": [
+    "In the pocket!",
+    "Deep in the pocket!"
+   ]
   }
  }
 }

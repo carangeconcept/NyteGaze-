@@ -21,7 +21,11 @@
   "kinds": [
    "ear_worm",
    "clip_bat",
-   "amp_ghost"
+   "amp_ghost",
+   "snapback",
+   "skip_beat",
+   "click_track",
+   "mud_mix"
   ],
   "max": 9
  },

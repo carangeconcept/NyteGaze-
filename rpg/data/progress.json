@@ -56,7 +56,9 @@
     "dana": "Power Chord: better in time now",
     "fan": "Sing It Back: better in time now",
     "josh": "Tip: hook a heavy foe",
-    "josh2": "It pulls you in."
+    "josh2": "It pulls you in.",
+    "augie": "Pinch Squeal: in time",
+    "augie2": "It stuns those beside it"
    },
    "5": {
     "text": "Your passive grows",
@@ -65,13 +67,17 @@
     "fan": "Front Row grows",
     "fan2": "8 hype a hit in time",
     "josh": "Low End grows",
-    "josh2": "6 hype per timed riff"
+    "josh2": "6 hype per timed riff",
+    "augie": "Flow grows",
+    "augie2": "35% on slowed foes"
    },
    "7": {
     "text": "Skills 2 and 3: better in time now",
     "dana": "Dash and Guard: better in time",
     "josh": "Tip: pull foes together",
-    "josh2": "Then use Fret Train."
+    "josh2": "Then use Fret Train.",
+    "augie": "Hammer and Hops: in time",
+    "augie2": "Wider ring, longer slow"
    },
    "10": {
     "text": "Your passive is at full strength",
@@ -80,7 +86,9 @@
     "fan": "Front Row is full",
     "fan2": "10 hype a hit in time",
     "josh": "Low End is full",
-    "josh2": "7 hype per timed riff"
+    "josh2": "7 hype per timed riff",
+    "augie": "Flow is full",
+    "augie2": "50% on slowed foes"
    }
   },
   "after_cap": {

@@ -32,6 +32,30 @@
    "file": "regions/first-stop/josh.png",
    "core": true
   },
+  "augie": {
+   "file": "regions/first-stop/augie.png",
+   "core": true
+  },
+  "augie_moves": {
+   "file": "regions/first-stop/augie_moves.png",
+   "core": true
+  },
+  "fan_diag": {
+   "file": "regions/first-stop/fan_diag.png",
+   "core": true
+  },
+  "dana_diag": {
+   "file": "regions/first-stop/dana_diag.png",
+   "core": true
+  },
+  "josh_diag": {
+   "file": "regions/first-stop/josh_diag.png",
+   "core": true
+  },
+  "augie_diag": {
+   "file": "regions/first-stop/augie_diag.png",
+   "core": true
+  },
   "icons": {
    "file": "ui/icons.png",
    "core": true
@@ -46,6 +70,10 @@
   },
   "monsters_small": {
    "file": "regions/first-stop/monsters_small.png",
+   "core": true
+  },
+  "monsters_road": {
+   "file": "regions/first-stop/monsters_road.png",
    "core": true
   },
   "props": {

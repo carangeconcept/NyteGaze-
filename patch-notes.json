@@ -2,6 +2,20 @@
   "note": "Fan-facing patch notes for the NYTEGAZE app. Major updates only, newest first. Not shown in the app yet: placement to be decided.",
   "updates": [
     {
+      "date": "2026-12-22",
+      "title": "NYTEGAZE RPG: play as Augie, and bigger fights",
+      "items": [
+        "Augie is here, with his own guitar moves. Pick him from Menu, then Switch character.",
+        "Move and aim in any direction. Slide your thumb around the pad.",
+        "Monsters now wind up and strike on the beat. Step out of the marked spot, dash through it, or hit them in time to counter.",
+        "Four new monsters are out on the road.",
+        "People in town need a hand. Help them after your first paid show, and they'll come to every show after that. Find them in the Quest log under PEOPLE.",
+        "You can see more of the road on screen. Want it closer? Pinch, or change View in Options.",
+        "New guitar and bass sounds on your moves.",
+        "Playing with friends? Everyone needs this update to join the same room."
+      ]
+    },
+    {
       "date": "2026-12-21",
       "title": "A cleaner, easier NYTEGAZE",
       "items": [

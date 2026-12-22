@@ -49,8 +49,7 @@
       "speed": 1.55,
       "touch": 7,
       "behave": "crawl",
-      "art": "ear_worm",
-      "tint": "#ff7a1a",
+      
       "about": "A snapped string. Fast, frail, comes in swarms."
     },
     "skip_beat": {
@@ -62,8 +61,7 @@
       "behave": "hop",
       "hop": 30,
       "lunge": 54,
-      "art": "ear_worm",
-      "tint": "#3ea6ff",
+      
       "about": "A record that skips. Moves only on the beat; lunges on beat one. (route-mechanics.md)"
     },
     "mud_mix": {
@@ -76,8 +74,7 @@
       "every": 8,
       "ring": 64,
       "ringDamage": 16,
-      "art": "amp_ghost",
-      "tint": "#ff5fa8",
+      
       "big": true,
       "about": "A muddy mix. Slow and tough; every second bar a shock ring grows round it for a bar, then hits. (route-mechanics.md)"
     }
@@ -174,6 +171,7 @@
       "snapback": 3,
       "amp_ghost": 4,
       "skip_beat": 6,
+      "click_track": 7,
       "mud_mix": 9
     },
     "weights": {
@@ -182,6 +180,7 @@
       "snapback": 4,
       "amp_ghost": 2,
       "skip_beat": 3,
+      "click_track": 2,
       "mud_mix": 1
     },
     "hpPerWave": 0.07,

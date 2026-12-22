@@ -372,5 +372,487 @@
    "lost_fan",
    "hum"
   ]
- }
+ },
+ "stories": [
+  {
+   "id": "mug",
+   "title": "Let it burn",
+   "clue": "Somebody asleep on the west side.",
+   "reward": 40,
+   "friend": "Front row, eyes shut.",
+   "steps": [
+    {
+     "ask": [
+      "There's a fire out there. Somebody always plays right next to it.",
+      "Rest by it. Don't play a note. Tell me it's still lit at showtime."
+     ],
+     "hint": "Rest at the campfire. Leave it lit.",
+     "track": "Leave the fire lit",
+     "goal": {
+      "type": "fire",
+      "count": 1
+     },
+     "done": [
+      "Still lit? Then I can sleep. That's my whole act."
+     ],
+     "nudge": "Rest by the fire, don't play near it, then get to the venue."
+    }
+   ],
+   "ask": "Mug found a spare log. Who gets it?",
+   "choice": [
+    {
+     "label": "The road",
+     "perk": "rest2",
+     "say": [
+      "For the road, then. Two rests a night out there now. My idea."
+     ],
+     "after": [
+      "Two rests a night out there now. My idea."
+     ]
+    },
+    {
+     "label": "Mug",
+     "say": [
+      "For me? Nobody's ever given me a log."
+     ],
+     "after": [
+      "Warm feet. Best gig I ever had."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "bench",
+    "x": 268,
+    "y": 944,
+    "w": 18
+   }
+  },
+  {
+   "id": "tiny",
+   "title": "First band",
+   "clue": "Somebody small with a big guitar.",
+   "reward": 40,
+   "friend": "Opening act. Four songs, one chord.",
+   "steps": [
+    {
+     "ask": [
+      "I'm learning the beat. Everyone says just feel it. Feel WHAT?",
+      "Show me. Thirty hits, right on it. I'll count."
+     ],
+     "hint": "Land 30 hits on the beat in one night.",
+     "track": "Hits on the beat",
+     "goal": {
+      "type": "timed",
+      "count": 30
+     },
+     "done": [
+      "Thirty! I can only count to ten. I did it three times."
+     ],
+     "nudge": "Thirty hits on the beat. I've got my fingers ready."
+    },
+    {
+     "ask": [
+      "Now I need an amp. Wraiths live in amps, right?",
+      "So get three of them out. One's bound to leave its amp behind."
+     ],
+     "hint": "Retune 3 Feedback Wraiths in one night.",
+     "track": "Wraiths",
+     "goal": {
+      "type": "kind",
+      "count": 3,
+      "kind": "amp_ghost"
+     },
+     "done": [
+      "It's bigger than me. It hums when I'm sad. It's perfect."
+     ],
+     "nudge": "Three Wraiths out, one amp for me. That's just maths."
+    }
+   ],
+   "ask": "Tiny's band needs a name.",
+   "choice": [
+    {
+     "label": "Past Bedtime",
+     "say": [
+      "Past Bedtime! We only play past bedtime. That's the whole joke."
+     ],
+     "after": [
+      "Past Bedtime has a gig Tuesday. It's in my room."
+     ]
+    },
+    {
+     "label": "One Chord Only",
+     "say": [
+      "One Chord Only. Because it's true. You're good at this."
+     ],
+     "after": [
+      "We learned a second chord. We voted against it."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "amp_stack",
+    "x": 1306,
+    "y": 312,
+    "w": 15
+   }
+  },
+  {
+   "id": "nan",
+   "title": "Moth lamp",
+   "clue": "Somebody who walks up and down with a lamp.",
+   "reward": 50,
+   "friend": "Brings a lamp. And moths.",
+   "steps": [
+    {
+     "ask": [
+      "The moths left when the noise came. They're shy, not gone.",
+      "Stand in the flowers till it's quiet. Then wait. They'll look you over."
+     ],
+     "hint": "Stand in the flowers at Quiet for 10 seconds.",
+     "track": "Wait in the flowers",
+     "goal": {
+      "type": "hush",
+      "count": 10
+     },
+     "done": [
+      "One followed you home. It's on your shoulder. Don't look."
+     ],
+     "nudge": "Find the flowers. Stop playing. Then just stand there, dear."
+    }
+   ],
+   "ask": "Where should Nan's new lamp go?",
+   "choice": [
+    {
+     "label": "By the water",
+     "prop": {
+      "frame": "street_lamp",
+      "x": 600,
+      "y": 1610,
+      "w": 7
+     },
+     "say": [
+      "So the boats can see it. And so can the ones still out there."
+     ],
+     "after": [
+      "Somebody waved at the lamp last night. From the water."
+     ]
+    },
+    {
+     "label": "By her door",
+     "prop": {
+      "frame": "street_lamp",
+      "x": 728,
+      "y": 812,
+      "w": 7
+     },
+     "say": [
+      "Then I'll have company. They're terrible talkers, moths."
+     ],
+     "after": [
+      "Forty moths. I've named six. They're all called Keith."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "street_lamp",
+    "x": 728,
+    "y": 812,
+    "w": 7
+   }
+  },
+  {
+   "id": "deebee",
+   "title": "The wrong way round",
+   "clue": "Somebody at the sound desk.",
+   "reward": 60,
+   "friend": "Mixing it from the front row.",
+   "again": "Your meter. Same as last night, or shall I change it?",
+   "steps": [
+    {
+     "ask": [
+      "Hear that? A stack out there is blasting the wrong way.",
+      "Strum it round to face the gate. On beat one it'll do the talking."
+     ],
+     "hint": "Turn a speaker stack to face a gate.",
+     "track": "Blow a gate open",
+     "goal": {
+      "type": "gate",
+      "count": 1
+     },
+     "done": [
+      "Heard that from here. Took a gate off and still in tune."
+     ],
+     "nudge": "Strum the stack to turn it. Point it at the gate. Stand back."
+    }
+   ],
+   "ask": "Where should your nights start?",
+   "choice": [
+    {
+     "label": "Start loud",
+     "perk": "loud",
+     "say": [
+      "HEARD from the first step. More crowd, more trouble."
+     ],
+     "after": [
+      "You asked for loud. I don't do refunds either."
+     ]
+    },
+    {
+     "label": "Start quiet",
+     "say": [
+      "Quiet it is. The brave ones always pick loud. The clever ones last."
+     ],
+     "after": [
+      "Quiet start. Good ears, you."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "neon_sign",
+    "x": 1410,
+    "y": 318,
+    "w": 12
+   }
+  },
+  {
+   "id": "bundle",
+   "title": "Fell off the van",
+   "clue": "Somebody selling shirts.",
+   "reward": 40,
+   "friend": "Selling shirts to the back row.",
+   "perk": "pack",
+   "steps": [
+    {
+     "ask": [
+      "Two boxes of shirts fell off the van. Well. Off the roof of it.",
+      "If you find two road cases out there, one of them might be mine."
+     ],
+     "hint": "Open 2 road cases in one night.",
+     "track": "Road cases",
+     "goal": {
+      "type": "caches",
+      "count": 2
+     },
+     "done": [
+      "These aren't my shirts. These are much better shirts.",
+      "I'll pack you something before every show. Fair's fair."
+     ],
+     "nudge": "Road cases. Two of them. Off the path, usually. Ask me how I know."
+    }
+   ],
+   "after": [
+    "Something's in your pocket for tonight. Don't sit on it."
+   ],
+   "prop": {
+    "frame": "road_cases",
+    "x": 664,
+    "y": 1474,
+    "w": 17
+   }
+  },
+  {
+   "id": "oldfret",
+   "title": "Never break",
+   "clue": "Somebody at the gear shop.",
+   "reward": 70,
+   "friend": "Telling people he taught you.",
+   "steps": [
+    {
+     "ask": [
+      "Says here on the packet: these strings never break.",
+      "I wrote that packet. Play at ROARING for twenty seconds. See what happens."
+     ],
+     "hint": "Stay at Roaring for 20 seconds in one night.",
+     "track": "Stay at Roaring",
+     "goal": {
+      "type": "roar",
+      "count": 20
+     },
+     "done": [
+      "They held? Huh. Between you and me, I was guessing."
+     ],
+     "nudge": "Roaring. Twenty seconds. If they break, you never met me."
+    }
+   ],
+   "ask": "What should the packet say now?",
+   "choice": [
+    {
+     "label": "NEVER BREAK",
+     "say": [
+      "Bold. I'll get it printed before anyone checks."
+     ],
+     "after": [
+      "Sold nine packets. Six came back. Good margin."
+     ]
+    },
+    {
+     "label": "PROBABLY FINE",
+     "say": [
+      "Honest. I hate it. It'll sell like anything."
+     ],
+     "after": [
+      "Sold out. Turns out people like honest. Who knew."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "barrel",
+    "x": 576,
+    "y": 1080,
+    "w": 12
+   }
+  },
+  {
+   "id": "velvet",
+   "title": "Five on the list",
+   "clue": "Somebody on a door who won't let you in.",
+   "reward": 80,
+   "friend": "Off the door for once.",
+   "steps": [
+    {
+     "ask": [
+      "Five fans went out on the old tour bus. None of them came back.",
+      "They're on my list. Get the gate open, search the bus, bring them in."
+     ],
+     "hint": "Open the bus's gate and search the bus.",
+     "track": "Search the tour bus",
+     "goal": {
+      "type": "stash",
+      "count": 1
+     },
+     "done": [
+      "All five. One of them wants his money back. He can't have it."
+     ],
+     "nudge": "The bus is fenced in. Turn the stack at the gate, then search it."
+    }
+   ],
+   "ask": "Velvet has one spare pass.",
+   "choice": [
+    {
+     "label": "Take it",
+     "say": [
+      "You're on the list. In pen. I don't do pen."
+     ],
+     "after": [
+      "Evening. You don't have to ask any more."
+     ]
+    },
+    {
+     "label": "Give it to Mug",
+     "say": [
+      "Him? He'll sleep through it. Fine. You're too nice for this business."
+     ],
+     "after": [
+      "Mug turned up. Slept standing. I respect it."
+     ]
+    }
+   ],
+   "prop": {
+    "frame": "flower_planter",
+    "x": 404,
+    "y": 802,
+    "w": 16
+   }
+  },
+  {
+   "id": "gaff",
+   "title": "Everybody's coming",
+   "clue": "Gaff, by the van.",
+   "reward": 200,
+   "needs": 7,
+   "friend": "Holding the door for you.",
+   "steps": [
+    {
+     "ask": [
+      "Look at this place. Lamps on. People out. Somebody's been busy.",
+      "One more big one. Win a show with 60 in. This time, they're all coming."
+     ],
+     "hint": "Win a show with 60 in the crowd.",
+     "track": "Win with a full house",
+     "goal": {
+      "type": "show",
+      "count": 60
+     },
+     "done": [
+      "Front row, all of them. Mug was awake. I saw it myself.",
+      "You know it wasn't the guitar, right? You asked people what they needed."
+     ],
+     "nudge": "Sixty in, and win it. They've all got their coats on."
+    }
+   ],
+   "after": [
+    "Best night this town ever had. Same again tomorrow?"
+   ],
+   "prop": {
+    "frame": "street_lamp",
+    "x": 1366,
+    "y": 970,
+    "w": 7
+   }
+  }
+ ],
+ "dares": [
+  {
+   "id": "walkin",
+   "title": "Walk in quiet",
+   "text": "Get to the venue door with the meter on Quiet. No noise. Just walk in.",
+   "goal": {
+    "type": "quiet",
+    "count": 1
+   },
+   "reward": 35
+  },
+  {
+   "id": "twice",
+   "title": "Two big finishes",
+   "text": "Fire your finisher twice in one night. Make them remember it.",
+   "goal": {
+    "type": "nova",
+    "count": 2
+   },
+   "reward": 40
+  },
+  {
+   "id": "tiptoe",
+   "title": "Let them sleep",
+   "text": "Reach the venue without waking one sleeper. Not one.",
+   "goal": {
+    "type": "tiptoe",
+    "count": 1
+   },
+   "reward": 45
+  },
+  {
+   "id": "fifty",
+   "title": "Metronome",
+   "text": "Fifty hits on the beat in one night. I'll know.",
+   "goal": {
+    "type": "timed",
+    "count": 50
+   },
+   "reward": 45
+  },
+  {
+   "id": "nofire",
+   "title": "No sitting down",
+   "text": "Reach the venue without resting. Your feet will complain.",
+   "goal": {
+    "type": "norest",
+    "count": 1
+   },
+   "reward": 35
+  },
+  {
+   "id": "clippers",
+   "title": "Clip their wings",
+   "text": "Retune eight Clippers in one night.",
+   "goal": {
+    "type": "kind",
+    "count": 8,
+    "kind": "clip_bat"
+   },
+   "reward": 40
+  }
+ ],
+ "storiesAbout": "Town stories (src/engine/56-stories.js; the review of twenty games behind them is docs/studio/quests.md). A story: id (a townsperson), title, clue (the notebook's line before they are met), reward (Nytecoin), needs (friends first), perk, steps (ask, hint: exactly what to do, track: the tracker's words, goal, done, nudge), ask and choice (label, say, after, perk, prop), after (what they say from then on), prop (what stands by them afterwards). goal types, all counted in one night: fire (rested and still lit at the venue), timed (hits in time), kind (retunes of one monster), hush (seconds in the flowers at Quiet), gate, caches, stash, roar (seconds at Roaring), show (a won show's crowd), crowd, quiet, tiptoe, norest (at the venue door), nova. perks: rest2 (the campfire rests twice), loud (a night starts at Heard), pack (one quick item). dares: Tock's, one a night, by the number of shows played: never by the date. All the words are a first draft for the band to change."
 }
