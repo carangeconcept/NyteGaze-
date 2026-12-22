@@ -618,6 +618,37 @@ function makeAudio(getSettings,clock){
       for(let i=0;i<3;i++) string(t+i*.003,pc[i],.075,.13,1500,drive||dflt); body(t,170,.08,.17,75); hiss(t,.02,.08,1400,"bandpass",1.4);
       if(!won) return;
       hiss(t,.05,.15,2600,"bandpass",1.2); chop(t,ch[2]*4,.06,"square",.04,50,ch[2]); if(cut("crack",t+.01,.28)) cut("stab",t+.05,.26); else impact(t+.01,.15); bell(t+.07,ch[3]*4,.55,.05); bell(t+.12,ch[1]*4,.5,.035); },
+    /* Naya. Hair Flip: a whip of air, up one way and down the other, with the ends snapping; in time her note is on the end of it */
+    hairFlip(up,timed){
+      if(!cueReady("hairflip",.03)) return;
+      const t=at(), ch=chordNow(); hiss(t,.11,.13,up?700:2600,"bandpass",1.5,up?3400:800); hiss(t+.07,.022,timed?.13:.08,5200,"bandpass",1.8);
+      if(timed){ vox(t+.02,ch[3]*2,.34,.085,"a",.9,"o",.02); bell(t+.05,ch[3]*4,.3,.03); } },
+    hairGrow(n){ const t=at(); bell(t,penta(5+n),.22,.045); vox(t,penta(2+n)*.5,.2,.03,"u",.94,"a",.03); },
+    /* Glass Breaker: one note bent up until it breaks something */
+    scream(timed,hit){
+      if(!cueReady("scream",.08)) return;
+      const t=at(), ch=chordNow(), f=ch[3]*4; vox(t,f*.5,.55,.13,"e",.72,"i",.025); vox(t+.02,f*.5*1.004,.5,.07,"a",.72,"e",.04); tone(t+.03,f,.4,"sawtooth",.018,f*1.06); hiss(t,.35,.06,3000,"bandpass",1.4,6000);
+      if(hit){ for(let i=0;i<5;i++){ hiss(t+.13+i*.028,.045,.075,6200+i*500,"highpass"); bell(t+.13+i*.031,penta(11+(i*3)%5),.14,.032); } impact(t+.12,.1); } if(timed) bell(t+.3,f,.5,.04); },
+    /* Hold That Note, let go: a stack of her, a voice more for each beat held */
+    heldNote(lv,one){
+      if(!cueReady("heldnote",.08)) return;
+      const t=at(), ch=chordNow(), d=.45+lv*.16; for(let i=0;i<=lv;i++) vox(t+i*.018,ch[(i+1)%4]*(i>2?4:2),d,.082-i*.008,"o",.9,"a",.03); swell(t,ch[0],d,.04); hiss(t,d,.05,1200,"bandpass",.7,3200); if(one){ crash(t,.045,.9); impact(t,.14); bell(t+.1,ch[3]*4,.7,.04); } },
+    hairDive(){ if(!cueReady("hairdive",.08)) return; const t=at(); hiss(t,.2,.12,2400,"bandpass",1.2,300); body(t+.12,110,.22,.14,60); hiss(t+.18,.3,.05,240,"lowpass",.8); },
+    hairBurst(hit){ if(!cueReady("hairburst",.08)) return; const t=at(), ch=chordNow(); body(t,95,.28,.2,190); hiss(t,.16,.13,420,"bandpass",.9,2600); vox(t+.02,ch[2]*2,.5,.09,"a",.8,"o",.02); vox(t+.03,ch[0]*2,.5,.06,"o",.8,"a",.02); if(hit){ impact(t+.01,.16); for(let i=0;i<4;i++) string(t+.04+i*.03,ch[i]*2,.2,.05,4200); } },
+    curtain(timed){ if(!cueReady("curtain",.08)) return; const t=at(), ch=chordNow(); for(let i=0;i<4;i++) hiss(t+i*.085,.12,.12-i*.018,900+i*500,"bandpass",1.3,2600); vox(t,ch[1]*2,.45,.06,"u",.9,"o",.04); if(timed) for(let i=0;i<4;i++) bell(t+i*.06,ch[i]*4,.35,.03); },
+    /* ???: a kit. loop: the drum on the floor, a little smaller and further off */
+    drum(kind,timed,hit,loop){
+      if(!cueReady("drum"+kind+(loop?"l":""),.025)) return;
+      const t=at(), k=loop?.62:1; if(kind==="kick"){ kick(t,.3*k); body(t,72,.2,.17*k,40); if(hit) impact(t+.004,.07*k); } else if(kind==="snare"){ snare(t,.15*k); if(hit) hiss(t+.004,.05,.09*k,2600,"bandpass",1.1); } else if(kind==="hat"){ hiss(t,.05,.1*k,7600,"highpass"); hiss(t,.09,.045*k,9500,"bandpass",2); } else { hiss(t,.014,.1*k,3600,"bandpass",3); body(t,820,.03,.05*k); } },
+    drumFill(){ if(!cueReady("drumfill",.1)) return; const t=at(), d=clamp(clock.beatLen()/8,.05,.08); [210,170,130,95].forEach((f,i)=>{ body(t+i*d,f,.16,.17,f*.55); hiss(t+i*d,.03,.08,1800,"bandpass",1); }); crash(t+4*d,.09,1.3); kick(t+4*d,.3); },
+    stickThrow(n){ if(!cueReady("stick",.04)) return; const t=at(); hiss(t,.14,.1,900,"bandpass",1.6,3000+n*500); body(t,420+n*70,.05,.07); if(n>1) bell(t+.03,penta(4+n*2),.25,.045); },
+    stickSpin(){ const t=at(); hiss(t,.035,.022,1500,"bandpass",2); },
+    stickCatch(){ if(!cueReady("catch",.04)) return; const t=at(); body(t,520,.04,.08); hiss(t,.02,.06,2400,"bandpass",2); },
+    roll(lv){ const t=at(), d=clamp(clock.beatLen()/8,.05,.09); for(let i=0;i<2;i++){ hiss(t+i*d,.045,.045+lv*.012,2000,"bandpass",.9,1500); tone(t+i*d,215,.05,"triangle",.03+lv*.008,170); } },
+    badum(lv,one){ if(!cueReady("badum",.1)) return; const t=at(), d=clamp(clock.beatLen()/6,.07,.11); body(t,175,.16,.2,95); body(t+d,125,.2,.22,62); kick(t+d*2,.3); crash(t+d*2,.07+lv*.012,.9+lv*.2); snare(t+d*2,.12); if(one) impact(t+d*2,.16); },
+    loopDown(){ if(!cueReady("loopdown",.1)) return; const t=at(); body(t,140,.14,.16,70); hiss(t,.05,.08,900,"bandpass",1); for(let i=0;i<3;i++) body(t+.1+i*.05,240+i*60,.05,.05); },
+    poof(){ if(!cueReady("poof",.08)) return; const t=at(); hiss(t,.18,.14,500,"bandpass",.8,2800); tone(t,300,.14,"sine",.07,1100); tone(t+.16,900,.09,"triangle",.045,1250); },
+    cardboard(){ if(!cueReady("cardboard",.04)) return; const t=at(); body(t,190,.05,.12,150); hiss(t,.03,.09,1100,"bandpass",1.2); },
     // The crowd's call is shared. The instrument answering it on the downbeat
     // belongs to the caller, even when that caller is on another phone.
     headliner(who){
@@ -631,6 +662,10 @@ function makeAudio(getSettings,clock){
         for(let i=0;i<5;i++) string(t+dt*.5*i,chordNow()[i%4]*(i>3?8:4),.14,.055,5600);
         const u=t+dt*2.5, f=pc[2]*8; tone(u,f,dt*5,"sawtooth",.05,f/16); tone(u,f*1.007,dt*5,"square",.022,f/15.8); chop(u+dt*4,f/12,.5,"sawtooth",.05,11,f/20,.6);
         body(u+dt*4.6,120,.35,.22,40); swell(u+dt*4,pc[2]*2,.5,.022);
+      } else if(who==="naya"){    // Last Chorus: she goes up the chord and stays at the top
+        const ch=chordNow(); for(let i=0;i<4;i++) vox(t+dt*i,ch[i]*2,.9-i*.08,.075,"o",.92,"a",.04); vox(t+dt*4,ch[3]*4,.95,.07,"a",.8,"e",.05); swell(t,pc[2]*4,.9,.035); bell(t+dt*4,ch[3]*4,.8,.04);
+      } else if(who==="drummer"){ // Nobody Saw That: round the kit, down the toms, both cymbals
+        [240,240,190,190,150,150,105,105].forEach((f,i)=>{ body(t+dt*.5*i,f,.14,.17,f*.55); hiss(t+dt*.5*i,.025,.07,1900,"bandpass",1); }); kick(t+dt*4,.32); crash(t+dt*4,.1,1.6); snare(t+dt*4,.16); body(t+dt*6,60,.4,.2,38);
       } else if(who==="dana"){
         for(let i=0;i<3;i++) string(t+dt*i,pc[i]*2,.38,.066,4100,drive||dflt);
         swell(t+dt*2,pc[2]*4,.6,.032);
@@ -2558,10 +2593,12 @@ function shapeRows(shape,r){ const rows=[];
     else if(shape==="square") w=Math.abs(dy)<=r-1?r-1:-1;
     else if(shape==="pick") w=dy<=-r+1?r-2:dy<=0?r:Math.round(r*(1-dy/(r+.5)));                   // a guitar pick, point down
     else if(shape==="burst"){ const q=Math.round(r*.6); w=Math.max(r-Math.abs(dy),Math.abs(dy)<=q?q:-1); }   // an eight-point star
+    else if(shape==="heart"){ if(dy<=-r*.6) w=-1; else w=dy<=0?r:Math.round(r*(1-dy/(r+.6))); }                                   // cut in two at the top by fillShape
     else w=r;
     rows.push(Math.min(w,r)); }
   return rows; }
-function fillShape(g,shape,cx,cy,r,color){ const rows=shapeRows(shape,r); g.fillStyle=color; rows.forEach((w,i)=>{ if(w>=0) g.fillRect(cx-w,cy-r+i,w*2+1,1); }); }
+function fillShape(g,shape,cx,cy,r,color){ const rows=shapeRows(shape,r); g.fillStyle=color; rows.forEach((w,i)=>{ if(w>=0) g.fillRect(cx-w,cy-r+i,w*2+1,1); });
+  if(shape==="heart"){ const q=Math.max(1,Math.round(r*.62)); for(let i=0;i<Math.ceil(r*.6);i++){ const y=cy-r+i+(r>4?0:1), z=Math.max(1,q-(i===0?1:0)); if(y>=cy-Math.floor(r*.6)+0) break; g.fillRect(cx-r+(i===0?1:0),y,z,1); g.fillRect(cx+r-z+1-(i===0?1:0),y,z,1); } } }
 /* the shape with an ink edge; hollow leaves only a ring of colour */
 function drawShape(g,shape,cx,cy,r,color,hollow){ cx=Math.round(cx); cy=Math.round(cy);
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]) fillShape(g,shape,cx+dx,cy+dy,r,C.ink);
@@ -2644,7 +2681,139 @@ const ICON_FLAT={
 // Josh's skill stickers share the same pixel grid on touch, keyboard, controls and stage cards.
 // The touch layout leaves the bottom ten pixels free for the ability name.
 const MINT_STICKERS=["quick_lick","pinch_squeal","tongue_twister","hammer_on","palm_mute"], FIRE_STICKERS=["tapping_solo"];
+const STICKER_INKS={ lilac:["#c9b8ff","#6b4fb3"], blue:["#3ea6ff","#1c5cab"] }, LILAC_STICKERS=["hair_flip","glass_breaker","hold_note","back_row","curtain"], BLUE_STICKERS=["boom_bap","stick_toss","drum_roll","loop_it","who_me"];
 const BASS_STICKERS={
+  // Naya's in lilac, the drummer's in blue
+  hair_flip:[
+    "      ggggg    ",
+    "    ggwwwppg   ",
+    "   gwwppppppg  ",
+    "  gwpppgggppg  ",
+    " gwppgg   gppg ",
+    " gppg      gpg ",
+    "gwpg        gg ",
+    "gppg   gg      ",
+    "gpdgg gwg      ",
+    " gdddggdg      ",
+    "  gggggg       "
+  ],
+  glass_breaker:[
+    "  gg   gg   gg ",
+    " gwpg gwpg gwpg",
+    " gpg   gpg  gpg",
+    "gppg  gppg gppg",
+    "gpg   gpg  gpg ",
+    "gpg g gpg  gpg ",
+    "gpg   gpg  gpg ",
+    "gppg  gppg gppg",
+    " gpg   gpg  gpg",
+    " gdpg gdpg gdpg",
+    "  gg   gg   gg "
+  ],
+  hold_note:[
+    "     gggggg    ",
+    "    gwwpppg    ",
+    "    gpppppg    ",
+    "    gpgggpg    ",
+    "    gpg gpg gg ",
+    " gg gpg gpggwpg",
+    "gwpggpg gpggppg",
+    "gpppppgggpg gg ",
+    "gpppppgwppg    ",
+    " gdddggpppg    ",
+    "  ggg gdddg    "
+  ],
+  back_row:[
+    " gg  gg  gg  gg",
+    "gpg gwpg gpg gp",
+    "gpg gppg gppggp",
+    " gpggpg   gpgpg",
+    " gpppg    gppg ",
+    "  gwpg    gpg  ",
+    "  gppg   gppg  ",
+    " ggppgggggppgg ",
+    "gdddddddddddddg",
+    " gdddddddddddg ",
+    "  ggggggggggg  "
+  ],
+  curtain:[
+    "   ggggggggg   ",
+    " ggwwwppppppgg ",
+    "gwpppgggggpppg ",
+    "gppgg  g  ggppg",
+    " gpppggwggpppg ",
+    "  gggppppppgg  ",
+    " gwpppgggpppg  ",
+    "gwpggg   ggppg ",
+    "gpppgg  ggpppg ",
+    " ggdddddddddg  ",
+    "   ggggggggg   "
+  ],
+  boom_bap:[
+    "  gg       gg  ",
+    " gwwg     gwwg ",
+    "  gwwg   gwwg  ",
+    "   gwwg gwwg   ",
+    "  ggggwgwgggg  ",
+    " gwwwwwwwwwwwg ",
+    "gdwwwwwwwwwwwdg",
+    "gpdddddddddddpg",
+    "gppgppgpgppgppg",
+    " gdpgdpgpdgpdg ",
+    "  ggggggggggg  "
+  ],
+  stick_toss:[
+    "      gggg     ",
+    "    ggppppgg   ",
+    "   gppgggppg   ",
+    "  gpgg   ggpg  ",
+    "  gg   gg  gpg ",
+    "      gwwg gpg ",
+    "    ggwwg  gpg ",
+    "  ggwwgg  gppg ",
+    " gwwggg  gppg  ",
+    "gwwgg gppppg   ",
+    " gg    gggg    "
+  ],
+  drum_roll:[
+    " g  gg   gg  g ",
+    "gpg gwg gwg gpg",
+    " g   gwgwg   g ",
+    "g ggggwgwgggg g",
+    " gwwwwwwwwwwwg ",
+    " gdwwwwwwwwwdg ",
+    "ggpdddddddddpgg",
+    " gppgpgpgpgppg ",
+    "g gpgpgpgpgpg g",
+    "   ggggggggg   ",
+    " gg         gg "
+  ],
+  loop_it:[
+    "    gggggg     ",
+    "  ggwppppggg   ",
+    " gwpgggggppg gg",
+    " gpg    ggppgpg",
+    "gwpg gg  gpppg ",
+    "gpg gwwg  gpg  ",
+    "gpg gwwg   g   ",
+    "gppg gg   gg   ",
+    " gppg    gpg   ",
+    "  gdpggggpg    ",
+    "   ggddddg     "
+  ],
+  who_me:[
+    "    gggggg     ",
+    "   gwwwpppg    ",
+    "  gwpgggpppg   ",
+    "  gpg   gppg   ",
+    "   g   gppg    ",
+    "      gppg     ",
+    "      gpg      ",
+    "      gdg      ",
+    "       g       ",
+    "      gwpg     ",
+    "      gddg     "
+  ],
   // Augie's, in his mint
   quick_lick:[
     "          gg   ",
@@ -2794,7 +2963,7 @@ const BASS_STICKERS={
 function bassSticker(g,rows,cx,cy,size,who){
   const mint=who==="mint", fire=who==="fire";
   const scale=size>=40?2:1, x0=Math.round(cx-rows[0].length*scale/2), y0=Math.round(cy-rows.length*scale/2);
-  const colors={g:C.gold,w:"#fff9e2",p:mint?"#2ee6b6":fire?"#ff7a1a":"#ff5fa8",d:mint?"#127a68":fire?"#8a2f1c":"#9a286a"};
+  const colors={g:C.gold,w:"#fff9e2",p:mint?"#2ee6b6":fire?"#ff7a1a":"#ff5fa8",d:mint?"#127a68":fire?"#8a2f1c":"#9a286a"}; if(STICKER_INKS[who]) [colors.p,colors.d]=STICKER_INKS[who];
   for(let y=0;y<rows.length;y++) for(let x=0;x<rows[y].length;x++){
     if(rows[y][x]===" ") continue;
     g.fillStyle=C.ink;
@@ -2818,7 +2987,7 @@ let goldRecord=null; function drawGoldRecord(g,x,y,w,t,calmFlash){ if(!goldRecor
     for(let b=0;b<32;b++) for(let a=0;a<32;a++){ const dx=a-15.5, dy=b-15.5, d=Math.sqrt(dx*dx+dy*dy); if(d>15.6) continue; const shine=Math.abs(Math.atan2(dy,dx)+.78)<.34||Math.abs(Math.atan2(dy,dx)-2.36)<.34; q.fillStyle=d>14.2?C.ink:d>12.8?"#fff0b0":d<1.6?C.ink:d<3?"#fff5d8":d<6.2?"#8a4fd0":d<7.3?"#5a2a9a":Math.floor(d)%2?(shine?"#fff0b0":"#f7c544"):(shine?"#ffd86a":"#dd9426"); q.fillRect(a,b,1,1); } goldRecord=c; }
   const W=Math.max(5,Math.round(32*w)); if(!calmFlash){ g.globalAlpha=.28; g.fillStyle="#ffe28a"; for(let i=0;i<8;i++){ const a=t/50+i*Math.PI/4; for(let k=20;k<27;k+=3) g.fillRect(Math.round(x+Math.cos(a)*k)-1,Math.round(y+Math.sin(a)*k)-1,2,2); } g.globalAlpha=1; } g.drawImage(goldRecord,x-(W>>1),y-16,W,32); }
 function drawIcon(g,sheet,name,cx,cy,size){
-  if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size,MINT_STICKERS.includes(name)?"mint":FIRE_STICKERS.includes(name)?"fire":""); return true; }
+  if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size,MINT_STICKERS.includes(name)?"mint":FIRE_STICKERS.includes(name)?"fire":LILAC_STICKERS.includes(name)?"lilac":BLUE_STICKERS.includes(name)?"blue":""); return true; }
   const s=iconSource(sheet,name);
   if(s){ const w=s.sh.rects?s.sh.rects[s.f][2]:s.sh.fw, h=s.sh.rects?s.sh.rects[s.f][3]:s.sh.fh, k=size&&w>size?.5:1;
     if(s.sh.rects){ const r=s.sh.rects[s.f]; g.drawImage(s.sh.img,r[0],r[1],w,h,Math.round(cx-w*k/2),Math.round(cy-h*k/2),Math.round(w*k),Math.round(h*k)); }
@@ -4793,7 +4962,19 @@ function makeWorld(env){
     drawPlayer0(g,p,x,y);
     g.globalAlpha=alpha;
   }
+  /* Naya's hair is alive (53-naya.js): it hangs from the crown of whichever picture of her is about to be drawn, under the body
+     when she faces us and over it when she does not. The drummer is not there at all for the beat he is gone. */
+  function shownRef(p){ const act=actionRef(p), dg=diagRef(p,act); if(dg) return { sheet:dg.sheet, frame:dg.frame, flip:dg.flip };
+    const an=animOf(p); if(act&&p.walking&&!p.dash&&!p.down&&p.anim&&an?.split?.sheets?.[act[0]]?.hip?.[act[1]]!=null){ const f=act[1]+"@"+legsFrame(p,an,faceOf(p)); if(okRef(an.split.join,f)) return { sheet:an.split.join, frame:f }; }
+    const r=act||walkRef(p); return { sheet:r[0], frame:r[1] }; }
   function drawPlayer0(g,p,x,y){
+    if(p.gone>0){ const u=p.gone%20/20; g.globalAlpha*=.5; if(p===me()) for(const s of [-1,1]) fillShape(g,"diamond",x+s*8,y-24-Math.round(u*6),2,"#8ad0ff"); return; }
+    if(!CHARS[p.char].liveHair||p.down||p.hp<=0){ drawPlayer1(g,p,x,y); return; }
+    const r=shownRef(p), im=data.atlas.images[r.sheet+".png"], head=LiveHair.crown(im,r.frame,r.flip); if(!head||p.flash>0){ drawPlayer1(g,p,x,y); return; }
+    const off=calm().motion?[0,0]:poseOffset(p), way=octOf(picWay(p)), back=upWay(way), act=hairAct(p,S.fight,S), h=LiveHair.pose(p,{ x:p.x, y:p.y, head, way, vol:p.vol|0, t:S.t, still:calm().motion, act });
+    const over=act&&act.k==="dive"&&act.u<.5?!back:act&&act.k==="flip"?!back&&act.u>.12&&act.u<.7:back;
+    if(!over) LiveHair.draw(g,h,x+off[0]-p.x,y+off[1]-p.y); drawPlayer1(g,p,x,y); if(over) LiveHair.draw(g,h,x+off[0]-p.x,y+off[1]-p.y); }
+  function drawPlayer1(g,p,x,y){
     const act=actionRef(p), quiet=calm(), white=!quiet.flash&&(p.flash>0||(p===me()&&PC.whiteNow()));
     const offset=quiet.motion?[0,0]:poseOffset(p), lx=x+offset[0], ly=y+offset[1], dg=diagRef(p,act);
     if(p.dash&&!p.dash.surf&&!quiet.motion){
@@ -5346,6 +5527,8 @@ const StageFX=(()=>{
   // Fan claps two opposed crescents together before the sound breaks out.
   function swing(g,s,cam,q){
     if(s.voice==="lick"){ lick(g,s,cam,q); return; }
+    if(s.voice==="flip"){ NayaFX.flip(g,s,cam,q); return; }
+    if(DrumFX.VO.includes(s.voice)){ DrumFX.swing(g,s,cam,q); return; }
     const x=s.x-cam.x,y=s.y-cam.y,v=vecOf(s.dir), u=s.t/10,
       t=q.motion?.48:u, l=local(g,x,y,s.dir), R=s.reach, fan=s.voice==="clap";
     stage(g,q,u);
@@ -5503,8 +5686,8 @@ const StageFX=(()=>{
   // Charging collects light from the edges of the actual aim guide.
   // Its central beat ring and timing pips stay clear.
   function charge(g,x,y,dir,reach,width,level,beat,kind,q){
-    if(q.motion||reach<48) return;
-    const phone=kind==="beam"||kind==="words";
+    if(q.motion||reach<48||kind==="roll") return;
+    const phone=kind==="beam"||kind==="words"||kind==="wave";
     const v=vecOf(dir), n=Math.min(4,1+level);
     g.save(); g.globalAlpha=q.flash?.48:.8;
     for(let i=0;i<n;i++){
@@ -5818,8 +6001,9 @@ const StageFX=(()=>{
   // The same wave clears the screen for the team, with a distinct lead:
   // picks arcing out from the guitarist, square bass pulses, or raised hands.
   function finale(g,n,cam,q){
+    if(n.voice==="naya") NayaFX.chorus(g,n,cam,q); else if(n.voice==="drummer") DrumFX.solo(g,n,cam,q);
     const x=n.x-cam.x,y=n.y-cam.y,u=n.t/36, t=q.motion?.16:u,
-      j=n.voice==="josh", d=n.voice==="dana", w=n.voice==="augie", c=j?bass:d?fire:w?mint:ice,
+      j=n.voice==="josh", d=n.voice==="dana", w=n.voice==="augie", c=j?bass:d?fire:w?mint:n.voice==="naya"?"#c9b8ff":n.voice==="drummer"?"#3ea6ff":ice,
       radius=12+out(t*.76)*258;
     stage(g,q,u);
     drawRing(g,x,y,radius,c,3);
@@ -5841,12 +6025,14 @@ const StageFX=(()=>{
         let A=x+dx*10,B=y+dy*10; const L=r-6, amp=q.motion?0:3+t*5;
         if(i%2===0) for(let j=1;j<=14;j++){ const f=j/14, d=10+(L-10)*f, v=Math.sin(26*Math.sqrt(1-f*.96)+n.t*.5)*amp*f, P=x+dx*d-dy*v,Q=y+dy*d+dx*v; if(f>.35){ line(g,A,B,P,Q,ink,4); line(g,A,B,P,Q,i%4?mint:mintHi,2); } A=P; B=Q; }
         if(i%2) note(g,X,Y+Math.round(18*t*t),i%4===1?sun:mintHi); else drawShape(g,"pick",X,Y,4,i%4?mint:sun);
-      } else if(i%2) hand(g,X,Y,7,ice);
+      } else if(n.voice==="drummer") drawShape(g,"diamond",X,Y,5,i%2?"#8ad0ff":sun);
+      else if(i%2) hand(g,X,Y,7,ice);
       else note(g,X,Y,lavender);
     }
     g.restore();
   }
-  return {swing,chord,charge,light,tapFly,tapSlash,stringRip,shard,soloAura,soloLane,mosh,travel,chorus,pluck,slap,hook,groove,lowEnd,lowWave,finale,lick,squeal,spray,hammer,pips,mute,muteCut,muteSign,tongueTied};
+  /* Naya and the drummer bring their own effects (53-naya.js, 53-drummer.js) and draw with the same pens */
+  return {tools:{line,dot,note,glint},swing,chord,charge,light,tapFly,tapSlash,stringRip,shard,soloAura,soloLane,mosh,travel,chorus,pluck,slap,hook,groove,lowEnd,lowWave,finale,lick,squeal,spray,hammer,pips,mute,muteCut,muteSign,tongueTied};
 })();
 
 /* ===== 52-fight.js ===== */
@@ -5888,7 +6074,7 @@ function makeFight(w){
   const centre=p=>({x:p.x,y:p.y-14});
   const bodyOf=m=>({x:m.x,y:m.y-10-(m.lift||0)});
   const vnow=()=>clock.now()-(S.set.offset||0)/1000;
-  const beatWin=()=>(S.set.wide?CB.beat.wide:CB.beat.window);
+  const beatWin=()=>(S.set.wide?CB.beat.wide:CB.beat.window)+(KT?KT.drummer.widen():0);   /* the drummer keeps time for everyone in the room */
   const onScreen=(x,y,pad,p)=>{ const c=w.camera(p||me()); return x>=c.x-(pad||0)&&x<c.x+SCREEN+(pad||0)&&y>=c.y-(pad||0)&&y<c.y+SCREEN+(pad||0); };
   const seenByAny=(x,y,pad)=>S.players.some(p=>onScreen(x,y,pad,p));
   const coop=()=>coopRow(R,S.players.length);
@@ -5905,7 +6091,7 @@ function makeFight(w){
 
   const answers=[];
   let MV=null;   /* how monsters fight (53-monsters.js), set below */
-  function reset(){ answers.length=0; bass.reset(); if(KT){ KT.augie.reset(); KT.dana.reset(); } F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
+  function reset(){ answers.length=0; bass.reset(); if(KT){ KT.augie.reset(); KT.dana.reset(); KT.naya.reset(); KT.drummer.reset(); } F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
     F.wave=map()&&map().wild?{n:0,phase:"rest",lvl:0,left:0,size:0,armed:false}:null; F.lvl=S.run?loudLevel(R,S.run.loud):0; audio.state.heat=F.wave?F.lvl:0; if(audio.setIntensity) audio.setIntensity(F.wave?F.lvl:1); }
 
   /* ----- the beat queue: one-off things happen ON a numbered beat; things that repeat are worked out from the beat number itself -----
@@ -5971,6 +6157,7 @@ function makeFight(w){
     if(p&&n>0&&m.asleep&&m.watch&&w.surprise){ const q=w.surprise(m,n,p); n=q.n; o=Object.assign({},o,{stun:Math.max(o&&o.stun||0,q.stun)}); }   /* designed roads: a lookout that never saw you */
     if(w.dmgMod&&p&&n>0) n=w.dmgMod(n,m,p,how,o);   /* endless hook: spotlight, Cue and Hit, Tag Team */
     if(p&&n>0&&how!=="shred"&&(m.slowB>0||m.stun>0)){ const pas=kit(p).passive; if(pas&&pas.kind==="flow") n=Math.round(n*(1+passiveStep(p).bonus)); }   /* Augie's Flow */
+    if(p&&n>0&&p.vol>0&&how!=="shred"){ const pas=kit(p).passive; if(pas&&pas.kind==="volume") n=Math.round(n*(1+passiveStep(p).bonus*p.vol)); }   /* Naya's More Volume */
     /* elements (Dana, 22 Dec 2026): a move whose family beats the monster's hits harder. Never a weak side */
     if(p&&n>0&&how!=="shred"&&CB.ring){ const M=CB.monsters[m.kind], fam=o&&o.fam||kit(p).family; if(fam&&M&&BEATS[fam]===M.family){ n=Math.round(n*CB.ring.strong); o=Object.assign({},o,{strong:fam}); } }
     if(m.lit>0&&how!=="shred"&&n>0) n=Math.round(n*(m.sea>0?((CB.status.lit&&CB.status.lit.sea)||1.4):((CB.status.lit&&CB.status.lit.taken)||1.25)));   /* coop hook: Sea of Lights */
@@ -6016,13 +6203,14 @@ function makeFight(w){
   function refuse(p){ if(local(p)) SND.no(); p.nope=6; }
 
   /* A: the basic attack. kind "sweep": a quick hit on everything in a short box in front. */
-  function basic(p,stamp,judged){ const k=kit(p).basic, pas=kit(p).passive; p.cd.a=k.cooldown; p.swing=9; F.strums++;
+  /* over: what this one press changes (the drummer: which drum it was). Her hair's length (hairReach) lengthens Naya's */
+  function basic(p,stamp,judged,over){ const k0=kit(p).basic, more=p.hairReach||0, k=over||more?Object.assign({},k0,over,more?{reach:k0.reach+more,width:k0.width+more}:null):k0, pas=kit(p).passive; p.cd.a=k.cooldown; p.swing=9; F.strums++;
     const timed=judged==null?inTime(stamp):!!judged, box=front(p,k.reach,k.width), v=vecOf(aimOf(p)); let n=0;
     const step=passiveStep(p), mark=timed&&pas&&pas.kind==="status_in_time"&&pas.on==="basic"?pas.status:null, hits=[];
-    for(const m of F.mons){ if(m.dead||!inBox(bodyOf(m),box,9)) continue; n++; hits.push(m); strike(m,Math.round(k.damage*power(p)*(timed?k.inTime:1)),v.x,v.y,timed?"time":"basic",p,{knock:!timed&&clock.going()&&k.offBeat&&k.offBeat.knock!=null?k.offBeat.knock:k.knock,nostag:!timed&&!!k.offBeat&&!!k.offBeat.nostag,status:mark,smax:step&&step.max}); }   /* slice-05: off the beat it pushes less */
+    for(const m of F.mons){ if(m.dead||!inBox(bodyOf(m),box,9)) continue; n++; hits.push(m); strike(m,Math.round(k.damage*power(p)*(timed?k.inTime:1)),v.x,v.y,timed?"time":"basic",p,{knock:!timed&&clock.going()&&k.offBeat&&k.offBeat.knock!=null?k.offBeat.knock:k.knock,nostag:!timed&&!!k.offBeat&&!!k.offBeat.nostag,status:mark,smax:step&&step.max,stun:k.stunSteps||0}); }   /* slice-05: off the beat it pushes less */ p.landed=n;
     p.kpop=0; for(const s of F.shots){ if(!s.dead&&!s.friendly&&inBox(s,box,8)){ s.dead=true; n++; p.kpop++; SND.pop(); fx.burst(s.x,s.y,5,C.text,1.5,"square",12); } }   /* slice-05: kpop, a wave popped (the off-beat cost is waived for it) */
     p.pickStroke=-(p.pickStroke||1);
-    F.swings.push({x:p.x,y:p.y-14,dir:aimOf(p),t:0,timed,voice:k.sound,stroke:p.pickStroke,reach:k.reach,col:kit(p).color||C.cream,seat:p.seat}); if(k.sound==="clap") SND.fanClap(timed); else if(k.sound==="lick") SND.lick(timed,n>0); else SND.strum(timed,n>0); if(!(w.noLoud&&w.noLoud())) loud(k.loud>0?Math.max(1,k.loud-(p.perk&&p.perk.quiet||0)):k.loud,p);   /* phase C hook: Quiet Cable */
+    F.swings.push({x:p.x,y:p.y-14,dir:aimOf(p),t:0,timed,voice:k.sound,stroke:p.pickStroke,reach:k.reach,col:kit(p).color||C.cream,seat:p.seat}); if(k.sound==="clap") SND.fanClap(timed); else if(k.sound==="lick") SND.lick(timed,n>0); else if(k.sound==="flip"){} else if(DrumFX.VO.includes(k.sound)) SND.drum(k.sound,timed,n>0); else SND.strum(timed,n>0); if(!(w.noLoud&&w.noLoud())) loud(k.loud>0?Math.max(1,k.loud-(p.perk&&p.perk.quiet||0)):k.loud,p);   /* phase C hook: Quiet Cable */
    
     // A Fan clap can also land behind the player. Count that contact for the riff once.
     if(w.onBasic){
@@ -6079,7 +6267,7 @@ function makeFight(w){
     for(const s of F.shots) s.dead=true; fx.pop(c.x,c.y-44,(fin.name||CB.hype.everybody.name)+"!",C.gold,TS); F.remote=was;
     if(w.sl) w.sl.onNova(p); }   /* setlist hook: Everybody, Louder! */
   /* cause: what did it (a monster's kind, a hazard's name), for the one tip on the knock-out card */
-  function hurt(p,dmg,fromX,fromY,soft,cause){ if(NET()&&!local(p)) return false;   /* coop hook: a hit on you is decided by your phone */
+  function hurt(p,dmg,fromX,fromY,soft,cause){ if(p.fake){ KT.drummer.baited(p); return true; } if(NET()&&!local(p)) return false;   /* coop hook: a hit on you is decided by your phone */
     if(p.inv>0||p.dash||p.down||p.hp<=0) return false;
     if(bass.shelter(p,fromX,fromY)) return false;   /* Josh is holding the low end, for himself or for whoever stands by him */
     if(KT&&KT.guarded(p,fromX,fromY,cause)) return false;   /* Augie muted it */
@@ -6162,7 +6350,7 @@ function makeFight(w){
       m.x=flightX(a,m.x+dx); m.y=flightY(a,m,m.y+dy); return;
     } const mp=map();
     if(dx&&boxFree(mp,m.x+dx-5,m.y-6,m.x+dx+5,m.y)) m.x+=dx; if(dy&&boxFree(mp,m.x-5,m.y+dy-6,m.x+5,m.y+dy)) m.y+=dy; }
-  function nearest(x,y){ let best=null, bd=1e18; for(const p of S.players){ if(p.down) continue; const dx=p.x-x, dy=p.y-14-y, d=dx*dx+dy*dy; if(d<bd){ bd=d; best=p; } } return best; }
+  function nearest(x,y){ const fake=KT&&KT.drummer.bait(x,y); if(fake) return fake;   /* the drummer's cardboard copy */ let best=null, bd=1e18; for(const p of S.players){ if(p.down||(p.gone>0&&S.players.length>1)) continue; const dx=p.x-x, dy=p.y-14-y, d=dx*dx+dy*dy; if(d<bd){ bd=d; best=p; } } return best; }
   function wake(m){ if(!m.asleep) return; m.asleep=false; m.age=0; m.st="seek"; if(S.run) S.run.woke++; const b=bodyOf(m); fx.pop(b.x,b.y-26,"!",C.red,TS+1); SND.alarm(); }
   function stepMon(m){ const M=CB.monsters[m.kind], mp=map(); m.age++;
     if(m.flash>0) m.flash--; if(m.hurt>0) m.hurt--;
@@ -6576,6 +6764,157 @@ function makeDanaMoves(X,T){
     for(const p of S.players) if(p.solo&&local(p)) StageFX.soloLane(g,p,p.solo,total(p.solo),(posNow()-p.solo.from)*2,cam,calm()); }
   return { start, tap, play, step, reset, ripped, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind) }) };
 }
+
+/* ===== 53-drummer.js ===== */
+/* ---------- ???: the drummer, who is a question mark for now ----------
+   Design: docs/drummer.md. Dana, 22 Dec 2026: "make a drummer with drum abilities just as unique and interactive as the others",
+   "for now put a funny placeholder on them like a ?". Nothing here, or anywhere, may say who it is (CLAUDE.md, hard rules).
+     A        Boom Bap     WHERE in the bar you tap picks the drum. Beats 1 and 3: the KICK, a ring that shoves. 2 and 4: the SNARE,
+                           a crack that stuns. The "and" between beats: the HI-HAT, a cut that flies. Off the grid is only a rim click.
+                           Eight good ones in a row and the next kick or snare is a FILL
+     B tap    Stick Toss   out for one beat, back on the next. Press B again as it lands in the glove and it goes out harder, up to four
+     B hold   Drum Roll    everything near rattles while it builds. Let go: ba-dum, TSS
+     C        Loop It      a drum on the floor that plays back every drum you hit, two beats later
+     V        Who, Me?     gone, for a beat. What they are looking at is a cardboard copy, and it goes off like a cymbal
+     passive  Timekeeper   everyone in the room gets a wider timing window
+   He rides on the attack tiers (54-kits.js). A partner's presses are replayed here for show; only his own phone deals hits. */
+SKILL_KINDS.push("toss","loop","decoy"); BASIC_KINDS.push("drums");
+const DRUM_VOICES={ kick:"BOOM", snare:"CRACK", hat:"TSS", rim:"tik" };
+
+function makeDrummerMoves(X,T){
+  const { S, F, clock, calm, fx, SND, w, kit }=X, { stepsOf, posNow, posAt, going, local, setCd, winBeats }=T, mine=p=>!p.remote;
+  const lines=[], sticks=new Map(), loops=[], cuts=[], fakes=[], blue="#3ea6ff", it=k=>k.inTime||{}, is=p=>kit(p).basic.kind==="drums";
+  function pay(p,k){ const cost=k.cost||0; if(p.energy<cost&&!p.remote){ X.refuse(p); if(local(p)) w.toast("Not enough energy for "+k.name+".",false,true); return false; } p.energy=Math.max(0,p.energy-cost); return true; }
+  function judge(p,k,stamp,judged){ const i=k.inTime, timed=!!i&&p.lvl>=(i.level||1)&&(judged==null?X.inTime(stamp):!!judged); if(timed){ if(local(p)) F.ringFlash=8; fx.pop(p.x,p.y-66,"In time!",C.gold,TS); SND.inTime(); } return timed; }
+  const played=(p,k)=>{ if(!(w.noLoud&&w.noLoud())) X.loud(k.loud||0,p); X.coach(k.id,p); };
+  const stunFor=(m,b)=>Math.max(1,stepsOf(m.big?b/2:b));
+  const pop=hit=>{ for(const s of F.shots) if(!s.dead&&!s.friendly&&hit(s)){ s.dead=true; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); } };
+  /* everything within r of a point, pushed out from it. skip: a box already dealt with */
+  function ring(p,x,y,r,dmg,how,o,skip){ let n=0; for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), dx=b.x-x, dy=b.y-y, d=Math.hypot(dx,dy)||1; if(d>r||(skip&&skip(b))) continue; n++; if(mine(p)) X.strike(m,Math.max(0,Math.round(dmg*X.power(p))),dx/d,dy/d,how,p,Object.assign({},o,o&&o.stunB?{stun:stunFor(m,o.stunB)}:null)); } pop(s=>Math.hypot(s.x-x,s.y-y)<r); return n; }
+
+  /* ----- Boom Bap ----- */
+  /* which drum this moment of the bar is. Without music he plays them in turn */
+  function drumAt(p,stamp){ if(!going()){ p.turn=((p.turn|0)+1)%4; return ["kick","hat","snare","hat"][p.turn]; } const pos=posAt(stamp), e=Math.round(pos*2); if(Math.abs(pos*2-e)/2>winBeats()) return "rim"; const s=((e%8)+8)%8; return s%2?"hat":s%4===0?"kick":"snare"; }
+  function hit(p,stamp,judged){ const k=kit(p).basic, d=p.drumWas=drumAt(p,stamp), V=k.voices[d], timed=d==="kick"||d==="snare", c0=p.drumSlot, slot=going()?Math.round(posAt(stamp)*2):S.t;
+    if(slot===c0&&d!=="rim"&&going()){ X.refuse(p); p.dupe=true; return false; }                                     // one hit to a step of the bar
+    p.drumSlot=slot; p.hand=p.hand?0:1; const good=d!=="rim"; p.groove=good?(c0!=null&&slot-c0<=2||!p.groove?(p.groove|0)+1:1):0; p.grooveT=S.t; (p.steps||(p.steps={}))[((slot%8)+8)%8]={ d, t:S.t };
+    const fill=timed&&p.groove>k.fill.after;
+    X.basic(p,stamp,timed,Object.assign({},V,{sound:d,stunSteps:V.stunBeats?stepsOf(V.stunBeats):0}));
+    if(p.anim&&p.anim.k==="a"&&p.hand) p.anim.k="a2";
+    const c=X.centre(p), v=vecOf(aimOf(p));
+    if(d==="kick"){ const box=X.front(p,V.reach,V.width); ring(p,c.x,c.y,V.ring,V.damage*(V.inTime||1),"time",{knock:V.knock},b=>X.inBox(b,box,9)); lines.push({kind:"kick",x:p.x,y:p.y,r:V.ring,seat:p.seat,dir:"down",t:0,life:16}); }
+    if(d==="hat") cuts.push(cut(p,c.x+v.x*16,c.y+v.y*16,v,V.fly,V.flyDamage,false));
+    if(good&&!timed&&(p.landed|0)>0) X.addEnergy(p,3);
+    if(fill){ const R=k.fill; p.groove=0; ring(p,c.x,c.y,R.radius,R.damage,"time",{knock:8,stunB:R.stunBeats}); lines.push({kind:"crash",x:p.x,y:p.y,r:R.radius,lv:2,one:true,seat:p.seat,dir:"down",t:0,life:26}); SND.drumFill(); fx.pop(p.x,p.y-84,"FILL!",C.gold,TS+1); fx.shake(0,4,8); fx.hitStop(3); }
+    for(const L of loops) if(L.p===p) L.q.push({ due:(going()?slot/2:posNow())+L.k.after, d, hand:p.hand });
+    return timed; }
+  const cut=(p,x,y,v,reach,dmg,small)=>({ p, seat:p.seat, mine:mine(p), x, y, vx:v.x*7, vy:v.y*7, life:Math.round(reach/7), dmg:Math.round(dmg*X.power(p)), t:0, small });
+
+  /* ----- Stick Toss ----- */
+  function toss(p,k,stamp,judged,again){ if(!again&&!pay(p,k)) return; const timed=again||judge(p,k,stamp,judged), from=going()?Math.round(posAt(stamp)*2)/2:posNow(), n=again?again.n+1:1; p.swing=12;
+    sticks.set(p,{ p, k, seat:p.seat, from, v:vecOf(aimOf(p)), n, mul:1+(n-1)*k.grow+(timed&&!again?it(k).damage-1:0), seen:new Set(), half:0, x:p.x, y:p.y-18, t:0, trail:[] }); p.stickOut=true; if(!again) p.busy=Math.max(p.busy|0,stepsOf(.5)); p.kact=k.id; p.anim={k:k.id,t0:S.t,face:p.facing,aim:aimOf(p),contact:true};
+    SND.stickThrow(n); if(n===k.most) fx.pop(p.x,p.y-84,"Last one! Hardest!",C.gold,TS); played(p,k); }
+  /* B while the stick is out: is it back in the hand? True: the press was his */
+  function catchIt(p,stamp){ const s=sticks.get(p); if(!s) return false; const off=(going()?posAt(stamp):posNow())-(s.from+2); if(Math.abs(off)<=Math.max(winBeats(),.16)&&s.n<s.k.most){ fx.pop(p.x,p.y-66,"Catch! x"+(s.n+1),C.gold,TS); if(local(p)) F.ringFlash=8; X.addHype(4,p); toss(p,s.k,going()?clockStamp(s.from+2):null,true,s); return true; } if(off>-.95) X.refuse(p); return true; }
+  const clockStamp=b=>({ beat:b });                                                                                                // a stamp that is already a beat: read by posAt in 54-kits.js
+  function stepStick(p,s){ s.t++; const u=(posNow()-s.from)/2, c=X.centre(p); if(u>=1+winBeats()/2+(p.remote?.25:0)||p.down){ sticks.delete(p); p.stickOut=false; setCd(p,"b",stepsOf(s.k.cooldownBeats)); if(!p.down) SND.stickCatch(); return; }
+    const f=Math.min(1,Math.max(0,u)), out=Math.sin(Math.PI*f), side=Math.sin(Math.PI*2*f)*11*(s.n%2?1:-1), rx=s.k.reach*out; s.trail.push([s.x,s.y]); if(s.trail.length>5) s.trail.shift(); s.x=c.x+s.v.x*rx-s.v.y*side; s.y=c.y-2+s.v.y*rx+s.v.x*side;
+    if(f>.5&&!s.half){ s.half=1; s.seen.clear(); } if(s.t%9===0) SND.stickSpin();
+    for(const m of F.mons){ if(m.dead||m.asleep||s.seen.has(m)) continue; const b=X.bodyOf(m); if(Math.hypot(b.x-s.x,b.y-s.y)>s.k.width) continue; s.seen.add(m); SND.drum("rim",false,true); lines.push({kind:"bonk",x:b.x,y:b.y,seat:p.seat,dir:"down",t:0,life:12}); if(mine(p)) X.strike(m,Math.round(s.k.damage*X.power(p)*s.mul),s.v.x*(s.half?-1:1),s.v.y*(s.half?-1:1),s.n>1?"time":"chord",p,{knock:2}); }
+    for(const L of loops) if(!s.seen.has(L)&&Math.hypot(L.x-s.x,L.y-12-s.y)<20){ s.seen.add(L); beat(L,"kick",1.5); }
+    pop(q=>Math.hypot(q.x-s.x,q.y-s.y)<14); }
+
+  /* ----- Drum Roll: called by the charge in 54-kits.js, while it builds and when it is let go ----- */
+  function rolling(p,H,lvl){ const n=Math.floor(posNow()*4); if(p.rollN===n) return; p.rollN=n; SND.roll(lvl); if(n%2) return; const c=X.centre(p); ring(p,c.x,c.y,H.rattle.radius,H.rattle.damage,"basic",{nostag:true,slow:2}); lines.push({kind:"rattle",x:p.x,y:p.y,r:H.rattle.radius,seat:p.seat,dir:"down",lv:lvl,t:0,life:9}); }
+  function crash(p,H,lv,mul,one,at){ const c=X.centre(p), r=at(H.reach); const n=ring(p,c.x,c.y,r,at(H.damage)*mul,one?"time":"chord",{knock:6+lv*2,stunB:one?H.stunBeatsCrit:0}); lines.push({kind:"crash",x:p.x,y:p.y,r,lv,one,seat:p.seat,dir:"down",t:0,life:28}); SND.badum(lv,one); fx.shake(0,3+lv,8+lv); if(w.onLine) w.onLine(p,[c.x-r,c.y-r,c.x+r,c.y+r]); return n; }
+
+  /* ----- Loop It ----- */
+  function loop(p,k,stamp,judged){ if(!pay(p,k)) return; const timed=judge(p,k,stamp,judged), v=vecOf(aimOf(p)); for(let i=loops.length-1;i>=0;i--) if(loops[i].p===p) loops.splice(i,1); p.cd.c=k.cooldown||360; p.swing=14;
+    const L={ p, k, seat:p.seat, x:p.x+v.x*k.ahead, y:p.y+v.y*k.ahead*.9+4, end:posNow()+k.beats_on+(timed?it(k).extra:0), q:[], t:0, hitT:-99, last:"kick", n:0 }; loops.push(L); SND.loopDown(); beat(L,"kick",1); played(p,k); }
+  /* the drum on the floor plays one: the same three, a share as hard */
+  function beat(L,d,mul){ const p=L.p, K=kit(p).basic.voices[d]||kit(p).basic.voices.hat, y=L.y-12, dm=L.k.share*(mul||1); L.hitT=L.t; L.last=d; L.n++; SND.drum(d,false,true,true);
+    if(d==="kick"){ ring(p,L.x,y,L.k.radius,K.damage*(K.inTime||1)*dm,"chord",{knock:5}); lines.push({kind:"kick",x:L.x,y:L.y,r:L.k.radius,seat:p.seat,dir:"down",loop:true,t:0,life:16}); return; }
+    let best=null, bd=L.k.reach; for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), q=Math.hypot(b.x-L.x,b.y-y); if(q<bd){ bd=q; best=m; } } if(!best) return; const b=X.bodyOf(best), dx=(b.x-L.x)/(bd||1), dy=(b.y-y)/(bd||1);
+    if(d==="snare"&&bd<=L.k.radius*1.4){ lines.push({kind:"snap",x:L.x,y,ex:b.x,ey:b.y,seat:p.seat,dir:"down",t:0,life:10}); if(mine(p)) X.strike(best,Math.round(K.damage*(K.inTime||1)*dm*X.power(p)),dx,dy,"chord",p,{knock:2,stun:stunFor(best,K.stunBeats||.5)}); }
+    else cuts.push(cut(p,L.x,y,{x:dx,y:dy},L.k.reach,(K.flyDamage||K.damage)*(L.k.share+.4),true)); }
+
+  /* ----- Who, Me? ----- */
+  function who(p,k,stamp,judged){ const timed=judged==null?X.inTime(stamp):!!judged; p.cd.d=k.cooldown||110; p.gone=stepsOf(k.beats); p.inv=Math.max(p.inv||0,p.gone+6); p.swing=0; if(timed&&local(p)){ F.ringFlash=8; SND.inTime(); }
+    fakes.push({ fake:true, own:p, seat:p.seat, char:p.char, x:p.x, y:p.y, facing:p.facing, aim:p.aim, hp:1, hpMax:1, inv:0, timed, k, hits:0, t:0, hitT:-99, due:posNow()+k.fakeBeats }); lines.push({kind:"poof",x:p.x,y:p.y,seat:p.seat,dir:"down",t:0,life:20}); SND.poof(); fx.pop(p.x,p.y-70,"Who, me?",C.cream,TS); played(p,k); }
+  function boom(f){ const p=f.own, k=f.k; ring(p,f.x,f.y-14,k.radius,k.damage+k.perHit*Math.min(k.mostHits,f.hits),f.timed?"time":"chord",{knock:9,stunB:f.timed?k.stunBeats:0}); lines.push({kind:"crash",x:f.x,y:f.y,r:k.radius,lv:1+Math.min(3,f.hits),one:f.timed,seat:p.seat,dir:"down",who:true,t:0,life:24}); SND.badum(1,f.timed); fx.shake(0,3,7); if(f.hits) fx.pop(f.x,f.y-60,"Not me! x"+f.hits,C.gold,TS); }
+  /* 52-fight.js asks who a monster goes for: the copy, while one stands near it */
+  function bait(x,y){ let best=null, bd=190; for(const f of fakes){ const d=Math.hypot(f.x-x,f.y-14-y); if(d<bd){ bd=d; best=f; } } return best; }
+  function baited(f){ if(S.t-f.hitT<14) return; f.hits++; f.hitT=S.t; f.hitF=f.t; SND.cardboard(); fx.burst(f.x,f.y-20,5,C.cream,1.6,"square",12); if(f.hits>=f.k.mostHits) f.due=posNow(); }
+  /* how much wider the window is for everyone here (milliseconds) */
+  function widen(){ let ms=0; for(const p of S.players) if(!p.down&&is(p)){ const P=kit(p).passive; if(P&&P.kind==="timekeeper") ms=Math.max(ms,X.passiveStep(p).ms||0); } return ms; }
+
+  function step(){
+    for(const [p,s] of sticks) if(!S.players.includes(p)){ sticks.delete(p); } else stepStick(p,s);
+    for(const p of S.players){ if(p.gone>0) p.gone--; if(p.groove&&S.t-(p.grooveT||0)>stepsOf(1.6)) p.groove=0; }
+    for(let i=loops.length-1;i>=0;i--){ const L=loops[i], now=posNow(); L.t++; if(!S.players.includes(L.p)||now>L.end){ lines.push({kind:"poof",x:L.x,y:L.y,seat:L.seat,dir:"down",small:true,t:0,life:14}); loops.splice(i,1); continue; } while(L.q.length&&now>=L.q[0].due) beat(L,L.q.shift().d); }
+    for(let i=fakes.length-1;i>=0;i--){ const f=fakes[i]; f.t++; for(const s of F.shots) if(!s.dead&&!s.friendly&&Math.hypot(s.x-f.x,s.y-f.y+16)<16){ s.dead=true; baited(f); } if(posNow()>=f.due){ fakes.splice(i,1); boom(f); } }
+    for(const f of cuts){ f.t++; f.x+=f.vx; f.y+=f.vy; if(f.t>f.life) f.dead=true; pop(s=>Math.hypot(s.x-f.x,s.y-f.y)<11); for(const m of F.mons){ if(f.dead||m.dead||m.asleep) continue; const b=X.bodyOf(m); if(Math.hypot(b.x-f.x,b.y-f.y)>14) continue; f.dead=true; if(f.mine) X.strike(m,f.dmg,f.vx/7,f.vy/7,"basic",f.p,{nostag:true,knock:1}); lines.push({kind:"bonk",x:b.x,y:b.y,seat:f.seat,dir:"down",t:0,life:10}); } }
+    for(let i=cuts.length-1;i>=0;i--) if(cuts[i].dead) cuts.splice(i,1);
+    for(let i=lines.length-1;i>=0;i--) if(++lines[i].t>=lines[i].life) lines.splice(i,1); }
+  function reset(){ lines.length=loops.length=cuts.length=fakes.length=0; sticks.clear(); for(const p of S.players){ p.groove=0; p.gone=0; p.stickOut=false; p.drumSlot=null; p.steps=null; } }
+
+  function drawUnder(g,cam){ for(const e of lines) if(e.kind==="kick"||e.kind==="rattle"||e.kind==="crash") DrumFX.floor(g,e,cam,calm()); }
+  function collectBehind(list,cam){ for(const L of loops) list.push({y:L.y,kind:2,draw:g=>DrumFX.drum(g,L,cam,calm(),going()?posNow():L.t/30)}); for(const f of fakes) list.push({y:f.y,kind:2,draw:g=>DrumFX.copy(g,f,cam,calm(),X.sheet)}); }
+  function drawOver(g,cam){ const q=calm(); for(const e of lines) DrumFX.over(g,e,cam,q); for(const f of cuts) DrumFX.cut(g,f,cam,q); for(const [p,s] of sticks) DrumFX.stick(g,p,s,cam,q,(posNow()-s.from)/2,local(p));
+    for(const p of S.players) if(local(p)&&is(p)&&!p.down&&p.grooveT!=null&&S.t-p.grooveT<stepsOf(6)) DrumFX.lane(g,p,cam,q,going()?posNow():0,S.t,kit(p).basic.fill.after); }
+  return { hit, toss, catchIt, rolling, crash, loop, who, bait, baited, widen, step, reset, drawUnder, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind), sticks:[...sticks.values()].map(s=>({n:s.n,from:s.from})), loops:loops.map(L=>({n:L.n,q:L.q.length})), fakes:fakes.map(f=>f.hits), cuts:cuts.length }) };
+}
+
+/* ----- his effects: four-point stars and square-shouldered drum words, in blue ----- */
+const DrumFX=(()=>{
+  const blue="#3ea6ff", hi="#8ad0ff", pale="#dff4ff", dark="#14407e", ink="#180c29", gold="#ffe28a", wood="#ffce76", tau=Math.PI*2, out=n=>1-(1-sat01(n))**3, VO=["kick","snare","hat","rim"];
+  const T=()=>StageFX.tools, fadeOut=(q,u)=>(q.flash?.72:1)*sat01((1-u)*3);
+  function word(g,t,x,y,c,z){ z=z||1; const w=textWidth(t,z); x=Math.round(x-w/2); y=Math.round(y); for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]]) drawText(g,t,x+a*z,y+b*z,ink,z); drawText(g,t,x,y,c,z); }
+  function star(g,x,y,r,c,a0){ const {line}=T(); for(const [z,k] of [[4,ink],[2,c]]) for(let i=0;i<4;i++){ const a=i*tau/4+(a0||0); line(g,x,y,x+Math.cos(a)*r,y+Math.sin(a)*r,k,z); } drawShape(g,"diamond",x,y,Math.max(2,Math.round(r*.4)),pale); }
+  /* the light attack, by which drum it was */
+  function swing(g,s,cam,q){ const v=vecOf(s.dir), u=s.t/10, x=s.x-cam.x, y=s.y-cam.y, k=q.motion?.7:out(u*1.7), {line}=T(); g.save(); g.globalAlpha*=fadeOut(q,u); const X=x+v.x*(s.voice==="snare"?34:22), Y=y+v.y*(s.voice==="snare"?34:22);
+    if(s.voice==="snare"){ for(const [z,c] of [[6,ink],[3,gold]]) for(let i=0;i<7;i++){ const a=i*tau/7+.2, r0=6+k*5, r1=12+k*(i%2?13:22); line(g,X+Math.cos(a)*r0,Y+Math.sin(a)*r0,X+Math.cos(a)*r1,Y+Math.sin(a)*r1,z===3&&i%2?hi:c,z); } }
+    else if(s.voice==="kick") for(let i=0;i<3;i++) drawRing(g,Math.round(X),Math.round(Y),Math.round(5+k*(9+i*6)),[pale,blue,dark][i],3);
+    else if(s.voice==="hat"){ for(const o of [-1,1]) line(g,X-8,Y+o*(4-3*k),X+8,Y+o*(4-3*k),ink,5); for(const o of [-1,1]) line(g,X-7,Y+o*(4-3*k),X+7,Y+o*(4-3*k),gold,2); }
+    else { line(g,X-3,Y-3,X+3,Y+3,ink,3); line(g,X-3,Y-3,X+3,Y+3,"#a99bbb",1); }
+    word(g,DRUM_VOICES[s.voice],X+v.x*10,Y-20-(q.motion?0:u*8),s.voice==="rim"?"#a99bbb":s.voice==="snare"?gold:s.voice==="kick"?hi:pale,s.voice==="rim"?1:s.voice==="hat"?1:2); g.restore(); }
+  function floor(g,e,cam,q){ const x=Math.round(e.x-cam.x), y=Math.round(e.y-cam.y)-3, u=e.t/e.life, k=q.motion?.8:out(u*1.6); g.save(); g.globalAlpha*=fadeOut(q,u);
+    if(e.kind==="rattle"){ drawRing(g,x,y,Math.round(e.r*(.7+.3*k)),ink,3); drawRing(g,x,y,Math.round(e.r*(.7+.3*k)),e.lv>=4?gold:blue,1); g.restore(); return; }
+    const R=Math.round(e.r*k), big=e.kind==="crash", c=big&&e.one?gold:blue; drawRing(g,x,y,R,ink,big?8:6); drawRing(g,x,y,R,c,big?5:3); drawRing(g,x,y,Math.round(R*.74),e.loop?dark:hi,2); if(big) drawRing(g,x,y,Math.round(R*.5),dark,3);
+    const n=big?12:8, {line}=T(); for(let i=0;i<n;i++){ const a=i/n*tau+.2, r=R*.88, h=(big?16:9)*Math.sin(Math.PI*sat01(u*1.3)); line(g,x+Math.cos(a)*r,y+Math.sin(a)*r*.9,x+Math.cos(a)*r,y+Math.sin(a)*r*.9-h,ink,5); line(g,x+Math.cos(a)*r,y+Math.sin(a)*r*.9,x+Math.cos(a)*r,y+Math.sin(a)*r*.9-h,i%2?c:pale,3); } g.restore(); }
+  function over(g,e,cam,q){ const x=e.x-cam.x, y=e.y-cam.y, u=e.t/e.life, {line}=T(); g.save(); g.globalAlpha*=fadeOut(q,u);
+    if(e.kind==="bonk"){ star(g,x,y,6+out(u)*10,gold,.4+u); }
+    else if(e.kind==="snap"){ const X=e.ex-cam.x, Y=e.ey-cam.y; for(const [z,c] of [[5,ink],[2,gold]]){ let A=x,B=y; for(let i=1;i<=5;i++){ const P=lerp(x,X,i/5)+(i<5?(i%2?5:-5):0), Q=lerp(y,Y,i/5)+(i<5?(i%2?-4:4):0); line(g,A,B,P,Q,c,z); A=P; B=Q; } } }
+    else if(e.kind==="poof"){ const k=q.motion?.6:out(u*1.3), n=e.small?5:9; for(let i=0;i<n;i++){ const a=i/n*tau, r=(e.small?14:30)*k, z=Math.round((e.small?5:9)*(1-u*.7)); fillShape(g,"circle",Math.round(x+Math.cos(a)*r),Math.round(y-20+Math.sin(a)*r*.8),z+1,ink); fillShape(g,"circle",Math.round(x+Math.cos(a)*r),Math.round(y-20+Math.sin(a)*r*.8),z,i%2?pale:hi); } if(!e.small) for(let i=0;i<3;i++) word(g,"?",x-16+i*16,y-46-u*22-(i===1?8:0),i===1?gold:blue,2); }
+    else if(e.kind==="crash"&&u<.75){ const k=q.motion?.6:out(u*2), R=e.r*k; for(let i=0;i<4+e.lv;i++){ const a=i/(4+e.lv)*tau+.5; star(g,x+Math.cos(a)*R*.8,y-14+Math.sin(a)*R*.62-u*14,7+e.lv,i%2?gold:hi,u*3); } word(g,e.who?"TA-DA!":e.lv>=3||e.one?"TSSSS!":"TSS!",x,y-72-(q.motion?0:u*10),e.one?gold:pale,2); if(e.who) for(let i=0;i<6&&!q.motion;i++) word(g,"?",x+Math.cos(i*1.05)*R,y-16+Math.sin(i*1.05)*R*.7,blue,1); }
+    g.restore(); }
+  function cut(g,f,cam,q){ const x=f.x-cam.x, y=f.y-cam.y, {line}=T(), n=Math.hypot(f.vx,f.vy)||1, vx=f.vx/n, vy=f.vy/n, r=f.small?6:8; g.save(); g.globalAlpha=.4; line(g,x-vx*22,y-vy*22,x-vx*8,y-vy*8,hi,2); g.globalAlpha=1; const w=q.motion?1:Math.abs(Math.cos(f.t*.9))*.7+.3; line(g,x-r,y,x+r,y,ink,Math.round(6*w)+2); line(g,x-r+1,y,x+r-1,y,gold,Math.round(5*w)); line(g,x-r+2,y-1,x+1,y-1,"#fff9e2",1); g.restore(); }
+  function stick(g,p,s,cam,q,u,own){ const {line}=T(), x=s.x-cam.x, y=s.y-cam.y, a=q.motion?.7:s.t*.75, L=11+s.n; g.save(); s.trail.forEach(([a1,b1],i)=>{ g.globalAlpha=.1+i*.07; drawRing(g,Math.round(a1-cam.x),Math.round(b1-cam.y),L-2,s.n>1?gold:hi,1); }); g.globalAlpha=1; for(const [z,c] of [[5,ink],[3,wood]]) line(g,x-Math.cos(a)*L,y-Math.sin(a)*L,x+Math.cos(a)*L,y+Math.sin(a)*L,c,z); fillShape(g,"circle",Math.round(x+Math.cos(a)*L),Math.round(y+Math.sin(a)*L),3,ink); fillShape(g,"circle",Math.round(x+Math.cos(a)*L),Math.round(y+Math.sin(a)*L),2,s.n>1?gold:wood);
+    /* when to catch it: a ring that closes on the glove, and a square mark for when it is there */
+    if(own&&u>.5&&s.n<s.k.most){ const k=sat01((u-.5)*2), px=Math.round(p.x-cam.x), py=Math.round(p.y-cam.y)-18; drawRing(g,px,py,Math.round(34-18*k),ink,4); drawRing(g,px,py,Math.round(34-18*k),k>.86?gold:hi,2); if(k>.8) word(g,"CATCH",px,py-60,gold,1); }
+    g.restore(); }
+  /* the drum on the floor: jumps when it is hit, and its two eyes look at whoever it is playing at */
+  function drum(g,L,cam,q,pos){ const x=Math.round(L.x-cam.x), hit=L.t-L.hitT, sq=q.motion?0:hit<8?Math.round((8-hit)*.7):0, drop=q.motion?0:Math.max(0,8-L.t)*6, y=Math.round(L.y-cam.y)-drop, w=15+sq, h=24-sq, left=L.end-pos; if(left<2&&!q.flash&&Math.floor(pos*4)%2) g.globalAlpha=.55;
+    g.fillStyle=ink; g.globalAlpha*=.4; g.fillRect(x-w,Math.round(L.y-cam.y)-2,w*2,4); g.globalAlpha=left<2&&!q.flash&&Math.floor(pos*4)%2?.6:1;
+    /* three legs, a round shell that bulges when it is hit, a skin on top and lugs between two gold hoops */
+    const can=(Y,H,W,c)=>{ g.fillStyle=c; const e=5; for(let k=-e;k<H+e;k++){ const d=k<0?-k:k>=H?k-H+1:0, z=d?Math.round(W*Math.sqrt(1-(d/(e+1))**2)):W; g.fillRect(x-z,Y+k,z*2,1); } }, {line}=T();
+    for(const o of [-1,0,1]){ line(g,x+o*(w-4),y-8,x+o*(w+1),y+(o?1:4),ink,4); line(g,x+o*(w-4),y-8,x+o*(w+1),y+(o?0:3),"#cfc6e4",2); }
+    can(y-h+2,h-8,w+1,ink); can(y-h+3,h-10,w,blue); g.fillStyle=hi; g.fillRect(x-w+2,y-h+5,3,h-11); g.fillRect(x-w+7,y-h+7,1,h-11); g.fillStyle=dark; g.fillRect(x+w-6,y-h+5,5,h-11);
+    for(const [Y,c] of [[y-6,gold],[y-h+4,gold]]) for(let k=-w;k<=w;k+=1){ g.fillStyle=c; g.fillRect(x+k,Y+Math.round(4*Math.sqrt(Math.max(0,1-(k/(w+.5))**2)))-2,1,2); }
+    const oval=(W,H,c,Y)=>{ g.fillStyle=c; for(let k=-H;k<=H;k++){ const z=Math.round(W*Math.sqrt(1-(k/(H+.5))**2)); g.fillRect(x-z,Y+k,z*2,1); } }; oval(w+1,6,ink,y-h+1); oval(w,5,gold,y-h+1); oval(w-1,4,"#cfc6e4",y-h+1); oval(w-2,3,"#fff6ea",y-h);
+    g.fillStyle="#fff6ea"; if(hit<8){ g.fillRect(x-7,y-h+13,5,1); g.fillRect(x+2,y-h+13,5,1); } else { g.fillRect(x-6,y-h+11,3,4); g.fillRect(x+3,y-h+11,3,4); g.fillStyle=ink; g.fillRect(x-5,y-h+12,1,2); g.fillRect(x+4,y-h+12,1,2); }
+    if(hit<12) word(g,DRUM_VOICES[L.last]||"",x,y-h-18-hit,L.last==="snare"?gold:hi,1); g.globalAlpha=1; }
+  /* the cardboard copy: his own stand picture, flat, with a stick holding it up, rocking when it is hit */
+  function copy(g,f,cam,q,sheet){ const x=Math.round(f.x-cam.x), y=Math.round(f.y-cam.y), hit=f.hitF==null?99:f.t-f.hitF, sh=sheet("drummer"), n=(f.facing||"down")+"_stand", {line}=T(), rock=q.motion?0:Math.sin(f.t*.9)*Math.max(0,1-hit/14)*7; line(g,x,y-2,x+13,y+5,ink,5); line(g,x,y-2,x+13,y+5,"#b07a4a",2); if(sh&&sh.img&&hasFrame(sh,n)){ g.save(); g.translate(x+Math.round(rock),y); for(const [a,b] of [[-2,0],[2,0],[0,-2],[0,2]]){ g.globalAlpha=1; drawFrame(g,sh,n,a,b,true); } drawFrame(g,sh,n,0,0,false); g.restore(); }
+    const left=sat01(1-f.t/90); word(g,"?",x+Math.round(rock),y-66-(q.motion?0:Math.round(Math.abs(Math.sin(f.t*.2))*4)),left>.4?pale:gold,2); }
+  /* the bar under his feet, below the beat ring: eight steps, which drum each one is, and what has been played. The gold line is now */
+  function lane(g,p,cam,q,pos,t,need){ const W=12, x=Math.round(p.x-cam.x)-W*4, y=Math.round(p.y-cam.y)+31, s=((pos*2)%8+8)%8; g.save(); g.fillStyle=ink; g.fillRect(x-3,y-3,W*8+6,17); g.fillStyle=p.groove>=need?gold:dark; g.fillRect(x-2,y-2,W*8+4,15); g.fillStyle="#1c1040"; g.fillRect(x-1,y-1,W*8+2,13);
+    for(let i=0;i<8;i++){ const d=i%2?"hat":i%4===0?"kick":"snare", h=p.steps&&p.steps[i], on=h&&h.d!=="rim"&&t-h.t<170, cx=x+i*W+6, cy=y+5, c=on?(d==="snare"?gold:d==="kick"?hi:pale):"#5b4a86"; if(d==="kick") fillShape(g,"circle",cx,cy,4,c); else if(d==="snare"){ fillShape(g,"diamond",cx,cy,5,c); } else { g.fillStyle=c; g.fillRect(cx-2,cy-2,5,2); g.fillRect(cx-2,cy+1,5,2); } }
+    g.fillStyle=gold; g.fillRect(Math.round(x+s*W+6)-1,y-3,2,17); for(let i=0;i<need;i++){ g.fillStyle=i<(p.groove|0)?gold:"#5b4a86"; g.fillRect(x+i*W+2,y+13,W-4,1); } g.restore(); }
+  /* Nobody Saw That: a whole kit falls out of the sky round him */
+  function solo(g,n,cam,q){ const x=n.x-cam.x, y=n.y-cam.y, u=n.t/36, {line}=T(); g.save(); g.globalAlpha*=fadeOut(q,u); for(let i=0;i<10;i++){ const a=i/10*tau+(q.motion?0:n.t*.06), r=40+out(u*1.4)*(60+(i%3)*30), X=x+Math.cos(a)*r, Y=y+Math.sin(a)*r*.8; if(i%3===0) star(g,X,Y,14,gold,n.t*.2); else if(i%3===1) word(g,["BOOM","CRACK","TSS","BAP"][i%4],X,Y,i%2?hi:pale,2); else word(g,"?",X,Y,blue,4); } g.restore(); }
+  return { VO, swing, floor, over, cut, stick, drum, copy, lane, solo };
+})();
 
 /* ===== 53-josh.js ===== */
 /* Josh's bass moves. One controller per player per map.
@@ -7008,6 +7347,179 @@ function makeMonMoves(X){
   function over(g,m,x,y){ if(m.st!=="open"||m.stun>0) return; const a=m.age/7; for(let i=0;i<2;i++){ g.fillStyle=C.gold; g.fillRect(Math.round(x+Math.cos(a+i*Math.PI)*9)-1,y+Math.round(Math.sin(a+i*Math.PI)*3),3,3); } }
   return { step, crawl, toBeat, turn, begin, only, ring, close, inMove, onHit, countered, hurt, tick, body, under, over, uses, pose, lvl, WINDS, turns }; }
 
+/* ===== 53-naya.js ===== */
+/* ---------- Naya: the voice, and the hair ----------
+   Design: docs/naya.md. Dana, 22 Dec 2026: "make her hair a animated feature and part of her spells".
+     A        Hair Flip       close: a whip of hair, one way and then the other. In time a note flies off the ends of it
+     B tap    Glass Breaker   far: one scream that widens as it goes. It cracks what it hits, and shoves
+     B hold   Hold That Note  a wall of sound that rolls further and wider with each beat held. Her hair lifts as it grows
+     C        Back Row        her hair dives into the floor and comes up under the crowd at the back, on the next beat. It holds them there
+     V        Curtain Call    she spins: a curtain of hair throws everything near her back out to where her voice is strongest
+     passive  More Volume     every hit in time gives her hair more volume: longer, brighter, harder. Getting hit takes some away
+   She rides on the attack tiers (54-kits.js). A partner's moves are replayed here for show; only Naya's own phone deals hits.
+
+   LiveHair is the hair itself: locks of small joints that fall, swing, drag behind her and are thrown about by her moves. It only
+   ever reads the game and is worked out while drawing, so it can never change a fight or put two phones out of step. The sprite
+   carries hair to the shoulder blades; this hangs the long lengths from the place dev/draw_naya.js writes in the atlas ("heads"). */
+SKILL_KINDS.push("scream","backrow","curtain");
+const HAIR={ k:"#180c29", a:"#17112c", b:"#2e2950", c:"#4c4d88", d:"#6f80b8", red:"#e0483a", redHi:"#ff8a4a", glow:"#c9b8ff", hot:"#f3eeff" };
+
+/* one lock through a list of points, thick at the root and thin at the end. glow: how many of its last joints shine (0 to 1 of it) */
+function hairInk(g,P,w){ const {line}=StageFX.tools, n=P.length-1; for(let i=0;i<n;i++) line(g,P[i][0],P[i][1],P[i+1][0],P[i+1][1],HAIR.k,Math.max(1,Math.round(w*(1-i/n*.75)))+2); }
+function hairFill(g,P,w,c,hi,glow){ const {line}=StageFX.tools, n=P.length-1; for(let i=0;i<n;i++){ const lit=glow>0&&i>=n*(1-glow); line(g,P[i][0],P[i][1],P[i+1][0],P[i+1][1],lit?(i===n-1?HAIR.glow:"#8f7be0"):c,Math.max(1,Math.round(w*(1-i/n*.75)))); }
+  for(let i=0;i<n-1;i++) line(g,P[i][0]-1,P[i][1],P[i+1][0]-1,P[i+1][1],glow>0&&i>=n*(1-glow)?i===n-2?HAIR.hot:"#a994f0":hi,1); }
+function hairLocks(g,list){ for(const L of list) hairInk(g,L.p,L.w); for(const L of list) hairFill(g,L.p,L.w,L.c,L.hi,L.glow||0); }
+
+const LiveHair=(()=>{
+  const N=7, M=7, all=new WeakMap(), LOOK=[[HAIR.red,HAIR.redHi],[HAIR.b,HAIR.c],[HAIR.a,HAIR.c],[HAIR.b,HAIR.d],[HAIR.a,HAIR.c],[HAIR.b,HAIR.c],[HAIR.a,HAIR.d]];
+  /* where the crown is in this frame, from the feet */
+  function crown(im,frame,flip){ if(!im||!im.heads) return null; let ix=im.headIx; if(!ix){ ix={}; im.frames.forEach((f,i)=>ix[f]=i); Object.defineProperty(im,"headIx",{value:ix}); } const i=ix[frame]; if(i==null) return null; const x=im.heads.charCodeAt(i*2)-80, y=im.heads.charCodeAt(i*2+1)-110; return [flip?-x:x,y]; }
+  const long=vol=>18+vol*2.7;
+  /* o: { x, y feet; head [x, y]; way; vol; t; still; act:{k,u,side,way}|null; floor } */
+  function pose(p,o){ let h=all.get(p); const v=vecOf(o.way), r={x:-v.y,y:v.x}, L=long(o.vol)/M, roots=[], off=Math.abs(v.x)>.9?7.5:Math.abs(v.x)>.3?5.5:4;
+    for(let i=0;i<N;i++){ const q=i/(N-1)*2-1; roots.push([o.x+o.head[0]+r.x*q*7.5-v.x*off,o.y+o.head[1]+11+Math.abs(q)*2+r.y*q*1.5]); }
+    if(!h||h.t>o.t||o.t-h.t>12||Math.hypot(h.x-o.x,h.y-o.y)>60){ h={t:o.t,x:o.x,y:o.y,n:roots.map((a,i)=>Array.from({length:M+1},(_,j)=>({x:a[0]-v.x*j*.6+(i/(N-1)*2-1)*j*.8,y:a[1]+j*L,px:0,py:0})))}; for(const k of h.n) for(const c of k){ c.px=c.x; c.py=c.y; } all.set(p,h); }
+    const steps=o.still?0:Math.min(4,o.t-h.t); h.t=o.t; h.x=o.x; h.y=o.y; h.vol=o.vol; h.act=o.act;
+    if(o.still){ h.n.forEach((k,i)=>k.forEach((c,j)=>{ const q=i/(N-1)*2-1; c.x=c.px=roots[i][0]-v.x*j*.5+q*j*.7; c.y=c.py=Math.min(o.y-1,roots[i][1]+j*L); })); return h; }
+    for(let s=0;s<Math.max(1,steps);s++){ if(!steps) break; const A=o.act, T=o.t-steps+s;
+      h.n.forEach((k,i)=>{ const q=i/(N-1)*2-1; k[0].x=k[0].px=roots[i][0]; k[0].y=k[0].py=roots[i][1];
+        for(let j=1;j<=M;j++){ const c=k[j], f=j/M; let ax=Math.sin(T*.045+i*1.3+j*.5)*.05+q*.035-v.x*.03, ay=.4, drag=.87, tx=null, ty=null, pull=0;
+          if(A){ const u=A.u, w=vecOf(A.way), z={x:-w.y,y:w.x};
+            if(A.k==="flip"){ // thrown from one side, across the front, to the other: the ends arrive last
+              const a=(lerp(-2.5,2.1,easeOut(sat01(u*1.25-f*.2))))*A.side, ca=Math.cos(a), sa=Math.sin(a), d=j*L*1.25; tx=roots[i][0]+(w.x*ca+z.x*sa)*d; ty=roots[i][1]+(w.y*ca+z.y*sa)*d*.75+6*f+q*3*f; pull=u<.8?.55:.55*(1-u)*5; }
+            else if(A.k==="blow"){ const e=(1-u)*1.9; ax-=w.x*e*(.5+f*.5); ay-=w.y*e*.8+.35*(1-u)+Math.sin(T*1.1+i*2+j)*.35*(1-u); }
+            else if(A.k==="rise"){ const e=.25+A.lvl*.13; ay=-e*(.6+f*.5)+Math.sin(T*.09+i*1.7+j*.4)*.3; ax+=q*(.1+A.lvl*.035)+Math.cos(T*.07+i+j*.6)*.12; drag=.84; }
+            else if(A.k==="dive"){ if(u<.62){ const d=j*L*1.1, a=sat01(u*5); tx=roots[i][0]+w.x*(10+d*.75)+z.x*q*4; ty=lerp(roots[i][1]-8,Math.min(o.y-2+w.y*12,roots[i][1]+d*1.3),a); pull=.5; } else ay=-.5*(1-u)*2.6+.2; }
+            else if(A.k==="spin"){ const a=T*.42+q*3.14, d=8+j*L*.95; tx=o.x+o.head[0]+Math.cos(a-f*1.1)*d; ty=roots[i][1]+4+Math.sin(a-f*1.1)*d*.42+f*4; pull=.6; }
+            else if(A.k==="fan"){ const a=-Math.PI/2+q*1.45+Math.sin(T*.13+i)*.12, d=j*L*1.3*Math.min(1,u*5), e=u<.75?1:(1-u)*4; tx=roots[i][0]+Math.cos(a)*d; ty=roots[i][1]-6+Math.sin(a)*d*.95; pull=.4*e; } }
+          const vx=(c.x-c.px)*drag, vy=(c.y-c.py)*drag; c.px=c.x; c.py=c.y; c.x+=vx+ax; c.y+=vy+ay; if(tx!=null&&pull>0){ c.x+=(tx-c.x)*pull; c.y+=(ty-c.y)*pull; }
+          const fl=o.y+(j===M?1:0); if(c.y>fl){ c.y=fl; c.px=c.x-(c.x-c.px)*.5; } }
+        for(let n=0;n<3;n++) for(let j=1;j<=M;j++){ const a=k[j-1], b=k[j]; let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||.01, lim=L*(A&&A.k!=="blow"&&A.k!=="rise"?1.35:1); if(d<=lim) continue; const e=(d-lim)/d; if(j===1){ b.x-=dx*e; b.y-=dy*e; } else { a.x+=dx*e*.35; a.y+=dy*e*.35; b.x-=dx*e*.65; b.y-=dy*e*.65; } } }); }
+    return h; }
+  /* dx, dy: from the world to the screen. Back locks first, the middle ones last */
+  function draw(g,h,dx,dy){ const A=h.act, glow=Math.max(h.vol>0?.1+h.vol*.05:0,A&&A.k!=="flip"?.34:A?.22:0), w=3+(h.vol>2?1:0), list=[];
+    for(const i of [0,6,1,5,2,4,3]){ const c=LOOK[i]; list.push({ p:h.n[i].map(q=>[q.x+dx,q.y+dy]), w:i?w:w-1, c:c[0], hi:c[1], glow:i?glow*(i%2?1:.6):0 }); } hairLocks(g,list); }
+  return { pose, draw, crown, long, of:p=>all.get(p) };
+})();
+const sat01=n=>Math.min(1,Math.max(0,n));
+
+/* what her hair is doing, from the state of the game: read only */
+function hairAct(p,F,S,beat){ const a=p.hairAct;
+  if(F&&F.nova&&F.nova.seat===p.seat&&F.nova.t<34) return { k:"fan", u:F.nova.t/34, way:"down" };
+  if(p.curt>0) return { k:"spin", u:0, way:"down" };
+  if(p.charge&&p.charge.H.kind==="wave") return { k:"rise", lvl:p.charge.lvl, u:0, way:aimOf(p) };
+  if(a&&S.t-a.t0<a.life&&S.t>=a.t0) return { k:a.k, u:(S.t-a.t0)/a.life, side:a.side, way:a.way };
+  return null; }
+
+function makeNayaMoves(X,T){
+  const { S, F, clock, calm, fx, SND, w, kit }=X, { stepsOf, posNow, going, local }=T, mine=p=>!p.remote;
+  const lines=[], rows=[], fliers=[], lilac="#c9b8ff", it=k=>k.inTime||{};
+  const own=p=>{ const P=kit(p).passive; return !!P&&P.kind==="volume"; };
+  function pay(p,k){ const cost=k.cost||0; if(p.energy<cost&&!p.remote){ X.refuse(p); if(local(p)) w.toast("Not enough energy for "+k.name+".",false,true); return false; } p.energy=Math.max(0,p.energy-cost); return true; }
+  function judge(p,k,stamp,judged){ const i=k.inTime, timed=!!i&&p.lvl>=(i.level||1)&&(judged==null?X.inTime(stamp):!!judged); if(timed){ if(local(p)) F.ringFlash=8; fx.pop(p.x,p.y-66,"In time!",C.gold,TS); SND.inTime(); } return timed; }
+  const played=(p,k)=>{ if(!(w.noLoud&&w.noLoud())) X.loud(k.loud||0,p); X.coach(k.id,p); };
+  const toss=(p,k,life,side)=>{ p.hairAct={ k, t0:S.t, life, side:side||1, way:aimOf(p) }; };
+  const pop=hit=>{ let n=0; for(const s of F.shots) if(!s.dead&&!s.friendly&&hit(s)){ s.dead=true; n++; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); } return n; };
+  const stunFor=(m,b)=>Math.max(1,stepsOf(m.big?b/2:b));
+  const cone=(c,v,reach,wide,pad)=>q=>{ const a=(q.x-c.x)*v.x+(q.y-c.y)*v.y, b=Math.abs((q.x-c.x)*v.y-(q.y-c.y)*v.x); return a>=-6&&a<=reach&&b<=wide/2*Math.max(.25,a/reach)+pad; };
+
+  /* ----- More Volume ----- */
+  function grow(p,n){ if(!own(p)) return; const st=X.passiveStep(p), was=p.vol|0; p.vol=Math.min(st.max,was+(n||1)); p.volT=S.t; if(p.vol>was){ if(local(p)) SND.hairGrow(p.vol); if(p.vol===st.max&&was<st.max&&local(p)) fx.pop(p.x,p.y-80,"Full volume!",C.gold,TS); fx.ring(p.x,p.y-26,lilac,14,6,16+p.vol*3,()=>p.y-.01); } p.hairReach=p.vol*(st.reach||0); }
+
+  /* ----- Hair Flip: 52-fight.js deals the hit (its reach grows with her hair); this throws the hair and, in time, the note ----- */
+  function flip(p,k,timed){ const side=p.pickStroke||1; toss(p,"flip",15,side); const hit=(p.landed|0)>0; SND.hairFlip(side>0,timed); if(!timed) return;
+    if(hit) grow(p); const c=X.centre(p), v=vecOf(aimOf(p)); fliers.push({ seat:p.seat, mine:mine(p), p, x:c.x+v.x*20, y:c.y+v.y*20, vx:v.x*6, vy:v.y*6, left:k.note.hits, life:Math.round(k.note.reach/6), dmg:Math.round(k.note.damage*X.power(p)), t:0, seen:new Set() }); }
+
+  /* ----- Glass Breaker ----- */
+  function scream(p,k,stamp,judged){ if(!pay(p,k)) return; const timed=judge(p,k,stamp,judged), c=X.centre(p), v=vecOf(aimOf(p)), inside=cone(c,v,k.reach,k.widthAtEnd,10), dmg=Math.round(k.damage*X.power(p)*(timed&&it(k).damage||1)); let n=0; p.cd.b=k.cooldown||60; p.swing=12;
+    for(const m of F.mons){ if(m.dead||m.asleep||!inside(X.bodyOf(m))) continue; n++; const b=X.bodyOf(m); lines.push({kind:"crack",x:b.x,y:b.y,seat:p.seat,dir:"down",t:-Math.round(Math.hypot(b.x-c.x,b.y-c.y)/16),life:20}); if(mine(p)) X.strike(m,dmg,v.x,v.y,timed?"time":"chord",p,{knock:k.knock||9}); }
+    pop(inside); lines.push({kind:"scream",x:c.x,y:c.y,dir:aimOf(p),seat:p.seat,reach:k.reach,wide:k.widthAtEnd,timed,t:0,life:26}); toss(p,"blow",26); SND.scream(timed,n>0); if(timed&&n){ grow(p); fx.hitStop(3); } fx.shake(v.x*2,v.y*2,6); if(w.onLine) w.onLine(p,X.front(p,k.reach,k.widthAtEnd*.6)); played(p,k); }
+
+  /* ----- Hold That Note, let go: called by the charge in 54-kits.js ----- */
+  function wave(p,H,lv,mul,one,at){ const c=X.centre(p), v=vecOf(aimOf(p)), reach=at(H.reach), wide=at(H.widthAtEnd), inside=cone(c,v,reach,wide,12), dmg=Math.round(at(H.damage)*X.power(p)*mul); let n=0;
+    for(const m of F.mons){ if(m.dead||m.asleep||!inside(X.bodyOf(m))) continue; n++; if(mine(p)) X.strike(m,dmg,v.x,v.y,one?"time":"chord",p,{knock:6+lv*3}); }
+    pop(inside); lines.push({kind:"wave",x:c.x,y:c.y,dir:aimOf(p),seat:p.seat,reach,wide,lv,one,t:0,life:30+lv*3}); toss(p,"blow",34); SND.heldNote(lv,one); if(n&&mul>=1) grow(p,one?2:1); fx.shake(v.x*(1+lv),v.y*(1+lv),6+lv); if(w.onLine) w.onLine(p,X.front(p,reach,wide*.6)); return n; }
+
+  /* ----- Back Row: under the thickest part of the crowd she is facing, on the next whole beat ----- */
+  function spot(p,k){ const c=X.centre(p), v=vecOf(aimOf(p)); let best=null, bs=-1;
+    for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1; if(d>k.range||(dx*v.x+dy*v.y)/d<.4) continue; let n=0; for(const q of F.mons) if(!q.dead&&!q.asleep&&Math.hypot(q.x-m.x,q.y-m.y)<k.radius) n++; const s=n*60+Math.min(d,140)*.3; if(s>bs){ bs=s; best={x:m.x,y:m.y}; } }
+    return best||{ x:p.x+v.x*k.ahead, y:p.y+v.y*k.ahead }; }
+  function backRow(p,k,stamp,judged){ if(!pay(p,k)) return; const timed=judge(p,k,stamp,judged), at=spot(p,k); p.cd.c=k.cooldown||240; p.swing=14; const due=Math.round(posNow())+1;
+    rows.push({ p, k, seat:p.seat, x0:p.x, y0:p.y, x:at.x, y:at.y, r:timed&&it(k).radius||k.radius, from:posNow(), due, up:-1, timed, t:0 }); toss(p,"dive",Math.max(24,Math.round((due-posNow())*stepsOf(1))+16)); SND.hairDive(); played(p,k); }
+  function burst(r){ const p=r.p, k=r.k; r.up=0; let n=0; for(const m of F.mons){ if(m.dead||m.asleep) continue; const dx=m.x-r.x, dy=(m.y-r.y)*1.25, d=Math.hypot(dx,dy); if(d>r.r+6) continue; n++; if(mine(p)) X.strike(m,Math.round(k.damage*X.power(p)),0,0,r.timed?"time":"chord",p,{nostag:true,stun:stunFor(m,k.holdBeats)}); }
+    pop(s=>Math.hypot(s.x-r.x,s.y-r.y)<r.r); if(n) grow(p,r.timed?2:1); fx.shake(0,4,8); if(n) fx.hitStop(3); SND.hairBurst(n>0); if(w.onLine) w.onLine(p,[r.x-r.r,r.y-r.r,r.x+r.r,r.y+r.r]); }
+
+  /* ----- Curtain Call ----- */
+  function curtain(p,k,stamp,judged){ const timed=judged==null?X.inTime(stamp):!!judged, c=X.centre(p); p.cd.d=k.cooldown||110; p.curt=stepsOf(k.beats); p.curtK=k; p.inv=Math.max(p.inv||0,p.curt+8); p.swing=8;
+    if(timed&&local(p)){ F.ringFlash=8; SND.inTime(); } shove(p,k,timed,true); lines.push({kind:"curtain",x:c.x,y:c.y,r:k.radius,seat:p.seat,dir:"down",timed,t:0,life:p.curt+8}); SND.curtain(timed); fx.pop(p.x,p.y-66,timed?"Everybody back!":k.name+"!",timed?C.gold:C.cream,TS); played(p,k); }
+  function shove(p,k,timed,first){ const c=X.centre(p); let n=0; for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1; if(d>k.radius) continue; n++; if(mine(p)) X.strike(m,Math.round(k.damage*X.power(p)*(first?1:.5)),dx/d,dy/d,timed?"time":"chord",p,{knock:k.knock,stun:timed?stunFor(m,k.stunBeats):0}); } if(first&&timed&&n) grow(p); return n; }
+
+  function step(){
+    for(const p of S.players){ if(!own(p)) continue; if(p.down||p.hp<=0){ p.vol=0; p.hairReach=0; p.curt=0; continue; } const st=X.passiveStep(p);
+      if(p.volHp!=null&&p.hp<p.volHp&&p.vol>0){ p.vol=Math.max(0,p.vol-2); p.hairReach=p.vol*(st.reach||0); p.volT=S.t; } p.volHp=p.hp;
+      if(p.vol>0&&S.t-(p.volT||0)>stepsOf(st.fade||6)){ p.vol--; p.volT=S.t; p.hairReach=p.vol*(st.reach||0); }
+      if(p.curt>0){ const c=X.centre(p), k=p.curtK; pop(s=>Math.hypot(s.x-c.x,s.y-c.y)<k.radius); if(--p.curt===0) shove(p,k,false,false); } }
+    for(const f of fliers){ f.t++; f.x+=f.vx; f.y+=f.vy; if(f.t>f.life) f.dead=true; if(pop(s=>Math.hypot(s.x-f.x,s.y-f.y)<12)) SND.pop();
+      for(const m of F.mons){ if(f.dead||m.dead||m.asleep||f.seen.has(m)) continue; const b=X.bodyOf(m); if(Math.hypot(b.x-f.x,b.y-f.y)>15) continue; f.seen.add(m); if(f.mine) X.strike(m,f.dmg,f.vx/6,f.vy/6,"basic",f.p,{nostag:true,knock:1}); lines.push({kind:"ping",x:b.x,y:b.y,seat:f.seat,dir:"down",t:0,life:12}); if(--f.left<=0) f.dead=true; } }
+    for(let i=fliers.length-1;i>=0;i--) if(fliers[i].dead) fliers.splice(i,1);
+    for(let i=rows.length-1;i>=0;i--){ const r=rows[i]; r.t++; if(r.up<0){ if(r.p.down||!S.players.includes(r.p)){ rows.splice(i,1); continue; } if(posNow()>=r.due) burst(r); } else if(++r.up>40) rows.splice(i,1); }
+    for(let i=lines.length-1;i>=0;i--) if(++lines[i].t>=lines[i].life) lines.splice(i,1); }
+  function reset(){ lines.length=0; rows.length=0; fliers.length=0; for(const p of S.players){ p.vol=0; p.hairReach=0; p.curt=0; p.hairAct=null; p.volHp=null; } }
+
+  const owner=e=>S.players.find(q=>q.seat===e.seat), behind=e=>e.kind==="scream"||e.kind==="wave"?upWay(e.dir):false;
+  function drawOne(g,e,cam){ const q=calm(); if(e.t<0) return; if(e.kind==="scream"||e.kind==="wave") NayaFX.arcs(g,e,cam,q); else if(e.kind==="crack") NayaFX.crack(g,e,cam,q); else if(e.kind==="ping") NayaFX.ping(g,e,cam,q); else if(e.kind==="curtain") NayaFX.curtain(g,e,cam,q,owner(e),false); }
+  function drawUnder(g,cam){ for(const r of rows) if(r.up<0) NayaFX.dive(g,r,cam,calm(),sat01((posNow()-r.from)/Math.max(.2,r.due-r.from))); else NayaFX.hole(g,r,cam,calm()); }
+  function collectBehind(list,cam){ for(const e of lines){ if(behind(e)){ const p=owner(e); list.push({y:(p?p.y:e.y)-.01,kind:2,draw:g=>drawOne(g,e,cam)}); } else if(e.kind==="curtain"){ const p=owner(e); list.push({y:(p?p.y:e.y)-.02,kind:2,draw:g=>NayaFX.curtain(g,e,cam,calm(),p,true)}); } }
+    for(const r of rows) if(r.up>=0) for(let i=0;i<NayaFX.ARMS;i++) list.push({y:NayaFX.armY(r,i),kind:2,draw:g=>NayaFX.arm(g,r,i,cam,calm())}); }
+  function drawOver(g,cam){ for(const e of lines) if(!behind(e)) drawOne(g,e,cam); for(const f of fliers) NayaFX.flier(g,f,cam,calm()); }
+  return { flip, scream, wave, backRow, curtain, step, reset, drawUnder, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind), rows:rows.length, fliers:fliers.length }) };
+}
+
+/* ----- her effects: rings for a voice, and the same hair as on her head for everything it does ----- */
+const NayaFX=(()=>{
+  const lil="#c9b8ff", deep="#6b4fb3", hot="#f3eeff", gold="#ffe28a", ink="#180c29", tau=Math.PI*2, out=n=>1-(1-sat01(n))**3, ARMS=9;
+  const T=()=>StageFX.tools, fadeOut=(q,u)=>(q.flash?.75:1)*sat01((1-u)*3);
+  const LK=[[HAIR.b,HAIR.c],[HAIR.a,HAIR.c],[HAIR.b,HAIR.d],[HAIR.red,HAIR.redHi],[HAIR.a,HAIR.d]];
+  /* Hair Flip: five locks swept across the front like a whip, the ends trailing the roots */
+  function flip(g,s,cam,q){ const v=vecOf(s.dir), z={x:-v.y,y:v.x}, x=s.x-cam.x-v.x*4, y=s.y-cam.y-8, u=s.t/10, R=s.reach+8, side=s.stroke||1, list=[]; g.save(); g.globalAlpha*=fadeOut(q,u);
+    const head=q.motion?.6:out(u*1.5);
+    for(let i=0;i<5;i++){ const P=[]; for(let j=2;j<=8;j++){ const f=j/8, a=(lerp(-1.75,1.55,sat01(head*1.15-f*.24-i*.05)))*side, d=R*f*(1-i*.07); P.push([x+(v.x*Math.cos(a)+z.x*Math.sin(a))*d,y+(v.y*Math.cos(a)+z.y*Math.sin(a))*d+8*f]); } list.push({p:P,w:5-(i>>1),c:LK[i][0],hi:LK[i][1],glow:s.timed?.45:.22}); } hairLocks(g,list);
+    /* the cut it leaves in the air */
+    const {line}=T(); for(const [k,c,z2] of [[0,ink,4],[0,s.timed?gold:lil,2],[5,deep,1]]){ let A=null; for(let n=0;n<=12;n++){ const a=(lerp(-1.4,1.4,n/12))*side; if(n/12>head) break; const d=R+3-k, P=[x+(v.x*Math.cos(a)+z.x*Math.sin(a))*d,y+8+(v.y*Math.cos(a)+z.y*Math.sin(a))*d]; if(A&&n/12>head-.6) line(g,A[0],A[1],P[0],P[1],c,z2); A=P; } }
+    g.restore(); }
+  function flier(g,f,cam,q){ const x=f.x-cam.x, y=f.y-cam.y, {note,dot}=T(); g.save(); for(let i=1;i<4&&!q.motion;i++){ g.globalAlpha=.5-i*.13; drawRing(g,Math.round(x-f.vx*i*1.6),Math.round(y-f.vy*i*1.6),7-i,lil,1); } g.globalAlpha=1; drawRing(g,Math.round(x),Math.round(y),9,ink,4); drawRing(g,Math.round(x),Math.round(y),9,lil,2); note(g,x-1,y+4+(q.motion?0:Math.sin(f.t*.7)*2),hot); g.restore(); }
+  function ping(g,e,cam,q){ const u=e.t/e.life; g.save(); g.globalAlpha*=fadeOut(q,u); drawRing(g,Math.round(e.x-cam.x),Math.round(e.y-cam.y),5+Math.round(out(u)*13),lil,2); g.restore(); }
+  /* one arc of a widening voice: d along, half-angle by how wide it gets */
+  function arc(g,x,y,v,d,reach,wide,c,z,wob){ const {line}=T(), half=Math.atan2(wide/2,reach), a0=Math.atan2(v.y,v.x), n=Math.max(6,Math.round(d*half/6)); let A=null; for(let i=0;i<=n;i++){ const f=i/n*2-1, a=a0+half*f, r=d+(wob?Math.sin(i*2.1+wob)*2.5:0), P=[x+Math.cos(a)*r,y+Math.sin(a)*r]; if(A) line(g,A[0],A[1],P[0],P[1],c,z); A=P; } }
+  function arcs(g,e,cam,q){ const x=e.x-cam.x, y=e.y-cam.y, v=vecOf(e.dir), u=e.t/e.life, held=e.kind==="wave", n=held?3+e.lv:3, {dot}=T(), main=e.timed||e.one?gold:lil; g.save(); g.globalAlpha*=fadeOut(q,u);
+    for(let i=n-1;i>=0;i--){ const k=q.motion?(i+1)/n:out(sat01(u*1.7-i*.1)); if(k<=0) continue; const d=18+(e.reach-18)*k*(1-(q.motion?0:i*.035)); const z=(held?6:5)-Math.min(3,i); arc(g,x,y,v,d,e.reach,e.wide,ink,z+3,e.t*.8+i); arc(g,x,y,v,d,e.reach,e.wide,i===0?main:i%2?deep:lil,z,e.t*.8+i); if(i===0) arc(g,x,y,v,d-2,e.reach,e.wide,hot,1,e.t*.8); }
+    const a0=Math.atan2(v.y,v.x), half=Math.atan2(e.wide/2,e.reach);
+    if(held){ const {note}=T(); if(!q.motion) for(let i=0;i<3+e.lv*2;i++){ const a=a0+half*(((i*37)%19)/9.5-1)*.85, d=e.reach*(.25+((i*29)%17)/24)*out(u*1.8); note(g,x+Math.cos(a)*d,y+Math.sin(a)*d-u*10,i%2?hot:lil); } }
+    else if(!q.motion) for(let i=0;i<14;i++){ // glass, falling out of the air behind the note
+      const a=a0+half*(((i*31)%17)/8.5-1)*.9, d=e.reach*(.35+((i*23)%13)/20), k=sat01(u*1.7*1.05-d/e.reach*.7); if(k<=0) continue; const X=x+Math.cos(a)*d, Y=y+Math.sin(a)*d+k*k*22; drawShape(g,i%3?"diamond":"square",X,Y,i%3?3:2,i%2?hot:"#93ffed"); }
+    g.restore(); }
+  function crack(g,e,cam,q){ const x=e.x-cam.x, y=e.y-cam.y, u=e.t/e.life, {line}=T(); g.save(); g.globalAlpha*=fadeOut(q,u); for(const [w,c] of [[4,ink],[2,hot]]) for(let i=0;i<5;i++){ const a=i*tau/5+.5, r=16*Math.min(1,e.t/3+(q.motion?1:0)); let A=x, B=y; for(let j=1;j<=3;j++){ const P=x+Math.cos(a+(j%2?.35:-.25))*r*j/3, Q=y+Math.sin(a+(j%2?.35:-.25))*r*j/3; line(g,A,B,P,Q,c,w); A=P; B=Q; } } g.restore(); }
+  const pit=(g,x,y,R)=>{ const H=Math.round(R*.8); for(let j=-H;j<=H;j++){ const h=Math.round(Math.sqrt(Math.max(0,1-(j/(H||1))**2))*R); if(h>0) g.fillRect(Math.round(x)-h,Math.round(y)+j,h*2,1); } };
+  /* the lump that runs along under the floor, and the ring that closes on the beat */
+  function dive(g,r,cam,q,k){ const x=r.x-cam.x, y=r.y-cam.y, x0=r.x0-cam.x, y0=r.y0-cam.y, {line,dot}=T(), run=q.motion?1:sat01(k*1.25), R=Math.round(r.r*(1.5-.5*k)); g.save(); g.globalAlpha*=.9;
+    const n=14; for(let i=0;i<n;i++){ const f=i/n; if(f>run) break; const X=lerp(x0,x,f), Y=lerp(y0,y,f)+(i%2?2:-2); g.fillStyle=ink; g.fillRect(Math.round(X)-5,Math.round(Y)-1,10,4); g.fillStyle=i%2?HAIR.c:HAIR.b; g.fillRect(Math.round(X)-4,Math.round(Y)-1,8,2); }
+    const X=lerp(x0,x,run), Y=lerp(y0,y,run); if(run<1) for(let i=-1;i<2;i++){ line(g,X+i*5,Y+2,X+i*6,Y-7+Math.abs(i)*3,ink,5); line(g,X+i*5,Y+1,X+i*6,Y-6+Math.abs(i)*3,i?HAIR.c:HAIR.d,3); }
+    for(const [d,c,z] of [[0,ink,4],[0,r.timed?gold:lil,2]]){ const m=36; for(let i=0;i<m;i++){ if(i%3===2) continue; const a=i/m*tau+(q.motion?0:r.t*.03), b=a+tau/m; line(g,x+Math.cos(a)*R,y+Math.sin(a)*R*.8,x+Math.cos(b)*R,y+Math.sin(b)*R*.8,c,z); } }
+    g.globalAlpha*=.25*k; g.fillStyle=deep; pit(g,x,y,r.r*k); g.restore(); }
+  function hole(g,r,cam,q){ const x=r.x-cam.x, y=r.y-cam.y, u=r.up/40; g.save(); g.globalAlpha*=.75*sat01((1-u)*3); g.fillStyle=ink; const R=r.r*out(r.up/6+(q.motion?1:0)); pit(g,x,y,R); g.globalAlpha*=.8; drawRing(g,Math.round(x),Math.round(y),Math.round(r.r*(.4+.6*out(r.up/8))),r.timed?gold:lil,2); g.restore(); }
+  /* nine thick locks that burst out of the floor in a ring, close over what they caught, and slide back down */
+  const armA=(r,i)=>i/ARMS*tau+.3, armY=(r,i)=>r.y+Math.sin(armA(r,i))*r.r*.8*.85+1;
+  function arm(g,r,i,cam,q){ const a=armA(r,i), up=q.motion?1:r.up<7?easeBack(r.up/7):r.up>28?Math.max(0,1-(r.up-28)/11):1, H=(48+(i%3)*9)*up; if(H<3) return; const x=r.x+Math.cos(a)*r.r*.85-cam.x, y=armY(r,i)-cam.y, curl=sat01((r.up-3)/9), P=[];
+    for(let j=0;j<=8;j++){ const f=j/8, s=q.motion?0:Math.sin(r.up*.35+i*1.4+f*3)*3*f; P.push([x-Math.cos(a)*r.r*.8*curl*f*f+s,y-H*Math.sin(f*Math.PI*(.5+curl*.16))-Math.sin(a)*6*curl*f*f]); } const c=LK[i%5]; hairInk(g,P,8); hairFill(g,P,8,c[0],c[1],.38); }
+  /* Curtain Call: locks flung out flat all round her; the far half is drawn behind her, the near half over her */
+  function curtain(g,e,cam,q,p,far){ const x=(p?p.x:e.x)-cam.x, y=(p?p.y:e.y)-cam.y-20, u=e.t/e.life, R=e.r*(q.motion?.9:Math.min(out(e.t/7),1)), n=12, list=[], spin=q.motion?0:e.t*.4; g.save(); g.globalAlpha*=fadeOut(q,u);
+    for(let i=0;i<n;i++){ const a=spin+i/n*tau, P=[]; for(let j=2;j<=8;j++){ const f=j/8, b=a-f*1.25, d=R*f; P.push([x+Math.cos(b)*d,y+Math.sin(b)*d*.62+f*f*9]); } if((Math.sin(a-.8)<0)!==far) continue; const c=LK[i%5]; list.push({p:P,w:5,c:c[0],hi:c[1],glow:e.timed?.4:.25}); } hairLocks(g,list);
+    if(far){ const r=Math.round(R+3); drawRing(g,Math.round(x),Math.round(y+6),r,ink,4); drawRing(g,Math.round(x),Math.round(y+6),r,e.timed?gold:lil,2); } g.restore(); }
+  /* Last Chorus: over the crowd's wave, her hair fills the whole sky of it */
+  function chorus(g,n,cam,q){ const x=n.x-cam.x, y=n.y-cam.y-24, u=n.t/36, k=q.motion?.7:out(u*1.6), list=[]; g.save(); g.globalAlpha*=fadeOut(q,u); for(let i=0;i<14;i++){ const a=-Math.PI/2+(i/13*2-1)*2.5, P=[]; for(let j=1;j<=10;j++){ const f=j/10, d=(70+(i%3)*22)*k*f, s=q.motion?0:Math.sin(n.t*.35+i+f*4)*7*f; P.push([x+Math.cos(a)*d-Math.sin(a)*s,y+Math.sin(a)*d+Math.cos(a)*s]); } const c=LK[i%5]; list.push({p:P,w:7,c:c[0],hi:c[1],glow:.45}); } hairLocks(g,list); g.restore(); }
+  return { ARMS, flip, flier, ping, arcs, crack, dive, hole, arm, armY, curtain, chorus };
+})();
+
 /* ===== 53-roadside.js ===== */
 /* ---------- the roadside: what a generated route does besides being walked ----------
    Sleepers in the tall grass, flowers that hush, the campfire, the safe start, the live stack, the feedback patch and
@@ -7249,12 +7761,13 @@ function makeKits(X){
   const winSteps=()=>Math.round(X.beatWin()/STEP_MS);
   const winBeats=()=>X.beatWin()/60000*bpm();
   const posNow=()=>going()?clock.beatAt(X.vnow()):S.t/stepsOf(1);
-  const posAt=stamp=>going()?clock.beatAt(clock.at(stamp)-(S.set.offset||0)/1000):posNow();
+  const posAt=stamp=>stamp&&stamp.beat!=null?stamp.beat:going()?clock.beatAt(clock.at(stamp)-(S.set.offset||0)/1000):posNow();
   const free=p=>(p.busy|0)<=winSteps();                             // a press up to the timing window early is taken
   const setCd=(p,key,n)=>{ p.cd[key]=n; (p.cdMax||(p.cdMax={}))[key]=n; };
   const beatsToSteps=b=>Math.round(b*3600/bpm());
   const augie=makeAugieMoves(X,{ stepsOf, posNow, going, local });     // Augie's own moves (53-augie.js)
   const dana=makeDanaMoves(X,{ stepsOf, posNow, posAt, going, local, setCd });     // Dana's solo (53-dana.js)
+  const T2={ stepsOf, posNow, posAt, going, local, setCd, winBeats }, naya=makeNayaMoves(X,T2), drummer=makeDrummerMoves(X,T2);     // 53-naya.js, 53-drummer.js
   const teach=(p,id,text)=>{ if(!local(p)||S.seen["kit-"+id]) return; S.seen["kit-"+id]=true; w.toast(text,false,true); };
 
   /* let go of everything (a menu opened mid-charge, a knock-out): nothing fires and nothing is spent */
@@ -7268,13 +7781,15 @@ function makeKits(X){
     if(p.kt!=null&&S.t-p.kt>3) drop(p); p.kt=S.t;                   // the world stood still in between (a menu, a text box): start clean
     /* MOVE: always there, even mid-move; it cancels a charge */
     const mv=K.skills[2];
-    if("d" in pr&&!p.dash){ if(p.cd.d>0) X.refuse(p); else { if(p.charge) cancel(p); p.bq=null; if(mv.kind==="mute") augie.mute(p,mv,pr.d,tm.d); else X.skill(p,mv,"d",pr.d,tm.d); if(p.dash) fx.pop(p.x,p.y-52,mv.name+"!",C.cream,TS); } }
+    if("d" in pr&&!p.dash){ if(p.cd.d>0) X.refuse(p); else { if(p.charge) cancel(p); p.bq=null; if(mv.kind==="mute") augie.mute(p,mv,pr.d,tm.d); else if(mv.kind==="curtain") naya.curtain(p,mv,pr.d,tm.d); else if(mv.kind==="decoy") drummer.who(p,mv,pr.d,tm.d); else X.skill(p,mv,"d",pr.d,tm.d); if(p.dash) fx.pop(p.x,p.y-52,mv.name+"!",C.cream,TS); } }
     if(p.dash){ p.ha=null; p.kslow=null; return true; }
     if("e" in pr) X.everybody(p);
     if(dana.play(p,pr)){ p.ha=null; p.bq=null; p.kbuf=null; return true; }                                      // in a solo, the buttons are his notes
     /* a press made while the last move's beats were still running waits for them (up to half a beat), keeping its own time */
     if(p.kbuf&&free(p)&&!p.charge&&!p.bq){ const q=p.kbuf; p.kbuf=null; if(!(q.key in pr)){ pr[q.key]=q.stamp; if(q.timed!=null) tm[q.key]=q.timed; } }
     const later=key=>{ if((p.busy|0)-winSteps()>stepsOf(.5)) return false; p.kbuf={key,stamp:pr[key],timed:tm[key]}; return true; };
+    /* the drummer's stick is out: B is the catch */
+    if(p.stickOut&&"b" in pr&&drummer.catchIt(p,pr.b)){ delete pr.b; p.bq=null; }
     /* CHARGED: building, or let go */
     if(p.charge) stepCharge(p,held,rel);
     /* B: a tap is the medium (fired when the finger lifts, judged at the press); held past holdMs it becomes the charge */
@@ -7294,8 +7809,9 @@ function makeKits(X){
     return true; }
 
   /* ----- LIGHT ----- */
-  function light(p,stamp,judged){ const k=kit(p).basic, timed=X.basic(p,stamp,judged), off=!timed&&going()&&!p.kpop&&k.offBeat;   /* popping a Wraith's wave (taught on the first night) is an answer, not spam: no off-beat cost */ p.busy=stepsOf(off&&off.beats||k.beats||.5); p.cd.a=k.strict?p.busy:1;   /* strict (Quick Lick): the early-press window never squeezes in a fourth */   // its half beat is the wait (cd 1: the animation still sees the press)
+  function light(p,stamp,judged){ const k=kit(p).basic, busy0=p.busy|0, drums=k.kind==="drums", timed=drums?drummer.hit(p,stamp,judged):X.basic(p,stamp,judged), off=!timed&&going()&&!p.kpop&&k.offBeat;   /* popping a Wraith's wave (taught on the first night) is an answer, not spam: no off-beat cost */ p.busy=stepsOf(off&&off.beats||k.beats||.5); p.cd.a=k.strict?p.busy:1;   /* strict (Quick Lick): the early-press window never squeezes in a fourth */   // its half beat is the wait (cd 1: the animation still sees the press)
     if(off&&off.energy) p.energy=Math.max(0,p.energy-off.energy);   /* slice-05: off the beat it takes a whole beat and a little energy (on the beat stays the best) */
+    if(k.sound==="flip") naya.flip(p,k,timed); if(drums){ if(p.dupe){ p.dupe=false; p.busy=busy0; p.cd.a=0; return; } p.cd.a=1; p.busy=stepsOf(p.drumWas==="rim"?.75:.5); }
     if(timed&&k.inTimeRing) ringOut(p,k); }
   /* the fan's Clap in time rings out: everything round the fan within inTimeRing is hit too (what the clap's box already hit is not hit twice) */
   function ringOut(p,k){ const c=X.centre(p), box=X.front(p,k.reach,k.width), dmg=Math.round(k.damage*X.power(p)*(k.inTime||2)); let n=0;
@@ -7314,7 +7830,7 @@ function makeKits(X){
     X.loud(H.loud||1,p); p.held=(p.held|0)+1; }
 
   /* ----- MEDIUM ----- */
-  function medium(p,k,q){ if(k.kind==="shove") shove(p,k,q.stamp,q.timed); else if(k.kind==="squeal") augie.squeal(p,k,q.stamp,q.timed); else X.skill(p,k,"b",q.stamp,q.timed);
+  function medium(p,k,q){ if(k.kind==="shove") shove(p,k,q.stamp,q.timed); else if(k.kind==="squeal") augie.squeal(p,k,q.stamp,q.timed); else if(k.kind==="scream") naya.scream(p,k,q.stamp,q.timed); else if(k.kind==="toss") drummer.toss(p,k,q.stamp,q.timed); else X.skill(p,k,"b",q.stamp,q.timed);
     if(p.cd.b>0){ const n=Math.max(1,stepsOf(k.beats||2)-(S.t-q.t)); setCd(p,"b",k.cooldownBeats?Math.max(n,stepsOf(k.cooldownBeats)-(S.t-q.t)):n); p.busy=n; p.kact=k.id; } }       // it fired: it takes its beats from the press
   /* Mosh: a shoulder-first shove a little way forward; everything in a wide box is hit and pushed back */
   function shove(p,k,stamp,judged){ const it=k.inTime, timed=!!it&&p.lvl>=it.level&&(judged==null?X.inTime(stamp):!!judged), cost=k.cost||0;
@@ -7328,7 +7844,7 @@ function makeKits(X){
     SND.mosh(timed); X.loud(k.loud||0,p); X.coach(k.id,p); }
 
   /* ----- AREA ----- */
-  function area(p,k,stamp,judged){ if(k.kind==="solo"){ dana.start(p,k,stamp); return; } if(k.kind==="hammer") augie.hammer(p,k,stamp,judged); else X.skill(p,k,"c",stamp,judged);
+  function area(p,k,stamp,judged){ if(k.kind==="solo"){ dana.start(p,k,stamp); return; } if(k.kind==="hammer") augie.hammer(p,k,stamp,judged); else if(k.kind==="backrow") naya.backRow(p,k,stamp,judged); else if(k.kind==="loop") drummer.loop(p,k,stamp,judged); else X.skill(p,k,"c",stamp,judged);
     if(p.cd.c>0){ setCd(p,"c",k.cooldownBeats&&going()?stepsOf(k.cooldownBeats):(k.cooldown||p.cd.c)); p.busy=stepsOf(k.beats||2); } }
 
   /* ----- CHARGED ----- */
@@ -7338,6 +7854,7 @@ function makeKits(X){
     teach(p,"charge","Let go as the dot hits the gold notch: beat one."); }
   function stepCharge(p,held,rel){ const c=p.charge, H=c.H, now=posNow(), lv=Math.min(H.maxBeats||4,Math.max(0,Math.floor(now-c.pos)));
     if(lv>c.lvl){ c.lvl=lv; SND.hype(lv*3); if(local(p)&&lv>=(H.maxBeats||4)) fx.pop(p.x,p.y-64,"Full!",C.gold,TS); }
+    if(H.kind==="roll"&&held.b) drummer.rolling(p,H,lv);
     if(H.guard&&c.guard>0) p.guard=H.guard.steps;                    // the beard stays up until it has caught its hit
     if(!held.b) release(p,rel.b!=null?rel.b:null,false);
     else if(now-c.pos>=(H.autoBeats||8)) release(p,null,true); }
@@ -7350,7 +7867,7 @@ function makeKits(X){
     const cost=H.cost||0; if(p.energy<cost){ X.refuse(p); p.busy=Math.max(p.busy|0,stepsOf(.5)); p.anim=null; p.last={lvl:lv,fired:false}; return; }
     p.energy-=cost; const at=i=>Array.isArray(i)?i[Math.min(i.length,lv)-1]:i;
     let hit=0;
-    if(H.kind==="line") hit=fireLine(p,H,lv,mul,one,at); else if(H.kind==="beam") hit=fireBeam(p,H,lv,mul,one,at); else if(H.kind==="words") hit=augie.twister(p,H,lv,mul,one,at);
+    if(H.kind==="line") hit=fireLine(p,H,lv,mul,one,at); else if(H.kind==="beam") hit=fireBeam(p,H,lv,mul,one,at); else if(H.kind==="words") hit=augie.twister(p,H,lv,mul,one,at); else if(H.kind==="wave") hit=naya.wave(p,H,lv,mul,one,at); else if(H.kind==="roll") hit=drummer.crash(p,H,lv,mul,one,at);
     setCd(p,"b",stepsOf(H.cooldownBeats||4)); p.busy=stepsOf(H.after||1); p.kact=H.id+"_go"; p.anim={k:H.id+"_go",t0:S.t};
     if(one){ fx.pop(p.x,p.y-66,"Beat one!",C.gold,TS+1); SND.inTime(); if(local(p)) F.ringFlash=10; if(hit) { fx.hitStop(3); freezeN=3; } }
     else if(onBeat){ fx.pop(p.x,p.y-66,"In time!",C.gold,TS); if(local(p)) F.ringFlash=8; }
@@ -7371,7 +7888,7 @@ function makeKits(X){
   /* a hit the guard soaked up: during Let It Ring the beard catches its hits, then drops */
   function onBlock(p){ const c=p.charge; if(!c||!c.H.guard) return; if(--c.guard<=0) p.guard=0; }
 
-  function step(){ if(freezeN>0) freezeN--; augie.step(); dana.step();
+  function step(){ if(freezeN>0) freezeN--; augie.step(); dana.step(); naya.step(); drummer.step();
     for(const p of S.players){ if(p.busy>0) p.busy--; if(p.charge&&(p.down||p.dash)) drop(p); }
     for(const e of kfx) e.t++; for(let i=kfx.length-1;i>=0;i--) if(kfx[i].t>(kfx[i].kind==="beam"?22:10)) kfx.splice(i,1); }
 
@@ -7396,13 +7913,14 @@ function makeKits(X){
     for(let i=1;i<=c.lvl;i++){ const a=a0+i/4*Math.PI*2; if(mine(a)) drawShape(g,"diamond",x+Math.cos(a)*RING_RX,y+Math.sin(a)*RING_RY,3,C.goldHi||C.gold); }   // a pip for each full beat held
     const an=ringAng(posNow()), dx=Math.round(x+Math.cos(an)*RING_RX), dy=Math.round(y+Math.sin(an)*RING_RY);              // now
     if(mine(an)){ g.fillStyle=C.ink; g.fillRect(dx-3,dy-3,7,7); g.fillStyle=C.white; g.fillRect(dx-2,dy-2,5,5); } }
-  function drawUnder(g,cam){ for(const p of S.players) if(p.charge&&!p.down) chargeRing(g,p,cam,local(p)); }
+  function drawUnder(g,cam){ naya.drawUnder(g,cam); drummer.drawUnder(g,cam); for(const p of S.players) if(p.charge&&!p.down) chargeRing(g,p,cam,local(p)); }
   /* the shape a charge will fire, drawn faintly while it builds; it starts outside the beat ring so the cue stays clear */
   function preview(g,p,cam){ const c=p.charge, H=c.H, v=vecOf(aimOf(p)), lv=Math.max(1,c.lvl), at=i=>Array.isArray(i)?i[Math.min(i.length,lv)-1]:i, x=p.x-cam.x, y=p.y-14-cam.y;
-    StageFX.charge(g,x,y,aimOf(p),at(H.reach),H.widthAtEnd||at(H.width),c.lvl,Math.max(0,posNow()-c.pos),H.kind,calm());
+    StageFX.charge(g,x,y,aimOf(p),at(H.reach),Array.isArray(H.widthAtEnd)?at(H.widthAtEnd):H.widthAtEnd||at(H.width),c.lvl,Math.max(0,posNow()-c.pos),H.kind,calm());
     g.globalAlpha=c.lvl?.55:.3;
     if(H.kind==="line"){ const L=at(H.reach), wd=at(H.width), s=40; for(let d=s;d<L;d+=6){ const px=x+v.x*d, py=y+v.y*d; for(const o of [-wd/2,wd/2]){ g.fillStyle=C.ink; g.fillRect(Math.round(px-v.y*o)-2,Math.round(py+v.x*o)-2,4,4); g.fillStyle=C.gold; g.fillRect(Math.round(px-v.y*o)-1,Math.round(py+v.x*o)-1,2,2); } } }
-    else if(H.kind==="beam"||H.kind==="words") wedge(g,x,y,v,at(H.reach),H.widthAtEnd,c.lvl?C.cream:C.text,false);
+    else if(H.kind==="roll"){ const r=at(H.reach); arcDots(g,Math.round(x),Math.round(y+10),r,r,0,Math.PI*2,c.lvl?C.cream:C.text,2); }
+    else if(H.kind==="beam"||H.kind==="words"||H.kind==="wave") wedge(g,x,y,v,at(H.reach),at(H.widthAtEnd),c.lvl?C.cream:C.text,false);
     g.globalAlpha=1; }
   /* a cone from the fan outward: two edges and a few rays (filled faintly when it fires, never a bright flash) */
   function wedge(g,x,y,v,L,W,col,fill){ const s=36; g.fillStyle=col;
@@ -7414,10 +7932,10 @@ function makeKits(X){
   /* slice-05: what lies ahead of an up-facing player (the charge preview, the Phone Light wedge, the Mosh streak), the
      charge ring's far marks and the Stomp's rings (round the body) are drawn just before the body in the order of feet */
   const kBehind=e=>(e.kind==="beam"||e.kind==="shove")&&upWay(e.dir);
-  function collectBehind(list,cam){ const ef=sheet("effects"); augie.collectBehind(list,cam); dana.collectBehind(list,cam);
+  function collectBehind(list,cam){ const ef=sheet("effects"); augie.collectBehind(list,cam); dana.collectBehind(list,cam); naya.collectBehind(list,cam); drummer.collectBehind(list,cam);
     for(const p of S.players) if(p.charge&&!p.down&&local(p)){ list.push({y:p.y-.01,kind:2,draw:g=>{ if(upWay(aimOf(p))) preview(g,p,cam); chargeMarks(g,p,cam,true); }}); }
     for(const e of kfx){ if(!kBehind(e)) continue; const p=e.seat!=null?S.players.find(q=>q.seat===e.seat):null; list.push({y:(p?p.y:e.y)-.01,kind:2,draw:g=>drawK(g,e,p,cam,ef)}); } }
-  function drawOver(g,cam){ const ef=sheet("effects"); augie.drawOver(g,cam); dana.drawOver(g,cam);
+  function drawOver(g,cam){ const ef=sheet("effects"); augie.drawOver(g,cam); dana.drawOver(g,cam); naya.drawOver(g,cam); drummer.drawOver(g,cam);
     for(const p of S.players) if(p.charge&&!p.down&&local(p)){ if(!upWay(aimOf(p))) preview(g,p,cam); chargeMarks(g,p,cam,false); }
     for(const e of kfx){ if(kBehind(e)) continue; const p=e.seat!=null?S.players.find(q=>q.seat===e.seat):null; drawK(g,e,p,cam,ef); } }
 
@@ -7425,7 +7943,7 @@ function makeKits(X){
   const chargeOf=p=>p.charge?p.charge.lvl:0;
   function state(){ return S.players.map(p=>({ seat:p.seat, busy:p.busy|0, kslow:p.kslow==null?null:p.kslow, held:p.held|0, bq:!!p.bq, hold:p.ha?!!p.ha.on:false, guard:p.guard|0,
     charge:p.charge?{id:p.charge.H.id,lvl:p.charge.lvl,pos:p.charge.pos,guard:p.charge.guard}:null, solo:p.solo?{heat:p.solo.heat,n:p.solo.n,from:p.solo.from,end:p.solo.end}:null, lastSolo:p.lastSolo||null, mute:p.muteT|0, free:Math.max(0,(p.freeT||0)-S.t), last:p.last||null, cdMax:Object.assign({},p.cdMax||{}) })); }
-  return { act, step, onBlock, drawUnder, drawOver, collectBehind, state, chargeOf, frozen:()=>freezeN>0, tiered, drop, augie, dana,
+  return { act, step, onBlock, drawUnder, drawOver, collectBehind, state, chargeOf, frozen:()=>freezeN>0, tiered, drop, augie, dana, naya, drummer,
     /* something is about to hurt this player: did Augie have it muted? */
     guarded:(p,x,y,cause)=>augie.caught(p,x,y,cause) }; }
 
@@ -7578,17 +8096,21 @@ function makeBattle(env){
     /* the answer: sound, motion and light, in the same step as the swipe */
     const big=m.type==="hold";
     if(fin) SND.headliner(H.id);
-    if(m.type==="tap"){ if(H.id==="josh") SND.bassFury(0,crit); else SND.clapHit(crit); setAnim([["cheer",16]]); }
+    if(m.type==="tap"){ if(H.id==="josh") SND.bassFury(0,crit); else if(H.id==="drummer") SND.drum("snare",crit,true); else SND.clapHit(crit); setAnim([["cheer",16]]); }
     else if(big){
       if(H.id==="josh") SND.bassCollapse();
       else if(H.id==="fan") SND.singBack(crit);
       else if(H.id==="augie") SND.twister(4,crit);
+      else if(H.id==="naya") SND.heldNote(4,crit);
+      else if(H.id==="drummer") SND.badum(4,crit);
       else SND.ring(crit);
-      setAnim(H.id==="augie"?[["rap",10],["rap_2",10],["rap",10],["follow",8]]:crit?[["strum",6],["stomp",14],["follow",12]]:[["strum",6],["follow",22]]); }
+      setAnim(["augie","naya","drummer"].includes(H.id)?[["rap",10],["rap_2",10],["rap",10],["follow",8]]:crit?[["strum",6],["stomp",14],["follow",12]]:[["strum",6],["follow",22]]); }
     else {
       if(H.id==="josh") SND.bassFury(m.dir==="up"?2:1,crit);
       else if(H.id==="fan") SND.fanClap(crit);
       else if(H.id==="augie") SND.lick(crit,true);
+      else if(H.id==="naya") SND.hairFlip(m.dir==="up",crit);
+      else if(H.id==="drummer") SND.drum(m.dir==="up"?"snare":"kick",crit,true);
       else SND.swipe(m.dir==="up",crit);
       setAnim(m.dir==="up"?[["follow",crit?12:8]]:crit?[["strum",6],["stomp",10]]:[["strum",8]]); }
     B.mon.hurt=14; B.mon.kb=crit||big?5:3; SND.bossHit();
@@ -7721,6 +8243,12 @@ function makeBattle(env){
       if(big) StageFX.spray(g,{x,y:y-10,dir:"right",reach:end-x,wide:64,lv:4,one:hit.q==="perfect",t:t*30,life:36},cam0,calm(),TWIST);
       else if(hit.fin) StageFX.squeal(g,{x,y:y-6,ex:end,ey:y-17,dir:"right",hit:true,timed:hit.q==="perfect",splash:46,t:t*24,life:26},cam0,calm());
       else for(let i=0;i<3;i++){ const u=clamp(t*1.5-i*.16,0,1), nx=lerp(x,end,easeOut(u)), ny=y-17*u-Math.sin(u*Math.PI)*(hit.dir==="up"?-10:10); g.fillStyle=C.ink; g.fillRect(Math.round(nx)-9,Math.round(ny)-3,16,6); g.fillStyle=i?dfam.color:color; g.fillRect(Math.round(nx)-8,Math.round(ny)-2,14,4); drawShape(g,"pick",nx+6,ny,4,color); }
+    } else if(H.id==="naya"&&hit.type!=="tap"){
+      const cam0={x:0,y:0}; if(hit.type==="hold"||hit.fin) NayaFX.arcs(g,{kind:"wave",x,y:y-8,dir:"right",reach:end-x,wide:84,lv:hit.fin?3:4,one:hit.q==="perfect",t:t*30,life:34},cam0,calm());
+      else { NayaFX.flip(g,{x:x-14,y:y-6,dir:"right",reach:64,stroke:hit.dir==="up"?-1:1,timed:hit.q==="perfect",t:t*10},cam0,calm()); NayaFX.flier(g,{x:lerp(x,end,k),y:y-14,vx:5,vy:0,t:t*20},cam0,calm()); }
+    } else if(H.id==="drummer"&&hit.type!=="tap"){
+      const cam0={x:0,y:0}; if(hit.type==="hold"||hit.fin) DrumFX.over(g,{kind:"crash",x:end,y:y+4,r:52,lv:4,one:hit.q==="perfect",t:t*28,life:30},cam0,calm());
+      else DrumFX.swing(g,{x:end-26,y:y-14,dir:"right",voice:hit.dir==="up"?"snare":"kick",t:t*10},cam0,calm());
     } else if(H.id==="dana"&&hit.type!=="tap"){
       StageFX.chord(g,{x,y:y-8,t:t*14,len:end-x,wide:hit.fin?40:22,dir:"right",crit:hit.q==="perfect"},{x:0,y:0},calm());
     } else if(hit.type==="tap"&&!hit.fin){
@@ -7975,7 +8503,7 @@ function makeGigs(o){ const S=o.S, B=(o.data&&o.data.board)||{}, LIST=Array.isAr
    dev/build_server.py, so the room the phones test against locally is the room that is deployed. */
 
 /* ===== room core begin ===== */
-const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:4 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
+const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:5 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
 /* rules: which rules this game plays by. Phones only ever meet phones with the same number: rooms, the open-rooms list and the shared town
    are kept apart by it. Put it up by one whenever an older game could not follow what this one sends (a new monster, a new move).
    A game from before there was a number (the fan app's, December 2026) sends none and counts as 1. */
@@ -8577,7 +9105,7 @@ function makeCoop(c){
       if(pr.trk) pr.trk.push({t:d.t,x:d.x,y:d.y,d:joinWay(d.d,d.da),f:d.f,w:joinWay(d.w,d.wa),v:d.v},nowMs()); return; }
     if(d.k==="pm"){ gotN.pm++; pr.lastAt=nowMs(); if(pr.p&&pr.trk&&inArea(pr)) pr.trk.push({t:d.t,x:d.x,y:d.y,d:joinWay(d.d,d.da),f:coDiag(d.d)?null:d.d,v:d.v},nowMs()); return; }
     if(d.k==="pr"){ gotN.pr++; pr.lastAt=nowMs(); const q=pr.p; if(!q||!inArea(pr)) return; const keys={}, tm={};
-      for(const k in d.keys) keys[k]=0; for(const k in (d.tm||{})) tm[k]=!!d.tm[k]; pr.pq.push({keys,tm,f:d.f,w:coUnit(d.w)?joinWay(d.w,d.wa):null,t:+d.t||0,at:nowMs()}); if(pr.pq.length>16) pr.pq.shift(); return; }
+      const bt=Number.isFinite(d.bt)&&clock.going()&&Math.abs(d.bt-clock.beatAt(clock.now()))<4?d.bt:null; for(const k in d.keys) keys[k]=bt!=null&&"abc".includes(k)?{beat:bt}:0; for(const k in (d.tm||{})) tm[k]=!!d.tm[k]; pr.pq.push({keys,tm,f:d.f,w:coUnit(d.w)?joinWay(d.w,d.wa):null,t:+d.t||0,at:nowMs()}); if(pr.pq.length>16) pr.pq.shift(); return; }
     if(d.k==="ms"){ gotN.ms++; if(d.a!==here()) return; const ms=fight.mons(), t=nowMs(), lagMs=d.t?clamp(roomNow()-d.t,0,500):0;   /* how old this report is: it is run forward by that much */
       const listed=new Set(d.l.map(r=>r[0])); for(const m of ms){ if(m.own===f&&!m.dead&&!m.asleep&&!listed.has(m.id)){ m.missing=(m.missing|0)+1; if(m.missing>=4) m.dead=true; } else m.missing=0; }   /* its owner stopped reporting it: it is gone there, so it goes here */
       for(const r of d.l){ const m=ms.find(x=>x.id===r[0]); if(!m||m.dead) continue; if(m.own==null) m.own=f; if(m.own!==f) continue; const n=m.net, vx=n?(r[1]-n.x)/Math.max(.05,(t-n.at)/1000):0, vy=n?(r[2]-n.y)/Math.max(.05,(t-n.at)/1000):0;
@@ -8620,7 +9148,10 @@ function makeCoop(c){
         if(!rv||rv.seat!==dn.seat) rv={seat:dn.seat,b0:b}; if(b-rv.b0>=((c.reviveBeats&&c.reviveBeats())||CO_REVIVE_BEATS)){   /* endless hook: Quick Pick-Up */ const at=(fight.beat()||0)+1, e={k:"revive",s:dn.seat,by:mySeat,id:"rv"+mySeat+":"+S.t}; fight.at(at,Object.assign({net:1},e)); send({k:"ev",e:Object.assign({at},e)}); rv=null; } }
       else rv=null; } else rv=null;
     const keys={}, tm={}; let any=false; for(const k in rec.press){ keys[k]=1; any=true; if(k==="a"||k==="b"||k==="c"||k==="d") tm[k]=fight.inTime(rec.press[k]); }
-    if(any){ rec.timed=Object.assign({},rec.timed||{},tm); send({k:"pr",keys,tm,f:p.facing,w:octOf(aimOf(p)),wa:coTurn(aimOf(p)),x:Math.round(p.x),y:Math.round(p.y),t:Math.round(stampNow*10)/10}); sentN.pr++; } }
+    if(any){ rec.timed=Object.assign({},rec.timed||{},tm); send({k:"pr",keys,tm,bt:CHARS_BEAT(p,rec.press),f:p.facing,w:octOf(aimOf(p)),wa:coTurn(aimOf(p)),x:Math.round(p.x),y:Math.round(p.y),t:Math.round(stampNow*10)/10}); sentN.pr++; } }
+  /* the drummer's drum depends on where in the bar the press fell: that place travels with it, so a late message still plays the
+     same drum on every phone (beat numbers are the room's) */
+  const CHARS_BEAT=(p,pr)=>{ if(p.char!=="drummer"||!clock.going()) return undefined; const k="a" in pr?"a":"b" in pr?"b":"c" in pr?"c":null; if(!k) return undefined; const s=pr[k], b=s&&s.beat!=null?s.beat:clock.beatAt(clock.at(s)-(S.set.offset||0)/1000); return Math.round(b*1000)/1000; };
   function downNear(p){ for(const pr of peers.values()){ const q=pr.p; if(q&&q.down&&Math.hypot(q.x-p.x,q.y-p.y)<CO_REVIVE_REACH) return pr; } return null; }
   /* where this phone's player is: sent the step it starts, stops or turns, else 20 times a second walking, 5 standing */
   const r1=v=>Math.round(v*10)/10;
@@ -10066,7 +10597,7 @@ function makeTownClient(room, tester, socketFor=makeWsSocket, now=perfNow){
   const inTown=p=>(p.area??"first-stop")==="first-stop"&&(p.activity??"town")==="town"&&!p.grouped;
   // Never forward a save, seed, private room code or other simulation fields.
   function pose(p,legacy=false){
-    if(!p||!["fan","dana","josh","augie"].includes(p.char)||typeof p.facing!=="string"||
+    if(!p||!["fan","dana","josh","augie","naya","drummer"].includes(p.char)||typeof p.facing!=="string"||
         !Object.hasOwn(DIRS,p.facing)||!coord(p.x)||!coord(p.y)) return null;
     const area=p.area??"first-stop", instance=p.instance??"", activity=p.activity??"town";
     if(typeof area!=="string"||!/^[a-z][a-z0-9-]{0,23}$/.test(area)||
@@ -13176,7 +13707,7 @@ function makeHud(env){
     return list.slice(0,4).map((k,i)=>{ const key=SKILL_KEYS[i]||k.id, o=env.skillInfo?env.skillInfo(p,i,k):null;   /* hud hook: kits-2 can say a slot's cooldown, cost and beats here */
       const cd=o&&o.cd!=null?o.cd:(p.cd[key]||0), max=o&&o.max?o.max:((p.cdMax&&p.cdMax[key])||k.cooldown||1), cost=o&&o.cost!=null?o.cost:(k.cost||0), beats=o&&o.beats!=null?o.beats:k.beats;   /* kits-2: p.cdMax holds a beat-based wait */
       const F=fight(), charge=i===0&&F&&F.kits&&F.kits.chargeOf?F.kits.chargeOf(p):0;   /* kits-2: the charge on B (hold), in beats held */
-      const live=!!k.live&&(k.kind==="solo"?!!p.solo:!!p.lowEnd);   /* a move you play while it runs (Dana's solo, Josh's hold): its button says what to press */
+      const live=!!k.live&&(k.kind==="solo"?!!p.solo:k.kind==="toss"?!!p.stickOut:!!p.lowEnd);   /* a move you play while it runs (Dana's solo, Josh's hold): its button says what to press */
       return { i, id:k.id, k, live, icon:k.icon||k.id, label:live?k.live:k.label||null, name:k.name, tier:k.tier||null, hold:!!k.hold, charge, action:k.action||key, cd, max, frac:cd>0?clamp(cd/max,0,1):0, cost, beats, poor:!live&&cost>p.energy, ready:live||(cd<=0&&cost<=p.energy) }; }); }
 
   /* ----- stepping: rolls, bumps, the beat pulse, cooldowns ending ----- */
@@ -13725,6 +14256,7 @@ function kTitleBar(g,title,right,rightColor){ g.fillStyle="#150834"; g.fillRect(
 
 /* ----- small shapes and marks ----- */
 const K_MASKS={
+ heart:".###...###./#####.#####/###########/###########/###########/.#########./..#######../...#####.../....###..../.....#.....",
  moon:"...#####.../..####...../.####....../.###......./####......./####......./####......./.###......./.####....../..####...../...#####...",
  triangle:".....#...../.....#...../....###..../....###..../...#####.../...#####.../..#######../..#######../.#########./.#########./###########",
  star:".....#...../.....#...../....###..../....###..../###########/.#########./..#######../..#######../.####.####./.###...###./##.......##",
@@ -14377,17 +14909,22 @@ function makeHeroSelect(env){
   const line=()=>{ const o=HD.order.filter(id=>CHARS[id]&&env.canPlay(id)); for(const id in CHARS) if(!o.includes(id)&&env.canPlay(id)) o.push(id); return o; };
   const cur=()=>s.ids[s.i], words=id=>HD.heroes[id]||{ tag:"", style:{}, moves:{} }, hue=id=>CHARS[id].color||C.cream;
 
+  /* a portrait: Astra's stand still and breathe; Naya and the drummer (dev/draw_portraits.js) are twelve pictures, a loop of four beats */
+  const MV=HD.moving||{}, face0=id=>{ const n=MV[id]; if(!n) return { sn:"hero_portraits", f:id }; const b=still()?0:beat(); return { sn:"hero_moving", f:id+"_"+(((Math.floor(b*n/4)%n)+n)%n) }; };
+  /* a mystery's ratings never settle: a new guess on every beat */
+  const guess=(id,key,v)=>{ if(!CHARS[id].mystery) return v; const b=still()?1:Math.floor(beat()), k=HD.bands.findIndex(q=>q[0]===key); return 1+Math.floor(hsh(b*7+k*13+5)*8); };
+
   /* ----- what each pedal says: worked out from the kit, at this player's level ----- */
   function moves(id){ const K=CHARS[id], W=words(id).moves, st=env.statsFor(id), pw=st.power/100, out=[{ id:"stats", key:"stats" }];
     const say=m=>W[m]||["",""], n=v=>Math.round(v*pw), steps=v=>(Math.round(v/6)/10)+"s";
-    const dmg=k=>k.kind==="solo"?n(k.note.close)+" a tap":k.kind==="fury"?n(k.damage)+"x"+JoshBass.moves.a.notes:k.kind==="hammer"?n(k.damage)+"+"+n(k.damage):Array.isArray(k.damage)?n(k.damage[0])+"-"+n(k.damage[k.damage.length-1]):k.damage?String(n(k.damage)):null;
+    const dmg=k=>k.say?k.say:k.kind==="drums"?n(k.voices.kick.damage*2)+" or "+n(k.voices.snare.damage*2):k.kind==="solo"?n(k.note.close)+" a tap":k.kind==="fury"?n(k.damage)+"x"+JoshBass.moves.a.notes:k.kind==="hammer"?n(k.damage)+"+"+n(k.damage):Array.isArray(k.damage)?n(k.damage[0])+"-"+n(k.damage[k.damage.length-1]):k.damage?String(n(k.damage)):null;
     const wait=k=>k.cooldownBeats?k.cooldownBeats+(k.cooldownBeats===1?" beat":" beats"):k.tier==="move"?steps(k.cooldown):k.beats?k.beats+(k.beats===1?" beat":" beats"):null;
     const add=(key,k,press,bonus,lvl)=>{ const w=say(k.id); out.push({ id:k.id, key, kind:k.kind, name:k.name, icon:k.icon, press, does:w[0], dmg:dmg(k), cost:k.cost||0, wait:key==="a"?Math.round(1/(k.beats||.5))+" a beat":wait(k), bonus:bonus||("In time: "+w[1]), lvl:lvl||0, open:st.level>=(lvl||0) }); };
     const touch=input.mode()==="touch", key=(k,b)=>touch&&k.label&&b!=="a"?k.label:"{"+b+"}"; add("a",K.basic,"Tap {a}");
     K.skills.forEach((k,i)=>{ const b=["b","c","d"][i]; add(b,k,"Tap "+key(k,b),null,k.inTime&&k.inTime.level);
       if(k.hold){ const H=k.hold, w=say(H.id); add("h",H,"Hold "+key(k,b),/^let go/.test(w[1])?"Best: "+w[1]:"In time: "+w[1],H.inTime&&H.inTime.level); } });
     const P=K.passive; if(P){ let q=P.steps[0], nx=null; for(const x of P.steps) if(st.level>=x.level) q=x; else if(!nx) nx=x;
-      const val=x=>P.kind==="flow"?"+"+Math.round(x.bonus*100)+"% damage":P.kind==="hype_in_time"?"+"+x.hype+" hype a hit":x.max+(x.max===1?" stack":" stacks");
+      const val=x=>P.kind==="flow"?"+"+Math.round(x.bonus*100)+"% damage":P.kind==="volume"?x.max+" lengths, +"+Math.round(x.bonus*100)+"% each":P.kind==="timekeeper"?"+"+x.ms+" ms each side":P.kind==="hype_in_time"?"+"+x.hype+" hype a hit":x.max+(x.max===1?" stack":" stacks");
       out.push({ id:P.id, key:"p", name:P.name, press:"Always on", does:W.passive||P.does, now:val(q), bonus:nx?"Level "+nx.level+": "+val(nx):"As strong as it gets", lvl:nx?nx.level:0, open:!nx }); }
     const f=K.finisher; if(f) out.push({ id:"finisher", key:"e", name:f.name, icon:"crowd", press:"Full hype", does:W.finisher||"", dmg:String(CB.hype.everybody.damage), cost:0, wait:"next beat", bonus:"Fill the hype meter to call it", lvl:0, open:true });
     return out; }
@@ -14397,10 +14934,10 @@ function makeHeroSelect(env){
   const per=()=>3600/(D.clock.bpm()||110);
   const now=()=>D.clock.beatAt(D.t/60);
   /* what is set out for a move, and when it is pressed (beats) */
-  const SET={ near:[["ear_worm",32,2],["snapback",46,-14],["ear_worm",50,16]], row:[["ear_worm",52,2],["click_track",84,-4],["ear_worm",116,4]], ring:[["ear_worm",44,-2],["snapback",-42,4],["ear_worm",14,-36],["click_track",6,38]], far:[["ear_worm",112,0],["snapback",60,34]], heap:[["ear_worm",38,-26],["snapback",74,-16],["ear_worm",46,30],["click_track",84,18]], way:[["ear_worm",36,0],["snapback",60,4],["ear_worm",82,-3]] };
-  const SETUP={ clap:"near", strum:"near", quick_lick:"near", finger_fury:"row", mosh:"near", light:"row", sing:"ring", surf:"way", chord:"row", ring:"row", stomp:"ring", dash:"way", pinch_squeal:"row", twister:"row", hammer_on:"ring", double_time:"way", bass_fishing:"far", gravity_groove:"heap", fret_train:"way", solo:"near", low_end:"ring", palm_mute:"ring", finisher:"ring", passive:"near" };
+  const SET={ near:[["ear_worm",32,2],["snapback",46,-14],["ear_worm",50,16]], row:[["ear_worm",52,2],["click_track",84,-4],["ear_worm",116,4]], ring:[["ear_worm",44,-2],["snapback",-42,4],["ear_worm",14,-36],["click_track",6,38]], far:[["ear_worm",112,0],["snapback",60,34]], heap:[["ear_worm",38,-26],["snapback",74,-16],["ear_worm",46,30],["click_track",84,18]], back:[["ear_worm",108,-14],["snapback",126,6],["ear_worm",96,16],["click_track",30,30]], loop:[["ear_worm",66,-10],["snapback",78,12],["ear_worm",52,26]], way:[["ear_worm",36,0],["snapback",60,4],["ear_worm",82,-3]] };
+  const SETUP={ clap:"near", strum:"near", quick_lick:"near", finger_fury:"row", mosh:"near", light:"row", sing:"ring", surf:"way", chord:"row", ring:"row", stomp:"ring", dash:"way", pinch_squeal:"row", twister:"row", hammer_on:"ring", double_time:"way", bass_fishing:"far", gravity_groove:"heap", fret_train:"way", solo:"near", hair_flip:"near", glass_breaker:"row", hold_note:"row", back_row:"back", curtain:"ring", boom_bap:"near", stick_toss:"row", drum_roll:"ring", loop_it:"loop", who_me:"ring", low_end:"ring", palm_mute:"ring", finisher:"ring", passive:"near" };
   /* moves that go on after the press: how long they are given */
-  const LONG={ solo:8.4, anchor:6.2, mute:5.4 };
+  const LONG={ solo:8.4, anchor:6.2, mute:5.4, drums:9.2, toss:10.2, loop:11, decoy:7, curtain:5.6, backrow:6 };
   const LEN={ a:6.4, b:5.2, h:10.6, c:6.4, d:4.8, e:5.4, p:6.4 }, FROM={ h:3.2 };
   function demoOn(id,m,loud){ if(!m||m.key==="stats"){ D=null; return; }
     const d=D={ id, m, t:0, st:1000, hype:0, loud:!!loud, runs:0, hits:0, top:0, done:false, fx:makeFx(calm), map:{ id:"lineup", wild:null, pxW:4000, pxH:4000, w:1, h:1, kind:[K_BLOCK===0?1:0], grid:{ox:0,oy:0,tile:4000}, solids:[], things:[], exits:[], sprites:[] } };
@@ -14418,7 +14955,11 @@ function makeHeroSelect(env){
       for(const [kind,x,y] of SET[SETUP[d.m.key==="p"?"passive":d.m.id]||"near"]){ if(!CB.monsters[kind]) continue; const q=T.spawn(kind,HX+x,HY+y,{hp:3,tame:true}); q.spd=.0001; q.home=[HX+x,HY+y]; q.face=x<0?-1:1; if(d.m.key==="p"&&CHARS[d.id].passive.kind==="flow") q.slowB=9; } });
     d.runs++; d.fade=8; }
   function demoRec(p){ const d=D, k=d.m.key, b=now(), prev=b-1/per(), at=x=>prev<x&&b>=x, rec={ dir:null, face:null, press:{}, timed:{}, held:{}, rel:{} };
-    if(k==="a"||k==="p"){ const gap=CHARS[d.id].basic.beats||.5; for(let i=0;i*gap<3.99;i++){ const x=1+i*gap; if(at(x)){ rec.press.a=0; rec.timed.a=Math.abs(x-Math.round(x))<.02; } } }
+    if(d.m.kind==="drums"||(k==="p"&&CHARS[d.id].basic.kind==="drums")){ for(let i=0;i<14;i++) if(at(1+i*.5)) rec.press.a={beat:1+i*.5}; }          // kick, hat, snare, hat, all the way to the fill
+    else if(d.m.kind==="toss"){ for(let i=0;i<4;i++) if(at(2+i*2)) rec.press.b={beat:2+i*2}; }                                                            // thrown, and caught three times
+    else if(d.m.kind==="loop"){ if(at(1)) rec.press.c={beat:1}; for(let i=0;i<8;i++) if(at(2+i*.5)) rec.press.a={beat:2+i*.5}; }
+    else if(d.m.kind==="decoy"){ if(at(2)){ rec.press.d=0; rec.timed.d=true; } for(const x of [2.8,3.3,3.9]) if(at(x)){ const f=d.fight.kits.drummer.bait(p.x,p.y); if(f) d.fight.kits.drummer.baited(f); } }
+    else if(k==="a"||k==="p"){ const gap=CHARS[d.id].basic.beats||.5; for(let i=0;i*gap<3.99;i++){ const x=1+i*gap; if(at(x)){ rec.press.a=0; rec.timed.a=Math.abs(x-Math.round(x))<.02; } } }
     else if(k==="h"){ if(at(4)) rec.press.b=0; if(b>=4&&b<8) rec.held.b=true; else if(at(8)) rec.rel.b=0; }
     else if(k==="e"){ if(at(1)) rec.press.e=0; }
     else if(d.m.kind==="solo"){ for(let i=0;i<8;i++) if(at(2+i*.5)) rec.press.c=0; }                       // every eighth note is a tap
@@ -14482,11 +15023,11 @@ function makeHeroSelect(env){
   const mk=(w,h)=>{ if(typeof document==="undefined"||!document.createElement) return null; const c=document.createElement("canvas"); c.width=w; c.height=h; return c; };
   const CACHE={};
   /* a hero's portrait in one colour: laid over it (a=how much) */
-  function tint(id,col,a){ const key=id+col+a; if(CACHE[key]) return CACHE[key]; const sh=sheet("hero_portraits"), c=sh&&sh.img&&hasFrame(sh,id)&&mk(sh.fw,sh.fh); if(!c) return null; const q=c.getContext("2d"); drawFrame(q,sh,id,sh.ax,sh.ay); q.globalCompositeOperation="source-atop"; q.globalAlpha=a; q.fillStyle=col; q.fillRect(0,0,c.width,c.height); return CACHE[key]=c; }
-  function portrait(g,id,x,y,lift){ const sh=sheet("hero_portraits");
-    if(!sh||!sh.img||!hasFrame(sh,id)){ const r=env.lookPic(id); if(r) drawFrame(g,sheet(r[0]),r[1],x,y-lift,false,2); return; }
-    const cut=92, sx=(sh.index[id]%sh.cols)*sh.fw, X=Math.round(x)-64, Y=Math.round(y)-122;     // the breath: head, arms and guitar rise a pixel on the beat, the hips stay
-    g.drawImage(sh.img,sx,cut,sh.fw,sh.fh-cut,X,Y+cut,sh.fw,sh.fh-cut); g.drawImage(sh.img,sx,0,sh.fw,cut+(lift?1:0),X,Y-lift,sh.fw,cut+(lift?1:0)); }
+  function tint(id,col,a){ const F0=face0(id), key=F0.f+col+a; if(CACHE[key]) return CACHE[key]; const sh=sheet(F0.sn), c=sh&&sh.img&&hasFrame(sh,F0.f)&&mk(sh.fw,sh.fh); if(!c) return null; const q=c.getContext("2d"); drawFrame(q,sh,F0.f,sh.ax,sh.ay); q.globalCompositeOperation="source-atop"; q.globalAlpha=a; q.fillStyle=col; q.fillRect(0,0,c.width,c.height); return CACHE[key]=c; }
+  function portrait(g,id,x,y,lift){ const F0=face0(id), sh=sheet(F0.sn); if(MV[id]) lift=0;
+    if(!sh||!sh.img||!hasFrame(sh,F0.f)){ const r=env.lookPic(id); if(r) drawFrame(g,sheet(r[0]),r[1],x,y-lift,false,2); return; }
+    const cut=92, sx=(sh.index[F0.f]%sh.cols)*sh.fw, sy=Math.floor(sh.index[F0.f]/sh.cols)*sh.fh, X=Math.round(x)-64, Y=Math.round(y)-122;     // the breath: head, arms and guitar rise a pixel on the beat, the hips stay
+    g.drawImage(sh.img,sx,sy+cut,sh.fw,sh.fh-cut,X,Y+cut,sh.fw,sh.fh-cut); g.drawImage(sh.img,sx,sy,sh.fw,cut+(lift?1:0),X,Y-lift,sh.fw,cut+(lift?1:0)); }
   function flat(g,id,col,a,x,y){ const c=tint(id,col,a); if(c) g.drawImage(c,Math.round(x)-64,Math.round(y)-122); }
   function glow(g,id,x,y,r){ for(const [dx,dy] of [[-r,0],[r,0],[0,-r],[r,-r],[-r,-r]]) flat(g,id,hue(id),1,x+dx,y+dy); }
 
@@ -14544,6 +15085,12 @@ function makeHeroSelect(env){
     /* Josh: low end. Rings roll out over the floor on the beat, and four strings shake behind him */
     josh(g,x,f,t,k){ for(let n=0;n<4;n++){ const Y=f-118+n*22, amp=2+k*(9-n), p=t*.22+n; for(let X=0;X<176;X+=2){ const y=Y+Math.sin(X*.085+p)*amp*Math.sin(X/176*Math.PI); g.globalAlpha=.75; g.fillStyle=n%2?"#ffbedd":"#ff5fa8"; g.fillRect(x-88+X,Math.round(y),2,2); g.globalAlpha=.3; g.fillRect(x-88+X,Math.round(y)+3,2,1); } }
       const b=beat(); for(let i=0;i<3;i++){ const q=((b/2+i/3)%1+1)%1, R=20+q*104; g.globalAlpha=(1-q)*.95; for(const [w,c,o] of [[3,"#992776",2],[2,"#ff5fa8",0],[1,"#ffe3f0",-1]]){ g.fillStyle=c; const n2=Math.ceil(R*1.5); for(let j=0;j<n2;j++){ const a=j/n2*Math.PI*2; g.fillRect(Math.round(x+Math.cos(a)*R),Math.round(f-14+Math.sin(a)*R*.24)+o,w+1,w); } } } g.globalAlpha=1; },
+    /* Naya: her own hair, as tall as the stage, rising and curling behind her, with rings going out on the beat */
+    naya(g,x,f,t,k){ const L=[]; for(let i=0;i<11;i++){ const q=i/10*2-1, P=[]; for(let j=0;j<=9;j++){ const h=j/9; P.push([x+q*(26+h*74)+Math.sin(t*.045+i*1.1+h*4.2)*(5+13*h),f-6-h*(104+(i%3)*16)-k*5*h+Math.abs(q)*h*h*46]); } const c=[["#272247","#434474"],["#1b1732","#54457c"],["#33285a","#8272c0"],["#7c2030","#e0483a"]][i===3?3:i%3]; L.push({p:P,w:11-(i%3)*2,c:c[0],hi:c[1],glow:.24+.12*k}); } g.globalAlpha=.8; hairLocks(g,L); g.globalAlpha=1;
+      const b=beat(); for(let i=0;i<3;i++){ const q=((b/2+i/3)%1+1)%1, R0=24+q*92; g.globalAlpha=(1-q)*.8; drawRing(g,x,f-74,Math.round(R0),i%2?"#8f7be0":"#c9b8ff",3); } for(let i=0;i<9;i++){ const q=((t*.8+hsh(i)*110)%110)/110; g.globalAlpha=1-q; StageFX.tools.note(g,x-84+hsh(i+5)*168,f-20-q*125,i%2?"#f3eeff":"#c9b8ff"); } g.globalAlpha=1; },
+    /* ???: question marks of every size, and nobody can say which one is the drummer */
+    drummer(g,x,f,t,k){ const b=beat(); for(let i=0;i<15;i++){ const q=((t*.55+hsh(i)*150)%150)/150, X=Math.round(x-96+hsh(i+7)*184+Math.sin(t/19+i)*6), Y=Math.round(f-6-q*150), z=1+Math.floor(hsh(i+3)*4); g.globalAlpha=(1-q)*.85; for(const [a,c] of [[1,"#0f2c5e"],[0,i%3===0?"#ffe28a":i%3===1?"#3ea6ff":"#8ad0ff"]]) drawText(g,"?",X+a*z,Y+a*z,c,z); }
+      for(let i=0;i<3;i++){ const q=((b/1+i/3)%1+1)%1, R0=16+q*104; g.globalAlpha=(1-q)*.9; for(const [w,c,o] of [[3,"#14407e",2],[2,"#3ea6ff",0],[1,"#dff4ff",-1]]){ g.fillStyle=c; const n2=Math.ceil(R0*1.5); for(let j=0;j<n2;j++){ if(Math.floor(j/n2*16)%2) continue; const a=j/n2*Math.PI*2; g.fillRect(Math.round(x+Math.cos(a)*R0),Math.round(f-14+Math.sin(a)*R0*.24)+o,w+1,w); } } } g.globalAlpha=1; },
     /* the fan: a crowd in the dark, holding up its phones, swaying in time */
     fan(g,x,f,t,k){ const b=beat(), sw=Math.sin(b*Math.PI/2)*4; for(let row=0;row<3;row++) for(let i=0;i<13;i++){ const X=x-98+i*16+row*7+sw*(1+row*.4), hop=Math.round(Math.max(0,Math.sin((b+hsh(i+row*13)*.4)*Math.PI*2))*3), Y=f-46+row*13-hop-Math.round(hsh(i*3+row)*8); g.fillStyle=["#1c0f45","#170b3c","#120833"][row]; g.fillRect(Math.round(X)-4,Y,9,9); g.fillRect(Math.round(X)-7,Y+9,15,30); if(hsh(i*7+row*3)>.3){ const px=Math.round(X)+6, py=Y-13; g.fillRect(px-1,py+4,3,14); const c=hsh(i+row*9)>.5?"#fff1c9":"#c9f4ff"; g.globalAlpha=.2+.12*k; fillShape(g,"diamond",px,py,7,c); g.globalAlpha=1; g.fillStyle=ink; g.fillRect(px-3,py-4,6,9); g.fillStyle=c; g.fillRect(px-2,py-3,4,7); g.fillStyle="#ffffff"; g.fillRect(px-1,py-2,2,3); if(hsh(i*5+row+Math.floor(t/24))>.82){ g.fillRect(px-6,py,12,1); g.fillRect(px,py-7,1,14); } } }
       for(let i=0;i<9;i++){ const q=((t*.7+hsh(i)*120)%120)/120, X=Math.round(x-84+hsh(i+5)*168+Math.sin(t/14+i)*6), Y=Math.round(f-40-q*105); g.globalAlpha=1-q; g.fillStyle=i%2?"#ffe28a":"#c9b8ff"; g.fillRect(X-2,Y,4,3); g.fillRect(X+1,Y-8,1,8); g.fillRect(X+1,Y-8,4,2); } g.globalAlpha=1; } };
@@ -14584,7 +15131,7 @@ function makeHeroSelect(env){
   function ratings(g){ const id=cur(), col=hue(id), st=words(id).style||{}, enter=still()?1:easeOut((s.page-2)/10), x0=158+Math.round((1-enter)*200), y0=46, h=WHO_H-y0-1, w=192, k=kick();
     box(g,x0,y0,w,h,true); const q=still()?1:clamp((s.sw-6)/8,0,1); g.globalAlpha=q;
     kHeadMid(g,(words(id).role||"").toUpperCase(),x0+96,y0+13,lite(col),14,true); putMid(g,words(id).tag,x0+96,y0+29,C.star); g.globalAlpha=1; g.fillStyle=mix(col,NIGHT,.4); g.fillRect(x0+14,y0+45,w-28,1); g.fillStyle=ink; g.fillRect(x0+14,y0+46,w-28,1);
-    HD.bands.forEach(([key,label],i)=>{ const y=y0+50+i*16, v=clamp(st[key]|0,0,8), bx=x0+63, on=still()?v:clamp((s.sw-8-i*2)*.62,0,v), full=on>=v; put(g,label,x0+13,y,C.text);
+    HD.bands.forEach(([key,label],i)=>{ const y=y0+50+i*16, v=clamp(guess(id,key,st[key]|0),0,8), bx=x0+63, on=still()?v:clamp((s.sw-8-i*2)*.62,0,v), full=on>=v; put(g,label,x0+13,y,C.text);
       for(let j=0;j<8;j++){ const X=Math.round(bx+j*14.4), lit=j<Math.floor(on), tip=j===v-1&&full; slab(g,X,y,14,13,ink,.3); slab(g,X+1,y+1,12,11,"#2f1866",.3); slab(g,X+4,y+1,9,1,"#160a3a",.3);
         if(lit){ const c=heat(col,(j+.5)/8); slab(g,X+1,y+1,12,11,c,.3); slab(g,X+4,y+1,9,2,mix(c,"#ffffff",.55),.3); slab(g,X+1,y+9,12,3,mix(c,NIGHT,.38),.3); if(tip&&k>.2&&!noFlash()){ g.globalAlpha=k*.75; slab(g,X+1,y+1,12,11,"#ffffff",.3); g.globalAlpha=1; } } }
       if(!full&&on>0&&!still()){ const X=Math.round(bx+on*14.4)+5; g.fillStyle="#ffffff"; g.fillRect(X-1,y-2,3,17); g.fillRect(X-6,y+5,13,2); g.globalAlpha=.4; g.fillStyle=lite(col); g.fillRect(X-16,y+4,12,4); g.globalAlpha=1; } });
@@ -14598,17 +15145,18 @@ function makeHeroSelect(env){
     putMid(g,"LV",X+22,Y+9,mix(C.gold,"#8a5a24",.2),1); const l=String(st.level); kNum(g,l,X+22-(kNumW(l,TS)>>1),Y+17,C.gold,TS); }
 
   /* ----- the roster: leaning tiles, a face in each. The one picked lifts off the row ----- */
-  const FACE={ fan:[24,6], dana:[16,4], augie:[14,4], josh:[16,4] }, TILES={};
+  /* where the face is in each portrait (its middle, and its top): with six tiles in the row each one is a close-up */
+  const FACE={ fan:[66,6], dana:[58,4], augie:[56,4], josh:[50,4], naya:[64,2], drummer:[66,2] }, TILES={};
   function tile(id,w,h){ const key=id+w+"x"+h; if(TILES[key]) return TILES[key]; const lean=Math.ceil(h*.1), c=mk(w+lean+2,h), a=c&&c.getContext("2d"), t0=c&&mk(w+lean+2,h), q=t0&&t0.getContext("2d"); if(!q) return null; const col=hue(id), W=w+lean+2;
     ramp(q,0,0,W,h,mix(col,NIGHT,.18),deep(col),7); q.globalAlpha=.3; for(let i=-h;i<W;i+=14) slab(q,i,0,5,h,lite(col),.7); q.globalAlpha=1; for(let y=0;y<34;y+=4) for(let x=0;x<W;x+=4){ const z=y<8?3:y<18?2:1; q.globalAlpha=.35; q.fillStyle=lite(col); q.fillRect(x+(y%8?2:0),y,z,z); } q.globalAlpha=1;
-    const sh=sheet("hero_portraits"), f=FACE[id]||[20,4]; if(sh&&sh.img&&hasFrame(sh,id)){ const sx=(sh.index[id]%sh.cols)*sh.fw, sil=tint(id,NIGHT,1), pw=Math.min(W,128-f[0]); if(sil) q.drawImage(sil,f[0],f[1],pw,h-4,4,5,pw,h-4); q.drawImage(sh.img,sx+f[0],f[1],pw,h-2,0,2,pw,h-2); }
+    const F0={sn:MV[id]?"hero_moving":"hero_portraits",f:MV[id]?id+"_0":id}, sh=sheet(F0.sn), fc=FACE[id]||[64,4], f=[clamp(fc[0]-(W>>1),0,128-Math.min(W,128)),fc[1]]; if(sh&&sh.img&&hasFrame(sh,F0.f)){ const sx=(sh.index[F0.f]%sh.cols)*sh.fw, sy=Math.floor(sh.index[F0.f]/sh.cols)*sh.fh, pw=Math.min(W,128-f[0]); q.save(); q.beginPath(); q.rect(0,0,W,h); q.clip(); for(const [dx,dy] of [[-2,0],[2,0],[0,-2]]){ const sil=tint(id,NIGHT,1); if(sil&&!MV[id]) q.drawImage(sil,f[0],f[1],pw,h-4,dx,5+dy,pw,h-4); } q.drawImage(sh.img,sx+f[0],sy+f[1],pw,h-2,0,2,pw,h-2); q.restore(); }
     else { const r=env.lookPic(id); if(r) drawFrame(q,sheet(r[0]),r[1],W>>1,h-20,false,1); }
-    for(let y=h-22;y<h;y++){ q.globalAlpha=clamp((y-h+26)/8,0,.92); q.fillStyle=ink; q.fillRect(0,y,W,1); } q.globalAlpha=1; kHeadMid(q,CHARS[id].name.toUpperCase(),(W>>1)-2,h-18,"#ffffff",14,true);
+    for(let y=h-22;y<h;y++){ q.globalAlpha=clamp((y-h+26)/8,0,.92); q.fillStyle=ink; q.fillRect(0,y,W,1); } q.globalAlpha=1; { const nm=CHARS[id].name.toUpperCase(); if(kHeadW(nm,14)>w-8) putMid(q,nm,(W>>1)-3,h-13,"#ffffff",1); else kHeadMid(q,nm,(W>>1)-2,h-18,"#ffffff",14,true); }
     if(typeof a.drawImage!=="function") return null; for(let r=0;r<h;r++){ const o=Math.round((h-1-r)*.1); a.drawImage(t0,o+2,r,w-4,1,o+2,r,w-4,1); } return TILES[key]=c; }
   function edge(g,x,y,w,h,col,z){ const o=r=>Math.round((h-1-r)*.1); g.fillStyle=col; g.fillRect(x+o(0),y,w,z); g.fillRect(x,y+h-z,w,z); for(let r=0;r<h;r++){ g.fillRect(x+o(r),y+r,z,1); g.fillRect(x+o(r)+w-z,y+r,z,1); } }
   function roster(g){ const now=env.current(); g.fillStyle="#0c0428"; g.fillRect(0,WHO_H,352,BTN_Y-WHO_H); ramp(g,0,TILE_Y,352,BTN_Y-TILE_Y,"#1c0c44","#0a031f",6);
     const col=hue(cur()); if(!still()) for(let i=0;i<9;i++){ const v=(s.t*(1.2+hsh(i)*2)+hsh(i+3)*420)%420-40; g.globalAlpha=.35; g.fillStyle=col; g.fillRect(Math.round(352-v),TILE_Y+4+Math.round(hsh(i+11)*(TILE_H-12)),26+Math.round(hsh(i)*30),1); } g.globalAlpha=1;
-    const order=s.ids.map((_,i)=>i).filter(i=>i!==s.i).concat(s.i); for(const i of order){ const id=s.ids[i], r=tileRect(i), on=i===s.i, h=r.h-6, w=r.w-9, en=still()?1:easeBack(clamp((s.t-4-i*3)/12,0,1)), up=on?(still()?4:Math.round(4+Math.min(1,s.sw/6)*2-kick()*1)):0, x=r.x-1, y=Math.round(r.y+4-up+(1-en)*110), c=tile(id,w,h); if(!c) continue;
+    const order=s.ids.map((_,i)=>i).filter(i=>i!==s.i).concat(s.i); for(const i of order){ const id=s.ids[i], r=tileRect(i), on=i===s.i, h=r.h-6, w=r.w-(s.ids.length>4?5:9), en=still()?1:easeBack(clamp((s.t-4-i*3)/12,0,1)), up=on?(still()?4:Math.round(4+Math.min(1,s.sw/6)*2-kick()*1)):0, x=r.x-1, y=Math.round(r.y+4-up+(1-en)*110), c=tile(id,w,h); if(!c) continue;
       if(on){ g.globalAlpha=.3+.2*kick(); edge(g,x-4,y-4,w+8,h+8,hue(id),4); g.globalAlpha=1; } g.globalAlpha=.6; g.fillStyle="#05011a"; g.fillRect(x+4,y+h-2,w,6); g.globalAlpha=1; g.drawImage(c,x,y);
       if(!on){ g.globalAlpha=.52; slab(g,x+2,y,w-4,h,"#0e0530",.1); g.globalAlpha=1; }
       edge(g,x,y,w,h,ink,3); edge(g,x,y,w,h,on?C.gold:"#6b4a86",2); if(on){ edge(g,x+2,y+2,w-4,h-4,"#8a5a24",1); sheen(g,x+8,y+2,w-10,h-4,120,.8);
@@ -14646,13 +15194,13 @@ function makeHeroSelect(env){
   function buttons(g){ const id=cur(); g.fillStyle="#0a031f"; g.fillRect(0,BTN_Y-1,352,47); press(g,BACK,"Back"); press(g,MORE,s.row?"Next":"Moves"); press(g,PLAY,(id===env.current()&&!s.start?"Stay as ":"Play as ")+CHARS[id].name,{main:true}); }
 
   /* ----- chosen: everything goes dark, a blade of colour opens, and the hero fills it ----- */
-  function cutin(g){ const n=s.go.t, id=s.go.id, col=hue(id), nm=CHARS[id].name.toUpperCase(), c=tint(id,NIGHT,1), sh=sheet("hero_portraits"), out=still()?0:easeIn((n-54)/11), open=still()?1:easeOut((n-4)/8)*(1-out), h=Math.round(150*open), y=176-(h>>1);
+  function cutin(g){ const n=s.go.t, id=s.go.id, col=hue(id), nm=CHARS[id].name.toUpperCase(), F0=face0(id), c=tint(id,NIGHT,1), sh=sheet(F0.sn), out=still()?0:easeIn((n-54)/11), open=still()?1:easeOut((n-4)/8)*(1-out), h=Math.round(150*open), y=176-(h>>1);
     g.globalAlpha=.78*Math.min(1,n/6); g.fillStyle="#05011a"; g.fillRect(0,0,352,352); g.globalAlpha=1;
     if(n<3&&!noFlash()&&!still()){ g.globalAlpha=.8; g.fillStyle="#ffffff"; g.fillRect(0,0,352,352); g.globalAlpha=1; return; }
     if(h>2){ g.save(); g.beginPath(); g.moveTo(0,y+14*open); g.lineTo(352,y-14*open); g.lineTo(352,y+h-14*open); g.lineTo(0,y+h+14*open); g.closePath(); g.fillStyle=C.gold; g.save(); g.translate(0,-4); g.fill(); g.translate(0,8); g.fill(); g.restore(); g.clip();
       ramp(g,0,y-16,352,h+32,mix(col,"#ffffff",.12),mix(mix(col,"#6a0f5c",.6),NIGHT,.35),8); for(let i=0;i<34;i++){ const v=still()?hsh(i)*352:(n*(16+hsh(i)*20)+hsh(i+50)*600)%600-160, Y=y-14+Math.round(hsh(i+9)*(h+28)); g.globalAlpha=.25+hsh(i+2)*.5; g.fillStyle=i%3?lite(col):"#ffffff"; slab(g,352-v,Y,60+hsh(i)*110,1+(i%3),i%3?lite(col):"#ffffff",0); } g.globalAlpha=1;
       for(let Y=0;Y<h+28;Y+=6) for(let X=(Y%12)?3:0;X<150;X+=6){ const z=Math.round(4*(1-X/150)); if(z>0){ g.globalAlpha=.2; g.fillStyle=NIGHT; g.fillRect(352-X,y-14+Y,z,z); } } g.globalAlpha=1; g.save(); g.translate(118,y+h+10); g.scale(2,2); aura(g,id,0,0); g.restore();
-      if(sh&&sh.img&&hasFrame(sh,id)){ const sx=(sh.index[id]%sh.cols)*sh.fw, q=still()?1:easeOut((n-7)/10), X=Math.round(lerp(300,-14,q)-(still()?0:(n-17)*.35)), Y=y-22; g.imageSmoothingEnabled=false; if(c) g.drawImage(c,0,0,128,100,X+10,Y+8,256,200); g.drawImage(sh.img,sx,0,128,100,X,Y,256,200); }
+      if(sh&&sh.img&&hasFrame(sh,F0.f)){ const sx=(sh.index[F0.f]%sh.cols)*sh.fw, sy=Math.floor(sh.index[F0.f]/sh.cols)*sh.fh, q=still()?1:easeOut((n-7)/10), X=Math.round(lerp(300,-14,q)-(still()?0:(n-17)*.35)), Y=y-22; g.imageSmoothingEnabled=false; if(c) g.drawImage(c,0,0,128,100,X+10,Y+8,256,200); g.drawImage(sh.img,sx,sy,128,100,X,Y,256,200); }
       g.restore();
       if(n>14||still()){ const q=still()?1:clamp((n-14)/6,0,1), z=lerp(3.2,1.7,easeOut(q)), w=kHeadW(nm,28); g.save(); g.globalAlpha=q*(1-out); g.translate(Math.round(338-w*z/2-(still()?0:(20-Math.min(20,n-14))*.4)),206); g.scale(z,z); kHeadMid(g,nm,1,3,NIGHT,28); kHeadMid(g,nm,0,0,"#ffffff",28,true); g.restore(); g.globalAlpha=1; }
       if(n>20||still()) putMid(g,"Let's go!",268,262,C.gold,TS+1,true); }

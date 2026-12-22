@@ -1,10 +1,11 @@
 {
  "format": 1,
- "about": "The character select screen (src/engine/73-heroes.js). 'order' is the line-up. For each hero: tag (one short line), style (the equaliser, 0 to 8) and moves (what each one does, then what playing it in time adds). Damage, energy and waits are NOT written here: the screen reads them from characters.json, at the player's own level and gear. style is hand-set from the kits, 24 points each, and nobody shares a best one: hit = damage, far = the longest moves, hold = stuns, slows and pulls, help = hype and healing, tank = how much they can take. The real numbers (health, energy, power, speed) are each hero's own, in characters.json. If a kit changes, look at these again. Art: GPT-6.3 Astra, cut by dev/cut_heroes.py from dev/art-src/heroes/. Words for a move the kit does not have are simply not used.",
+ "about": "The character select screen (src/engine/73-heroes.js). 'order' is the line-up. For each hero: tag (one short line), style (the equaliser, 0 to 8) and moves (what each one does, then what playing it in time adds). Damage, energy and waits are NOT written here: the screen reads them from characters.json, at the player's own level and gear. style is hand-set from the kits, 24 points each, and nobody shares a best one (the mystery's never settle: the screen makes new ones up on every beat): hit = damage, far = the longest moves, hold = stuns, slows and pulls, help = hype and healing, tank = how much they can take. The real numbers (health, energy, power, speed) are each hero's own, in characters.json. If a kit changes, look at these again. Art: GPT-6.3 Astra, cut by dev/cut_heroes.py from dev/art-src/heroes/. Words for a move the kit does not have are simply not used. Naya's and the drummer's portraits move: dev/draw_portraits.js draws them (moving: how many pictures each).",
  "images": {
   "hero_portraits": "uihero/hero_portraits.png",
   "hero_stage": "uihero/hero_stage.png",
-  "hero_kit": "uihero/hero_kit.png"
+  "hero_kit": "uihero/hero_kit.png",
+  "hero_moving": "uihero/hero_moving.png"
  },
  "atlas": {
   "hero_portraits.png": {
@@ -107,13 +108,56 @@
      12
     ]
    }
+  },
+  "hero_moving.png": {
+   "size": [
+    1536,
+    256
+   ],
+   "frame": [
+    128,
+    128
+   ],
+   "columns": 12,
+   "anchor": [
+    64,
+    122
+   ],
+   "frames": [
+    "naya_0",
+    "naya_1",
+    "naya_2",
+    "naya_3",
+    "naya_4",
+    "naya_5",
+    "naya_6",
+    "naya_7",
+    "naya_8",
+    "naya_9",
+    "naya_10",
+    "naya_11",
+    "drummer_0",
+    "drummer_1",
+    "drummer_2",
+    "drummer_3",
+    "drummer_4",
+    "drummer_5",
+    "drummer_6",
+    "drummer_7",
+    "drummer_8",
+    "drummer_9",
+    "drummer_10",
+    "drummer_11"
+   ]
   }
  },
  "order": [
   "fan",
   "dana",
+  "naya",
   "augie",
-  "josh"
+  "josh",
+  "drummer"
  ],
  "bands": [
   [
@@ -285,6 +329,80 @@
     ]
    },
    "role": "The anchor"
+  },
+  "naya": {
+   "tag": "Big hair energy",
+   "role": "Showstopper",
+   "style": {
+    "hit": 6,
+    "far": 8,
+    "hold": 4,
+    "help": 4,
+    "tank": 2
+   },
+   "moves": {
+    "hair_flip": [
+     "Whip your hair round, one way and then the other.",
+     "double, and a note flies"
+    ],
+    "glass_breaker": [
+     "One scream that widens as it goes. It shoves them back.",
+     "half again the damage"
+    ],
+    "hold_note": [
+     "Your hair lifts while you hold it. Then a wall of sound.",
+     "let go on beat one"
+    ],
+    "back_row": [
+     "Hair dives into the floor, and grabs the far ones by the feet.",
+     "a wider ring"
+    ],
+    "curtain": [
+     "Spin! A curtain of hair throws everything off you.",
+     "it stuns them too"
+    ],
+    "passive": "Hits in time grow your hair: longer, brighter and harder.",
+    "finisher": "She goes up the chord and stays there. It hits everything."
+   }
+  },
+  "drummer": {
+   "tag": "Nobody knows",
+   "role": "Who?",
+   "style": {
+    "hit": 5,
+    "far": 5,
+    "hold": 5,
+    "help": 5,
+    "tank": 4
+   },
+   "moves": {
+    "boom_bap": [
+     "1 and 3 kick, 2 and 4 snare, in between the hi-hat.",
+     "8 in a row is a fill"
+    ],
+    "stick_toss": [
+     "Throw it. It comes back in two beats: tap to catch it.",
+     "it hits harder"
+    ],
+    "drum_roll": [
+     "Rattle everything near you. Let go: ba-dum, TSS.",
+     "let go on beat one"
+    ],
+    "loop_it": [
+     "A drum on the floor. It plays back all you drum.",
+     "it plays for longer"
+    ],
+    "who_me": [
+     "Vanish for a beat. They hit a cardboard copy. It blows up.",
+     "the blast stuns"
+    ],
+    "passive": "Everyone in the room gets a wider beat to hit.",
+    "finisher": "A whole kit falls out of the sky. It hits everything."
+   }
   }
+ },
+ "moving": {
+  "naya": 12,
+  "drummer": 12
  }
 }

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash, solo, anchor, mute and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Everyone starts as Fan and can choose Fan, Dana, Josh or Augie between runs.",
+ "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash, solo, anchor, mute, scream, backrow, curtain, toss, loop, decoy and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Everyone starts as Fan and can choose any of the band between runs. drummer is a stand-in, a walking question mark: nothing in it says who the drummer is, and nothing may.",
  "default": "fan",
  "characters": {
   "dana": {
@@ -1967,6 +1967,1806 @@
     }
    },
    "diag": "augie_diag"
+  },
+  "naya": {
+   "name": "Naya",
+   "who": "band",
+   "family": "VOICE",
+   "selectable": true,
+   "color": "#c9b8ff",
+   "shape": "heart",
+   "liveHair": true,
+   "art": {
+    "walk": "naya",
+    "actions": "naya"
+   },
+   "looks": {
+    "default": "own",
+    "list": {
+     "own": {
+      "name": "Naya",
+      "sheets": [
+       "naya",
+       "naya_moves",
+       "naya_diag"
+      ]
+     }
+    }
+   },
+   "stats": {
+    "hp": 85,
+    "energy": 115,
+    "speed": 1.92,
+    "regen": 3,
+    "iframes": 50,
+    "power": 104
+   },
+   "basic": {
+    "id": "hair_flip",
+    "name": "Hair Flip",
+    "kind": "sweep",
+    "sound": "flip",
+    "tier": "light",
+    "icon": "hair_flip",
+    "label": "FLIP",
+    "damage": 6,
+    "inTime": 2,
+    "energy": 7,
+    "hype": 5,
+    "reach": 36,
+    "width": 50,
+    "beats": 0.5,
+    "cooldown": 14,
+    "knock": 4,
+    "loud": 2,
+    "tags": [
+     "turns_stack"
+    ],
+    "offBeat": {
+     "beats": 0.75,
+     "energy": 0,
+     "knock": 2
+    },
+    "note": {
+     "about": "In time, a note flies off the ends of her hair and goes through this many monsters.",
+     "damage": 5,
+     "reach": 150,
+     "hits": 2
+    },
+    "body": "upper"
+   },
+   "skills": [
+    {
+     "id": "glass_breaker",
+     "name": "Glass Breaker",
+     "kind": "scream",
+     "tier": "medium",
+     "icon": "glass_breaker",
+     "label": "SCREAM",
+     "why": "One high note. It widens as it goes.",
+     "cost": 28,
+     "damage": 17,
+     "reach": 156,
+     "widthAtEnd": 124,
+     "knock": 9,
+     "beats": 1,
+     "cooldown": 120,
+     "cooldownBeats": 4,
+     "loud": 12,
+     "inTime": {
+      "level": 3,
+      "damage": 1.5
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "body": "upper",
+     "hold": {
+      "id": "hold_note",
+      "kind": "wave",
+      "tier": "charged",
+      "name": "Hold That Note",
+      "icon": "hold_note",
+      "why": "Hold it. Her hair lifts, and the wall of sound grows.",
+      "cost": 30,
+      "holdMs": 180,
+      "maxBeats": 4,
+      "autoBeats": 8,
+      "after": 1,
+      "cooldownBeats": 4,
+      "move": 0.5,
+      "crit": 1.5,
+      "offBeat": 0.5,
+      "damage": [
+       11,
+       18,
+       25,
+       34
+      ],
+      "reach": [
+       124,
+       152,
+       180,
+       210
+      ],
+      "widthAtEnd": [
+       76,
+       96,
+       116,
+       136
+      ],
+      "loud": 14,
+      "tags": [
+       "loud_ranged"
+      ],
+      "body": "upper"
+     }
+    },
+    {
+     "id": "back_row",
+     "name": "Back Row",
+     "kind": "backrow",
+     "tier": "area",
+     "icon": "back_row",
+     "label": "ROW",
+     "why": "Her hair comes up under the back row and holds them.",
+     "cost": 35,
+     "damage": 24,
+     "radius": 54,
+     "range": 200,
+     "ahead": 130,
+     "holdBeats": 3,
+     "beats": 1,
+     "cooldown": 360,
+     "cooldownBeats": 10,
+     "loud": 12,
+     "inTime": {
+      "level": 7,
+      "radius": 74
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "body": "upper"
+    },
+    {
+     "id": "curtain",
+     "name": "Curtain Call",
+     "kind": "curtain",
+     "tier": "move",
+     "icon": "curtain",
+     "label": "SPIN",
+     "why": "One turn. Everything near her is thrown back.",
+     "cost": 0,
+     "damage": 8,
+     "radius": 64,
+     "knock": 13,
+     "beats": 1,
+     "stunBeats": 1.5,
+     "cooldown": 165,
+     "loud": 0,
+     "tags": [
+      "silent"
+     ],
+     "body": "upper"
+    }
+   ],
+   "passive": {
+    "id": "more_volume",
+    "name": "More Volume",
+    "kind": "volume",
+    "steps": [
+     {
+      "level": 1,
+      "max": 3,
+      "bonus": 0.05,
+      "reach": 3,
+      "fade": 6
+     },
+     {
+      "level": 5,
+      "max": 4,
+      "bonus": 0.05,
+      "reach": 3,
+      "fade": 7
+     },
+     {
+      "level": 10,
+      "max": 5,
+      "bonus": 0.06,
+      "reach": 3,
+      "fade": 8
+     }
+    ],
+    "does": "Every hit in time gives her hair more volume: longer, brighter, and 5% harder each. A hit on her takes two away."
+   },
+   "coach": [
+    {
+     "on": "hair_flip",
+     "text": "Tap {a} on the beat: Hair Flip. A note flies off the ends."
+    },
+    {
+     "on": "time",
+     "text": "In time, her hair grows. Longer hits harder."
+    },
+    {
+     "on": "glass_breaker",
+     "text": "Tap {b}: Glass Breaker. Hold {b}: Hold That Note."
+    },
+    {
+     "on": "back_row",
+     "text": "{c}: Back Row. It lands on the next beat."
+    },
+    {
+     "on": "curtain",
+     "text": "{d}: Curtain Call when they get close."
+    }
+   ],
+   "how": [
+    [
+     "a",
+     "{a}: Hair Flip."
+    ],
+    [
+     "ring",
+     "On the beat: a note flies too."
+    ],
+    [
+     "glass_breaker",
+     "{b}: Glass Breaker. Hold: a wall."
+    ],
+    [
+     "back_row",
+     "{c}: Back Row."
+    ],
+    [
+     "curtain",
+     "{d}: Curtain Call."
+    ],
+    [
+     "crowd",
+     "Full hype: Last Chorus."
+    ]
+   ],
+   "boss": "naya",
+   "finisher": {
+    "name": "Last Chorus"
+   },
+   "anim": {
+    "walkSheet": "naya",
+    "stride": 8,
+    "start": 0,
+    "walk": {
+     "down": [
+      "down_walk_0",
+      "down_walk_1",
+      "down_walk_2",
+      "down_walk_3",
+      "down_walk_4",
+      "down_walk_5"
+     ],
+     "left": [
+      "left_walk_0",
+      "left_walk_1",
+      "left_walk_2",
+      "left_walk_3",
+      "left_walk_4",
+      "left_walk_5"
+     ],
+     "right": [
+      "right_walk_0",
+      "right_walk_1",
+      "right_walk_2",
+      "right_walk_3",
+      "right_walk_4",
+      "right_walk_5"
+     ],
+     "up": [
+      "up_walk_0",
+      "up_walk_1",
+      "up_walk_2",
+      "up_walk_3",
+      "up_walk_4",
+      "up_walk_5"
+     ]
+    },
+    "run": {
+     "down": [
+      "down_run_0",
+      "down_run_1",
+      "down_run_2",
+      "down_run_3",
+      "down_run_4",
+      "down_run_5"
+     ],
+     "left": [
+      "left_run_0",
+      "left_run_1",
+      "left_run_2",
+      "left_run_3",
+      "left_run_4",
+      "left_run_5"
+     ],
+     "right": [
+      "right_run_0",
+      "right_run_1",
+      "right_run_2",
+      "right_run_3",
+      "right_run_4",
+      "right_run_5"
+     ],
+     "up": [
+      "up_run_0",
+      "up_run_1",
+      "up_run_2",
+      "up_run_3",
+      "up_run_4",
+      "up_run_5"
+     ]
+    },
+    "stand": {
+     "down": "down_stand",
+     "left": "left_stand",
+     "right": "right_stand",
+     "up": "up_stand"
+    },
+    "idleSheet": "naya",
+    "idle": {
+     "down": {
+      "frames": [
+       "down_idle_0",
+       "down_idle_1",
+       "down_idle_2",
+       "down_idle_3"
+      ],
+      "beats": [
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      "ms": [
+       300,
+       300,
+       300,
+       300
+      ]
+     },
+     "left": {
+      "frames": [
+       "left_idle_0",
+       "left_idle_1",
+       "left_idle_2",
+       "left_idle_3"
+      ],
+      "beats": [
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      "ms": [
+       300,
+       300,
+       300,
+       300
+      ]
+     },
+     "right": {
+      "frames": [
+       "right_idle_0",
+       "right_idle_1",
+       "right_idle_2",
+       "right_idle_3"
+      ],
+      "beats": [
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      "ms": [
+       300,
+       300,
+       300,
+       300
+      ]
+     },
+     "up": {
+      "frames": [
+       "up_idle_0",
+       "up_idle_1",
+       "up_idle_2",
+       "up_idle_3"
+      ],
+      "beats": [
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      "ms": [
+       300,
+       300,
+       300,
+       300
+      ]
+     }
+    },
+    "actSheet": "naya",
+    "act": {
+     "a": {
+      "frames": [
+       "flip_{f}_0",
+       "flip_{f}_1",
+       "flip_{f}_2",
+       "flip_{f}_3",
+       "flip_{f}_4"
+      ],
+      "ms": [
+       40,
+       40,
+       70,
+       70,
+       70
+      ],
+      "beats": [
+       0.06,
+       0.06,
+       0.13,
+       0.12,
+       0.12
+      ],
+      "hit": 2
+     },
+     "glass_breaker": {
+      "frames": [
+       "breaker_{f}_0",
+       "breaker_{f}_1",
+       "breaker_{f}_2",
+       "breaker_{f}_3",
+       "breaker_{f}_4"
+      ],
+      "ms": [
+       70,
+       60,
+       200,
+       180,
+       110
+      ],
+      "beats": [
+       0.12,
+       0.1,
+       0.4,
+       0.35,
+       0.2
+      ],
+      "hit": 2
+     },
+     "hold_note": {
+      "frames": [
+       "hold_{f}_0",
+       "hold_{f}_1",
+       "hold_{f}_2",
+       "hold_{f}_3"
+      ],
+      "ms": [
+       150,
+       150,
+       150,
+       150
+      ],
+      "beats": [
+       0.25,
+       0.25,
+       0.25,
+       0.25
+      ],
+      "hold": "charge",
+      "loop": true
+     },
+     "hold_note_go": {
+      "frames": [
+       "let_{f}_0",
+       "let_{f}_1",
+       "let_{f}_2",
+       "let_{f}_3"
+      ],
+      "ms": [
+       60,
+       200,
+       200,
+       140
+      ],
+      "beats": [
+       0.1,
+       0.4,
+       0.35,
+       0.25
+      ]
+     },
+     "back_row": {
+      "frames": [
+       "row_{f}_0",
+       "row_{f}_1",
+       "row_{f}_2",
+       "row_{f}_3",
+       "row_{f}_4"
+      ],
+      "ms": [
+       70,
+       90,
+       420,
+       260,
+       130
+      ],
+      "beats": [
+       0.12,
+       0.16,
+       0.75,
+       0.45,
+       0.2
+      ],
+      "hit": 1
+     },
+     "curtain": {
+      "frames": [
+       "curtain_{f}_0",
+       "curtain_{f}_1",
+       "curtain_{f}_2",
+       "curtain_{f}_3",
+       "curtain_{f}_4"
+      ],
+      "ms": [
+       70,
+       110,
+       110,
+       110,
+       130
+      ],
+      "beats": [
+       0.12,
+       0.22,
+       0.22,
+       0.22,
+       0.22
+      ]
+     }
+    },
+    "hurt": {
+     "frames": [
+      "hurt_{f}_0",
+      "hurt_{f}_1"
+     ],
+     "ms": [
+      78,
+      234
+     ]
+    },
+    "down": {
+     "frames": [
+      "ko_{f}_0",
+      "ko_{f}_1"
+     ],
+     "ms": [
+      156,
+      1000
+     ],
+     "holdLast": true
+    },
+    "finisher": {
+     "down": [
+      "chorus_down_0",
+      "chorus_down_1",
+      "chorus_down_2",
+      "chorus_down_3",
+      "chorus_down_4"
+     ],
+     "left": [
+      "chorus_left_0",
+      "chorus_left_1",
+      "chorus_left_2",
+      "chorus_left_3",
+      "chorus_left_4"
+     ],
+     "right": [
+      "chorus_right_0",
+      "chorus_right_1",
+      "chorus_right_2",
+      "chorus_right_3",
+      "chorus_right_4"
+     ],
+     "up": [
+      "chorus_up_0",
+      "chorus_up_1",
+      "chorus_up_2",
+      "chorus_up_3",
+      "chorus_up_4"
+     ]
+    },
+    "split": {
+     "about": "Every move has its own whole drawing for each walk and run frame (sheet naya_moves), so nothing is joined at run time.",
+     "join": "naya_moves",
+     "fullStride": [
+      "down",
+      "left",
+      "right",
+      "up"
+     ],
+     "walkWaist": {
+      "down": -14,
+      "left": -14,
+      "right": -14,
+      "up": -14
+     },
+     "walkHip": {},
+     "moves": {
+      "a": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "glass_breaker": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "hold_note": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "hold_note_go": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "back_row": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "curtain": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      }
+     },
+     "sheets": {
+      "naya": {
+       "torso": "naya",
+       "waist": {
+        "down": -14,
+        "left": -14,
+        "right": -14,
+        "up": -14
+       },
+       "hip": {
+        "flip_down_0": 0,
+        "flip_down_1": 0,
+        "flip_down_2": 0,
+        "flip_down_3": 0,
+        "flip_down_4": 0,
+        "flip_left_0": 0,
+        "flip_left_1": 0,
+        "flip_left_2": 0,
+        "flip_left_3": 0,
+        "flip_left_4": 0,
+        "flip_right_0": 0,
+        "flip_right_1": 0,
+        "flip_right_2": 0,
+        "flip_right_3": 0,
+        "flip_right_4": 0,
+        "flip_up_0": 0,
+        "flip_up_1": 0,
+        "flip_up_2": 0,
+        "flip_up_3": 0,
+        "flip_up_4": 0,
+        "breaker_down_0": 0,
+        "breaker_down_1": 0,
+        "breaker_down_2": 0,
+        "breaker_down_3": 0,
+        "breaker_down_4": 0,
+        "breaker_left_0": 0,
+        "breaker_left_1": 0,
+        "breaker_left_2": 0,
+        "breaker_left_3": 0,
+        "breaker_left_4": 0,
+        "breaker_right_0": 0,
+        "breaker_right_1": 0,
+        "breaker_right_2": 0,
+        "breaker_right_3": 0,
+        "breaker_right_4": 0,
+        "breaker_up_0": 0,
+        "breaker_up_1": 0,
+        "breaker_up_2": 0,
+        "breaker_up_3": 0,
+        "breaker_up_4": 0,
+        "hold_down_0": 0,
+        "hold_down_1": 0,
+        "hold_down_2": 0,
+        "hold_down_3": 0,
+        "hold_left_0": 0,
+        "hold_left_1": 0,
+        "hold_left_2": 0,
+        "hold_left_3": 0,
+        "hold_right_0": 0,
+        "hold_right_1": 0,
+        "hold_right_2": 0,
+        "hold_right_3": 0,
+        "hold_up_0": 0,
+        "hold_up_1": 0,
+        "hold_up_2": 0,
+        "hold_up_3": 0,
+        "let_down_0": 0,
+        "let_down_1": 0,
+        "let_down_2": 0,
+        "let_down_3": 0,
+        "let_left_0": 0,
+        "let_left_1": 0,
+        "let_left_2": 0,
+        "let_left_3": 0,
+        "let_right_0": 0,
+        "let_right_1": 0,
+        "let_right_2": 0,
+        "let_right_3": 0,
+        "let_up_0": 0,
+        "let_up_1": 0,
+        "let_up_2": 0,
+        "let_up_3": 0,
+        "row_down_0": 0,
+        "row_down_1": 0,
+        "row_down_2": 0,
+        "row_down_3": 0,
+        "row_down_4": 0,
+        "row_left_0": 0,
+        "row_left_1": 0,
+        "row_left_2": 0,
+        "row_left_3": 0,
+        "row_left_4": 0,
+        "row_right_0": 0,
+        "row_right_1": 0,
+        "row_right_2": 0,
+        "row_right_3": 0,
+        "row_right_4": 0,
+        "row_up_0": 0,
+        "row_up_1": 0,
+        "row_up_2": 0,
+        "row_up_3": 0,
+        "row_up_4": 0,
+        "curtain_down_0": 0,
+        "curtain_down_1": 0,
+        "curtain_down_2": 0,
+        "curtain_down_3": 0,
+        "curtain_down_4": 0,
+        "curtain_left_0": 0,
+        "curtain_left_1": 0,
+        "curtain_left_2": 0,
+        "curtain_left_3": 0,
+        "curtain_left_4": 0,
+        "curtain_right_0": 0,
+        "curtain_right_1": 0,
+        "curtain_right_2": 0,
+        "curtain_right_3": 0,
+        "curtain_right_4": 0,
+        "curtain_up_0": 0,
+        "curtain_up_1": 0,
+        "curtain_up_2": 0,
+        "curtain_up_3": 0,
+        "curtain_up_4": 0
+       }
+      }
+     }
+    }
+   },
+   "stage": {
+    "k": 2,
+    "frames": {
+     "idle_1": [
+      "naya",
+      "right_idle_0"
+     ],
+     "idle_bob": [
+      "naya",
+      "right_idle_2"
+     ],
+     "idle_2": [
+      "naya",
+      "right_idle_1"
+     ],
+     "windup": [
+      "naya",
+      "flip_right_0"
+     ],
+     "strum": [
+      "naya",
+      "flip_right_2"
+     ],
+     "follow": [
+      "naya",
+      "flip_right_3"
+     ],
+     "stomp": [
+      "naya",
+      "breaker_right_2"
+     ],
+     "hurt": [
+      "naya",
+      "hurt_right_0"
+     ],
+     "cheer": [
+      "naya",
+      "chorus_right_2"
+     ],
+     "rap": [
+      "naya",
+      "hold_right_1"
+     ],
+     "rap_2": [
+      "naya",
+      "hold_right_2"
+     ]
+    }
+   },
+   "diag": "naya_diag"
+  },
+  "drummer": {
+   "name": "???",
+   "who": "band",
+   "family": "RHYTHM",
+   "selectable": true,
+   "color": "#3ea6ff",
+   "shape": "diamond",
+   "mystery": true,
+   "art": {
+    "walk": "drummer",
+    "actions": "drummer"
+   },
+   "looks": {
+    "default": "own",
+    "list": {
+     "own": {
+      "name": "???",
+      "sheets": [
+       "drummer",
+       "drummer_moves",
+       "drummer_diag"
+      ]
+     }
+    }
+   },
+   "stats": {
+    "hp": 100,
+    "energy": 110,
+    "speed": 1.88,
+    "regen": 3,
+    "iframes": 50,
+    "power": 97
+   },
+   "basic": {
+    "id": "boom_bap",
+    "name": "Boom Bap",
+    "kind": "drums",
+    "sound": "kick",
+    "tier": "light",
+    "icon": "boom_bap",
+    "label": "DRUM",
+    "damage": 8,
+    "inTime": 2,
+    "energy": 7,
+    "hype": 5,
+    "reach": 34,
+    "width": 50,
+    "beats": 0.5,
+    "strict": true,
+    "cooldown": 8,
+    "knock": 5,
+    "loud": 2,
+    "tags": [
+     "turns_stack"
+    ],
+    "body": "upper",
+    "voices": {
+     "about": "Which drum a press is comes from where in the bar it lands: 1 and 3 kick, 2 and 4 snare, the eighths between them hi-hat, anywhere else the rim.",
+     "kick": {
+      "damage": 7,
+      "inTime": 2,
+      "reach": 34,
+      "width": 52,
+      "knock": 7,
+      "ring": 54
+     },
+     "snare": {
+      "damage": 9,
+      "inTime": 2,
+      "reach": 52,
+      "width": 36,
+      "knock": 3,
+      "stunBeats": 0.75
+     },
+     "hat": {
+      "damage": 3,
+      "inTime": 1,
+      "reach": 28,
+      "width": 28,
+      "knock": 0,
+      "nostag": true,
+      "fly": 140,
+      "flyDamage": 7
+     },
+     "rim": {
+      "damage": 3,
+      "inTime": 1,
+      "reach": 28,
+      "width": 28,
+      "knock": 0,
+      "nostag": true,
+      "loud": 1
+     }
+    },
+    "fill": {
+     "after": 8,
+     "radius": 86,
+     "damage": 20,
+     "stunBeats": 1.5
+    }
+   },
+   "skills": [
+    {
+     "id": "stick_toss",
+     "name": "Stick Toss",
+     "kind": "toss",
+     "tier": "medium",
+     "icon": "stick_toss",
+     "label": "TOSS",
+     "live": "CATCH",
+     "why": "It comes back in two beats. Catch it.",
+     "cost": 20,
+     "damage": 14,
+     "reach": 136,
+     "width": 18,
+     "grow": 0.4,
+     "most": 4,
+     "beats": 0.5,
+     "cooldown": 150,
+     "cooldownBeats": 3,
+     "loud": 5,
+     "inTime": {
+      "level": 3,
+      "damage": 1.3
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "body": "upper",
+     "hold": {
+      "id": "drum_roll",
+      "kind": "roll",
+      "tier": "charged",
+      "name": "Drum Roll",
+      "icon": "drum_roll",
+      "why": "Let it build. Ba-dum, tss.",
+      "cost": 25,
+      "holdMs": 180,
+      "maxBeats": 4,
+      "autoBeats": 8,
+      "after": 1,
+      "cooldownBeats": 4,
+      "move": 0.5,
+      "crit": 1.5,
+      "offBeat": 0.5,
+      "damage": [
+       14,
+       22,
+       31,
+       42
+      ],
+      "reach": [
+       64,
+       78,
+       92,
+       108
+      ],
+      "rattle": {
+       "radius": 60,
+       "damage": 2
+      },
+      "stunBeatsCrit": 2,
+      "loud": 12,
+      "tags": [
+       "loud_ranged"
+      ],
+      "body": "upper"
+     }
+    },
+    {
+     "id": "loop_it",
+     "name": "Loop It",
+     "kind": "loop",
+     "tier": "area",
+     "icon": "loop_it",
+     "label": "LOOP",
+     "say": "half yours",
+     "why": "A drum that plays you back.",
+     "cost": 35,
+     "share": 0.5,
+     "after": 2,
+     "beats_on": 12,
+     "ahead": 30,
+     "radius": 52,
+     "reach": 150,
+     "beats": 1,
+     "cooldown": 480,
+     "cooldownBeats": 16,
+     "loud": 6,
+     "inTime": {
+      "level": 7,
+      "extra": 4
+     },
+     "tags": [
+      "loud_ranged"
+     ],
+     "body": "upper"
+    },
+    {
+     "id": "who_me",
+     "name": "Who, Me?",
+     "kind": "decoy",
+     "tier": "move",
+     "icon": "who_me",
+     "label": "WHO?",
+     "why": "Gone. They hit a cardboard copy.",
+     "cost": 0,
+     "damage": 10,
+     "perHit": 6,
+     "mostHits": 4,
+     "radius": 66,
+     "beats": 1,
+     "fakeBeats": 3,
+     "stunBeats": 2,
+     "cooldown": 175,
+     "loud": 0,
+     "tags": [
+      "silent"
+     ],
+     "body": "upper"
+    }
+   ],
+   "passive": {
+    "id": "timekeeper",
+    "name": "Timekeeper",
+    "kind": "timekeeper",
+    "steps": [
+     {
+      "level": 1,
+      "ms": 15
+     },
+     {
+      "level": 5,
+      "ms": 25
+     },
+     {
+      "level": 10,
+      "ms": 35
+     }
+    ],
+    "does": "He keeps time for the whole room: everyone's beat window is wider."
+   },
+   "coach": [
+    {
+     "on": "boom_bap",
+     "text": "Tap {a} on 1, 2, 3, 4: kick, snare, kick, snare."
+    },
+    {
+     "on": "time",
+     "text": "Tap between the beats for the hi-hat. Eight good ones: a fill."
+    },
+    {
+     "on": "stick_toss",
+     "text": "{b}: Stick Toss. Tap {b} again as it comes back."
+    },
+    {
+     "on": "loop_it",
+     "text": "{c}: Loop It. It plays back what you drum."
+    },
+    {
+     "on": "who_me",
+     "text": "{d}: Who, Me? They hit the copy, not you."
+    }
+   ],
+   "how": [
+    [
+     "a",
+     "{a}: 1 and 3 kick, 2 and 4 snare."
+    ],
+    [
+     "ring",
+     "In between: the hi-hat."
+    ],
+    [
+     "stick_toss",
+     "{b}: Stick Toss. {b} to catch it."
+    ],
+    [
+     "loop_it",
+     "{c}: Loop It."
+    ],
+    [
+     "who_me",
+     "{d}: Who, Me?"
+    ],
+    [
+     "crowd",
+     "Full hype: Nobody Saw That."
+    ]
+   ],
+   "boss": "drummer",
+   "finisher": {
+    "name": "Nobody Saw That"
+   },
+   "anim": {
+    "walkSheet": "drummer",
+    "stride": 8,
+    "start": 0,
+    "walk": {
+     "down": [
+      "down_walk_0",
+      "down_walk_1",
+      "down_walk_2",
+      "down_walk_3",
+      "down_walk_4",
+      "down_walk_5"
+     ],
+     "left": [
+      "left_walk_0",
+      "left_walk_1",
+      "left_walk_2",
+      "left_walk_3",
+      "left_walk_4",
+      "left_walk_5"
+     ],
+     "right": [
+      "right_walk_0",
+      "right_walk_1",
+      "right_walk_2",
+      "right_walk_3",
+      "right_walk_4",
+      "right_walk_5"
+     ],
+     "up": [
+      "up_walk_0",
+      "up_walk_1",
+      "up_walk_2",
+      "up_walk_3",
+      "up_walk_4",
+      "up_walk_5"
+     ]
+    },
+    "run": {
+     "down": [
+      "down_run_0",
+      "down_run_1",
+      "down_run_2",
+      "down_run_3",
+      "down_run_4",
+      "down_run_5"
+     ],
+     "left": [
+      "left_run_0",
+      "left_run_1",
+      "left_run_2",
+      "left_run_3",
+      "left_run_4",
+      "left_run_5"
+     ],
+     "right": [
+      "right_run_0",
+      "right_run_1",
+      "right_run_2",
+      "right_run_3",
+      "right_run_4",
+      "right_run_5"
+     ],
+     "up": [
+      "up_run_0",
+      "up_run_1",
+      "up_run_2",
+      "up_run_3",
+      "up_run_4",
+      "up_run_5"
+     ]
+    },
+    "stand": {
+     "down": "down_stand",
+     "left": "left_stand",
+     "right": "right_stand",
+     "up": "up_stand"
+    },
+    "idleSheet": "drummer",
+    "idle": {
+     "down": {
+      "frames": [
+       "down_idle_0",
+       "down_idle_1",
+       "down_idle_2",
+       "down_idle_3"
+      ],
+      "beats": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "ms": [
+       600,
+       600,
+       600,
+       600
+      ]
+     },
+     "left": {
+      "frames": [
+       "left_idle_0",
+       "left_idle_1",
+       "left_idle_2",
+       "left_idle_3"
+      ],
+      "beats": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "ms": [
+       600,
+       600,
+       600,
+       600
+      ]
+     },
+     "right": {
+      "frames": [
+       "right_idle_0",
+       "right_idle_1",
+       "right_idle_2",
+       "right_idle_3"
+      ],
+      "beats": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "ms": [
+       600,
+       600,
+       600,
+       600
+      ]
+     },
+     "up": {
+      "frames": [
+       "up_idle_0",
+       "up_idle_1",
+       "up_idle_2",
+       "up_idle_3"
+      ],
+      "beats": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "ms": [
+       600,
+       600,
+       600,
+       600
+      ]
+     }
+    },
+    "actSheet": "drummer",
+    "act": {
+     "a": {
+      "frames": [
+       "hit_{f}_0",
+       "hit_{f}_1",
+       "hit_{f}_2",
+       "hit_{f}_3",
+       "hit_{f}_4"
+      ],
+      "ms": [
+       30,
+       30,
+       70,
+       60,
+       60
+      ],
+      "beats": [
+       0.05,
+       0.05,
+       0.13,
+       0.12,
+       0.1
+      ],
+      "hit": 2
+     },
+     "a2": {
+      "frames": [
+       "hit2_{f}_0",
+       "hit2_{f}_1",
+       "hit2_{f}_2",
+       "hit2_{f}_3",
+       "hit2_{f}_4"
+      ],
+      "ms": [
+       30,
+       30,
+       70,
+       60,
+       60
+      ],
+      "beats": [
+       0.05,
+       0.05,
+       0.13,
+       0.12,
+       0.1
+      ],
+      "hit": 2
+     },
+     "stick_toss": {
+      "frames": [
+       "toss_{f}_0",
+       "toss_{f}_1",
+       "toss_{f}_2",
+       "toss_{f}_3",
+       "toss_{f}_4"
+      ],
+      "ms": [
+       60,
+       60,
+       140,
+       120,
+       90
+      ],
+      "beats": [
+       0.1,
+       0.1,
+       0.25,
+       0.2,
+       0.15
+      ],
+      "hit": 2
+     },
+     "drum_roll": {
+      "frames": [
+       "roll_{f}_0",
+       "roll_{f}_1"
+      ],
+      "ms": [
+       60,
+       60
+      ],
+      "beats": [
+       0.125,
+       0.125
+      ],
+      "hold": "charge",
+      "loop": true
+     },
+     "drum_roll_go": {
+      "frames": [
+       "crash_{f}_0",
+       "crash_{f}_1",
+       "crash_{f}_2",
+       "crash_{f}_3"
+      ],
+      "ms": [
+       110,
+       170,
+       200,
+       110
+      ],
+      "beats": [
+       0.17,
+       0.33,
+       0.35,
+       0.15
+      ]
+     },
+     "loop_it": {
+      "frames": [
+       "loop_{f}_0",
+       "loop_{f}_1",
+       "loop_{f}_2",
+       "loop_{f}_3"
+      ],
+      "ms": [
+       70,
+       170,
+       110,
+       150
+      ],
+      "beats": [
+       0.12,
+       0.3,
+       0.2,
+       0.25
+      ],
+      "hit": 1
+     },
+     "who_me": {
+      "frames": [
+       "who_{f}_0",
+       "who_{f}_1",
+       "who_{f}_2",
+       "who_{f}_3"
+      ],
+      "ms": [
+       50,
+       60,
+       220,
+       90
+      ],
+      "beats": [
+       0.1,
+       0.1,
+       0.4,
+       0.15
+      ]
+     }
+    },
+    "hurt": {
+     "frames": [
+      "hurt_{f}_0",
+      "hurt_{f}_1"
+     ],
+     "ms": [
+      78,
+      234
+     ]
+    },
+    "down": {
+     "frames": [
+      "ko_{f}_0",
+      "ko_{f}_1"
+     ],
+     "ms": [
+      156,
+      1000
+     ],
+     "holdLast": true
+    },
+    "finisher": {
+     "down": [
+      "solo_down_0",
+      "solo_down_1",
+      "solo_down_2",
+      "solo_down_3",
+      "solo_down_4"
+     ],
+     "left": [
+      "solo_left_0",
+      "solo_left_1",
+      "solo_left_2",
+      "solo_left_3",
+      "solo_left_4"
+     ],
+     "right": [
+      "solo_right_0",
+      "solo_right_1",
+      "solo_right_2",
+      "solo_right_3",
+      "solo_right_4"
+     ],
+     "up": [
+      "solo_up_0",
+      "solo_up_1",
+      "solo_up_2",
+      "solo_up_3",
+      "solo_up_4"
+     ]
+    },
+    "split": {
+     "about": "Every move has its own whole drawing for each walk and run frame (sheet drummer_moves), so nothing is joined at run time.",
+     "join": "drummer_moves",
+     "fullStride": [
+      "down",
+      "left",
+      "right",
+      "up"
+     ],
+     "walkWaist": {
+      "down": -14,
+      "left": -14,
+      "right": -14,
+      "up": -14
+     },
+     "walkHip": {},
+     "moves": {
+      "a": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "a2": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "stick_toss": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "drum_roll": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "drum_roll_go": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "loop_it": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      },
+      "who_me": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
+      }
+     },
+     "sheets": {
+      "drummer": {
+       "torso": "drummer",
+       "waist": {
+        "down": -14,
+        "left": -14,
+        "right": -14,
+        "up": -14
+       },
+       "hip": {
+        "hit_down_0": 0,
+        "hit_down_1": 0,
+        "hit_down_2": 0,
+        "hit_down_3": 0,
+        "hit_down_4": 0,
+        "hit_left_0": 0,
+        "hit_left_1": 0,
+        "hit_left_2": 0,
+        "hit_left_3": 0,
+        "hit_left_4": 0,
+        "hit_right_0": 0,
+        "hit_right_1": 0,
+        "hit_right_2": 0,
+        "hit_right_3": 0,
+        "hit_right_4": 0,
+        "hit_up_0": 0,
+        "hit_up_1": 0,
+        "hit_up_2": 0,
+        "hit_up_3": 0,
+        "hit_up_4": 0,
+        "hit2_down_0": 0,
+        "hit2_down_1": 0,
+        "hit2_down_2": 0,
+        "hit2_down_3": 0,
+        "hit2_down_4": 0,
+        "hit2_left_0": 0,
+        "hit2_left_1": 0,
+        "hit2_left_2": 0,
+        "hit2_left_3": 0,
+        "hit2_left_4": 0,
+        "hit2_right_0": 0,
+        "hit2_right_1": 0,
+        "hit2_right_2": 0,
+        "hit2_right_3": 0,
+        "hit2_right_4": 0,
+        "hit2_up_0": 0,
+        "hit2_up_1": 0,
+        "hit2_up_2": 0,
+        "hit2_up_3": 0,
+        "hit2_up_4": 0,
+        "toss_down_0": 0,
+        "toss_down_1": 0,
+        "toss_down_2": 0,
+        "toss_down_3": 0,
+        "toss_down_4": 0,
+        "toss_left_0": 0,
+        "toss_left_1": 0,
+        "toss_left_2": 0,
+        "toss_left_3": 0,
+        "toss_left_4": 0,
+        "toss_right_0": 0,
+        "toss_right_1": 0,
+        "toss_right_2": 0,
+        "toss_right_3": 0,
+        "toss_right_4": 0,
+        "toss_up_0": 0,
+        "toss_up_1": 0,
+        "toss_up_2": 0,
+        "toss_up_3": 0,
+        "toss_up_4": 0,
+        "roll_down_0": 0,
+        "roll_down_1": 0,
+        "roll_left_0": 0,
+        "roll_left_1": 0,
+        "roll_right_0": 0,
+        "roll_right_1": 0,
+        "roll_up_0": 0,
+        "roll_up_1": 0,
+        "crash_down_0": 0,
+        "crash_down_1": 0,
+        "crash_down_2": 0,
+        "crash_down_3": 0,
+        "crash_left_0": 0,
+        "crash_left_1": 0,
+        "crash_left_2": 0,
+        "crash_left_3": 0,
+        "crash_right_0": 0,
+        "crash_right_1": 0,
+        "crash_right_2": 0,
+        "crash_right_3": 0,
+        "crash_up_0": 0,
+        "crash_up_1": 0,
+        "crash_up_2": 0,
+        "crash_up_3": 0,
+        "loop_down_0": 0,
+        "loop_down_1": 0,
+        "loop_down_2": 0,
+        "loop_down_3": 0,
+        "loop_left_0": 0,
+        "loop_left_1": 0,
+        "loop_left_2": 0,
+        "loop_left_3": 0,
+        "loop_right_0": 0,
+        "loop_right_1": 0,
+        "loop_right_2": 0,
+        "loop_right_3": 0,
+        "loop_up_0": 0,
+        "loop_up_1": 0,
+        "loop_up_2": 0,
+        "loop_up_3": 0,
+        "who_down_0": 0,
+        "who_down_1": 0,
+        "who_down_2": 0,
+        "who_down_3": 0,
+        "who_left_0": 0,
+        "who_left_1": 0,
+        "who_left_2": 0,
+        "who_left_3": 0,
+        "who_right_0": 0,
+        "who_right_1": 0,
+        "who_right_2": 0,
+        "who_right_3": 0,
+        "who_up_0": 0,
+        "who_up_1": 0,
+        "who_up_2": 0,
+        "who_up_3": 0
+       }
+      }
+     }
+    }
+   },
+   "stage": {
+    "k": 2,
+    "frames": {
+     "idle_1": [
+      "drummer",
+      "right_idle_0"
+     ],
+     "idle_bob": [
+      "drummer",
+      "right_idle_1"
+     ],
+     "idle_2": [
+      "drummer",
+      "right_idle_2"
+     ],
+     "windup": [
+      "drummer",
+      "hit_right_1"
+     ],
+     "strum": [
+      "drummer",
+      "hit_right_2"
+     ],
+     "follow": [
+      "drummer",
+      "hit2_right_2"
+     ],
+     "stomp": [
+      "drummer",
+      "crash_right_1"
+     ],
+     "hurt": [
+      "drummer",
+      "hurt_right_0"
+     ],
+     "cheer": [
+      "drummer",
+      "solo_right_4"
+     ],
+     "rap": [
+      "drummer",
+      "roll_right_0"
+     ],
+     "rap_2": [
+      "drummer",
+      "roll_right_1"
+     ]
+    }
+   },
+   "diag": "drummer_diag"
   }
  },
  "about_anim": "anim: frame lists and per-frame times, by name. walk frames advance by distance (stride pixels a frame), so feet never slide; act lists play from the press, and when a list names a hit frame the press waits until that frame shows (its timing is still judged at the moment of the press). {f} is the facing. When data/art9.json has a character's anim (the round 9 art run), it replaces this one.",

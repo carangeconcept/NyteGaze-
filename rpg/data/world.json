@@ -111,6 +111,30 @@
   "sky_moon_phases": {
    "file": "regions/first-stop/life/sky_moon_phases.png",
    "core": true
+  },
+  "naya": {
+   "file": "regions/first-stop/naya.png",
+   "core": true
+  },
+  "naya_moves": {
+   "file": "regions/first-stop/naya_moves.png",
+   "core": true
+  },
+  "naya_diag": {
+   "file": "regions/first-stop/naya_diag.png",
+   "core": true
+  },
+  "drummer": {
+   "file": "regions/first-stop/drummer.png",
+   "core": true
+  },
+  "drummer_moves": {
+   "file": "regions/first-stop/drummer_moves.png",
+   "core": true
+  },
+  "drummer_diag": {
+   "file": "regions/first-stop/drummer_diag.png",
+   "core": true
   }
  },
  "vanOnTheRoad": [

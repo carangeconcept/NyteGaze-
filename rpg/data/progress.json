@@ -58,7 +58,11 @@
     "josh": "Tip: hook a heavy foe",
     "josh2": "It pulls you in.",
     "augie": "Pinch Squeal: in time",
-    "augie2": "It stuns those beside it"
+    "augie2": "It stuns those beside it",
+    "naya": "Glass Breaker: in time",
+    "naya2": "Half again as loud",
+    "drummer": "Stick Toss: in time",
+    "drummer2": "It hits harder"
    },
    "5": {
     "text": "Your passive grows",
@@ -69,7 +73,11 @@
     "josh": "Low End grows",
     "josh2": "6 hype per timed riff",
     "augie": "Flow grows",
-    "augie2": "35% on slowed foes"
+    "augie2": "35% on slowed foes",
+    "naya": "More Volume grows",
+    "naya2": "A fourth length",
+    "drummer": "Timekeeper grows",
+    "drummer2": "A wider beat for all"
    },
    "7": {
     "text": "Skills 2 and 3: better in time now",
@@ -78,7 +86,11 @@
     "josh2": "Then drop the Low End.",
     "augie": "Hammer-On: in time",
     "augie2": "A wider ring",
-    "dana2": "It Shreds who you pass"
+    "dana2": "It Shreds who you pass",
+    "naya": "Back Row: in time",
+    "naya2": "A wider ring",
+    "drummer": "Loop It: in time",
+    "drummer2": "It plays for longer"
    },
    "10": {
     "text": "Your passive is at full strength",
@@ -89,7 +101,11 @@
     "josh": "Low End is full",
     "josh2": "7 hype per timed riff",
     "augie": "Flow is full",
-    "augie2": "50% on slowed foes"
+    "augie2": "50% on slowed foes",
+    "naya": "More Volume is full",
+    "naya2": "A fifth length",
+    "drummer": "Timekeeper is full",
+    "drummer2": "The widest beat"
    }
   },
   "after_cap": {
@@ -123,7 +139,8 @@
    "dana": "Guitar",
    "augie": "Guitar",
    "naya": "Mic",
-   "josh": "Bass"
+   "josh": "Bass",
+   "drummer": "Sticks"
   },
   "ui_art": [
    "slot_sign",
