@@ -15,7 +15,14 @@
   "road_details": "regions/first-stop/road/details.png",
   "road_crossings": "regions/first-stop/road/crossings.png",
   "road_venue": "regions/first-stop/road/venue.png",
-  "road_anim": "regions/first-stop/road/anim.png"
+  "road_anim": "regions/first-stop/road/anim.png",
+  "road2_moth_room": "regions/first-stop/road/moth_room.png",
+  "road2_land2": "regions/first-stop/road/land2.png",
+  "road2_flora": "regions/first-stop/road/flora.png",
+  "road2_bits": "regions/first-stop/road/bits.png",
+  "road2_arena": "regions/first-stop/road/arena.png",
+  "road2_paths": "regions/first-stop/road/paths.png",
+  "road2_toys": "regions/first-stop/road/toys.png"
  },
  "wild": {
   "kinds": [

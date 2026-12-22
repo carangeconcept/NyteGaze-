@@ -331,12 +331,173 @@
  ],
  "board": {
   "title": "TOCK'S GIG BOARD",
-  "about": "Side quests on the Gig Board. Rewards are Nytecoin only (never Moonshards or Stardust). goal: retuned (monsters retuned, all time), best (best crowd on one night), streak (best tour streak: shows in a row without a Short set). Paid once, by Tock, when the goal is met. Gigs and rewards are proposals: the design names the board but not its gigs.",
+  "about": "Tock's jobs (src/engine/56-gigs.js; why they are like this: docs/studio/quests.md). One at a time, taken here, decided at the venue's door, told to Tock. type: carry (of: hits the thing can take), meter (Quiet all night, or Roaring at the door), race (from, every: one more person every so many seconds on the road, max). ends: the endings, each with reward (Nytecoin only, never Moonshards or Stardust), toast (at the door), done (told to Tock), after (what he says from then on), prop (what stands by him), crowd and who (come to every show after), again (may be played once more for the better ending). owed: the first three gigs, off the board since 22 December 2026 and still paid to whoever was already playing. All the words are a first draft for the band to change.",
+  "shut": "Nothing for you yet. Play one show. Then come and see me.",
   "gigs": [
+   {
+    "id": "glassamp",
+    "type": "carry",
+    "title": "Fragile",
+    "of": 5,
+    "icon": {
+     "sheet": "props",
+     "frame": "amp_stack"
+    },
+    "ask": [
+     "This amp runs on five glass valves. It's older than me. Only just.",
+     "Get it to the venue. Every knock breaks a valve. So don't get knocked."
+    ],
+    "hint": "Carry the glass amp to the venue. Each hit you take breaks a valve.",
+    "nudge": "Five valves. Every hit breaks one. Walk like you've got soup.",
+    "track": "Valves left",
+    "trackGone": "Take it in anyway",
+    "gone": "That was the last valve. Take it in anyway.",
+    "ends": {
+     "whole": {
+      "reward": 90,
+      "toast": "The amp still glows. Tell Tock.",
+      "done": [
+       "It still glows. I plugged in and it hummed. Forty years, I've waited for that.",
+       "It lives by the board now. Look, don't lean."
+      ],
+      "after": "The amp's warm tonight. Don't lean on it.",
+      "prop": {
+       "frame": "amp_stack",
+       "x": 812,
+       "y": 770,
+       "w": 15
+      }
+     },
+     "broken": {
+      "reward": 50,
+      "toast": "Not one valve left. Tell Tock.",
+      "done": [
+       "Not one valve left. They switched it on anyway. It sounded like a bee in a bin.",
+       "The crowd loved it. I've put flowers in what's left."
+      ],
+      "after": "Flowers are doing well in that amp. Best sound it's made.",
+      "prop": {
+       "frame": "flower_planter",
+       "x": 812,
+       "y": 770,
+       "w": 16
+      }
+     }
+    }
+   },
+   {
+    "id": "number9",
+    "type": "meter",
+    "title": "Noise complaint",
+    "icon": {
+     "meter": true
+    },
+    "ask": [
+     "Letter from Number 9. She can't sleep. Somebody out there keeps playing.",
+     "I wonder who. So let her sleep. Or make her glad she's up."
+    ],
+    "hint": "Stay on Quiet all the way to the venue. Or walk in at ROARING.",
+    "nudge": "Quiet all the way. Or so loud she comes down. Nothing in between.",
+    "track": "Stay on Quiet",
+    "trackLoud": "Walk in at Roaring",
+    "woken": "Number 9's light is on. Now walk in at ROARING.",
+    "miss": "Number 9 is awake and cross. Quiet all night, or ROARING at the door.",
+    "ends": {
+     "slept": {
+      "reward": 90,
+      "toast": "Number 9 slept right through. Tell Tock.",
+      "done": [
+       "Another letter from Number 9. It says thank you. That's all. I've framed it.",
+       "She sent a plant as well. It needs nothing and says nothing. We get on."
+      ],
+      "after": "Number 9 sleeps like a stone now. I read her letter most days.",
+      "prop": {
+       "frame": "bush",
+       "x": 708,
+       "y": 770,
+       "w": 12
+      }
+     },
+     "woke": {
+      "reward": 50,
+      "crowd": 2,
+      "who": "Number 9",
+      "toast": "Number 9 is in the doorway, in her slippers. Tell Tock.",
+      "done": [
+       "She came down to complain. In slippers. She stayed for three songs.",
+       "Wants to know when you're on next. She's bringing her own seat."
+      ],
+      "after": "Number 9's left her seat here. Nobody else is allowed on it.",
+      "prop": {
+       "frame": "bench",
+       "x": 704,
+       "y": 770,
+       "w": 18
+      }
+     }
+    }
+   },
+   {
+    "id": "parking",
+    "type": "race",
+    "title": "Free Parking",
+    "from": 8,
+    "every": 8,
+    "max": 30,
+    "icon": {
+     "sheet": "icons",
+     "frame": "everybody_now_crowd"
+    },
+    "ask": [
+     "Double booking. You, and a band called Free Parking. Same room, same night.",
+     "Biggest crowd at the door goes on last. Theirs keeps growing. No idea why."
+    ],
+    "hint": "Reach the venue with more people than Free Parking. Theirs keeps growing.",
+    "nudge": "More people than Free Parking when you reach the door. They don't slow down.",
+    "track": "Beat their crowd",
+    "rematch": "Free Parking again? They said any time. They'd better mean it.",
+    "same": "Top of the bill again, that lot. They're getting smug. I'd go again.",
+    "ends": {
+     "win": {
+      "reward": 100,
+      "crowd": 2,
+      "who": "Free Parking",
+      "toast": "You go on last. Tell Tock.",
+      "done": [
+       "Turns out they all came for somewhere to park. There isn't any. They stayed for you.",
+       "That band wants to open for you now. Nice people. Terrible name."
+      ],
+      "after": "Got a call about parking. I said there isn't any. They're coming anyway.",
+      "prop": {
+       "frame": "neon_sign",
+       "x": 662,
+       "y": 772,
+       "w": 12
+      }
+     },
+     "lose": {
+      "reward": 40,
+      "again": true,
+      "toast": "They go on last tonight. Tell Tock.",
+      "done": [
+       "They went on last. You played while half the room looked for a parking spot.",
+       "Want them again? They left their cases here. They said any time."
+      ],
+      "after": "Free Parking's cases are still here. So is the offer.",
+      "prop": {
+       "frame": "road_cases",
+       "x": 662,
+       "y": 772,
+       "w": 17
+      }
+     }
+    }
+   }
+  ],
+  "owed": [
    {
     "id": "noise",
     "title": "Noise complaint",
-    "text": "Retune 25 monsters, over any nights.",
     "goal": {
      "type": "retuned",
      "count": 25
@@ -346,7 +507,6 @@
    {
     "id": "halls",
     "title": "Fill the hall",
-    "text": "Get 60 in the crowd on one night: a full house.",
     "goal": {
      "type": "best",
      "count": 60
@@ -356,7 +516,6 @@
    {
     "id": "tour",
     "title": "On tour",
-    "text": "Play two shows in a row without a Short set.",
     "goal": {
      "type": "streak",
      "count": 2

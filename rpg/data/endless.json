@@ -39,7 +39,11 @@
     ],
     "portals": 6,
     "lootSpots": 26,
-    "music": "wild"
+    "music": "wild",
+    "made": {
+      "traps": 2,
+      "lootSpots": 44
+    }
   },
   "monsters": {
     "snapback": {
@@ -49,7 +53,6 @@
       "speed": 1.55,
       "touch": 7,
       "behave": "crawl",
-      
       "about": "A snapped string. Fast, frail, comes in swarms."
     },
     "skip_beat": {
@@ -61,7 +64,6 @@
       "behave": "hop",
       "hop": 30,
       "lunge": 54,
-      
       "about": "A record that skips. Moves only on the beat; lunges on beat one. (route-mechanics.md)"
     },
     "mud_mix": {
@@ -74,7 +76,6 @@
       "every": 8,
       "ring": 64,
       "ringDamage": 16,
-      
       "big": true,
       "about": "A muddy mix. Slow and tough; every second bar a shock ring grows round it for a bar, then hits. (route-mechanics.md)"
     }
@@ -738,5 +739,62 @@
     "boss": "Headliner incoming!",
     "lift": "The crowd lifts you back up.",
     "over": "THE ENCORE ENDS"
+  },
+  "toys": {
+    "about": "Things to play with on the designed maps (59-toys.js). on, cool and stun are in beats.",
+    "gen": {
+      "on": 32,
+      "cool": 32,
+      "radius": 120,
+      "monster": 14,
+      "stun": 1,
+      "knock": 9,
+      "line": "Speakers on! They blast on beat one."
+    },
+    "cart": {
+      "heal": 40,
+      "cool": 96,
+      "line": "Hot food. Health back!"
+    },
+    "gong": {
+      "cool": 56,
+      "radius": 200,
+      "monster": 6,
+      "stun": 3,
+      "knock": 6
+    },
+    "amp": {
+      "first": 2,
+      "every": 3,
+      "count": [
+        2,
+        3,
+        4,
+        4
+      ],
+      "radius": 160,
+      "monster": 30,
+      "stun": 2,
+      "xp": 0.5,
+      "chests": 2,
+      "line": "Sound check! Hit the marked amps to switch them on."
+    },
+    "star": {
+      "bars": 4,
+      "reach": [
+        44,
+        22
+      ],
+      "energy": 4,
+      "meter": 3
+    },
+    "pad": {
+      "steps": 38,
+      "high": 88,
+      "reach": [
+        26,
+        16
+      ]
+    }
   }
 }

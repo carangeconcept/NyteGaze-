@@ -247,6 +247,16 @@ function makeAudio(getSettings,clock){
   function swell(t,f,dur,vol,dest){ if(!ready()) return; try{ const g=ctx.createGain(); t=Math.max(t,ctx.currentTime); g.gain.value=0;
       g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+dur*.4); g.gain.linearRampToValueAtTime(.0001,t+dur); g.connect(dest||dflt);
       for(const det of [-4,5]){ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f; o.detune.value=det; o.connect(g); o.start(t); o.stop(t+dur+.05); track(o,t+dur+.1); } }catch(_){} }
+  /* ----- the chip (Dana, 22 Dec 2026: "some nice cute sound effects in there for our 8 bit feel"): a pulse wave with a real duty
+     cycle, notes stepped like an old handheld's sound chip, loudness in steps and no glide unless asked. Our own little tunes,
+     in the key the game already plays in. n: pitches one after the other; st: seconds each; o: {d duty, v0 fade per note, sl slide, vib, tri} */
+  const PULSE={}; function pulse(d){ const k=Math.round(d*1000); if(PULSE[k]) return PULSE[k]; const N=48, re=new Float32Array(N), im=new Float32Array(N); for(let i=1;i<N;i++){ re[i]=2*Math.sin(2*Math.PI*i*d)/(i*Math.PI); im[i]=2*(1-Math.cos(2*Math.PI*i*d))/(i*Math.PI); } return PULSE[k]=ctx.createPeriodicWave(re,im); }
+  function chip(t,n,st,vol,o,dest){ if(!ready()) return; o=o||{}; try{ const c=ctx.createOscillator(), g=ctx.createGain(); t=Math.max(t,ctx.currentTime); if(o.tri) c.type="triangle"; else c.setPeriodicWave(pulse(o.d||.25)); g.gain.value=0; const len=n.length*st+(o.hold||0);
+      n.forEach((f,i)=>{ const u=t+i*st; if(!f){ g.gain.setValueAtTime(0,u); return; } c.frequency.setValueAtTime(f,u); if(o.sl) c.frequency.exponentialRampToValueAtTime(f*o.sl,u+st*.95); const last=i===n.length-1, dur=st+(last?o.hold||0:0), k=Math.max(3,Math.round(dur/.016)), fl=o.fade==null?.35:o.fade; for(let q=0;q<k;q++) g.gain.setValueAtTime(vol*Math.max(0,Math.round((1-(last?1:1-fl)*q/k)*8)/8),u+q*dur/k); });
+      if(o.vib){ const l=ctx.createOscillator(), a=ctx.createGain(); l.frequency.value=o.vib; a.gain.value=n[n.length-1]*.018; l.connect(a); a.connect(c.frequency); l.start(t+len*.45); l.stop(t+len); track(l,t+len+.03); }
+      g.gain.setValueAtTime(0,t+len); c.connect(g); g.connect(dest||dflt); c.start(t); c.stop(t+len+.02); track(c,t+len+.05); }catch(_){} }
+  /* the chip's noise: hiss held and stepped down in pitch */
+  function crunch(t,n,st,vol,f,k){ for(let i=0;i<n;i++) hiss(t+i*st,st*1.05,vol*(1-i/n*.8),f*Math.pow(k||.8,i),"bandpass",.9); }
   /* a tone whose loudness is chopped by a second oscillator: rasps, squeals and warbles */
   function chop(t,f,dur,type,vol,rate,f2,depth,dest){ if(!ready()) return; try{ const o=ctx.createOscillator(), g=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain(), a=ctx.createGain(); t=Math.max(t,ctx.currentTime); g.gain.value=0;
       o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
@@ -453,13 +463,13 @@ function makeAudio(getSettings,clock){
 
   /* ----- short sounds. Every input gets one. ----- */
   const S={
-    move(){ const t=at(true); tone(t,NOTE.A5,.035,"square",.08); hiss(t,.012,.02,5000,"highpass"); },                 // menu cursor: a short tick
-    ok(){ const t=at(true); tone(t,NOTE.E5,.08,"triangle",.11,NOTE.B5); tone(t+.035,NOTE.B5,.09,"square",.03); },      // select: a bright lift
-    back(){ const t=at(true); tone(t,NOTE.D5,.08,"triangle",.1,NOTE.A4); },                                              // back: the same, falling
+    move(){ chip(at(true),[NOTE.A5],.035,.055,{d:.25}); },                 // menu cursor: a short tick
+    ok(){ chip(at(true),[NOTE.E5,NOTE.B5],.045,.06,{d:.25,hold:.05}); },      // select: a bright lift
+    back(){ chip(at(true),[NOTE.D5,NOTE.A4],.045,.055,{d:.25,hold:.03}); },                                              // back: the same, falling
     no(){ const t=at(); body(t,190,.09,.12,120); hiss(t,.03,.04,700,"bandpass",1.2); },                                 // a refused input: a dull thud (heard on a phone now)
     bump(){ const t=at(); body(t,170,.08,.1,110); hiss(t,.02,.03,500,"bandpass",1); },                                   // walked into a wall
     text(){ tone(at(),NOTE.B5,.025,"square",.05); },
-    step(soft){ const t=at(); stepN++; const j=((stepN*7)%5-2)/2, v=(soft?.017:.024)*(1+j*.12); slap(t,v,(stepN%2?1:.88)*(1+j*.025)); },   // barefoot: a soft background pat, left and right a touch apart, never twice the same (Dana: was far too loud at .09; about 11.5 dB lower on routes, 14.5 dB in town)
+    step(soft,ground){ const t=at(); stepN++; if(ground&&ground!=="grass"){ chip(t,[ground==="wood"?(stepN%2?196:220):ground==="stone"?(stepN%2?920:1040):(stepN%2?140:156)],.018,ground==="path"?.032:.024,ground==="stone"?{d:.125}:{tri:true}); if(ground==="wood") crunch(t,1,.02,.03,900); } const j=((stepN*7)%5-2)/2, v=(soft?.017:.024)*(1+j*.12); slap(t,v,(stepN%2?1:.88)*(1+j*.025)); },   // barefoot: a soft background pat, left and right a touch apart, never twice the same (Dana: was far too loud at .09; about 11.5 dB lower on routes, 14.5 dB in town)
     pick(n){ string(at(true),[NOTE.E4,NOTE.G4,NOTE.B4,NOTE.E5][clamp(n|0,0,3)],.3,.1,3600); },                          // choosing a card: one plucked note
     ready(){ const t=at(); tone(t,NOTE.E5,.08,"square",.05); tone(t+.08,NOTE.B5,.12,"square",.05); hiss(t+.08,.05,.03,6000,"highpass"); },
     /* the count-in, on the audio clock: t is a beat-clock time */
@@ -681,6 +691,25 @@ function makeAudio(getSettings,clock){
     hypeFull(){ const t=at(); [NOTE.E5,NOTE.G5,NOTE.B5,NOTE.E6].forEach((f,i)=>tone(t+i*.05,f,.16,"square",.04)); bell(t+.2,NOTE.E6,.3,.03); },
     quest(){ S.questDone(); },
     questTick(){ S.questStep(1); },
+    /* the road's own sounds, on the chip */
+    hop(){ const t=at(true); chip(t,[penta(3),penta(5),penta(7),penta(9)],.026,.05,{d:.5,sl:1.12,fade:.8}); },                             // over a cliff: boing...
+    boing(){ const t=at(true); body(t,150,.16,.16,70); chip(t+.02,[penta(2),penta(5),penta(8),penta(11),penta(14)],.032,.07,{d:.5,sl:1.2,fade:.75}); chip(t+.2,[penta(14),penta(12)],.05,.03,{d:.125,hold:.08,vib:14}); },   // a drum pad throws you: boom, boi-oi-oing
+    gong(){ const t=at(true); [98,147.5,233,311,415].forEach((f,i)=>tone(t,f,1.5-i*.2,"sine",(i<2?.055:.075-i*.008),f*.985)); chop(t,392,1.1,"triangle",.05,7,384,.35); crash(t,.045,1); chip(t,[penta(3)*.5],.05,.05,{d:.5,hold:.2}); },
+    land(){ const t=at(true); chip(t,[NOTE.E3*2,NOTE.E3*1.3],.03,.07,{d:.5}); chip(t,[NOTE.E3,NOTE.E3*.7],.035,.07,{tri:true}); crunch(t,3,.022,.08,1500,.6); },                         // ...and a small thud
+    notice(){ const t=at(true); chip(t,[penta(6),0,penta(6)],.045,.05,{d:.125}); },                                                      // a lookout has half seen you: hm?
+    spotted(){ const t=at(true); chip(t,[penta(7),penta(9),penta(12)],.045,.075,{d:.25,hold:.2,vib:16}); chip(t,[NOTE.E3*2,NOTE.G3*2,NOTE.B3*2],.045,.05,{d:.5,hold:.16}); },   // and is sure: ta-da-DA!
+    surprise(){ const t=at(true); chip(t,[penta(12),penta(10),penta(12),penta(14)],.03,.06,{d:.125,hold:.08}); crunch(t,3,.02,.08,4200,.7); },
+    den(){ const t=at(true); chip(t,[92,78,92,66],.05,.06,{d:.125,sl:.9}); crunch(t,5,.05,.05,700,.85); },                                 // the broken speaker coughs one up
+    winch(){ const t=at(true); for(let i=0;i<10;i++){ chip(t+i*.085,[penta(i%2?1:2)*.5],.03,.045,{d:.125}); crunch(t+i*.085,1,.02,.04,2600); } chip(t+.92,[NOTE.E3,NOTE.E3*.75,NOTE.E3*.5],.06,.14,{tri:true,hold:.12}); crunch(t+.92,6,.04,.1,900,.8); S.fanfare(t+1.25); },
+    crumble(){ const t=at(true); crunch(t,9,.045,.12,1700,.82); chip(t,[180,150,120,95,70],.06,.07,{tri:true}); S.fanfare(t+.5); },
+    chest(){ const t=at(true); crunch(t,2,.03,.05,1800,.8); [5,7,8,10].forEach((d,i)=>chip(t+.09+i*.07,[penta(d)],.07,.05,{d:.25,fade:.5})); S.fanfare(t+.38); },
+    /* got something for good: our own four-note cheer, over two low notes */
+    fanfare(u){ const t=typeof u==="number"?u:at(true); [[penta(7),0],[penta(7),.09],[penta(9),.18],[penta(12),.27]].forEach(q=>chip(t+q[1],[q[0]],.075,.06,{d:.25,hold:q[1]>.2?.28:0,vib:q[1]>.2?9:0,fade:.5})); chip(t,[NOTE.E3*2],.24,.045,{d:.5,fade:.6}); chip(t+.27,[NOTE.B3*2],.12,.045,{d:.5,hold:.2}); bell(t+.3,penta(12)*2,.4,.02); },
+    rustle(){ const t=at(); crunch(t,2,.028,.05,5200+((stepN*37)%5)*300,.8); },                                                        // tall grass round your knees
+    mood(k){ const t=at(true); chip(t,k==="heart"?[penta(8),penta(10)]:[penta(9)],.05,.022,{d:.125}); },
+    /* small voices */
+    critter(w){ const t=at(); if(w==="fox") chip(t,[penta(10),penta(12)],.045,.04,{d:.125,sl:1.2}); else if(w==="frog") chip(t,[penta(1),penta(1)*1.5],.05,.045,{d:.125,sl:1.25}); else if(w==="owl"){ chip(t,[penta(4)],.11,.04,{tri:true}); chip(t+.17,[penta(4),penta(3)],.1,.045,{tri:true,hold:.1}); } else if(w==="cat"){ chip(t,[penta(8)],.12,.035,{d:.25,sl:1.25}); chip(t+.12,[penta(9)*1.05],.13,.035,{d:.25,sl:.8}); } else [0,2,1,3].forEach((d,i)=>chip(t+i*.055,[penta(5+d+(stepN%3))],.04,.03,{d:.5})); },
+    glass(){ const t=at(true); hiss(t,.05,.07,6500,"highpass"); bell(t+.01,penta(12),.09,.06); bell(t+.07,penta(10),.12,.045); bell(t+.12,penta(13),.08,.03); },   // a valve breaking: a tick of noise and three small bells
     door(){ const t=at(); hiss(t,.3,.06,300,"bandpass",1.5,900); tone(t,NOTE.E3,.3,"triangle",.06); body(t+.22,170,.07,.06,120); },
     /* boss stage: a down-strum, an up-strum, a clap, the wind-up and the big release, a dodge */
     swipe(up,perfect){ const t=at(); strumAt(t,up,perfect,perfect?.11:.09,4); if(perfect){ bell(t+.02,chordNow()[3]*4,.3,.035); kick(t,.18); } else hiss(t,.03,.03,2400,"bandpass",.8); },
@@ -990,7 +1019,7 @@ const CORE_IMAGES={ dana_walk:"regions/first-stop/dana_walk.png", dana_battle:"r
   battle_bg:"regions/first-stop/battle_bg.png", cover:"ui/cover.png" };
 const CORE_DATA={ atlas:"regions/first-stop/atlas.json", world:"data/world.json", combat:"data/combat.json", battle:"data/battle.json", quests:"data/quests.json", chars:"data/characters.json", run:"data/run.json", road:"data/road.json", progress:"data/progress.json", art6:"data/art6.json", art8:"data/art8.json", art9:"data/art9.json", art11:"data/art11.json",
   npcs:"data/npcs.json", talents:"data/talents.json", pickups:"data/pickups.json", hud:"data/hud.json", endless:"data/endless.json" };   /* endless hook */   /* hud hook */   /* pickup hook */   /* setlist hook */   /* npc hook: the townspeople */   /* phase C hook */
-CORE_DATA.critters="data/critters.json";
+CORE_DATA.critters="data/critters.json"; CORE_DATA.roads="data/roads.json"; CORE_DATA.road2="data/road2.json";   /* the designed roads (41-roadmap.js) */
 CORE_DATA.onb="data/onboarding.json";   /* onboarding hook: the first night's words */   /* life hook: critters and the sky in the water */
 const AREA_DIR="data/areas/";
 
@@ -1590,8 +1619,10 @@ function flowField(m,tx,ty,cost){ const w=m.w, h=m.h, n=w*h, D=new Uint16Array(n
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=y*w+x; wall[i]=raw[i]||(x>0&&raw[i-1])||(x<w-1&&raw[i+1])||(y>0&&raw[i-w])||(y<h-1&&raw[i+w])?1:0; }
   let sx=clamp(cellX(m,tx),0,w-1), sy=clamp(cellY(m,ty),0,h-1);
   if(wall[sy*w+sx]){ let best=-1, bd=1e9; for(let dy=-10;dy<=10;dy++) for(let dx=-10;dx<=10;dx++){ const x=sx+dx, y=sy+dy; if(x<0||y<0||x>=w||y>=h||wall[y*w+x]) continue; const d=dx*dx+dy*dy; if(d<bd){ bd=d; best=y*w+x; } } if(best<0) return null; sx=best%w; sy=(best-sx)/w; }
+  let hop=null; if(m.route&&m.route.hops&&m.route.hops.length){ hop={}; for(const q of m.route.hops) (hop[q[1]]||(hop[q[1]]=[])).push(q[0]); }   /* a ledge: from below it, back to where it is hopped from */
   const B=[[],[],[],[],[]]; let cur=0, left=1; D[sy*w+sx]=0; B[0].push(sy*w+sx);
   while(left>0){ const q=B[cur%5]; if(!q.length){ cur++; continue; } const i=q.pop(); left--; if(D[i]!==cur) continue; const x=i%w, y=(i-x)/w;
+    if(hop&&hop[i]) for(const j of hop[i]) if(!wall[j]&&cur+4<D[j]){ D[j]=cur+4; B[(cur+4)%5].push(j); left++; }
     for(let k=0;k<4;k++){ const nx=x+(k===0?1:k===1?-1:0), ny=y+(k===2?1:k===3?-1:0); if(nx<0||ny<0||nx>=w||ny>=h) continue; const j=ny*w+nx; if(wall[j]) continue; const nd=cur+(cost?cost(nx,ny):1); if(nd<D[j]){ D[j]=nd; B[nd%5].push(j); left++; } } }
   return { D, w, h, wall, raw, target:{x:tx,y:ty} }; }
 /* from a point, walk downhill so many cells and say where that leads: the next stretch of the way. null when the point is cut off from the target. */
@@ -1600,6 +1631,137 @@ function flowAim(m,F,px,py,steps){ const w=F.w, h=F.h, D=F.D; let cx=clamp(cellX
   const from=D[cy*w+cx], cells=[[cx,cy]];
   for(let s=0;s<steps;s++){ let bx=cx, by=cy, bd=D[cy*w+cx]; for(let k=0;k<4;k++){ const nx=cx+(k===0?1:k===1?-1:0), ny=cy+(k===2?1:k===3?-1:0); if(nx<0||ny<0||nx>=w||ny>=h) continue; const d=D[ny*w+nx]; if(d<bd){ bd=d; bx=nx; by=ny; } } if(bx===cx&&by===cy) break; cx=bx; cy=by; cells.push([cx,cy]); }
   const T=m.grid.tile; return { x:m.grid.ox+cx*T+(T>>1), y:m.grid.oy+cy*T+(T>>1), left:D[cy*w+cx], from, cells }; }
+
+/* ===== 41-roadmap.js ===== */
+/* ---------- the designed roads (data/roads.json) ----------
+   Dana, 22 Dec 2026: "the map and movement feel pointless, i want it all to feel meaningful like the pokemon games with thought
+   out pathing". Until then the road was new every night and four fifths of it was open ground, so nothing on it asked a question.
+   A designed road is a map somebody drew. It is the same every night, so it can be learned, and what a fan opens on it stays
+   open. What changes with the night (the run's seed) is who is out: which lookouts, which sleepers, the coins and the finds.
+   This part turns the file into the same layout object the generator makes (41-route.js), so everything that already walks,
+   draws and fights on a road does so here. What is new on it: ledges (L.ledges), lookouts (sleepers with `watch`), dens
+   (L.dens) and the pieces that open (L.extra). The same seed gives the same road on every phone: whole numbers and the
+   route's own chance only. What has been opened is not part of the layout; the roadside (53-roadside.js) sets it. */
+const LEDGE_DIR={ v:"down", "^":"up", "<":"left", ">":"right" };
+function makeRoadMap(D,seed,KIT){
+  const C=RT.CELL, COLS=D.cols, ROWS=D.rows, W=COLS*C, H=ROWS*C, FN=RT.FINE, FW=W/FN, FH=H/FN, R=makeRng(mixSeed(seed>>>0,STREAM.map)), G=D.grid, M=D.marks;
+  const idx=(c,r)=>r*COLS+c, inb=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS, at=(c,r)=>inb(c,r)?G[r][c]:"#", ri=(lo,hi)=>lo+R.int(hi-lo+1), px=p=>[Math.round((p[0]+.5)*C),Math.round((p[1]+.5)*C)], one=t=>M.find(m=>m.t===t), all=t=>M.filter(m=>m.t===t);
+  const T=new Uint8Array(COLS*ROWS), kind=new Uint8Array(FW*FH).fill(K_SAFE), props=[], plants=[], folk=[], beasts=[], details=[], landmarks=[], poi=[], hazards=[], puzzles=[], gateBoxes=[], junctions=[], meadows=[], dens=[], extra=[], things=[], ledges=[], sleepers=[], zones=[], fireflies=[], sparkles=[];
+  const fillBox=(x0,y0,x1,y1,k)=>{ for(let y=Math.max(0,Math.floor(y0/FN));y<=Math.min(FH-1,Math.floor((y1-1)/FN));y++) for(let x=Math.max(0,Math.floor(x0/FN));x<=Math.min(FW-1,Math.floor((x1-1)/FN));x++) kind[y*FW+x]=k; }, fillCell=(c,r,k)=>fillBox(c*C,r*C,(c+1)*C,(r+1)*C,k);
+  const prop=(sheet,name,x,y,o)=>props.push(Object.assign({sheet,name,x:Math.round(x),y:Math.round(y)},o||{})), LM=KIT.landmarks;
+
+  /* ----- the ground ----- */
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const g=at(c,r), i=idx(c,r); T[i]=g==="#"?T_TREES:g==='"'?T_TALL:g==="o"?T_STONE:T_GRASS; if(g==="#") fillCell(c,r,K_BLOCK); else if(g==='"') fillCell(c,r,K_GRASS); }
+  /* the river, by the pixel shape the picture uses */
+  const RV=D.river, river=RV?rtCatmull(RV.pts.map(px),4):[], rhw=river.map((p,k)=>RV.hw+Math.sin(k/37)*3);
+  river.forEach((p,k)=>{ const hw=rhw[k]; for(let fy=Math.max(0,Math.floor((p[1]-hw)/FN));fy<=Math.min(FH-1,Math.floor((p[1]+hw)/FN));fy++) for(let fx=Math.max(0,Math.floor((p[0]-hw)/FN));fx<=Math.min(FW-1,Math.floor((p[0]+hw)/FN));fx++){ const x=fx*FN+4, y=fy*FN+4; if((x-p[0])*(x-p[0])+(y-p[1])*(y-p[1])<hw*hw){ kind[fy*FW+fx]=K_BLOCK; const i=idx(Math.floor(x/C),Math.floor(y/C)); if(rtDist(Math.floor(x/C)*C+16,Math.floor(y/C)*C+16,p[0],p[1])<hw-5) T[i]=T_WATER; } } });
+  const crossings=[], bridgeAt=(p,o)=>{ const q=px(p), e=KIT.crossings.bridge_h, w=e.walk, x0=q[0]-Math.round(e.size[0]/2), y0=q[1]-Math.round(e.size[1]/2); return Object.assign({kind:"bridge",dir:"east-west",cell:[Math.floor(p[0]),Math.floor(p[1])],px:q,box:[x0+w[0]-24,y0+w[1],x0+w[2]+24,y0+w[3]]},o||{}); };
+  for(const b of RV&&RV.bridges||[]){ const c=bridgeAt(b.at); crossings.push(c); fillBox(c.box[0],c.box[1],c.box[2],c.box[3],K_SAFE); for(let x=c.box[0];x<c.box[2];x+=C){ const i=idx(Math.floor(x/C),Math.floor(c.px[1]/C)); if(T[i]===T_WATER) T[i]=T_BRIDGE; } }
+
+  /* ----- the ways: only drawn, and how far along a place is. Where one may walk is the grid's business ----- */
+  const main=rtCatmull(D.main.map(px),4), ms=rtArc(main), mainLen=ms[ms.length-1], mainCells=rtLineCells(main).filter(c=>inb(c[0],c[1]));
+  const paths=[{kind:"main",pts:main,hw:30,hwVar:3,cells:mainCells}].concat((D.paths||[]).map(p=>{ const pts=rtCatmull(p.pts.map(px),4); return { kind:p.kind, pts, hw:p.kind==="trail"?12:22, hwVar:p.kind==="trail"?2:3, cells:rtLineCells(pts) }; }));
+  for(const p of paths) for(const c of p.cells){ const i=idx(c[0],c[1]); if(inb(c[0],c[1])&&(T[i]===T_GRASS||(T[i]===T_TALL&&p.kind==="main"))) T[i]=p.kind==="trail"?T_TRAIL:T_PATH; }
+  const nearMain=(x,y)=>{ let b=0, bd=1e18; for(let i=0;i<main.length;i+=3){ const d=(main[i][0]-x)*(main[i][0]-x)+(main[i][1]-y)*(main[i][1]-y); if(d<bd){ bd=d; b=i; } } return ms[b]/mainLen; };
+
+  /* ----- the venue ----- */
+  const VM=one("venue"), vart=VM&&VM.art&&KIT.venue2?VM.art:null, VE=vart?KIT.venue2:KIT.venue, vc=VM?VM.at:[-400,-400], vox=vc[0]*C-VE.anchor[0], voy=vc[1]*C-VE.anchor[1], vw=VE.size[0], vh=VE.size[1];
+  if(!vart) for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const ox=Math.min(vox+vw,(c+1)*C)-Math.max(vox,c*C), oy=Math.min(voy+vh,(r+1)*C)-Math.max(voy,r*C); if(ox>0&&oy>0&&ox*oy>=.45*C*C&&T[idx(c,r)]!==T_TREES) T[idx(c,r)]=T_STONE; }
+  if(VM) for(const b of VE.blocks) fillBox(vox+b[0],voy+b[1],vox+b[2],voy+b[3],K_BLOCK);
+
+  /* ----- pieces that stand on it ----- */
+  const claimed=new Uint8Array(COLS*ROWS), claim=(c0,r0,c1,r1)=>{ for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) if(inb(c,r)) claimed[idx(c,r)]=1; };
+  function stand(name,p){ const e=LM[name], q=px(p), w=e.size[0], h=e.size[1], x0=Math.round(q[0]-w/2), y0=Math.round(q[1]-h/2), l={ name, x:q[0], y:q[1], tl:[x0,y0], box:[Math.floor(x0/C),Math.floor(y0/C),Math.floor((x0+w-1)/C),Math.floor((y0+h-1)/C)], approach:[x0+e.approach[0],y0+e.approach[1]] };
+    l.poi=POI_OF[name]||name; landmarks.push(l); claim(l.box[0],l.box[1],l.box[2],l.box[3]); for(const b of e.blocks||[]) fillBox(x0+b[0],y0+b[1],x0+b[2],y0+b[3],K_BLOCK); poi.push({type:l.poi,landmark:name,x:l.x,y:l.y,approach:l.approach.slice(),cell:[Math.floor(l.approach[0]/C),Math.floor(l.approach[1]/C)],reach:"designed",f:nearMain(l.x,l.y)}); return l; }
+  const FAR={x:-9999,y:-9999,tl:[-9999,-9999],bench:[-9999,-9999],approach:[-9999,-9999],light:0,none:true}, fire=one("campfire")?stand("campfire",one("campfire").at):FAR, sp=LM.campfire.spot; if(!fire.none) fire.bench=[fire.tl[0]+Math.round((sp[0]+sp[2])/2),fire.tl[1]+Math.round((sp[1]+sp[3])/2)]; if(!fire.none) fire.light=3*C;
+  for(const m of all("meadow")) meadows.push(stand("flower_meadow",m.at));
+  for(const m of all("piece")) stand(m.name,m.at);
+  for(const m of all("den")){ const l=stand(m.art||"fallen_speaker",m.at); dens.push({ i:dens.length, x:l.x, y:l.y, mouth:l.approach.slice(), stock:m.stock||12, room:m.room||9 }); }
+
+  /* ----- what blasts, bites and blocks ----- */
+  function addStack(c,r,dir,o){ const h=Object.assign({type:"stack",cell:[c,r],x:c*C+16,y:r*C+26,dir,dir0:dir,wide:3,long:4},o||{}); h.f=nearMain(h.x,h.y); hazards.push(h); fillBox(h.x-11,h.y-14,h.x+11,h.y,K_BLOCK); claim(c-1,r-1,c+1,r+1); return h; }
+  /* a gate and a bus yard come as a pair (puzzles 0 and 1); a small map can leave both out */
+  const gm=one("gate"), bm=one("bus"), pair=!!(gm&&bm); if(pair){ const [gc,gr]=gm.gate, n=gm.turns||1, st=addStack(gm.stack[0],gm.stack[1],STACK_DIRS[(STACK_DIRS.indexOf(gm.want)-n+4)%4],{puzzle:"demo",demo:true}); st.want=gm.want;
+    puzzles.push({ type:"aim_the_stack", level:"easy", demo:true, x:gc*C+16, y:gr*C+26, gate:[gc,gr], fence:gm.fence, stack:hazards.length-1, want:gm.want, turns:n, guards:"the gate road", auto:3, keep:gm.keep||null, f:nearMain(gc*C+16,gr*C+16) }); }
+  let bus=Object.assign({pen:null,gate:null},FAR); if(pair){ const [c0,r0,c1,r1]=bm.pen, [gx,gy]=bm.gate, e=LM.wrecked_bus, bc=(c0+c1)>>1, tl=[bc*C+16-Math.round(e.size[0]/2),(r0+1)*C+4], st=addStack(bm.stack[0],bm.stack[1],STACK_DIRS[(4-(bm.turns||2))%4],{puzzle:"bus"}); st.want="up";
+    bus={ name:"wrecked_bus", x:tl[0]+Math.round(e.size[0]/2), y:tl[1]+Math.round(e.size[1]/2), tl, box:[c0,r0,c1,r1], approach:[tl[0]+e.approach[0],tl[1]+e.approach[1]], pen:bm.pen, gate:bm.gate, poi:"wrecked_bus", f:nearMain(gx*C,gy*C) }; landmarks.push(bus); claim(c0,r0,c1,r1);
+    poi.push({type:"wrecked_bus",landmark:"wrecked_bus",x:bus.x,y:bus.y,approach:bus.approach.slice(),cell:[Math.floor(bus.approach[0]/C),Math.floor(bus.approach[1]/C)],reach:"through the gate",f:bus.f});
+    for(const b of e.blocks||[]) fillBox(tl[0]+b[0],tl[1]+b[1],tl[0]+b[2],tl[1]+b[3],K_BLOCK);
+    puzzles.push({ type:"aim_the_stack", level:"harder", x:gx*C+16, y:gy*C+26, gate:[gx,gy], fence:[], stack:hazards.length-1, want:"up", turns:bm.turns||2, guards:"wrecked_bus", f:bus.f });
+    for(let c=c0;c<=c1;c++){ fillCell(c,r0,K_BLOCK); prop("nature",(c-c0)%2?"pine_tall":"oak_wide",c*C+16,r0*C+30,{pen:true,line:true}); if(c!==gx){ fillCell(c,r1,K_BLOCK); prop("details",(c===c0+1||c===c1-1)?"fence_broken":"fence_piece",c*C+16,r1*C+26,{pen:true}); } }
+    for(let r=r0+1;r<r1;r++) for(const c of [c0,c1]){ fillCell(c,r,K_BLOCK); prop("nature",(r-r0)%3===0?"boulder_big":(r-r0)%3===1?"bush":"mossy_rock",c*C+16,r*C+30,{pen:true,line:true}); } }
+  for(const pz of puzzles){ for(const [c,r] of pz.fence){ fillBox(c*C,r*C+12,(c+1)*C,r*C+28,K_BLOCK); prop("details","fence_piece",c*C+16,r*C+28,{puzzle:true}); } const [c,r]=pz.gate; pz.box=pz.demo?[c*C,r*C+12,(c+1)*C,r*C+28]:[c*C,r*C,(c+1)*C,(r+1)*C]; if(pz.demo&&KIT.bits){ pz.wide=true; pz.box=[(c-1)*C,r*C+12,(c+2)*C,r*C+28]; } gateBoxes.push(pz.box); }
+  for(const m of all("stack")) if(m.dir) addStack(m.at[0],m.at[1],m.dir,{});
+  for(const m of all("patch")){ const [c,r]=m.at; hazards.push({type:"patch",cell:[c,r],x:c*C+C,y:r*C+C,size:2,f:nearMain(c*C,r*C)}); claim(c,r,c+1,r+1); }
+
+  /* ----- ledges: a low bank that is hopped one way. Sixteen pixels of it are solid; a push that way jumps it ----- */
+  { const seen=new Uint8Array(COLS*ROWS); for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const dir=LEDGE_DIR[at(c,r)]; if(!dir||seen[idx(c,r)]) continue; const v=DIRS[dir]; let n=0; if(v.y){ while(LEDGE_DIR[at(c+n,r)]===dir){ seen[idx(c+n,r)]=1; n++; } } else while(LEDGE_DIR[at(c,r+n)]===dir){ seen[idx(c,r+n)]=1; n++; }
+      const box=v.y?[c*C,r*C,(c+n)*C,r*C+40]:v.x<0?[c*C-8,r*C,c*C+32,(r+n)*C]:[c*C,r*C,c*C+40,(r+n)*C]; fillBox(box[0],box[1],box[2],box[3],K_BLOCK); ledges.push({dir,box,cells:n}); claim(v.y?c-1:c-2,v.y?r-2:r-1,v.y?c+n:c+2,v.y?r+2:r+n); } }
+
+  /* ----- what can be opened, and what lies in the places behind it ----- */
+  const thing=(type,key,x,y,w,h,o)=>things.push(Object.assign({type,key,rect:[Math.round(x-w/2),Math.round(y-h),Math.round(x+w/2),Math.round(y)]},o||{}));
+  for(const m of M){ if(m.t==="barrier"||m.t==="block"){ const [c0,r0,c1,r1]=m.box, tall=r1>r0, box=tall?[c0*C+4,r0*C,(c1+1)*C-4,(r1+1)*C]:[c0*C,r0*C+6,(c1+1)*C,(r1+1)*C-2], e={ id:m.id, kind:m.t, box, art:m.art, at:[] }; { const gap=tall?1.5:2.5, len=tall?r1-r0+1:c1-c0+1, n=Math.max(1,Math.round(len/gap)); for(let i=0;i<n;i++){ const k=(i+.5)*len/n; e.at.push(tall?[(c0+.5)*C+(i%2?5:-5),Math.round((r0+k)*C)+14]:[Math.round((c0+k)*C),(r1+1)*C-2+(i%2?3:0)]); } } extra.push(e); claim(c0-1,r0-1,c1+1,r1+1);
+        if(m.t==="block") things.push({type:"block",key:"block_"+m.id,rect:box.slice(),id:m.id,who:m.who,pages:m.text,done:m.done}); }
+    else if(m.t==="bridge") extra.push(Object.assign(bridgeAt(m.at),{ id:m.id, kind:"footbridge" }));
+    else if(m.t==="winch"){ const q=px(m.at); extra.push({id:m.id,kind:"winch",x:q[0],y:q[1]+10,box:null}); fillBox(q[0]-12,q[1]-4,q[0]+12,q[1]+10,K_BLOCK); thing("winch","winch_"+m.id,q[0],q[1]+12,30,24,{id:m.id,pages:m.text,done:m.done}); claim(Math.floor(m.at[0])-1,Math.floor(m.at[1])-1,Math.floor(m.at[0])+1,Math.floor(m.at[1])+1); }
+    else if(m.t==="winchcase"){ const q=px(m.at); thing("note","note_"+m.id,q[0]-26,q[1]+50,30,100,{id:m.id,pages:m.text}); }
+    else if(m.t==="chest"){ const q=px(m.at); extra.push({id:"chest_"+m.id,kind:"chest",x:q[0],y:q[1]+10,box:null}); fillBox(q[0]-14,q[1]-6,q[0]+14,q[1]+10,K_BLOCK); thing("chest","chest_"+m.id,q[0],q[1]+12,32,26,{id:"chest_"+m.id,money:m.money|0}); claim(Math.floor(m.at[0])-1,Math.floor(m.at[1])-1,Math.floor(m.at[0])+1,Math.floor(m.at[1])+1); }
+    else if(m.t==="sign"){ const q=px(m.at); if(KIT.bits&&!m.plain) prop("bits","signpost",q[0],q[1]+10,{post:true}); else prop("details","signpost_blank",q[0],q[1]+10,{post:true}); fillBox(q[0]-7,q[1]+2,q[0]+7,q[1]+10,K_BLOCK); thing("sign","sign_"+things.length,q[0],q[1]+12,20,20,{pages:m.text,art:true}); claim(Math.floor(m.at[0]),Math.floor(m.at[1]),Math.floor(m.at[0]),Math.floor(m.at[1])); } }
+
+  /* ----- lamps and the like, fans on their way to the show, animals ----- */
+  for(const m of all("prop")) for(const p of m.many||[m.at]){ const q=px(p), w=(KIT.bits&&KIT.bits[m.name]||[24])[0], h=m.name==="bulbs"?0:Math.min(16,Math.round(w*.34)); prop("bits",m.name,q[0],q[1]+10,{post:true}); if(h) fillBox(q[0]-h,q[1]-1,q[0]+h,q[1]+10,K_BLOCK); else for(const s of [-1,1]) fillBox(q[0]+s*40-5,q[1]+1,q[0]+s*40+5,q[1]+10,K_BLOCK); claim(Math.floor(p[0]),Math.floor(p[1]),Math.floor(p[0]),Math.floor(p[1])); }
+  const portals=all("portal").map(m=>{ const q=px(m.at); claim(Math.floor(m.at[0])-1,Math.floor(m.at[1])-1,Math.floor(m.at[0])+1,Math.floor(m.at[1])+1); return [q[0],q[1]+6]; }), shutters=all("shutter").map(m=>{ const b=m.box; claim(b[0],b[1]-1,b[2],b[3]+1); return { id:m.id, box:[b[0]*C,b[1]*C+8,(b[2]+1)*C,(b[3]+1)*C] }; }), levers=all("lever").map(m=>{ const q=px(m.at); fillBox(q[0]-20,q[1]-2,q[0]+20,q[1]+12,K_BLOCK); claim(Math.floor(m.at[0])-1,Math.floor(m.at[1])-1,Math.floor(m.at[0])+1,Math.floor(m.at[1])+1); return { id:m.id, x:q[0], y:q[1]+12 }; });
+  const toys=all("toy").map((m,i)=>toyMark(m,i,px,fillBox,claim)), gifts=all("shutter").filter(m=>m.gift).map(m=>{ claim(Math.floor(m.gift[0]),Math.floor(m.gift[1]),Math.floor(m.gift[0]),Math.floor(m.gift[1])); return { id:m.id, at:px(m.gift) }; });
+  for(const m of all("folk")){ const q=px(m.at); folk.push({who:m.who,x:q[0],y:q[1]+10}); fillBox(q[0]-8,q[1]+2,q[0]+8,q[1]+10,K_BLOCK); claim(Math.floor(m.at[0]),Math.floor(m.at[1]),Math.floor(m.at[0]),Math.floor(m.at[1])); if(m.text) thing("folk","folk_"+folk.length,q[0],q[1]+12,26,26,{pages:m.text}); }
+  for(const m of all("wish")){ const q=px(m.at); thing("wish","wish",q[0],q[1]+16,70,40,{at:{x:q[0],y:q[1]}}); }
+  for(const m of all("beast")){ const q=px(m.at); beasts.push({who:m.who,x:q[0],y:q[1]+8,r:m.r||0}); }
+
+  { const q=one("start").at.map(Math.floor); claim(q[0]-3,q[1]-2,q[0]+2,q[1]+3); }   /* nothing grows where you arrive */
+  /* ----- who is out tonight ----- */
+  const open=(x,y)=>{ for(let b=y-12;b<=y+6;b+=6) for(let a=x-14;a<=x+14;a+=7){ const fx=Math.floor(a/FN), fy=Math.floor(b/FN); if(fx<0||fy<0||fx>=FW||fy>=FH||kind[fy*FW+fx]===K_BLOCK) return false; } return true; };
+  let sid=0, gid=0; for(const m of all("spotter")){ const roll=R.next(); if(!m.always&&roll<.22) continue; const q=px(m.at), g=gid++, f=nearMain(q[0],q[1]), walk=m.walk?[q,px(m.walk)]:null, face=m.face||(walk?(Math.abs(walk[1][0]-q[0])>Math.abs(walk[1][1]-q[1])?"right":"down"):"down"), v=DIRS[face];
+    sleepers.push({id:"s"+sid++,x:q[0],y:q[1],f,kind:m.kind,watch:{g,face,see:m.see||5,walk,home:q.slice()}});
+    (m.group||[]).forEach((k,n)=>{ const s=n%2?-1:1, back=26+8*(n>>1), side=(24+10*(n>>1))*s, x=q[0]-v.x*back+(v.y?side:0), y=q[1]-v.y*back+(v.x?side:0), off=[[x-q[0],y-q[1]],[v.y?side:0,v.x?side:0],[v.y?-side:0,v.x?-side:0],[-v.x*back,-v.y*back],[0,0]].find(o=>open(q[0]+o[0],q[1]+o[1]))||[0,0]; sleepers.push({id:"s"+sid++,x:q[0]+off[0],y:q[1]+off[1],f,kind:k,watch:{g,face,see:0,walk,home:q.slice(),off}}); }); }
+  for(const z of all("zone")){ const [c0,r0,c1,r1]=z.box, cells=[]; for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) if(at(c,r)==='"') cells.push([c,r]); if(!cells.length) continue; const cx=(c0+c1+1)*C/2, cy=(r0+r1+1)*C/2; zones.push({type:"tall_grass",x:Math.round(cx),y:Math.round(cy),r:Math.round(Math.max(c1-c0,r1-r0)*C/2),cells:cells.length});
+    const mine=[]; for(let t=0;t<40&&mine.length<z.sleepers;t++){ const c=cells[R.int(cells.length)], x=c[0]*C+16, y=c[1]*C+22; if(mine.some(s=>rtDist(s[0],s[1],x,y)<3.2*C)) continue; mine.push([x,y]); const f=nearMain(x,y); sleepers.push({id:"s"+sid++,x,y,f,kind:f<1/3?"ear_worm":f<2/3?["ear_worm","ear_worm","clip_bat"][R.int(3)]:["ear_worm","clip_bat","amp_ghost"][R.int(3)]}); }
+    for(let k=1+Math.floor(cells.length/40);k>0;k--) fireflies.push({x:Math.round(cx+ri(-(c1-c0)*12,(c1-c0)*12)),y:Math.round(cy+ri(-(r1-r0)*12,(r1-r0)*12)),phase:ri(0,3)*250}); }
+
+  /* ----- the trees. A wall south of open ground is kept low (bushes, stones), so nobody is ever hidden behind a crown ----- */
+  const wood=rtNoise(D.look==null?77:D.look,7*C), treeAt=(c,r)=>at(c,r)==="#"&&T[idx(c,r)]===T_TREES, openAt=(c,r)=>inb(c,r)&&!treeAt(c,r)&&T[idx(c,r)]!==T_WATER;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ if(!treeAt(c,r)) continue; const h=rtHash(c,r,31), x=c*C+16+(h%9)-4, y=r*C+30-((h>>>4)%5), w=wood(x,y);
+    /* a hedge: bushes shoulder to shoulder, in three staggered rows, with a stone here and there */
+    if(openAt(c,r-1)||openAt(c,r-2)){ const a=(r%2)*8; for(const [ox,oy] of [[-9+a,-15],[7+a,-14],[-1-a+8,-1]]) prop("nature",(h>>>7)%11===0&&ox===-9+a?"boulder_big":"bush",c*C+16+ox+((h>>>3)%3)-1,r*C+30+oy,{line:true}); continue; }
+    if((c+r)%2){ if((h>>>5)%2||openAt(c-1,r)||openAt(c+1,r)||openAt(c,r+1)) prop("nature","bush",x,y,{line:true}); continue; }
+    prop("nature",w>.58?["pine_tall","pine_tall","tree_b"][(h>>>7)%3]:w<.42?["oak_wide","tree_a","oak_wide"][(h>>>7)%3]:["tree_a","tree_b","oak_wide","pine_tall"][(h>>>7)%4],x,y,{line:true}); }
+
+  /* which trees grow where: a grove (a box and its trees) gives a place a look of its own; elsewhere old and new woods mix */
+  { const G2=all("grove"); if(KIT.flora) for(let i=props.length-1;i>=0;i--){ const p=props[i]; if(p.sheet!=="nature"||!p.line||p.pen||p.name==="bush"||p.name==="boulder_big") continue; const c=p.x/C, r=(p.y-20)/C, h=rtHash(Math.round(p.x),Math.round(p.y),77)>>>0, g=G2.find(q=>c>=q.box[0]&&c<=q.box[2]+1&&r>=q.box[1]&&r<=q.box[3]+1), T2=g?g.trees:["pine_great","oak_giant","",""]; const n=T2[h%T2.length]; if(n){ p.sheet="flora"; p.name=n; } }
+    /* ferns, flowers and bells at the feet of the woods. Nobody is stopped by them */
+    if(KIT.flora) for(let r=2;r<ROWS-2;r++) for(let c=2;c<COLS-2;c++){ if(at(c,r)!=="."||claimed[idx(c,r)]||T[idx(c,r)]!==T_GRASS) continue; const h=rtHash(c,r,91)>>>0, side=treeAt(c-1,r)||treeAt(c+1,r)||treeAt(c,r-1); if(!side||h%4) continue; const g=G2.find(q=>c>=q.box[0]&&c<=q.box[2]&&r>=q.box[1]&&r<=q.box[3]), P2=g&&g.plants||["ferns","ferns","flowerbush","bells"]; plants.push({sheet:"flora",name:P2[(h>>>5)%P2.length],x:c*C+16+((h>>>9)%11)-5,y:r*C+18+((h>>>13)%9)}); claimed[idx(c,r)]=1; } }
+
+  /* ----- the way in, posts and small things ----- */
+  const sm=one("start"), start=px(sm.at), gate=[0,Math.floor(sm.at[1])]; if(!D.id){ fillBox(0,(gate[1]-2)*C,C,(gate[1]+3)*C,K_BLOCK); for(const s of [-2,2]) prop("details","fence_piece",C*2.4,(gate[1]+s)*C+14,{gate:true}); prop("anim","lantern",C*2.9,(gate[1]-2)*C+10,{post:true}); fillBox(C*2.9-7,(gate[1]-2)*C+2,C*2.9+7,(gate[1]-2)*C+10,K_BLOCK); }
+  const sg=[start[0]+20,start[1]-44]; if(!D.id){ prop("details","signpost_blank",sg[0],sg[1],{post:true,sign:"gate"}); fillBox(sg[0]-7,sg[1]-8,sg[0]+7,sg[1],K_BLOCK); }
+  const det=(name,x,y)=>{ const c=Math.floor(x/C), r=Math.floor(y/C); if(inb(c,r)&&T[idx(c,r)]===T_GRASS&&!claimed[idx(c,r)]) details.push({sheet:"details",name,x:Math.round(x),y:Math.round(y)}); }, FLOW=["flowers_red","flowers_yellow","flowers_violet","flowers_white"], NAT=["pebbles","weeds","mushrooms_small","pebbles_tufts","weeds"];
+  for(let r=1;r<ROWS-1;r++) for(let c=1;c<COLS-1;c++){ if(at(c,r)!=="."||claimed[idx(c,r)]) continue; const way=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(q=>{ const k=inb(c+q[0],r+q[1])?T[idx(c+q[0],r+q[1])]:0; return k===T_PATH||k===T_TRAIL||k===T_STONE; }); if(way) continue; const edge=treeAt(c-1,r)||treeAt(c+1,r)||treeAt(c,r-1)||treeAt(c,r+1), h=rtHash(c,r,63); if(edge?h%3===0:h%8===0){ const f=edge&&(h>>>5)%3===0; for(let k=0;k<(f?3:1+(h>>>3)%2);k++) det(f?FLOW[(h>>>8)%4]:NAT[(h>>>8+k)%5],c*C+4+((h>>>4+k*3)%24),r*C+10+((h>>>6+k*2)%20)); } }
+  for(const p of paths){ for(let k=10;k<p.pts.length-10;k+=34+(rtHash(k,3,p.pts.length)%14)){ const q=p.pts[k], n=p.pts[k+1], l=rtDist(q[0],q[1],n[0],n[1])||1, s=k%2?1:-1, off=(p.hw+9)*s; det(["pebbles_tufts","weeds","pebbles"][k%3],q[0]-(n[1]-q[1])/l*off,q[1]+(n[0]-q[0])/l*off+8); } }
+  for(const l of landmarks) if(["market_stalls","campfire","fallen_speaker","ruined_stage"].includes(l.name)) for(let k=0;k<3;k++) details.push({sheet:"details",name:k%2?"speaker_cone":"torn_flyer",x:l.approach[0]+ri(-44,44),y:l.approach[1]+ri(6,28)});
+  for(let k=20;k<river.length;k+=ri(60,100)) sparkles.push({x:Math.round(river[k][0]+ri(-14,14)),y:Math.round(river[k][1]+ri(-10,10)),phase:ri(0,3)*250});
+
+  /* ----- how far along every cell is ----- */
+  const prog=new Float32Array(COLS*ROWS).fill(-1), bq=[]; { let a=0; for(const cc of mainCells){ const cx=cc[0]*C+16, cy=cc[1]*C+16; while(a<main.length-1&&rtDist(main[a][0],main[a][1],cx,cy)>C) a++; const i=idx(cc[0],cc[1]); if(prog[i]<0){ prog[i]=ms[Math.min(a,main.length-1)]/mainLen; bq.push(i); } } }
+  for(const wet of [false,true]){ if(wet) for(let i=0;i<prog.length;i++) if(prog[i]>=0) bq.push(i); for(let h=0;h<bq.length;h++){ const i=bq[h], c=i%COLS, r=(i-c)/COLS; for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){ const c2=c+d[0], r2=r+d[1]; if(inb(c2,r2)&&prog[idx(c2,r2)]<0&&(wet||(T[idx(c2,r2)]!==T_TREES&&T[idx(c2,r2)]!==T_WATER))){ prog[idx(c2,r2)]=prog[i]; bq.push(idx(c2,r2)); } } } bq.length=0; }
+
+  const door=VE.doorAt?[vox+VE.doorAt[0],voy+VE.doorAt[1]]:[vox+Math.round((VE.door[0]+VE.door[2])/2),voy+VE.door[3]+10];
+  /* where a ledge lets you through, for the guide arrow's field (40-map.js flowField): from a cell above it to one below */
+  const hops=[]; for(const l of ledges){ const v=DIRS[l.dir], b=l.box, n=v.y?(b[2]-b[0])/FN:(b[3]-b[1])/FN; for(let k=2;k<n-2;k++){ const x=v.y?b[0]/FN+k:v.x>0?b[2]/FN+2:b[0]/FN-3, y=v.y?(v.y>0?b[3]/FN+2:b[1]/FN-3):b[1]/FN+k, x0=v.y?x:v.x>0?b[0]/FN-3:b[2]/FN+2, y0=v.y?(v.y>0?b[1]/FN-3:b[3]/FN+2):y; hops.push([y0*FW+x0,y*FW+x]); } }
+  return { designed:true, name:D.name, seed:seed>>>0, cols:COLS, rows:ROWS, cell:C, size:[W,H], config:["W","E"], gate:{cell:gate,side:"west",dir:[1,0],px:[16,gate[1]*C+16],deco:{edge:"west",x:C*2.4,y:gate[1]*C+16}}, start:{x:start[0],y:start[1],facing:sm.face||"right"},
+    coinMarks:all("coins").map(m=>({v:m.v||1,big:!!m.big,always:!!m.always,pts:m.pts.map(px)})), cacheMarks:all("cache").flatMap(m=>(m.many||[m.at]).map(px)), portals, shutters, levers, toys, gifts, arena:D.id?{id:D.id,name:D.name}:null, venue:{art:vart,x:vc[0]*C,y:vc[1]*C,tl:[vox,voy],door:[vox+VE.door[0],voy+VE.door[1],vox+VE.door[2],voy+VE.door[3]],doorAt:door,approach:[vox+VE.approach[0],voy+VE.approach[1]],yard:[vox+VE.yard[0],voy+VE.yard[1],vox+VE.yard[2],voy+VE.yard[3]]},
+    terrain:T, kind, encoreKind:null, fw:FW, fh:FH, prog, main:{pts:main,arc:ms,len:mainLen,cells:mainCells}, paths, junctions, river:{pts:river,hw:rhw,island:null,ns:true}, ponds:[], crossings, landmarks, poi, campfire:fire, bus, meadows, hazards, puzzles, gateBoxes, sleepers, zones, floors:all("floor"), views:all("view"), props, plants, folk, beasts, details, fireflies, sparkles, shadows:true,
+    ledges, dens, extra, things, hops, safe:{cells:6,until:.05}, stops:{always:[],dealt:[]}, attempts:1, rejected:{},
+    stats:{ mainLen:Math.round(mainLen), tallShare:0, tallCells:0, patches:zones.length, sleepers:sleepers.length, props:props.length, details:details.length, crossings:crossings.map(c=>c.kind), ponds:0, loops:1, spurs:0, trails:0, hazards:hazards.length, landmarks:landmarks.length } }; }
+/* a designed road made the way the world asks for a route: one step is enough */
+const roadMapMaker=(D,seed,KIT)=>({ tries:()=>1, step:()=>makeRoadMap(D,seed,KIT) });
 
 /* ===== 41-route.js ===== */
 /* ---------- route: a wild route made from a seed ----------
@@ -2035,7 +2197,8 @@ function routeArea(L,def){ const C=L.cell, things=[], T2=(type,key,rect,pages,mo
   const b=L.bus; T2("stash","bus",[b.approach[0]-40,b.approach[1]-30,b.approach[0]+40,b.approach[1]-6],def.bus&&def.bus.pages||["A wrecked tour bus."]);
   const st=L.poi.find(p=>p.type==="stalls"); if(st){ const a=st.approach; T2("shop","stalls",[a[0]-24,a[1]-30,a[0]+24,a[1]-4],["The market stalls."],{shop:"road"}); }   /* integration: the wandering merchant (phase C's road prices) */
   const g=L.props.find(p=>p.sign==="gate"); if(g) T2("sign","sign_gate",[g.x-9,g.y-10,g.x+9,g.y],def.gate&&def.gate.pages||["The road."],{art:true});
-  const solids=L.gateBoxes.map(bx=>bx.slice());
+  const solids=L.gateBoxes.map(bx=>bx.slice()); for(const e of L.extra||[]){ e.solid=solids.length; solids.push(e.box&&e.kind!=="footbridge"?e.box.slice():[-9,-9,-9,-9]); }   /* designed roads: what can be opened (41-roadmap.js) */
+  for(const t of L.things||[]) T2(t.type,t.key,t.rect,t.pages||[],Object.assign({},t));
   return { id:def.id, name:def.name||"The road", music:def.music||"wild", w:L.fw, h:L.fh, kind:L.kind, things, spots:{t:{x:L.start.x,y:L.start.y}}, grid:{tile:RT.FINE,ox:0,oy:0,feet:4}, ground:null, sprites:[], solids, exits:[],
     wild:{kinds:(def.wild&&def.wild.kinds)||[],max:(def.wild&&def.wild.max)||9,band:null}, start:{room:def.id,x:L.start.x,y:L.start.y,facing:L.start.facing}, respawn:{room:def.id,x:L.start.x,y:L.start.y,facing:L.start.facing}, warnings:[], images:[], pxW:L.size[0], pxH:L.size[1], route:L, generated:true }; }
 
@@ -2044,6 +2207,14 @@ function routeArea(L,def){ const C=L.cell, things=[], T2=(type,key,rect,pages,mo
    anything here never changes the route a seed gives. Tufts: about 11 for every 100 cells of open short grass, never two
    within 34 pixels, fewer where the lawn is lit (that is where the flowers go); some are drawn mirrored. Coins: short
    clusters at the places worth finding (see below), and a few caches to open. */
+/* Nytecoin on a designed road (Dana, 22 Dec 2026: "make the coins feel more meaningful too"). Every coin was put there by hand and
+   says something: a line of them points at a place worth finding, a few hang over a cliff so the jump is paid, and the ones worth
+   more lie where a lookout looks or a speaker blasts. Tonight's seed picks which of the lines are out, two or three big coins in
+   the hardest places, and three road cases. Finishing a line pays a little more, and finding every line pays again. */
+const COIN_NIGHT={ trails:9, big:3, caches:3, bonus:2, all:15 };
+function routeDrawnCoins(L){ const R=makeRng(mixSeed(L.seed,hashStr("coins"))), deal=(a,n)=>{ const q=a.slice(); for(let i=q.length-1;i>0;i--){ const j=R.int(i+1), t=q[i]; q[i]=q[j]; q[j]=t; } return q.slice(0,n); }, M=L.coinMarks, always=M.filter(m=>!m.big&&m.always), lines=always.concat(deal(M.filter(m=>!m.big&&!m.always),COIN_NIGHT.trails-always.length)), big=deal(M.filter(m=>m.big),COIN_NIGHT.big);
+  L.coins=lines.concat(big).map(m=>m.pts.map(p=>p.slice())); L.coinVals=lines.concat(big).map(m=>m.v); L.coinBig=lines.concat(big).map(m=>m.big); L.coinValue=1; L.coinSpots=[];
+  L.caches=deal(L.cacheMarks,COIN_NIGHT.caches).map((p,i)=>({id:i,x:p[0],y:p[1],where:"drawn",money:6+R.int(5),roll:R.int(1000)})); L.stats.special=big.length; L.stats.coins=L.coins.reduce((n,t)=>n+t.length,0); return L; }
 function routeScatter(L,KIT){ const C=L.cell, COLS=L.cols, T=L.terrain, FW=L.fw, FN=RT.FINE, LW=KIT.lawn||{}, R=makeRng(mixSeed(L.seed,hashStr("lawn"))), ri=(lo,hi)=>lo+R.int(hi-lo+1), pick=a=>a[R.int(a.length)];
   const tc=LW.tone_cells||[150,52], tm=LW.tone_mix||[.65,.35], n1=rtNoise(L.seed^0x15,tc[0]), n2=rtNoise(L.seed^0x16,tc[1]), tone=(x,y)=>tm[0]*n1(x,y)+tm[1]*n2(x,y);
   const walk=(x,y)=>x>=0&&y>=0&&x<L.size[0]&&y<L.size[1]&&L.kind[Math.floor(y/FN)*FW+Math.floor(x/FN)]!==K_BLOCK, open=[]; for(let i=0;i<T.length;i++) if(T[i]===T_GRASS) open.push(i);
@@ -2055,6 +2226,7 @@ function routeScatter(L,KIT){ const C=L.cell, COLS=L.cols, T=L.terrain, FW=L.fw,
   for(let n=Math.round(screens*(LW.flower_groups_per_screen||1.5)*1.6),t=0;n>0&&t<4000;t++){ const i=open[R.int(open.length)], x=(i%COLS)*C+R.int(C), y=Math.floor(i/COLS)*C+10+R.int(C-10); if(!walk(x,y)) continue; if(tone(x,y)<.5&&R.next()<.7) continue; n--;
     for(let k=ri(2,3);k>0;k--){ const px=x+ri(-22,22), py=y+ri(-14,14); if(walk(px,py)){ L.details.push({sheet:"details",name:pick(FL),x:px,y:py,group:"lawn_flowers",mirror:R.next()<.5}); flowers++; } } }
   L.stats.tufts=tufts; L.stats.lawnFlowers=flowers;
+  if(L.coinMarks&&!L.arena) return routeDrawnCoins(L);
   /* Nytecoin: every coin on ground that can be walked, clear of gates and hazards */
   const RC=makeRng(mixSeed(L.seed,hashStr("coins"))), rc=(lo,hi)=>lo+RC.int(hi-lo+1), M=L.main, coins=[], hz=routeHazardBoxes(L).concat(L.gateBoxes), inBox=(x,y)=>hz.some(b=>x>=b[0]-10&&x<b[2]+10&&y>=b[1]-10&&y<b[3]+10);
   const RCH=routeReach(L,[L.start.x,L.start.y],L.gateBoxes.filter(b=>b!==L.puzzles[1].box).concat(routeHazardBoxes(L)));   // only where a fan can get to, once the bus's gate is open
@@ -2118,7 +2290,7 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   /* can a picture be made here at all (not in the headless logic checks, and not if the browser hands out no canvas) */
   const can=(()=>{ try{ return typeof document!=="undefined"&&document.createElement("canvas").getContext("2d").createImageData(1,1).data.length===4; }catch(_){ return false; } })();
   const pix=name=>{ const im=img&&img[name]; if(!im||!can) return null; try{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); return { w:im.width, h:im.height, d:new Uint32Array(g.getImageData(0,0,im.width,im.height).data.buffer) }; }catch(_){ return null; } };
-  const PT=pix("road_tiles"), PN=pix("road_grass_tones"), PE=pix("road_edges"), PM=pix("road_edges_mask"), AN=img&&img.road_anim, holes=!!(AN&&KIT.anim&&KIT.anim.water_tile&&KIT.anim.water_tile.tile);
+  const PT=pix("road_tiles"), PN=pix("road_grass_tones"), PE=pix("road_edges"), PM=pix("road_edges_mask"), PQ=L.designed?pix("road2_paths"):null, AN=img&&img.road_anim, holes=!!(AN&&KIT.anim&&KIT.anim.water_tile&&KIT.anim.water_tile.tile);
   const LW=KIT.lawn||{}, tc=LW.tone_cells||[150,52], tm=LW.tone_mix||[.65,.35];
   const n1=rtNoise(seed^0x51,26), n2=rtNoise(seed^0x52,9), t1=rtNoise(seed^0x15,tc[0]), t2=rtNoise(seed^0x16,tc[1]);
   const FLAT=[0xff34834f,0xff2d642d,0xff507896,0xff507896,0xff965a32,0xff786e6e];      // only when the kit's tiles are missing: grass, tall grass, trail, dirt, water, stone
@@ -2127,7 +2299,7 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   const buckets=Array.from({length:NX*NY},()=>({w:[],p:[],t:[],g:[]}));
   const put=(key,x,y,r,reach)=>{ const c0=Math.max(0,Math.floor((x-reach-M)/CH)), c1=Math.min(NX-1,Math.floor((x+reach+M)/CH)), r0=Math.max(0,Math.floor((y-reach-M)/CH)), r1=Math.min(NY-1,Math.floor((y+reach+M)/CH)); for(let ry=r0;ry<=r1;ry++) for(let cx=c0;cx<=c1;cx++) buckets[ry*NX+cx][key].push(x,y,r); };
   L.river.pts.forEach((p,i)=>{ if(i%2===0||i===L.river.pts.length-1) put("w",p[0],p[1],L.river.hw[i],L.river.hw[i]+32); });
-  L.paths.forEach((p,pi)=>{ const tr=p.kind==="trail", wv=rtNoise(seed^(0x700+pi),90); p.pts.forEach((q,i)=>{ if(i%2&&i<p.pts.length-1) return; const hw=(p.hw||(tr?8:13))+(p.hwVar||0)*(wv(q[0],q[1])*2-1); put(tr?"t":"p",q[0],q[1],hw,hw+10); }); });
+  L.paths.forEach((p,pi)=>{ const tr=p.kind==="trail", wv=rtNoise(seed^(0x700+pi),90); p.pts.forEach((q,i)=>{ if(i%2&&i<p.pts.length-1) return; const hw=(p.hw||(tr?8:13))+(p.hwVar||0)*(wv(q[0],q[1])*2-1); put(tr?"t":"p",q[0],q[1],hw,hw+(PQ?20:10)); }); });
   for(const j of L.junctions) put("p",j.x,j.y,j.r*.6,j.r+10);
   const isl=L.river.island;
 
@@ -2141,8 +2313,8 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   const ns=L.river.ns;
   for(const c of L.crossings){ if(c.kind==="bridge") lay("crossings",ns?"bridge_h":"bridge_v",c.px[0],c.px[1]); else if(c.kind==="ford") lay("crossings",ns?"ford_h":"ford_v",c.px[0],c.px[1]);
     else for(const q of c.cells) lay("crossings","stone_"+(1+rtHash(q[0],q[1],seed)%12),q[0]*C+16,q[1]*C+16,rtHash(q[1],q[0],seed)%2===1); }
-  if(rectOf("venue","venue_forecourt")){ const r=rectOf("venue","venue_forecourt"); lay("venue","venue_forecourt",L.venue.tl[0]+r[4],L.venue.tl[1]+r[5]); }
-  for(const l of L.landmarks){ const e=KIT.landmarks[l.name]; if(!e) continue;
+  if(!L.venue.art&&rectOf("venue","venue_forecourt")){ const r=rectOf("venue","venue_forecourt"); lay("venue","venue_forecourt",L.venue.tl[0]+r[4],L.venue.tl[1]+r[5]); }
+  for(const l of L.landmarks){ const e=KIT.landmarks[l.name]; if(!e||e.sheet) continue;   /* the big ones are 43-roadscene.js's */
     if(e.blocks&&e.blocks.length&&!e.spot&&l.name!=="flower_meadow"){ let low=0; for(const b of e.blocks) low=Math.max(low,b[3]); up("landmarks",l.name,l.x,l.y,{sy:l.tl[1]+low-2,piece:l}); }
     else lay("landmarks",l.name,l.x,l.y);
     if(l.name==="stone_arch"&&e.spot) lintels.push({l,e});
@@ -2158,8 +2330,8 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   const G4=["grass","grass_b","grass_c","grass_d"], FR={ g:G4.map(n=>tileFrame(n,PT)), gl:G4.map(n=>KIT.tones&&KIT.tones[n+"_light"]), gs:G4.map(n=>KIT.tones&&KIT.tones[n+"_shade"]), tall:KIT.tiles.tall_grass, dirt:KIT.tiles.dirt, water:KIT.tiles.water, stone:KIT.tiles.stone };
   const tp=(P,fr,X,Y)=>{ const w=fr[2], h=fr[3]; if(w===64&&h===64) return P.d[(fr[1]+(Y&63))*P.w+fr[0]+(X&63)]; return P.d[(fr[1]+((Y%h)+h)%h)*P.w+fr[0]+((X%w)+w)%w]; };
   const pingpong=(i,n)=>{ const p=((i%(2*n))+2*n)%(2*n); return p<n?p:2*n-1-p; };
-  function edge(Mk,tex,out,fixed,w,h,x0,y0){ const E=KIT.edges&&KIT.edges[tex]; if(!E||!PE||!PM) return; const B=[];
-    for(let y=3;y<h-3;y++) for(let x=3;x<w-3;x++){ const i=y*w+x; if(!Mk[i]) continue; const u=Mk[i-w], d=Mk[i+w], l=Mk[i-1], r=Mk[i+1]; if(u&&d&&l&&r) continue;
+  function edge(Mk,tex,out,fixed,w,h,x0,y0,open){ const E=KIT.edges&&KIT.edges[tex]; if(!E||!PE||!PM) return; const B=[];
+    for(let y=3;y<h-3;y++) for(let x=3;x<w-3;x++){ const i=y*w+x; if(!Mk[i]||(open&&open(i))) continue; const u=Mk[i-w], d=Mk[i+w], l=Mk[i-1], r=Mk[i+1]; if(u&&d&&l&&r) continue;
         let gy=0, gx=0; for(let k=-1;k<=1;k++){ gy+=Mk[i+2*w+k]-Mk[i-2*w+k]; gx+=Mk[i+2+k*w]-Mk[i-2+k*w]; } gy=Math.abs(gy); gx=Math.abs(gx);
         B.push(x,y,(gy>=gx*.8?1:0)|(gx>gy*.8?2:0)|(u?0:4)|(d?0:8)|(l?0:16)|(r?0:32)); }
     const ep=(sx,sy)=>PE.d[sy*PE.w+sx], em=(sx,sy)=>(PM.d[sy*PM.w+sx]&0xff)>127, set=(j,v)=>{ out[j]=v|0xff000000; fixed[j]=1; };
@@ -2173,6 +2345,15 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
         for(let k=-e.in;k<e.out;k++){ const tx=x+1+k, col=e.base+k; if(tx<0||tx>=w||col<0||col>=f[2]) continue; const j=y*w+tx; if(k<0){ if(!Mk[j]||!Mk[y*w+Math.max(0,x+2*k)]) continue; } else if(Mk[j]||!em(f[0]+col,u)) continue; set(j,ep(f[0]+col,u)); } } } }
   function stampMax(F,w,h,x0,y0,list,soft){ for(let n=0;n<list.length;n+=3){ const x=list[n]-x0, y=list[n+1]-y0, rr=list[n+2], r=Math.ceil(rr+soft+1), xa=Math.max(0,Math.floor(x-r)), xb=Math.min(w-1,Math.ceil(x+r)), ya=Math.max(0,Math.floor(y-r)), yb=Math.min(h-1,Math.ceil(y+r));
       for(let yy=ya;yy<=yb;yy++){ const dy=yy-y, row=yy*w; for(let xx=xa;xx<=xb;xx++){ const dx=xx-x, v=.5+(rr-Math.sqrt(dx*dx+dy*dy))/(2*soft); if(v>F[row+xx]) F[row+xx]=v; } } } }
+  /* what the ways are made of on a designed road (Dana, 22 Dec 2026: "different pathing materials and blend them a bit better").
+     Eight textures by Astra, 128 pixels each. A place has its own (L.floors); where two meet they mix pixel by pixel over a
+     step or two, and a way's rim is worn: darker at the edge, grass coming in, earth going out. */
+  const MAT={ earth:0, cobble:1, boards:2, leaves:3, moss:4, indigo:5, sand:6, forest:7 }, FLOORS=(L.floors||[]).map(f=>({m:MAT[f.mat]||0,b:[f.box[0]*C,f.box[1]*C,(f.box[2]+1)*C,(f.box[3]+1)*C]}));
+  const matPix=(m,X,Y)=>PQ.d[((m>>2)*128+(Y&127))*PQ.w+(m&3)*128+(X&127)], mul=(v,k)=>(0xff000000|(Math.min(255,(v>>>16&255)*k)<<16)|(Math.min(255,(v>>>8&255)*k)<<8)|Math.min(255,(v&255)*k))>>>0, mixPx=(a,b,k)=>{ const q=1-k; return (0xff000000|(((a>>>16&255)*q+(b>>>16&255)*k)<<16)|(((a>>>8&255)*q+(b>>>8&255)*k)<<8)|((a&255)*q+(b&255)*k))>>>0; };
+  /* loose ground (earth, leaves, sand, needles) melts into its neighbour over a dozen pixels along a wandering line; laid ground
+     (stones, planks) stops at an edge, with a dark joint and a little shade beside it. Never a scatter of single pixels: that
+     read as static (Dana, 22 Dec: "blending looks a bit weird clean that up") */
+  const LAID=[0,1,1,0,1,1,0,0], matCol=(near,X,Y,wob,base)=>{ let v=matPix(base,X,Y); for(const f of near){ const d=Math.min(X-f.b[0],f.b[2]-X,Y-f.b[1],f.b[3]-Y)+wob*(LAID[f.m]?9:34); if(LAID[f.m]){ if(d>0) v=d<2?mul(matPix(f.m,X,Y),.5):matPix(f.m,X,Y); else if(d>-6) v=mul(v,.74+.26*(-d/6)); } else if(d>7) v=matPix(f.m,X,Y); else if(d>-7) v=mixPx(v,matPix(f.m,X,Y),Math.round((d+7)/14*5)/5); } return v; };
   /* Made in steps (a generator), so a square beyond the view can be built a few milliseconds a frame and never stalls the game. */
   function* buildSteps(cx,cy){ let tA=now(); const lap=i=>{ const t=now(); stats.stage[i]+=t-tA; tA=t; }; const x0=cx*CH-M, y0=cy*CH-M, w=CH+2*M, h=w, n=w*h, B=buckets[cy*NX+cx];
     /* how far each pixel is from the water's edge (negative inside), and how much path lies on it */
@@ -2182,13 +2363,14 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
     if(isl&&isl.x+isl.rx+40>x0&&isl.x-isl.rx-40<x0+w&&isl.y+isl.ry+40>y0&&isl.y-isl.ry-40<y0+h){ const mr=Math.min(isl.rx,isl.ry); for(let yy=0;yy<h;yy++) for(let xx=0;xx<w;xx++){ const ex=(xx+x0-isl.x)/isl.rx, ey=(yy+y0-isl.y)/isl.ry, d=(1-Math.sqrt(ex*ex+ey*ey))*mr, i=yy*w+xx; if(d>SD[i]) SD[i]=d; } }
     for(const p of L.ponds) for(const o of p.ovals){ if(o.x+o.rx+32<x0||o.x-o.rx-32>x0+w||o.y+o.ry+32<y0||o.y-o.ry-32>y0+h) continue; const mr=Math.min(o.rx,o.ry), xa=Math.max(0,Math.floor(o.x-o.rx-30-x0)), xb=Math.min(w-1,Math.ceil(o.x+o.rx+30-x0)), ya=Math.max(0,Math.floor(o.y-o.ry-30-y0)), yb=Math.min(h-1,Math.ceil(o.y+o.ry+30-y0));
       for(let yy=ya;yy<=yb;yy++) for(let xx=xa;xx<=xb;xx++){ const ex=(xx+x0-o.x)/o.rx, ey=(yy+y0-o.y)/o.ry, d=(Math.sqrt(ex*ex+ey*ey)-1)*mr, i=yy*w+xx; if(d<SD[i]) SD[i]=d; } }
-    lap(0); yield; tA=now(); stampMax(FP,w,h,x0,y0,B.p,6); stampMax(FT,w,h,x0,y0,B.t,3); lap(1); yield; tA=now();
+    lap(0); yield; tA=now(); stampMax(FP,w,h,x0,y0,B.p,PQ?14:6); stampMax(FT,w,h,x0,y0,B.t,PQ?10:3); lap(1); yield; tA=now();
     const id=new Uint8Array(n), out=new Uint32Array(n), fixed=new Uint8Array(n), Mg=new Uint8Array(n), Mt=new Uint8Array(n), Mp=new Uint8Array(n), Mw=new Uint8Array(n), Ms=new Uint8Array(n);
     /* the slow, smooth numbers are worked out on every other pixel (the wobble of the rims) and every fourth (the lawn's tone); the fine grain is per pixel */
     const hw2=(w>>1)+1, WOB=new Float32Array(hw2*hw2), hw4=(w>>2)+1, TONE=new Float32Array(hw4*hw4);
     for(let yy=0;yy<hw2;yy++) for(let xx=0;xx<hw2;xx++){ const X=x0+xx*2, Y=y0+yy*2; WOB[yy*hw2+xx]=(n1(X,Y)-.5)*.6+(n2(X,Y)-.5)*.4; }
     for(let yy=0;yy<hw4;yy++) for(let xx=0;xx<hw4;xx++){ const X=x0+xx*4, Y=y0+yy*4; TONE[yy*hw4+xx]=tm[0]*t1(X,Y)+tm[1]*t2(X,Y); }
     lap(2); yield; tA=now();
+    const near=FLOORS.filter(f=>f.b[0]-30<x0+w&&f.b[2]+30>x0&&f.b[1]-30<y0+h&&f.b[3]+30>y0);
     const dith=(LW.dither||.1)*2, lightAt=LW.light_above||.56, shadeAt=LW.shade_below||.415, cover=LW.shade_near_cover||.3, sd9=seed^0x99, sd41=seed^0x41;
     for(let yy=0;yy<h;yy++){ const Y=yy+y0, v0=(Y-16)/C, r=Math.floor(v0), fy=v0-r, ty=Math.floor(Y/64); let gtx=-1e9, g4=0; if(yy%48===47){ lap(3); yield; tA=now(); }
       for(let xx=0;xx<w;xx++){ const X=xx+x0, i=yy*w+xx, wob=WOB[(yy>>1)*hw2+(xx>>1)], fine=rtRand(X,Y,sd9)-.5;
@@ -2202,11 +2384,14 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
         if(!PT) v=FLAT[k];
         else if(k===0){ const tx=X>>6; if(tx!==gtx){ gtx=tx; g4=rtHash(tx,ty,sd41)%4; } const trees=(ta===T_TREES?wa:0)+(tb===T_TREES?wb:0)+(td===T_TREES?wd:0)+(te===T_TREES?we:0);
           const near=Math.max(SD[i]<28?1-Math.max(0,SD[i])/28:0,Math.min(1,tall*2),trees), tone=TONE[(yy>>2)*hw4+(xx>>2)]+fine*dith-cover*near;
-          const fr=PN&&tone>lightAt&&FR.gl[g4]?FR.gl[g4]:PN&&tone<shadeAt&&FR.gs[g4]?FR.gs[g4]:null; v=fr?tp(PN,fr,X,Y):tp(PT,FR.g[g4],X,Y); }
+          const fr=PN&&tone>lightAt&&FR.gl[g4]?FR.gl[g4]:PN&&tone<shadeAt&&FR.gs[g4]?FR.gs[g4]:null; v=fr?tp(PN,fr,X,Y):tp(PT,FR.g[g4],X,Y); if(L.designed&&trees>.3){ const q=Math.min(1,(trees+wob*.35-.3)/.3)*.68, z=1-q; if(q>0) v=(0xff000000|(((v>>16&255)*z+36*q)<<16)|(((v>>8&255)*z+34*q)<<8)|((v&255)*z+16*q))>>>0; } }
+        else if(PQ&&(k===2||k===3||k===5)){ const r2=rtRand(X>>1,Y>>1,sd9+5)-.5; v=matCol(near,X,Y,wob,k===5?1:0);
+          if(k!==5){ const e=Math.max(FP[i],FT[i])-.5, rim=Math.min(1,Math.max(0,e*3.4)); if(r2+.5<.42*(1-rim*2.2)&&stoneF<.2) v=mul(tp(PT,FR.g[rtHash(X>>6,ty,sd41)%4],X,Y),.86); else v=mul(v,.72+.28*rim); } else v=mul(v,.8+.2*Math.min(1,(stoneF-.55)*3)); }
         else v=tp(PT,k===1?FR.tall:k===4?FR.water:k===5?FR.stone:FR.dirt,X,Y);
+        if(PQ&&(k===0||k===1)){ const e=Math.max(FP[i],FT[i]); if(e>.18){ const r2=rtRand(X>>1,Y>>1,sd9+9); if(r2<(e-.18)*.8) v=mixPx(v,matCol(near,X,Y,wob,0),.45); } }
         out[i]=v|0xff000000; } }
     lap(3); yield; tA=now();
-    edge(Mg,"tall",out,fixed,w,h,x0,y0); lap(4); yield; tA=now(); edge(Mt,"dirt",out,fixed,w,h,x0,y0); edge(Mp,"dirt",out,fixed,w,h,x0,y0); lap(4); yield; tA=now(); edge(Mw,"water",out,fixed,w,h,x0,y0); edge(Ms,"stone",out,fixed,w,h,x0,y0); lap(4); yield; tA=now();
+    edge(Mg,"tall",out,fixed,w,h,x0,y0); lap(4); yield; tA=now(); if(!PQ){ edge(Mt,"dirt",out,fixed,w,h,x0,y0); edge(Mp,"dirt",out,fixed,w,h,x0,y0); } lap(4); yield; tA=now(); edge(Mw,"water",out,fixed,w,h,x0,y0); edge(Ms,"stone",out,fixed,w,h,x0,y0,PQ?i=>FP[i]>.3||FT[i]>.3:null);   /* no kerb where a way walks onto the stones */ lap(4); yield; tA=now();
     /* the moving insides: a 64-pixel tile holds water, or tall grass, never both (tall grass beside water stays still) */
     const modes=new Uint8Array(16);
     if(holes){ for(let ty=0;ty<4;ty++) for(let tx=0;tx<4;tx++){ let wn=0, gn=0; for(let yy=M+ty*64;yy<M+ty*64+64;yy++) for(let xx=M+tx*64;xx<M+tx*64+64;xx++){ const i=yy*w+xx; if(fixed[i]) continue; if(id[i]===4) wn++; else if(id[i]===1) gn++; }
@@ -2269,6 +2454,70 @@ function makeRouteDraw(L,KIT,sheet,img,calm){
   const api={ sky:null, ok:!!PT, can, prime, ground, collect, over, stats, sheets:sh, counts:{flat:flat.length,stand:stand.length}, chunkCount:()=>count };
   return api;   /* life hook: api.sky is set by the world */
 }
+
+/* ===== 43-roadscene.js ===== */
+/* ---------- the road, alive (data/road2.json, dev/draw_road2.py) ----------
+   Dana, 22 Dec 2026: "generate a bunch of new assets and make the game feel alive and a nice scale", "make everything animated".
+   Everything here is scenery on the designed roads: the big landmarks with their moving parts (bulbs that chase, a record that
+   turns, wings that beat, water that falls), trees that lean as the wind goes by, lamps and windows that light the ground, the
+   fans on the way to the show, and the animals. Nothing here can be hit or changes where anyone may walk, and a layout's solid
+   boxes come from 41-roadmap.js, so what one phone draws never matters to another. With reduced motion it all stands still. */
+const roadKit=(road,plus)=>!road||!plus?road:Object.assign({},road,{ landmarks:Object.assign({},road.landmarks,plus.landmarks), venue2:plus.venue, flora:plus.flora, bits:plus.bits, cast:plus.cast });
+const RS_CELL=256, RS_GLOW={ gold:"255,190,96", mint:"120,255,214", red:"255,84,70", lilac:"206,160,255" };
+function makeRoadScene(o){ const { L, KIT, sheet, calm, S, map, SND, me }=o, still=()=>calm().motion, beatNow=()=>o.beat?o.beat():null, NX=Math.ceil(L.size[0]/RS_CELL), NY=Math.ceil(L.size[1]/RS_CELL);
+  const sh=n=>sheet("road2_"+n), BITS=()=>sh("bits"), grid=Array.from({length:NX*NY},()=>[]), big=[], lights=[], hash=(a,b,c)=>rtHash(Math.round(a),Math.round(b),c)>>>0;
+  const file=(it)=>grid[clamp(Math.floor(it.y/RS_CELL),0,NY-1)*NX+clamp(Math.floor(it.x/RS_CELL),0,NX-1)].push(it), glow=(x,y,r,c,k)=>lights.push({x,y,r,c,ph:hash(x,y,17)%628/100,k:k==null?1:k});
+  const addBig=(name,e,x0,y0,foot)=>{ big.push({name,e,x:x0,y:y0,w:e.size[0],h:e.size[1],foot}); for(const q of e.lights||[]) glow(x0+q[0],y0+q[1],q[2],q[3]); };
+  for(const l of L.landmarks){ const e=KIT.landmarks[l.name]; if(!e||!e.sheet) continue; let low=0; for(const b of e.blocks||[]) low=Math.max(low,b[3]); addBig(l.name,e,l.tl[0],l.tl[1],l.tl[1]+(low||e.size[1])-3); }
+  if(L.venue.art){ const e=KIT.venue2; addBig("moth_room",e,L.venue.tl[0],L.venue.tl[1],L.venue.tl[1]+e.foot); }
+  for(const p of L.props.concat(L.plants||[])){ if(p.sheet==="flora"){ const e=KIT.flora[p.name]; if(!e) continue; file({x:p.x,y:p.y,s:"flora",f:p.name,sway:e.sway|0}); for(const q of e.lights||[]) glow(p.x+q[0],p.y+q[1],q[2],q[3],.8); }
+    else if(p.sheet==="bits"){ file({x:p.x,y:p.y,s:"bits",f:p.name,sway:0}); if(p.name==="lamp_gold") glow(p.x,p.y-66,86,"gold"); if(p.name==="lamp_mint") glow(p.x,p.y-62,86,"mint"); if(p.name==="bulbs") glow(p.x,p.y-46,74,"gold",.8); if(p.name==="signpost") glow(p.x+20,p.y-52,34,"gold",.8); } }
+
+  /* ----- people and animals ----- */
+  const folk=(L.folk||[]).map((f,i)=>Object.assign({i,ph:hash(f.x,f.y,3)%4,mood:0,next:hash(f.x,f.y,5)%240},f)), beasts=(L.beasts||[]).map((b,i)=>Object.assign({i,hx:b.x,hy:b.y,vx:0,vy:0,dir:hash(b.x,b.y,2)%2?1:-1,st:"sit",t:hash(b.x,b.y,8)%200,fr:0,near:0},b));
+  const moods=[], puffs=[]; let steps=0, lastLeaf=0;
+  const mood=(name,x,y,max)=>{ if(moods.length<8) moods.push({name,x,y,t:0,max:max||70}); }, puff=(f,x,y,z,slow)=>{ if(!still()&&puffs.length<24) puffs.push({f,x:Math.round(x),y:Math.round(y),z:z==null?y:z,t:0,slow:slow||3}); };
+  const free=(x,y)=>boxFree(map,x-7,y-6,x+7,y+2), dist=(a,b)=>rtDist(a.x,a.y,b.x,b.y);
+  function go(b,x,y,v){ const d=rtDist(b.x,b.y,x,y); if(d<v+1) return true; const nx=b.x+(x-b.x)/d*v, ny=b.y+(y-b.y)/d*v; if(!free(nx,ny)) return true; if(Math.abs(nx-b.x)>.05) b.dir=nx>b.x?1:-1; b.x=nx; b.y=ny; return false; }
+  function beast(b,p){ const d=dist(b,p); b.t++;
+    if(b.who==="moth"){ const a=b.t/46+b.i; b.x=b.hx+Math.cos(a)*(b.r||34); b.y=b.hy+Math.sin(a*1.7)*(b.r||34)*.4; b.up=46+Math.sin(b.t/13)*7; b.dir=Math.sin(a)>0?-1:1; b.fr=Math.floor(b.t/5)%4; return; }
+    if(b.who==="fox"){ if(d<84&&b.st!=="run"){ b.st="run"; const k=170/(d||1); b.tx=b.x+(b.x-p.x)*k; b.ty=b.y+(b.y-p.y)*k*.6; mood("alert",b.x,b.y-34,40); if(SND.critter) SND.critter("fox"); }
+      if(b.st==="run"){ if(go(b,b.tx,b.ty,2.5)){ b.st="sit"; b.t=0; } b.fr=Math.floor(b.t/4)%4; return; }
+      if(b.st==="trot"){ if(go(b,b.tx,b.ty,.7)){ b.st="sit"; b.t=0; } b.fr=Math.floor(b.t/8)%4; return; } b.fr=0; if(b.t>150+b.i*31%90){ b.st="trot"; b.t=0; const h=hash(b.x+b.t,b.y,S.t&1023); b.tx=b.hx+(h%150)-75; b.ty=b.hy+((h>>>8)%90)-45; } return; }
+    if(b.who==="frog"){ if(b.st==="hop"){ go(b,b.tx,b.ty,1.6); const k=b.t/22; b.up=Math.round(26*4*k*(1-k)); b.fr=3; if(b.t>=22){ b.st="sit"; b.t=0; b.up=0; puff("dust",b.x,b.y-3); } return; } b.up=0; b.fr=[0,0,1,2][Math.floor(b.t/14)%4]; if(d<58||b.t>260+b.i*37%200){ b.st="hop"; b.t=0; const k=52/(d||1), h=hash(b.x,b.y,S.t&1023); b.tx=d<58?b.x+(b.x-p.x)*k:b.hx+(h%80)-40; b.ty=d<58?b.y+(b.y-p.y)*k:b.hy+((h>>>7)%50)-25; if(d<160&&SND.critter) SND.critter("frog"); } return; }
+    if(b.who==="owl"){ b.fr=d<70?(Math.floor(b.t/9)%2?2:0):b.t%130<8?1:0; if(d<70&&!b.near&&SND.critter) SND.critter("owl"); b.near=d<70; return; }
+    if(b.who==="cat"){ b.fr=Math.floor(b.t/18)%4; if(d<46){ if(++b.near===50){ mood("heart",b.x,b.y-40,90); if(SND.critter) SND.critter("cat"); } } else b.near=0; } }
+  function step(){ steps++; const p=me(); for(const b of beasts) if(Math.abs(b.x-p.x)<460&&Math.abs(b.y-p.y)<420) beast(b,p);
+    for(const f of folk){ if(--f.next>0||f.who==="guard") continue; f.next=200+hash(f.x,steps,9)%340; if(dist(f,p)<230) mood(["note","heart","notes","star"][hash(f.y,steps,4)%4],f.x,f.y-44,64); }
+    for(const q of moods) q.t++; for(let i=moods.length-1;i>=0;i--) if(moods[i].t>=moods[i].max) moods.splice(i,1); for(const q of puffs) q.t++; for(let i=puffs.length-1;i>=0;i--) if(puffs[i].t>=8*puffs[i].slow) puffs.splice(i,1);
+    if(p.walking&&!p.hop&&kindAt(map,p.x,p.y)===K_GRASS&&steps-lastLeaf>11){ lastLeaf=steps; puff("leaves",p.x,p.y-4,p.y+3,2); if(SND.rustle) SND.rustle(); } }
+
+  /* ----- drawing ----- */
+  const partFrame=(q,ms,b)=>q.beat?(b==null||still()?1:((b%1)+1)%1<.28?0:1):still()?0:Math.floor(ms/q.ms)%q.n;
+  function drawBig(g,q,cam,ms){ const s=sh(q.e.sheet), x=Math.round(q.x-cam.x), y=Math.round(q.y-cam.y); if(!s||!s.img) return; drawFrame(g,s,q.name,x,y); const b=beatNow(); for(const p of q.e.parts) drawFrame(g,s,p.f+"_"+partFrame(p,ms,b),x+p.at[0],y+p.at[1]); }
+  /* a tree leans in strips, more the higher they are, as a gust goes by from the west */
+  function drawSway(g,s,f,x,y,amp,ms,wx){ const r=s&&s.rects&&s.rects[f]; if(!r||!s.img) return; const X=Math.round(x)-r[4], Y=Math.round(y)-r[5]; if(!amp||still()){ g.drawImage(s.img,r[0],r[1],r[2],r[3],X,Y,r[2],r[3]); return; }
+    const gust=Math.sin(ms/1300-wx/170), a=amp*(.55+.45*gust)*Math.sin(ms/620-wx/90), at=yy=>{ const k=1-yy/r[3]; return Math.round(a*k*k*1.6+a*.35*k*Math.sin(ms/310+yy/13)); }; let y0=0, d=at(0); for(let yy=6;yy<=r[3];yy+=6){ const n=yy>=r[3]?null:at(yy); if(n!==d){ const h=Math.min(yy,r[3])-y0; g.drawImage(s.img,r[0],r[1]+y0,r[2],h,X+d,Y+y0,r[2],h); y0=yy; d=n; } } if(d!=null&&y0<r[3]) g.drawImage(s.img,r[0],r[1]+y0,r[2],r[3]-y0,X+d,Y+y0,r[2],r[3]-y0); }
+  const shade=(g,x,y,w)=>{ g.fillStyle="rgba(13,9,30,.3)"; g.beginPath(); g.ellipse(Math.round(x),Math.round(y),w,Math.max(3,w*.3),0,0,Math.PI*2); g.fill(); };
+  function under(g,cam){ for(const q of big){ if(q.x+q.w<cam.x||q.x>cam.x+SCREEN||q.y>cam.y+SCREEN||q.foot+16<cam.y) continue; g.fillStyle="rgba(13,9,30,.34)"; g.beginPath(); g.ellipse(Math.round(q.x+q.w/2-cam.x),Math.round(q.foot-cam.y-2),q.w*.5,Math.min(26,q.w*.09),0,0,Math.PI*2); g.fill(); } }
+  function collect(list,cam,ms){ const c0=clamp(Math.floor((cam.x-90)/RS_CELL),0,NX-1), c1=clamp(Math.floor((cam.x+SCREEN+90)/RS_CELL),0,NX-1), r0=clamp(Math.floor((cam.y-10)/RS_CELL),0,NY-1), r1=clamp(Math.floor((cam.y+SCREEN+130)/RS_CELL),0,NY-1);
+    for(const q of big){ if(q.x+q.w<cam.x||q.x>cam.x+SCREEN||q.y>cam.y+SCREEN||q.y+q.h<cam.y) continue; list.push({y:q.foot,kind:0,draw:g=>drawBig(g,q,cam,ms)}); }
+    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) for(const it of grid[r*NX+c]){ const x=it.x-cam.x, y=it.y-cam.y; if(x<-80||x>SCREEN+80||y<-4||y>SCREEN+124) continue; let s=sh(it.s); if(it.s==="bits"&&s&&s.rects&&!s.rects[it.f]) s=sh("arena"); list.push({y:it.y,kind:0,draw:g=>{ if(it.sway>1||it.s==="bits") shade(g,x,y-2,it.s==="bits"?14:22); drawSway(g,s,it.f,x,y,it.sway,ms,it.x); }}); }
+    const B=BITS(), b=beatNow(); for(const f of folk){ const x=f.x-cam.x, y=f.y-cam.y; if(x<-30||x>SCREEN+30||y<-4||y>SCREEN+50) continue; const n=still()?0:Math.floor((b==null?ms/480:b)*2+f.ph)%4; list.push({y:f.y,kind:0,draw:g=>{ shade(g,x,y-2,12); drawFrame(g,B,f.who+"_"+n,x,y); }}); }
+    for(const q of beasts){ const x=Math.round(q.x-cam.x), y=Math.round(q.y-cam.y), u=Math.round(q.up||0); if(x<-40||x>SCREEN+40||y<-4||y>SCREEN+90) continue; list.push({y:q.y+(q.who==="moth"?30:0),kind:0,draw:g=>{ shade(g,x,y-2,q.who==="moth"?6:11); const n=q.who+"_"+(still()?0:q.fr); if(q.dir<0&&q.who==="fox"){ g.save(); g.translate(x,0); g.scale(-1,1); drawFrame(g,B,n,0,y-u); g.restore(); } else drawFrame(g,B,n,x,y-u); }}); }
+    for(const q of puffs){ const x=q.x-cam.x, y=q.y-cam.y; list.push({y:q.z,kind:1,draw:g=>drawFrame(g,B,q.f+"_"+Math.min(7,Math.floor(q.t/q.slow)),x,y)}); } }
+  /* light on the ground and in the air: soft pools, added to what is there, each with a small flicker of its own */
+  const soft={}; const pool=c=>{ if(soft[c]!==undefined) return soft[c]; try{ const k=document.createElement("canvas"); k.width=k.height=96; const g=k.getContext("2d"), G=g.createRadialGradient(48,48,0,48,48,48); G.addColorStop(0,"rgba("+RS_GLOW[c]+",.55)"); G.addColorStop(.35,"rgba("+RS_GLOW[c]+",.24)"); G.addColorStop(1,"rgba("+RS_GLOW[c]+",0)"); g.fillStyle=G; g.fillRect(0,0,96,96); return soft[c]=k; }catch(_){ return soft[c]=null; } };
+  function over(g,cam,ms){ g.save(); g.globalCompositeOperation="lighter"; for(const q of lights){ const x=q.x-cam.x, y=q.y-cam.y; if(x<-q.r||y<-q.r||x>SCREEN+q.r||y>SCREEN+q.r) continue; const p=pool(q.c); if(!p) continue; const f=still()?1:.88+.12*Math.sin(ms/260+q.ph)*Math.sin(ms/97+q.ph*3); g.globalAlpha=.62*q.k*f; g.drawImage(p,Math.round(x-q.r),Math.round(y-q.r),q.r*2,q.r*2); } g.restore();
+    const B=BITS(); for(const q of moods){ const k=q.t<8?q.t/8:1, x=q.x-cam.x, y=q.y-cam.y-Math.round(6*easeOut(k))-(still()?0:Math.round(Math.sin(q.t/9))); g.globalAlpha=q.t>q.max-10?(q.max-q.t)/10:1; drawFrame(g,B,"mood_"+q.name,x,y); g.globalAlpha=1; } }
+  return { step, under, collect, over, mood, puff, folk, beasts, counts:{big:big.length,lights:lights.length,folk:folk.length,beasts:beasts.length} }; }
+function cliffMark(g,x,y,d,col){ const v=DIRS[d]; g.fillStyle=col; for(let k=0;k<4;k++){ if(v.x){ g.fillRect(x-v.x*k*2,y-k-1,2,2); g.fillRect(x-v.x*k*2,y+k-1,2,2); } else { g.fillRect(x-k-1,y-v.y*k*2,2,2); g.fillRect(x+k-1,y-v.y*k*2,2,2); } } }
+  /* a ledge: Astra's cliff, cut to length, and small chevrons that say which way it goes */
+  function drawCliff(g,l,cam,B,tick){ const b=l.box, v=DIRS[l.dir], x=Math.round(b[0]-cam.x), y=Math.round(b[1]-cam.y), w=b[2]-b[0], h=b[3]-b[1]; if(x>SCREEN||y>SCREEN||x+w<0||y+h<0) return;
+    const bit=(f,sx,sy,sw,sh,X,Y)=>{ const q=B&&B.rects&&B.rects[f]; if(q&&B.img&&sw>0&&sh>0) g.drawImage(B.img,q[0]+sx,q[1]+sy,sw,sh,Math.round(X),Math.round(Y),sw,sh); };
+    if(v.y){ const top=y-9; g.fillStyle="rgba(13,9,30,.36)"; g.fillRect(x,y+36,w,9); for(let X=0,k=0;X<w;X+=96,k++) bit(k%2?"cliff_b":"cliff_a",0,0,Math.min(96,w-X),52,x+X,top); bit("cliff_l",0,0,Math.min(40,w>>1),52,x,top); const e=Math.min(40,w>>1); bit("cliff_r",96-e,0,e,52,x+w-e,top); }
+    else { const flip=v.x>0; g.save(); if(flip){ g.translate(x+w,0); g.scale(-1,1); } const X=flip?0:x; g.fillStyle="rgba(13,9,30,.3)"; g.fillRect(X-6,y,8,h); for(let Y=0;Y<h;Y+=96) bit("side_m",0,0,40,Math.min(96,h-Y),X,y+Y); const e=Math.min(48,h>>1); bit("side_t",0,0,40,e,X,y); bit("side_b",0,96-e,40,e,X,y+h-e); g.restore(); }
+    const t=Math.floor(tick/10)%4, n=Math.max(1,Math.round((v.y?w:h)/44)); for(let i=0;i<n;i++){ const c=(v.y?w:h)*(i+.5)/n, cx=v.y?x+c:v.x<0?x-9-t*2:x+w+9+t*2, cy=v.y?y+49+t*2:y+c; g.globalAlpha=.9; cliffMark(g,Math.round(cx),Math.round(cy),l.dir,C.cream); g.globalAlpha=1; } }
 
 /* ===== 45-fx.js ===== */
 /* ---------- interface pieces and effects: everything the code draws itself ----------
@@ -2515,6 +2764,10 @@ const ICON_NAMES={ heart:["icons","health_heart"], bolt:["icons","energy_bolt"],
   fan_clap:["fan_skill_icons","clap"], sing_it_back:["fan_skill_icons","sing_it_back"], phone_light:["fan_skill_icons","phone_light"], crowd_surf:["fan_skill_icons","crowd_surf"], front_row:["fan_skill_icons","front_row"] };   /* phase D: the fan's skill stickers (round 6) */
 function iconSource(sheet,name){ const n=ICON_NAMES[name]; if(!n) return null; const sh=sheet(n[0]); return sh&&hasFrame(sh,n[1])?{sh,f:n[1]}:null; }
 /* draw an icon centred on cx,cy. size: the box it should fit, in game pixels (art icons are drawn 1:1, or halved when too big for the box) */
+/* a gold record, stood on its edge and turning: thirty pixels across, drawn once pixel by pixel, with a gleam that goes round */
+let goldRecord=null; function drawGoldRecord(g,x,y,w,t,calmFlash){ if(!goldRecord){ const c=document.createElement("canvas"), q=c.getContext&&c.getContext("2d"); if(!q||!q.fillRect) return; c.width=c.height=32;
+    for(let b=0;b<32;b++) for(let a=0;a<32;a++){ const dx=a-15.5, dy=b-15.5, d=Math.sqrt(dx*dx+dy*dy); if(d>15.6) continue; const shine=Math.abs(Math.atan2(dy,dx)+.78)<.34||Math.abs(Math.atan2(dy,dx)-2.36)<.34; q.fillStyle=d>14.2?C.ink:d>12.8?"#fff0b0":d<1.6?C.ink:d<3?"#fff5d8":d<6.2?"#8a4fd0":d<7.3?"#5a2a9a":Math.floor(d)%2?(shine?"#fff0b0":"#f7c544"):(shine?"#ffd86a":"#dd9426"); q.fillRect(a,b,1,1); } goldRecord=c; }
+  const W=Math.max(5,Math.round(32*w)); if(!calmFlash){ g.globalAlpha=.28; g.fillStyle="#ffe28a"; for(let i=0;i<8;i++){ const a=t/50+i*Math.PI/4; for(let k=20;k<27;k+=3) g.fillRect(Math.round(x+Math.cos(a)*k)-1,Math.round(y+Math.sin(a)*k)-1,2,2); } g.globalAlpha=1; } g.drawImage(goldRecord,x-(W>>1),y-16,W,32); }
 function drawIcon(g,sheet,name,cx,cy,size){
   if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size,MINT_STICKERS.includes(name)); return true; }
   const s=iconSource(sheet,name);
@@ -2890,11 +3143,13 @@ function makeCtext(env){
      run  { seed, n, crowd, picked, spent, loud, t, ... }   one run in progress (kept in the save)
    "picked" is the Nytecoin picked up on this run; "spent" is what the run has already spent of it.
    Nytecoin is the game's own money. It never touches the fan app: it is a number in the save and nothing else. */
-const RUN_KEYS=["seed","n","crowd","picked","spent","loud","t","from","retuned","cause","woke","rested","wave","packed","coins","got","caches","road","pk"];   /* pickup hook: pk, the pick-ups taken this run */
+const RUN_KEYS=["seed","n","crowd","picked","spent","loud","t","from","retuned","cause","woke","rested","wave","packed","coins","got","caches","road","pk","rd","wish"];   /* pickup hook: pk, the pick-ups taken this run */
 function newRun(seed,n,from){ return { seed:seed>>>0, n:n|0, crowd:0, picked:0, spent:0, loud:0, t:0, from:from||null, retuned:0, cause:null, woke:0, rested:false, wave:0, packed:false, coins:0, got:[], caches:[], pk:[] }; }
 /* a run read back from a save: only the keys above, each one a sane value */
 function cleanRun(o){ if(!o||typeof o!=="object"||!Number.isFinite(o.seed)) return null; const r=newRun(o.seed,o.n,typeof o.from==="string"?o.from:null);
   for(const k of ["crowd","picked","spent","t","retuned","woke","wave"]) r[k]=Math.max(0,Math.round(+o[k]||0)); r.loud=clamp(+o.loud||0,0,100); r.spent=Math.min(r.spent,r.picked);
+  if(typeof o.rd==="string"&&o.rd.length<24) r.rd=o.rd;   /* designed roads: which map this night is on */
+  if(["loud","lucky","crowd"].includes(o.wish)) r.wish=o.wish;
   r.cause=typeof o.cause==="string"?o.cause:null; r.rested=!!o.rested; if(o.rested2) r.rested2=true; r.packed=!!o.packed; r.coins=Math.max(0,o.coins|0); r.got=Array.isArray(o.got)?o.got.filter(Number.isFinite).slice(0,400):[]; r.caches=Array.isArray(o.caches)?o.caches.filter(Number.isFinite).slice(0,8):[]; r.pk=Array.isArray(o.pk)?o.pk.filter(Number.isFinite).slice(0,16):[]; if(o.road&&typeof o.road==="object") r.road=cleanRoad(o.road); return r; }
 const coopRow=(R,players)=>R.coop[clamp(players|0||1,1,R.coop.length)-1];
 
@@ -3416,9 +3671,9 @@ const PLAYER_KEYS=["hp","energy","inv","guard","lvl","power","down","cd","facing
 function makeWorld(env){
   const { data, img, saves, input, audio, clock, areas }=env, hooks=env.hooks||{};
   const sheet=makeSheets(Object.assign({},data.atlas,{images:Object.assign({},data.atlas.images,(data.art6&&data.art6.atlas)||{},(data.art8&&data.art8.atlas)||{},(data.art9&&data.art9.atlas)||{},(data.art11&&data.art11.done&&data.art11.atlas)||{},(data.hud&&data.hud.atlas)||{})}),img||{}),   /* phase C hook; art8: the meter */   /* phase C hook: the round 6 sheets join the atlas */
-    CB=data.combat, R=data.run, CHARS=data.chars.characters, WORLD=data.world, KIT=data.road||null;
+    CB=data.combat, R=data.run, CHARS=data.chars.characters, WORLD=data.world, KIT=roadKit(data.road,data.road2)||null;
   let life=null, sky=null; const LIFE=data.critters||null;   /* life hook: critters (57-critters.js) and the sky in the water (58-sky.js) */
-  let map=null, road=null, rdraw=null, gen=null, guide=null;   // road: the roadside of the generated route being walked; rdraw: its drawing; gen: the route made last; guide: the guide arrow's field
+  let map=null, road=null, rdraw=null, scene=null, gen=null, guide=null;   // road: the roadside of the generated route being walked; rdraw: its drawing; gen: the route made last; guide: the guide arrow's field
   const sources=[makeLocalSource(input)];           // one input source per seat. These are wires, not state: nothing in them is saved.
   /* can this character be played here: marked ready, every move built, and its sheets in the atlas */
   const canPlay=id=>{ const ch=CHARS[id]; return !!ch&&ch.selectable===true&&(!ch.tester||saves.slot==="tester")&&kitBuilt(ch)&&!!(ch.art&&ch.art.walk&&sheet(ch.art.walk)); };   /* phase D: a character marked tester (Dana or Josh) is played only on the tester save */
@@ -3443,14 +3698,15 @@ function makeWorld(env){
   let EN=null;   /* endless hook: Endless Encore (60-endless.js), made below; the fight asks it through the lambdas marked "endless hook" */
   const fight=makeFight({ S, CB, R, CHARS, audio, clock, calm, fx, sheet, map:()=>map, camera:p=>camera(p), pickTime:p=>PK.timed(p),   /* pickup hook: Half a Stick */ netRef:()=>CO?CO.net():null,   /* coop hook */
     toast:(t,gold,now)=>toast(t,gold,now), onRetune:kind=>{ if(EN&&EN.active()) return; PC.onRetune(); ST.onRetune(kind); checkQuests(); },   /* endless hook: no story experience or quests from the Encore */   /* phase C hook */
+    onHurt:p=>GG.hurt(p),   /* gigs hook */
     onEvent:e=>{ CT.event(e); ST.onEvent(e); if(CO) CO.onEvent(e); if(EN) EN.onEvent(e); },   /* endless hook */ onBlock:p=>CT.block(p),   /* ctext hook; coop hook (one onEvent for both: two keys would drop one) */
     onKO:()=>{ S.ko=1; S.mode="ko"; audio.play(null); SND.knockOut(); save(); },
     band:()=>road?road.band():(map&&map.wild&&map.wild.band)||"A",
     holdWaves:()=>(road?road.holdWaves():false)||NIGHT.hold(), soft:p=>NIGHT.soft(p), gentle:p=>NIGHT.gentle(p), nightWaves:n=>NIGHT.nightWaves(n), nightMon:(m,M)=>NIGHT.nightMon(m,M), tell:(m,M)=>NIGHT.tell(m,M), nightOnly:m=>NIGHT.nightOnly(m), nightPause:()=>NIGHT.nightPause(), onWaveOver:W=>NIGHT.onWaveOver(W), noLoud:()=>NIGHT.noLoud(), coachOff:()=>NIGHT.coachOff(), quietTeach:()=>NIGHT.guided(),   /* onboarding hook: the first night's director */ hush:()=>road?road.hush():false, noSpawn:(x,y)=>road?road.noSpawn(x,y):false,
     onBeat:bn=>{ if(road) road.onBeat(bn); /* life hook */ lifeBeat(bn); if(CO) CO.onBeat(bn); /* coop hook */ }, onBasic:(p,box,timed,n)=>{ if(road) road.onBasic(p,box,timed,n); /* life hook */ lifeStrum(p); NIGHT.onStrum(timed,n>0); }, onLine:(p,box)=>{ if(road) road.onLine(p,box); }, applyEvent:e=>{ if(road) road.applyEvent(e); if(CO) CO.applyEvent(e); /* coop hook */ },
     onDown:p=>EN&&EN.active()?EN.onDown(p):PC.onDown(p)||NIGHT.onDown(p),   /* endless hook */   /* onboarding hook: the first knock-out of the first night is caught once */ mod:(k,v,p)=>{ v=PC.mod(k,v,p); return EN&&EN.active()?EN.mod(k,v,p):v; },   /* endless hook */
-    ownWaves:()=>!!EN&&EN.active(), awakeCap:()=>EN&&EN.active()?EN.awakeCap():NIGHT.awakeCap(), nightClear:()=>NIGHT.nightClear(), spawnAt:(pm,tp)=>EN&&EN.active()?EN.spawnAt(pm,tp):null, behave:(m,M,c)=>!!EN&&EN.active()&&EN.behave(m,M,c),
-    dmgMod:(n,m,p,how,o)=>EN&&EN.active()?EN.dmgMod(n,m,p,how,o):n, hurtMod:(p,d)=>EN&&EN.active()?EN.hurtMod(p,d):d, drawMon:(g,m,M,x,y,fr,white,k)=>!!EN&&EN.drawMon(g,m,M,x,y,fr,white,k),
+    ownWaves:()=>!!EN&&EN.active(), awakeCap:()=>EN&&EN.active()?EN.awakeCap():NIGHT.awakeCap(), nightClear:()=>NIGHT.nightClear(), spawnAt:(pm,tp)=>EN&&EN.active()?EN.spawnAt(pm,tp):road&&road.spawnAt?road.spawnAt(pm,tp):null, surprise:(m,n,p)=>road?road.surprise(m,n,p):{n,stun:0}, nav:(m,x,y)=>road&&road.nav?road.nav(m,x,y):null, behave:(m,M,c)=>!!EN&&EN.active()&&EN.behave(m,M,c),
+    dmgMod:(n,m,p,how,o)=>EN&&EN.active()?EN.dmgMod(n,m,p,how,o):S.run&&S.run.wish==="loud"&&p&&p===me()?Math.round(n*1.15):n, dropCoins:m=>dropCoins(m), hurtMod:(p,d)=>EN&&EN.active()?EN.hurtMod(p,d):d, drawMon:(g,m,M,x,y,fr,white,k)=>!!EN&&EN.drawMon(g,m,M,x,y,fr,white,k),
     spawnView:()=>spawnN(), spawnCam:p=>firstNight()?camera(p):mmCam(map,p,VIEW_MAX), sl:SL });   /* setlist hook: sl */   /* map hook: spawnView, spawnCam: monsters arrive outside the widest view */   /* phase C hook */
   /* integration (minimap + onboarding): waves arrive outside the widest view (VIEW_MAX), except on the guided first night, which
      keeps the normal view's edge it was tuned with: farther arrivals keep more monsters alive at once, and a brand-new player
@@ -3469,7 +3725,10 @@ function makeWorld(env){
   /* town stories hook (56-stories.js): quests that belong to people */
   const ST=makeStories({ S, data:data.npcs, person:id=>npcs.person(id), met:id=>npcs.met(id), encore:()=>!!(EN&&EN.active()), road:()=>S.run&&map&&map.wild?road:null, level:()=>fight.level(), threat:()=>threat(), openText:(p,t)=>openText(p,t), openAsk:(t,opts)=>openAsk(t,opts), toast:(t,g,n)=>toast(t,g,n), save:()=>save(), pay:n=>{ S.money+=Math.max(0,n|0); }, coinName:()=>(R.coin&&R.coin.name)||"Nytecoin",
     potion:()=>PC.packOne(), snd:k=>k==="done"?SND.trailDone():k==="new"?SND.quest():SND.questTick(), burst:id=>{ const a=npcs.aim(id); if(a){ const x=(a[0]+a[2])/2, y=a[3]-20; fx.ring(x,y,C.gold,30,6,40); fx.burst(x,y,calm().motion?6:16,C.gold,2.2,"burst",30); } } });
-  const npcs=makeNpcs({ stories:()=>ST, data:data.npcs, atlas:data.atlas, S, map:()=>map, me:()=>me(), players:()=>S.players, mode:()=>S.mode, sheet, calm, beat:()=>clock.going&&clock.going()?clock.beatAt(clock.now()):S.t*STEP_MS/625,
+  /* gigs hook (56-gigs.js): Tock's jobs */
+  const GG=makeGigs({ S, data:data.npcs, open:()=>ST.open(), person:id=>npcs.person(id), encore:()=>!!(EN&&EN.active()), road:()=>S.run&&map&&map.wild?road:null, level:()=>S.run?loudLevel(R,S.run.loud):0, openText:(p,t)=>openText(p,t), openAsk:(t,opts)=>openAsk(t,opts), toast:(t,g,n)=>toast(t,g,n), save:()=>save(), pay:n=>{ S.money+=Math.max(0,n|0); }, coinName:()=>(R.coin&&R.coin.name)||"Nytecoin",
+    snd:k=>k==="glass"?SND.glass():k==="done"?SND.trailDone():k==="new"?SND.quest():SND.questTick(), pop:(p,t,ok)=>fx.pop(p.x,p.y-66,t,ok?C.cream:C.gold,TS), burst:id=>{ const a=npcs.aim(id); if(a){ const x=(a[0]+a[2])/2, y=a[3]-20; fx.ring(x,y,C.gold,30,6,40); fx.burst(x,y,calm().motion?6:16,C.gold,2.2,"burst",30); } } });
+  const npcs=makeNpcs({ stories:()=>ST, gigs:()=>GG, data:data.npcs, atlas:data.atlas, S, map:()=>map, me:()=>me(), players:()=>S.players, mode:()=>S.mode, sheet, calm, beat:()=>clock.going&&clock.going()?clock.beatAt(clock.now()):S.t*STEP_MS/625,
     openText:(p,t)=>openText(p,t), openAsk:(t,opts)=>openAsk(t,opts), openShop:id=>openShop(id), toast:(t,g,n)=>toast(t,g,n), checkQuests:()=>checkQuests(), save:()=>save(), pay:n=>{ S.money+=Math.max(0,n|0); }, coinName:()=>(R.coin&&R.coin.name)||"Nytecoin",
     aimed:()=>{ const q=S.set.guide?activeQuest():null; return q&&q.where&&q.where.npc&&map&&map.id===q.where.area?q.where.npc:null; } });
   /* npc hook: the shopkeepers open phase C's shop screens ("gear" for Old Fret, "merch" for Bundle) */
@@ -3482,10 +3741,15 @@ function makeWorld(env){
   const destOf=ex=>roadOn()&&ex.to===WORLD.road.replaces?WORLD.road.area:ex.to;
   function roadMap(stub,L){ routeScatter(L,KIT); routePickups(L,data.pickups);   /* pickup hook: the pick-ups' own stream, after the coins */
     return routeArea(L,stub.def); }
-  function roadFor(stub,seed){ if(gen&&gen.seed===seed&&gen.id===stub.id) return gen.area; try{ gen={seed,id:stub.id,area:roadMap(stub,makeRoute(seed,KIT))}; return gen.area; }catch(_){ return null; } }
-  function enterRoad(m){ rdraw=makeRouteDraw(m.route,KIT,sheet,img||{},calm);
+  /* the designed road (data/roads.json, 41-roadmap.js). A run remembers which map it was started on (run.rd), so a night begun on
+     the older made-up road, before an update, is finished there */
+  const roadDef=run=>{ const L=data.roads&&data.roads.roads, id=run&&run.rd; return L&&id&&L[id]||null; }, tonightRoad=()=>data.roads&&data.roads.roads&&roadOn()?(WORLD.road.map||"night"):null;
+  const maker=(run,seed)=>{ const D=roadDef(run); return D?roadMapMaker(D,seed,KIT):routeMaker(seed,KIT); };
+  function roadFor(stub,seed,run){ const rd=run&&run.rd||null; if(gen&&gen.seed===seed&&gen.id===stub.id&&(gen.rd||null)===rd) return gen.area; try{ const D=roadDef(run); gen={seed,id:stub.id,rd,area:roadMap(stub,D?makeRoadMap(D,seed,KIT):makeRoute(seed,KIT))}; return gen.area; }catch(_){ return null; } }
+  if(!S.wd) S.wd={ open:{} };   /* what this fan has opened for good on the designed roads, by id (chests too) */
+  function enterRoad(m){ rdraw=makeRouteDraw(m.route,KIT,sheet,img||{},calm); scene=m.route.designed?makeRoadScene({ L:m.route, KIT, sheet, calm, S, map:m, SND, me, beat:()=>{ const b=fight.beat(); return b==null?null:b+Math.min(1,fight.beatT()/Math.max(12,Math.round(3600/(clock.bpm?clock.bpm():120)))); } }):null;
     if(m.arena&&EN){ road=EN.roadside(m,rdraw.sheets); road.enter(); const p0=me(); rdraw.prime(p0.x,p0.y-20); return; }   /* endless hook: the arena's traps and loot in place of the route's roadside */
-    road=makeRoadside({ S, L:m.route, map:m, KIT, R, fight, fx, SND, calm, sheets:rdraw.sheets, toast:(t,gold,now)=>toast(t,gold,now), bpm:clock.bpm?clock.bpm():120, changed:()=>{ guide=null; }, onPuzzle:k=>PC.onPuzzle(k), restTwice:()=>ST.perk("rest2") }); road.enter(); ST.enterRoad(); const p=me(); rdraw.prime(p.x,p.y-20); }
+    road=makeRoadside({ S, L:m.route, map:m, KIT, R, fight, fx, SND, calm, sheets:Object.assign({props:sheet("props"),bits:sheet("road2_bits")},rdraw.sheets), toast:(t,gold,now)=>toast(t,gold,now), bpm:clock.bpm?clock.bpm():120, mood:(n,x,y,t)=>scene&&scene.mood(n,x,y,t), puff:(f,x,y)=>scene&&scene.puff(f,x,y), changed:()=>{ guide=null; }, onPuzzle:k=>PC.onPuzzle(k), restTwice:()=>ST.perk("rest2"), world:S.wd, guided:()=>NIGHT.guided(), save:()=>save(), pay:n=>{ S.money+=Math.max(0,n|0); }, coinName:()=>(R.coin&&R.coin.name)||"Nytecoin", levelNow:()=>loudLevel(R,S.run?S.run.loud:0), char:()=>me().char, share:e=>{ const n=CO&&CO.net&&CO.net(); if(n) n.out(e); } }); road.enter(); ST.enterRoad(); GG.enterRoad(); const p=me(); rdraw.prime(p.x,p.y-20); }
   const level=()=>fight.level();
   /* phase C hook: levels, gear, potions, shops and their screens (72-screens.js) */
   const PC=makePhaseC({ S, data, img, sheet, input, audio, clock, calm, me, kit, CHARS, R, fx, lookPic:cid=>lookPic(cid),   /* looks: the Character screen draws the player's own look */ bannerNote:(g,x,y,e,full)=>SL.bannerNote(g,x,y,e,full), vanExtra:()=>[{label:"Rewrite talents",fn:()=>openTalents("walk",{van:true})}], openTalents:()=>openTalents("char"), talentBadge:(g,x,y)=>talentBadge(g,x,y),   /* setlist hook; NOTES #16: the van keeps "Rewrite talents"; the Character screen's Talents tab */
@@ -3514,7 +3778,7 @@ function makeWorld(env){
   const MM=makeMinimap({ S, SND, input, calm, map:()=>map, me, eased:(c,n)=>easedAt(c,n), below:()=>{ let y=S.meter?MBOX.y+MBOX.h+2:0; try{ for(const z of HUD.zones()) if(z.what==="plate"&&z.x<74&&z.y<120) y=Math.max(y,z.y+z.h+2); const line=S.scene==="town"&&S.mode==="walk"?trackLine():null; if(line){ const z=UI.trackSize(), w=z?z.w:tw(line)+12, h=z?z.h:22, t=trackTop(SCREEN-4-w,w,h); if(SCREEN-4-w<74) y=Math.max(y,t+h+2); } }catch(_){} return y; },   /* under the meter, hud-2's plate and the quest tracker */   /* under the Loudness meter and hud-2's top plate */ camera:p=>camera(p), keepOut:cam=>keepOut(cam), captions:cam=>layoutCaptions(cam), plates:cam=>plates(cam), target:()=>questTarget(), beatT:()=>fight.beatT(), toast:(t,gold,now)=>toast(t,gold,now), save:()=>save() });   /* map hook: the minimap, the full map, the view's zoom (62-minimap.js) */
 
   const PK=makePickups({ S, PD:data.pickups, audio, clock, calm, fx, R, fight:()=>fight, map:()=>map, toast:(t,gold,now)=>toast(t,gold,now), caches:()=>S.caches, keepOut:c=>keepOut(c), hudRight:()=>HUD.right(), hudFloor:()=>HUD.floor() });   /* hud hook: hudRight, hudFloor */   /* pickup hook */
-  const HUD=makeHud({ S, data, sheet, input, audio, clock, calm, me, kit, R, CB, PC, PK, pickups:data.pickups, fight:()=>fight, map:()=>map, wallet:()=>wallet(), talents:hooks.talents||(()=>({ free:S.en?0:talentPts(), open:()=>{ if(S.mode==="walk") openTalents("walk"); } })),   /* NOTES #16 + hud-2: the medallion shows the points and opens the tab */ skillInfo:hooks.skillInfo||null });   /* hud hook: the in-play display (66-hud.js) */
+  const HUD=makeHud({ S, data, sheet, input, audio, clock, calm, me, kit, R, CB, PC, PK, pickups:data.pickups, fight:()=>fight, map:()=>map, wallet:()=>wallet(), goal:()=>goal(), talents:hooks.talents||(()=>({ free:S.en?0:talentPts(), open:()=>{ if(S.mode==="walk") openTalents("walk"); } })),   /* NOTES #16 + hud-2: the medallion shows the points and opens the tab */ skillInfo:hooks.skillInfo||null });   /* hud hook: the in-play display (66-hud.js) */
   PC.hudFloor=()=>HUD.floor();   /* hud hook: the top of the bottom band is the display's now (captions and the quest line sit above it) */
   /* social hook: partner arrows, text chat, voice chat and open rooms (58-social.js), made before the room so it can sit on the room's socket */
   const SOC=makeSocial({ S, vproj, me, input, audio, clock, fight, calm, SND, CHARS, toast:(t,gold,now)=>toast(t,gold,now), camera:()=>camera(), keepOut:cam=>keepOut(cam), co:()=>CO,
@@ -3531,7 +3795,7 @@ function makeWorld(env){
     make:(stub,seed,then)=>{ S.mode="walk"; fadeTo(()=>{
       S.hold=true;
       const fade=S.fade;
-      const generate=()=>{ S.making={stub,seed,mk:routeMaker(seed,KIT,stub.id==="encore"),then}; };
+      const generate=()=>{ const made=stub.id==="encore"&&data.roads&&KIT.bits?enPick(data.roads,seed):null; S.making={stub,seed,mk:made?roadMapMaker(made,seed,KIT):routeMaker(seed,KIT,stub.id==="encore"),then}; };
       const roadId=WORLD.road.area;
       // A fresh Encore can start directly from town, before a story route has loaded its sheets.
       if(areas.get(roadId)){ generate(); return; }
@@ -3556,10 +3820,10 @@ function makeWorld(env){
   /* ----- saves ----- */
   function goodPos(p,m){ return !!m&&!!p&&Number.isFinite(p.px)&&Number.isFinite(p.py)&&feetFree(m,p.px,p.py)&&FACINGS.includes(p.facing); }
   /* the area a save stands in. A generated road is made again from the saved run's seed: the same seed gives the same road. */
-  function savedArea(s){ const m=s.pos&&areas.get(s.pos.room); if(!m||!m.generated) return m||null; const run=cleanRun(s.run); return run&&KIT?roadFor(m,run.seed):null; }
-  function place(m,x,y,facing){ const same=map===m; map=m; if(!same||!S.coins) buildCoins(); for(const p of S.players){ p.x=x+(CO?CO.offset(p):(p.seat?p.seat*18:0));   /* coop hook */ p.y=y; if(p.seat&&!feetFree(m,p.x,p.y)) p.x=x; p.facing=facing; p.aim=null; p.aimLock=null; p.fx=p.fy=0; p.walking=false; p.walkT=0; p.rem=0; p.dash=null; p.knock=null; p.guard=0; p.swing=0; }
+  function savedArea(s){ const m=s.pos&&areas.get(s.pos.room); if(!m||!m.generated) return m||null; const run=cleanRun(s.run); return run&&KIT?roadFor(m,run.seed,run):null; }
+  function place(m,x,y,facing){ const same=map===m; map=m; if(!same||!S.coins) buildCoins(); for(const p of S.players){ p.x=x+(CO?CO.offset(p):(p.seat?p.seat*18:0));   /* coop hook */ p.y=y; if(p.seat&&!feetFree(m,p.x,p.y)) p.x=x; p.facing=facing; p.aim=null; p.aimLock=null; p.fx=p.fy=0; p.walking=false; p.walkT=0; p.rem=0; p.hop=null; p.hopT=0; p.dash=null; p.knock=null; p.guard=0; p.swing=0; }
     S.camSnap=true; S.camS=null;   /* onboarding hook: the eased camera starts on the player */
-    fight.reset(); fx.clear(); PK.clear(); guide=null; if(m.route&&S.run) enterRoad(m); else { road=null; rdraw=null; }
+    fight.reset(); fx.clear(); PK.clear(); guide=null; if(m.route&&S.run) enterRoad(m); else { road=null; rdraw=null; scene=null; }
     lifeEnter(m); }   /* life hook */
   /* A slice 02 save (version 3) had no money, streak or run: it is carried over whole and starts with none.
      A first-playable save (version 2) keeps only its settings and calibration. */
@@ -3573,7 +3837,7 @@ function makeWorld(env){
         q.hp=clamp(+s.hp||q.hpMax,1,q.hpMax); q.energy=clamp(+s.energy||0,0,q.enMax); S.hype=S.shown=clamp(s.hype|0,0,CB.hype.max); S.retuned=s.retuned|0; S.coach=s.coach|0; S.bossTut=!!s.bossTut;
         for(const id of (Array.isArray(s.quests)?s.quests:[])) S.qdone[id]=true; for(const id of (Array.isArray(s.flags)?s.flags:[])) S.flags[id]=true; for(const id of (Array.isArray(s.seen)?s.seen:[])) S.seen[id]=true;
         S.money=Math.max(0,Math.round(+s.money||0)); S.streak=clamp(s.streak|0,0,999); S.runs=Math.max(0,s.runs|0); if(Number.isFinite(s.seed)&&s.seed>0) S.seedBase=s.seed>>>0;
-        npcs.load(s.npc); ST.load(s.st);   /* npc hook */
+        npcs.load(s.npc); ST.load(s.st); GG.load(s.gg); S.wd.open={}; if(s.wd&&Array.isArray(s.wd.open)) for(const k of s.wd.open.slice(0,60)) if(typeof k==="string"&&k.length<24) S.wd.open[k]=true; if(road&&road.sync) road.sync();   /* npc hook */
         if(s.town&&Number.isFinite(s.town.day)&&Array.isArray(s.town.got)) S.town={day:s.town.day|0,got:s.town.got.filter(Number.isFinite).slice(0,400),caches:Array.isArray(s.town.caches)?s.town.caches.filter(Number.isFinite).slice(0,16):[]};
         if(map.wild&&!S.run) S.run=newRun(nextSeed(),S.runs+1,map.id); buildCoins();        // found out on the road with no run (an older save): one starts here
         MM.load(s.mm);   /* map hook */
@@ -3584,7 +3848,7 @@ function makeWorld(env){
   function save(){ S.sinceSave=0; if(!map||S.fresh||(S.scene==="title"&&!canResume())) return false; if(EN&&S.en) return false;   /* endless hook: the Encore is not saved; a reload lands at the van as before it */ const p=me(), run=S.run?RUN_KEYS.concat("wave","packed").reduce((o,k)=>{ if(S.run[k]!=null) o[k]=typeof S.run[k]==="number"?Math.round(S.run[k]*10)/10:S.run[k]; return o; },{}):null;
     return saves.write({ pos:{room:map.id,px:Math.round(p.x),py:Math.round(p.y),facing:p.facing}, playMs:Math.round(S.play*STEP_MS), set:Object.assign({},S.set), char:p.char,
       hp:Math.max(1,Math.round(p.hp)), energy:Math.round(p.energy), hype:S.hype, retuned:S.retuned, quests:Object.keys(S.qdone), flags:Object.keys(S.flags), seen:Object.keys(S.seen), coach:S.coach, bossTut:S.bossTut,
-      money:S.money, streak:S.streak, runs:S.runs, seed:S.seedBase, run, town:{day:S.town.day,got:S.town.got.slice(),caches:(S.town.caches||[]).slice()}, prog:PC.out(), npc:npcs.save(), st:ST.save(), mm:MM.out(), sl:SL.out(), ctl:input.binds.out() }); }   /* keys hook: ctl */   /* setlist hook: sl */   /* phase C hook; map hook: mm, the fog of a road run */
+      money:S.money, streak:S.streak, runs:S.runs, seed:S.seedBase, run, town:{day:S.town.day,got:S.town.got.slice(),caches:(S.town.caches||[]).slice()}, prog:PC.out(), npc:npcs.save(), st:ST.save(), gg:GG.save(), wd:{open:Object.keys(S.wd.open)}, mm:MM.out(), sl:SL.out(), ctl:input.binds.out() }); }   /* keys hook: ctl */   /* setlist hook: sl */   /* phase C hook; map hook: mm, the fog of a road run */
 
   /* ----- Nytecoin to pick up: small trails along the ways, so a walk is never just a walk -----
      Where they lie is worked out from a seed, so it is the same on every phone: in the wild from the run's seed (they come
@@ -3596,15 +3860,15 @@ function makeWorld(env){
     if(town){ if(!map.coinTrails||!map.coinTrails.length) return; const day=env.day?env.day()|0:0; if(S.town.day!==day) S.town={day,got:[],caches:[]};
       const r=makeRng(mixSeed(mixSeed(S.seedBase,day),hashStr("coins"))), order=map.coinTrails.map((_,i)=>i); for(let i=order.length-1;i>0;i--){ const j=r.int(i+1), t=order[i]; order[i]=order[j]; order[j]=t; }
       trails=order.slice(0,cfg.townTrails||4).map(i=>({id:i,pts:map.coinTrails[i]})); }
-    else if(S.run){ if(map.route&&map.route.coins) trails=map.route.coins.map((pts,i)=>({id:i,pts,v:(map.route.coinVals||[])[i]}));
+    else if(S.run){ if(map.route&&map.route.coins) trails=map.route.coins.map((pts,i)=>({id:i,pts,v:(map.route.coinVals||[])[i],big:!!(map.route.coinBig||[])[i]}));
       else { /* a painted wild area has no paths to follow: a few short lines of coins on open ground, from the run's seed */
         const r=makeRng(mixSeed(mixSeed(S.run.seed,hashStr("coins")),hashStr(map.id))), base=(hashStr(map.id)%9+1)*100;
         for(let t=0;t<200&&trails.length<(cfg.wildTrails||2);t++){ const x=24+r.int(map.pxW-48), y=40+r.int(map.pxH-60), d=DIRS[FACINGS[r.int(4)]], pts=[]; for(let k=0;k<5;k++){ const px=x+d.x*k*26, py=y+d.y*k*26; if(!feetFree(map,px,py)||exitAt(map,px,py,"left")||exitAt(map,px,py,"right")||exitAt(map,px,py,"up")||exitAt(map,px,py,"down")) break; pts.push([px,py]); }
           if(pts.length===5&&trails.every(q=>Math.abs(q.pts[0][0]-x)+Math.abs(q.pts[0][1]-y)>90)) trails.push({id:base+trails.length,pts}); } } }
     const got=town?S.town.got:(S.run?(S.run.got||(S.run.got=[])):[]);
-    trails.forEach((tr,ti)=>tr.pts.forEach((q,k)=>{ const id=tr.id*32+k; list.push({id,x:q[0],y:q[1],trail:ti,got:got.includes(id)}); }));
+    trails.forEach((tr,ti)=>tr.pts.forEach((q,k)=>{ const id=tr.id*32+k; list.push({id,x:q[0],y:q[1],trail:ti,got:got.includes(id),big:tr.big}); }));
     const value=town?(cfg.townValue||2):map.route?(map.route.coinValue||2):(cfg.wildValue||2);
-    S.coins={ town, value, list, trails:trails.map((tr,ti)=>({n:tr.pts.length,v:tr.v||value,got:list.filter(c=>c.trail===ti&&c.got).length})), left:list.filter(c=>!c.got).length };
+    S.coins={ town, value, list, trails:trails.map((tr,ti)=>({n:tr.pts.length,v:tr.v||value,big:!!tr.big,got:list.filter(c=>c.trail===ti&&c.got).length})), drawn:!!(map.route&&map.route.coinMarks&&map.route.designed), left:list.filter(c=>!c.got).length };
     buildCaches(); PK.build(); }   /* pickup hook */
   /* ----- caches (Dana's playtest): a road case in a hidden spot, opened with A. A short moment: it hops open, the bought and
      trail flourishes, a fan of coins to the counter, sometimes a potion and, rarely, a found item (phase C's pgStore, pgGive).
@@ -3621,13 +3885,28 @@ function makeWorld(env){
     SND.bought(); fx.burst(c.x,c.y-14,10,C.gold,2.2,"square",22); fx.ring(c.x,c.y-14,C.gold,20,5,30); fx.pop(c.x,c.y-44,"+"+n,C.gold,TS); if(!calm().motion) for(let i=0;i<6;i++) fx.rise(c.x-15+i*6,c.y-16,C.gold,"diamond");
     for(let i=0;i<Math.min(6,n);i++) S.fly.push({x:c.x-cam.x-10+i*4,y:c.y-cam.y-18,t:-i*3}); S.coinPop=14; S.cacheFx={c,t:0};
     const found=PC.cacheFind(c.roll,c.town); toast(found?"A road case: "+n+" Nytecoin and "+found+".":"A road case: "+n+" Nytecoin.",true,true); save(); }
-  function stepCoins(){ const K=S.coins; if(S.coinPop>0) S.coinPop--; if(S.cacheFx&&++S.cacheFx.t===12) SND.trailDone(); if(S.cacheFx&&S.cacheFx.t>40) S.cacheFx=null; if(S.caches) for(const c of S.caches) if(c.open>0&&c.open<99) c.open++; for(const f of S.fly) f.t++; if(S.fly.length&&S.fly[0].t>22) S.fly.shift(); if(!K||!K.left) return;
+  function stepCoins(){ const K=S.coins; if(S.t%45===0) checkGoal(); if(K) for(const c of K.list) if(c.loose&&!c.got&&S.t-c.t>1800){ c.got=true; K.left--; } if(S.coinPop>0) S.coinPop--; if(S.cacheFx&&++S.cacheFx.t===12) SND.trailDone(); if(S.cacheFx&&S.cacheFx.t>40) S.cacheFx=null; if(S.caches) for(const c of S.caches) if(c.open>0&&c.open<99) c.open++; for(const f of S.fly) f.t++; if(S.fly.length&&S.fly[0].t>22) S.fly.shift(); if(!K||!K.left) return;
     SL.magnet(K);   /* setlist hook: Grabby Hands */
     for(const p of (CO&&CO.on()?[me()]:S.players)){ if(p.down) continue; for(const c of K.list){   /* coop hook: your own pick-ups */ if(c.got) continue; const dx=c.x-p.x, dy=c.y-(p.y-4); if(dx*dx+dy*dy>COIN_REACH*COIN_REACH) continue;
-        c.got=true; K.left--; const tr=K.trails[c.trail], v=tr.v||K.value||1; tr.got++; if(K.town){ S.money+=v; S.town.got.push(c.id); } else if(S.run){ S.run.picked+=v; S.run.coins=(S.run.coins|0)+1; S.run.got.push(c.id); }
+        c.got=true; K.left--; const tr=K.trails[c.trail]; let v=tr.v||K.value||1; tr.got++; if(K.town){ S.money+=v; S.town.got.push(c.id); } else if(S.run){ if(S.run.wish==="lucky") v*=2; S.run.picked+=v; S.run.coins=(S.run.coins|0)+1; if(!c.loose) S.run.got.push(c.id); }
         const cam=camera(); S.fly.push({x:c.x-cam.x,y:c.y-cam.y-8,t:0}); S.coinPop=10; SND.coinTrail(tr.got-1); fx.burst(c.x,c.y-8,4,C.gold,1.3,"square",12);
+        if(tr.big){ SND.fanfare(); fx.pop(c.x,c.y-34,"+"+v,C.gold,TS+1); fx.ring(c.x,c.y-10,C.gold,30,6,32); fx.burst(c.x,c.y-10,calm().motion?6:16,C.gold,2.6,"diamond",28); for(let i=1;i<6;i++) S.fly.push({x:c.x-cam.x-10+i*4,y:c.y-cam.y-8,t:-i*3}); toast("A gold record. "+v+" Nytecoin.",true,true); continue; }
+        if(tr.loose){ if(tr.got>=tr.n) SND.trailDone(); continue; }
+        if(K.drawn&&tr.got>=tr.n){ const B=COIN_NIGHT.bonus*(S.run&&S.run.wish==="lucky"?2:1); if(S.run) S.run.picked+=B; const done=K.trails.filter(q=>!q.big&&!q.loose), n=done.filter(q=>q.got>=q.n).length; SND.trailDone(); fx.ring(c.x,c.y-8,C.gold,22,5,28); fx.pop(c.x,c.y-32,"TRAIL "+n+"/"+done.length+"  +"+B,C.gold,TS); for(let i=0;i<4;i++) fx.rise(c.x-9+i*6,c.y-10,C.gold,"diamond");
+          if(n===done.length&&S.run){ S.run.picked+=COIN_NIGHT.all; SND.fanfare(); toast("Every coin trail tonight! +"+COIN_NIGHT.all+" Nytecoin.",true,true); } continue; }
         if(tr.got>=tr.n){ SND.trailDone(); fx.ring(c.x,c.y-8,C.gold,16,4,26); fx.pop(c.x,c.y-30,"+"+tr.n*(tr.v||K.value||1),C.gold,TS); for(let i=0;i<4;i++) fx.rise(c.x-9+i*6,c.y-10,C.gold,"diamond"); } } } }
-  const wallet=()=>S.money+(S.run?unspent(S.run):0);
+  const wallet=()=>S.money+(S.run?unspent(S.run):0), spend=n=>{ let d=n; if(S.run){ const t=Math.min(d,unspent(S.run)); S.run.spent+=t; d-=t; } S.money=Math.max(0,S.money-d); };
+  /* a lookout and its friends, once retuned, drop what they were guarding: three coins that lie there for half a minute */
+  function dropCoins(m){ const K=S.coins; if(!K||!K.drawn||!S.run||!m.watch||!m.watch.see) return; const ti=K.trails.length; K.trails.push({n:3,v:2,got:0,loose:true}); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2+.6, x=Math.round(m.x+Math.cos(a)*24), y=Math.round(m.y+Math.sin(a)*16); const ok=feetFree(map,x,y); K.list.push({id:1e6+S.t*4+i,x:ok?x:m.x,y:ok?y:m.y,trail:ti,got:false,loose:true,t:S.t}); K.left++; } SND.coin(); }
+  /* the wish: the Moth Fountain takes 15 Nytecoin once a night, and gives one thing back that lasts until the van */
+  const WISH={ cost:15, list:[["loud","Hit 15% harder"],["lucky","Coins count double"],["crowd","25 more people"]] };
+  function wish(){ const run=S.run; if(!run) return; if(run.wish){ openText(["The moths have your wish. They're working on it."]); return; } if(wallet()<WISH.cost){ openText(["The Moth Fountain. A wish costs "+WISH.cost+" Nytecoin, and lasts all night.","You have "+wallet()+". Follow a coin trail."]); return; }
+    const p=me(), take=id=>{ spend(WISH.cost); run.wish=id; if(id==="crowd"){ const cap=houseTier(R,run.crowd,S.players.length).cap; run.crowd=Math.min(cap,run.crowd+25); } if(SND.gong) SND.gong(); SND.fanfare(); fx.ring(p.x,p.y-60,"#73f4d6",60,8,40); fx.burst(p.x,p.y-60,calm().motion?6:18,C.gold,2.6,"diamond",34); if(!calm().motion) for(let i=0;i<8;i++) fx.rise(p.x-32+i*9,p.y-40,i%2?C.gold:"#73f4d6","diamond"); toast(id==="loud"?"Loud hands. Hits land harder tonight.":id==="lucky"?"Lucky night. Coins count double.":"Word gets round. 25 more people.",true,true); save(); checkGoal(); };
+    openAsk("Toss in "+WISH.cost+" Nytecoin and wish, for tonight?",WISH.list.map(q=>({label:q[1],fn:()=>take(q[0])})).concat({label:"Keep the coins",fn:null})); }
+  /* what the coins are for: the next thing in the shops this player can't pay for yet. The bar under the count fills towards it, and
+     the moment it is within reach the game says so, once for each thing */
+  function goal(){ const L=PC.wants(), w=wallet(), n=L.find(q=>q.price>w); return n?{name:n.name,price:n.price,k:clamp(w/n.price,0,1)}:null; }
+  let toldGoal=null; function checkGoal(){ const w=wallet(), L=PC.wants().filter(q=>q.price<=w), key=L.map(q=>q.key); if(toldGoal&&S.scene==="town"&&S.mode==="walk"&&!(EN&&EN.active())){ const q=L.filter(q=>!toldGoal.includes(q.key)).pop(); if(q) toast("You can afford "+q.name+" now. "+q.where+".",true,false); } toldGoal=key; }
 
   /* ----- fades: every scene change eases through one. While S.hold is set the screen stays dark (an area is loading). ----- */
   function fadeTo(then,after,done){ S.fade={out:true,n:0,then,after:after||"walk",done:done||null}; S.mode="fade"; }
@@ -3670,7 +3949,7 @@ function makeWorld(env){
      The pay is Nytecoin, the game's own money: a number in the save. It is never the fan app's Moonshards and nothing here touches the app's wallet. */
   /* every run has its own seed, worked out from the save's seed and the run's number: nothing is rolled from the clock */
   const nextSeed=()=>mixSeed(S.seedBase,S.runs+1);
-  function startRun(from,seed){ S.run=newRun(seed==null?nextSeed():seed,S.runs+1,from); S.coins=null; S.hype=S.shown=0; PC.startRun(); ST.startRun(); for(const p of S.players){ rest(p); p.quiet=0; p.hype=0; } save(); }   /* phase C hook */
+  function startRun(from,seed){ S.run=newRun(seed==null?nextSeed():seed,S.runs+1,from); { const rd=tonightRoad(); if(rd) S.run.rd=rd; } S.coins=null; S.hype=S.shown=0; PC.startRun(); ST.startRun(); GG.startRun(); for(const p of S.players){ rest(p); p.quiet=0; p.hype=0; } save(); }   /* phase C hook */
   /* With the generated road on, a run lives on the road. In town it is only the moment between "Head out" and the road being made.
      A run found in town (the app reloaded or closed in that moment, or the road was not made) never got going: it is called off.
      No Short set, the streak and the run count are untouched, nothing owned is taken, and anything it picked up is banked. */
@@ -3681,7 +3960,7 @@ function makeWorld(env){
     openAsk(t,[{label:"Head out",fn:()=>{ const to=destOf(ex); startRun(to); travel(to,ex.spot,ex.dir); }},{label:"Not yet",fn:null}]); }
   /* The run is over. finished: the venue paid in full. Otherwise it is a short set (a knock-out, a lost show, or leaving from the menu).
      The money is banked here, at once, so nothing is lost if the app closes on the card. Nothing the fan owned before the run is touched. */
-  function endRun(finished){ const run=S.run; if(!run) return null; if(finished) ST.showWon(); const n=S.players.length, pay=finished?payFinished(R,run,S.streak,n):payKnockOut(R,run,n);
+  function endRun(finished){ const run=S.run; if(!run) return null; if(finished){ ST.showWon(); GG.arrive(); } const n=S.players.length, pay=finished?payFinished(R,run,S.streak,n):payKnockOut(R,run,n);
     { const f=PC.mod("door",1); if(f!==1){ const d=Math.round(pay.door*f); pay.kept+=d-pay.door; pay.venue+=d-pay.door; pay.door=d; } }   /* phase C hook: Moth Luck, Lullaby for Monsters */
     S.money+=pay.kept; S.streak=finished?S.streak+1:0; S.runs++; S.hype=S.shown=0; if(finished) S.flags.paid=true;
     S.card={ kind:finished?"paid":"short", pay, from:run.from, tip:finished?null:knockOutTip(R,run,level()), wallet:S.money, t:0, i:0, done:false, streak:S.streak }; S.run=null;
@@ -3729,7 +4008,7 @@ function makeWorld(env){
           if(m.wild&&!S.run){ S.run=newRun(nextSeed(),S.runs+1,m.id); buildCoins(); } checkQuests(); save(); };
       /* a generated road is made here, behind the dark screen, one try a step (a try is a few tenths of a second on a phone) */
       const arrive=m=>{ if(!m.generated){ land(m); return; } if(!S.run||!KIT){ S.fade.done=()=>openText(["The road ahead could not be made. Try again."]); return; }
-        const seed=S.run.seed; if(gen&&gen.seed===seed&&gen.id===m.id){ land(gen.area); return; } S.hold=true; S.making={ stub:m, seed, mk:routeMaker(seed,KIT), then:land }; };
+        const seed=S.run.seed; if(gen&&gen.seed===seed&&gen.id===m.id&&(gen.rd||null)===(S.run.rd||null)){ land(gen.area); return; } S.hold=true; S.making={ stub:m, seed, mk:maker(S.run,seed), then:land }; };
       const have=areas.get(to); if(have){ arrive(have); return; }
       S.hold=true; areas.load(to,(err,m)=>{ S.hold=false; if(err||!m){ S.run=null; music(); S.fade.done=()=>openText(["The way ahead would not load. Check your signal and try again."]); return; } arrive(m); if(after) after(); }); },"walk"); }
 
@@ -3769,6 +4048,7 @@ function makeWorld(env){
     { const f=faceOf(p); p.moveDir=diag?octOf(way).split("-").find(q=>!!DIRS[q].x===!!DIRS[f].x):d; }
     if(p.kslow===0){ p.walking=false; p.walkT=0; return; }   /* kits hook: rooted while charging: the way you face still turns */
     if(mine){ const ex=exitAt(map,p.x,p.y,d)||(diag?exitAt(map,p.x,p.y,d2):null); if(ex){ pushExit(p,ex); return; } S.exitHold=null; }
+    if(map.route&&map.route.ledges&&tryHop(p,w,mine)) return;
     p.rem+=p.speed*Math.max(p.boost&&p.boost.speed||1,PK.speed(p))*actSlow(p)*(p.kslow==null?1:p.kslow);   /* pickup hook: the Lucky Pick and the speed potion do not multiply; split-body: a full-body move slows the walk; kits hook: kslow, slowed while holding A or charging */
     if(!p.walking){ p.walkDist=0; p.stepN=-1; }
     const x0=p.x,y0=p.y; let got;
@@ -3782,7 +4062,7 @@ function makeWorld(env){
     // Count the actual slide round a corner, including the cases where speed was fractional.
     p.walkDist=(p.walkDist||0)+Math.hypot(p.x-x0,p.y-y0);
     p.walking=true; p.walkT++;
-    const stepN=Math.floor((p.walkDist||0)/footfall(p)); if(mine&&stepN!==p.stepN) SND.step(!map.wild); p.stepN=stepN; }
+    const stepN=Math.floor((p.walkDist||0)/footfall(p)); if(mine&&stepN!==p.stepN) SND.step(!map.wild,groundOf(p)); p.stepN=stepN; }
   /* integration (onboarding + phase D + split-body): one walk, by distance. A footfall every half cycle of the character's own walk
      (stride x frames / 2: a 6-frame walk at 14 px a frame steps every 42 px); the older 4-frame walk every two strides */
   const BASS_STRIDE=8;
@@ -3816,10 +4096,24 @@ function makeWorld(env){
     if(ex.road&&roadOn()&&ex.to!==WORLD.road.replaces){ p.walking=false; if(p.bump<=0){ p.bump=BUMP_STEPS*3; openText(WORLD.road.notYet||["That way is not open yet."]); } return; }      // the rest of the tour is not built yet
     if(ex.road&&!S.run){ p.walking=false; if(p.bump<=0){ p.bump=BUMP_STEPS*3; routeCard(ex); } return; }                                         // the way out of town: the route card first
     travel(ex.to,ex.spot,ex.dir); }
+  /* ----- ledges (designed roads): push against one the way it points for a moment and you hop it. There is no way back up ----- */
+  /* what is underfoot, for the sound of a step */
+  function groundOf(p){ const L=map&&map.route; if(!L||!L.terrain) return null; for(const c of L.crossings||[]) if(c.box&&p.x>c.box[0]&&p.x<c.box[2]&&p.y>c.box[1]&&p.y<c.box[3]) return "wood"; const k=L.terrain[clamp(Math.floor(p.y/L.cell),0,L.rows-1)*L.cols+clamp(Math.floor(p.x/L.cell),0,L.cols-1)]; return k===T_STONE?"stone":k===T_PATH||k===T_TRAIL?"path":"grass"; }
+  const HOP_PUSH=4, HOP_STEPS=24, HOP_HIGH=26;
+  function ledgeAhead(p,w){ const L=map&&map.route; if(!L||!L.ledges||!L.ledges.length||!w) return null;
+    for(const l of L.ledges){ const v=DIRS[l.dir], b=l.box; if(w[0]*v.x+w[1]*v.y<.55) continue; let x=p.x, y=p.y;
+      if(v.y){ if(p.x<b[0]+4||p.x>b[2]-4) continue; const gap=v.y>0?b[1]-(p.y+BODY_DN):(p.y-BODY_UP)-b[3]; if(gap<-2||gap>4) continue; y=v.y>0?b[3]+BODY_UP+4:b[1]-BODY_DN-4; }
+      else { if(p.y<b[1]+4||p.y>b[3]-2) continue; const gap=v.x>0?b[0]-(p.x+BODY_HW):(p.x-BODY_HW)-b[2]; if(gap<-2||gap>4) continue; x=v.x>0?b[2]+BODY_HW+4:b[0]-BODY_HW-4; }
+      if(feetFree(map,x,y)) return {x,y,dir:l.dir}; } return null; }
+  function tryHop(p,w,mine){ const q=ledgeAhead(p,w); if(!q){ p.hopT=0; return false; } p.hopT=(p.hopT|0)+1; if(p.hopT<HOP_PUSH) return false; p.hopT=0;
+    p.hop={x0:p.x,y0:p.y,x1:q.x,y1:q.y,t:0}; p.walking=false; p.walkT=0; p.fx=p.fy=0; p.facing=q.dir; p.aim=null; if(mine) SND.hop(); fx.burst(p.x,p.y-1,4,C.cream,1.1,"square",12,()=>p.y-.01); return true; }
+  function stepHop(p,mine){ const h=p.hop, n=h.steps||HOP_STEPS, k=++h.t/n; p.x=Math.round(lerp(h.x0,h.x1,k)); p.y=Math.round(lerp(h.y0,h.y1,k)); p.inv=Math.max(p.inv,4);
+    if(h.t>=n){ p.x=h.x1; p.y=h.y1; p.hop=null; if(mine){ SND.land(); fx.shake(0,2,5); } if(scene) scene.puff("dust",p.x,p.y-5,p.y+2); else fx.burst(p.x,p.y-1,8,C.cream,1.8,"square",16,()=>p.y-.01); } }
   /* one player, one step: a dash or a knock-back carries them; otherwise their input record does */
   function stepPlayer(p,rec,mine){ if(p.bump>0) p.bump--; if(p.nudge>0) p.nudge--;
     if(p.remote&&CO&&CO.drive(p)){ if(p.walking){ const f=faceOf(p); p.moveDir=p.way&&octOf(p.way).includes("-")?octOf(p.way).split("-").find(q=>!!DIRS[q].x===!!DIRS[f].x):p.facing; } return; }   /* coop hook: a partner goes where their own reports put them (57-coop.js makeRemoteTrack), never walked here */
     if(p.down||p.joshMoving){ p.walking=false; p.walkT=0; return; }
+    if(p.hop){ stepHop(p,mine); return; }   /* designed roads: over a ledge */
     if(p.dash){ const d=p.dash; d.trail.push({x:p.x,y:p.y}); if(d.trail.length>4) d.trail.shift(); const got=d.vx&&d.vy?glide(p,d.vx,d.vy):slide(p,d.vx,d.vy); p.walkT+=2;
       if(--d.left<=0||got<1){ p.dash=null; p.x=Math.round(p.x); p.y=Math.round(p.y); p.inv=Math.max(p.inv,8); if(d.surf){ p.surfed=d.surf; fight.land(p); } else if(!d.hop) SND.dashEnd(); fx.burst(p.x,p.y-2,4,C.cream,1.2,"square",10,()=>p.y-.01); } }   /* slice-05: the landing dust lies round the feet, behind the body */
     else if(p.knock){ slide(p,p.knock.vx,p.knock.vy); if(--p.knock.t<=0){ p.knock=null; p.x=Math.round(p.x); p.y=Math.round(p.y); } }
@@ -3878,8 +4172,8 @@ function makeWorld(env){
     for(const q of S.players){ if(q===p) continue; const r=sources[q.seat]?sources[q.seat].read():{dir:null,face:null,press:{}}; stepPlayer(q,r,false); animPress(q,r); const cd0=Object.assign({},q.cd); fight.act(q,r,CO&&CO.isRemote(q)); animAfter(q,cd0); }   /* coop hook */
     if(S.run&&map.wild){ S.run.t++; if(S.run.t%30===0) checkQuests(); }
     stepCoins(); PK.step();   /* pickup hook */
-    npcs.step(); ST.step();   /* npc hook */
-    if(road) road.step();
+    npcs.step(); ST.step(); GG.step();   /* npc hook */
+    if(road) road.step(); if(scene) scene.step();
     NIGHT.step();   /* onboarding hook */
     fight.step(); stepGuide(); stepExits(); stepMeter();
     lifeStep();   /* life hook */
@@ -3887,9 +4181,11 @@ function makeWorld(env){
     if(S.mode==="walk"&&++S.sinceSave>=SAVE_EVERY_STEPS){ const sig=map.id+"|"+Math.round(p.x)+"|"+Math.round(p.y)+"|"+p.facing+"|"+Math.round(p.hp)+"|"+S.retuned+"|"+S.hype+"|"+S.coach+"|"+(S.run?S.run.crowd+"."+Math.round(S.run.loud):""); if(sig!==S.saved) save(); else S.sinceSave=0; S.saved=sig; } }
   /* coop hook: while a menu or text is open in a room, partners, monsters and the road carry on; you stand still */
   function bgStep(){ for(const q of S.players){ if(q===me()){ stepPlayer(q,{dir:null,face:null,press:{}},false); continue; } const r=sources[q.seat]?sources[q.seat].read():{dir:null,face:null,press:{}}; stepPlayer(q,r,false); animPress(q,r); const cd0=Object.assign({},q.cd); fight.act(q,r,true); animAfter(q,cd0); }
-    if(road) road.step(); fight.step(); }
+    if(road) road.step(); if(scene) scene.step(); fight.step(); }
   function interact(t){ const p=me();
+    if(t.type==="wish"){ wish(); return; }
     if(t.type==="npc"){ npcs.talk(t); return; }   /* npc hook */
+    if(road&&road.opens&&road.opens(t)){ const q=road.interactOpen(t); if(!q.pages){ if(q.then) q.then(); return; } openText(q.pages,q.then||null,!!q.gold); return; }   /* designed roads: a winch, a chest, what blocks the way */
     if(road&&(t.type==="rest"||t.type==="stash")){ const was=road.state().stash, pages=road.interact(t,()=>{ for(const q of S.players) rest(q); });
       if(pages){ const opened=t.type==="stash"&&!was&&road.state().stash; openText(pages,opened?()=>PC.stash(S.run?S.run.seed:0):null,true); save(); } return; }   /* integration: the stash's potions and finds (phase C) */
     if(t.type==="shop"&&t.shop==="road"){ PC.openShop("road"); return; }   /* integration: the wandering merchant at the stalls */
@@ -3905,7 +4201,7 @@ function makeWorld(env){
     if(t.type==="boss"){ if(t.needs&&!S.qdone[t.needs]){ openText(t.locked||t.pages); return; }
       if(!S.run){ openText(WORLD.noCrowd||["No crowd, no show. Head out on the road first."]); return; }
       /* the house is called at the venue door */
-      ST.arrive(); const h=houseTier(R,S.run.crowd,S.players.length); SND.quest(); if(!S.flags["at-door"]){ S.flags["at-door"]=true; checkQuests(); }
+      ST.arrive(); GG.arrive(); const h=houseTier(R,S.run.crowd,S.players.length); SND.quest(); if(!S.flags["at-door"]){ S.flags["at-door"]=true; checkQuests(); }
       openAsk(h.tier.name+": "+S.run.crowd+" in the crowd. "+t.pages[0],[{label:"Go on stage",fn:()=>startBoss(t.boss)},{label:"Not yet",fn:null}]); return; }
     openText(t.alt&&(S.flags[t.alt.flag]||S.qdone[t.alt.flag])?t.alt.pages:t.pages); }
   /* everyone is down: the run ends with a short set */
@@ -3913,7 +4209,7 @@ function makeWorld(env){
 
   /* ----- quests: three that chain ----- */
   const activeQuest=()=>QL().find(q=>!S.qdone[q.id])||null;
-  const shownQuest=()=>ST.waiting()?ST.tracked():activeQuest()||ST.tracked();   /* town stories hook: what the tracker and the arrow follow */
+  const shownQuest=()=>ST.waiting()?ST.tracked():GG.tracked()||activeQuest()||ST.tracked();   /* town stories hook: what the tracker and the arrow follow */
   function progress(q){ const g=q.goal; if(g.type==="retune") return {n:Math.min(S.retuned,g.count),of:g.count}; if(g.type==="boss") return {n:S.flags[g.boss]?1:0,of:1}; if(g.type==="enter") return {n:S.seen[g.area]?1:0,of:1}; if(g.type==="runs") return {n:Math.min(S.runs,g.count),of:g.count};
     if(g.type==="flag") return {n:S.flags[g.flag]?1:0,of:1}; if(g.type==="seen") return {n:S.seen[g.key]?1:0,of:1}; if(g.type==="loud") return {n:S.run&&map&&map.wild&&fight.level()>=(g.level||1)?1:0,of:1};   /* onboarding: Loudness reaches a level while this step is on */
     if(g.type==="story") return {n:g.n,of:g.of};
@@ -3939,7 +4235,8 @@ function makeWorld(env){
   function stepGuide(){ if(!S.set.guide||!map){ guide=null; return; } const t=questTarget(); if(!t){ guide=null; return; } const key=map.id+"|"+t.x+"|"+t.y+"|"+(S.run?S.run.seed:0);
     if(guide&&guide.key===key) return; const L=map.route, cost=L?((cx,cy)=>{ const k=L.terrain[(cy>>2)*L.cols+(cx>>2)]; return k===T_PATH||k===T_BRIDGE||k===T_STONE||k===T_FORD||k===T_STEP?1:k===T_TRAIL?2:k===T_TALL?4:3; }):null;
     guide={ key, F:flowField(map,t.x,t.y,cost), t }; }
-  function guideAim(){ if(!S.set.guide||!guide||!guide.F||!map) return null; const p=me(), a=flowAim(map,guide.F,p.x,p.y-2,GUIDE_AHEAD); if(!a) return null;
+  function guideAim(){ if(!S.set.guide||!guide||!guide.F||!map) return null; const p=me(), F=guide.F, clearTo=a=>{ const n=Math.ceil(Math.hypot(a.x-p.x,a.y-p.y)/6); for(let i=1;i<n;i++){ const x=clamp(cellX(map,p.x+(a.x-p.x)*i/n),0,F.w-1), y=clamp(cellY(map,p.y-2+(a.y-p.y+2)*i/n),0,F.h-1); if(i>1&&F.wall[y*F.w+x]) return false; } return true; };
+    let a=null; for(const n of [GUIDE_AHEAD,8,5,3,2]){ a=flowAim(map,F,p.x,p.y-2,n); if(!a) return null; if(clearTo(a)) break; }   /* never an arrow into a wall or the river: a nearer point round the corner instead */
     const dx=a.x-p.x, dy=a.y-(p.y-2), d=Math.sqrt(dx*dx+dy*dy); if(d<4) return null; const o=Math.round(Math.atan2(dy,dx)/(Math.PI/4)), v=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][((o%8)+8)%8]; return { x:a.x, y:a.y, vx:v[0], vy:v[1], left:a.left, cells:a.cells }; }
   /* a short line under the display. now: it jumps the queue (a refusal, a finished quest), because feedback that arrives late is no feedback */
   function toast(text,gold,now){ if(S.toasts.some(t=>t.text===text)) return; const t={text,gold:!!gold,t:0}; if(now){ S.toasts=S.toasts.filter(x=>x.gold); S.toasts.unshift(t); } else if(S.toasts.length<4) S.toasts.push(t); }
@@ -4026,7 +4323,7 @@ function makeWorld(env){
     // Preserve the validated position and the rest of the loaded game.
     return save();
   }
-  function startOver(all,begin=false){ if(CO) CO.leave();   /* coop hook */ const keep=Object.assign({},S.set); saves.wipe(); if(all) saves.wipeAll(); S.set=all?Object.assign({},SETTINGS_DEFAULT):keep; npcs.reset(); ST.reset();   /* npc hook */ if(all) input.binds.load(null);   /* keys hook: "Erase everything" takes the bindings too */
+  function startOver(all,begin=false){ if(CO) CO.leave();   /* coop hook */ const keep=Object.assign({},S.set); saves.wipe(); if(all) saves.wipeAll(); S.set=all?Object.assign({},SETTINGS_DEFAULT):keep; npcs.reset(); ST.reset(); GG.reset(); S.wd.open={};   /* npc hook */ if(all) input.binds.load(null);   /* keys hook: "Erase everything" takes the bindings too */
     if(!all) saveOptions();      // the options alone: a place nobody can stand, so loading it starts a new game
     S.players=[makePlayer(0,firstChar)]; S.local=0; S.char=firstChar; sources.length=1; S.run=null; S.hype=S.shown=0; S.money=0; S.streak=0; S.runs=0; if(env.reseed) S.seedBase=(env.reseed()>>>0)||1; S.ko=0;
     S.text=S.menu=S.calib=S.log=S.how=S.card=S.banner=S.coins=S.qflash=S.told=S.saved=null; S.toasts=[]; S.town={day:-1,got:[],caches:[]}; S.caches=null; S.fly=[]; S.play=0; S.retuned=0; S.qdone={}; S.qnew=false; S.flags=S.flags["painted-wild"]?{"painted-wild":true}:{}; S.seen={}; S.making=null; S.hold=false; gen=null; S.coach=0; S.bossTut=false; S.loaded="start"; S.fresh=true;
@@ -4149,7 +4446,7 @@ function makeWorld(env){
 
   /* ----- drawing: whole game pixels only. Nothing below changes the state. ----- */
   function camera(p){ const mine=!p||p===me(); p=p||me(); if(map&&map.arena&&EN) return EN.camera(p.x,p.y-20,map);   /* endless hook: the camera stays on the arena */ if(mine&&S.camS&&map&&S.scene==="town"){ const c=SCREEN===352?{x:Math.round(S.camS.x),y:Math.round(S.camS.y)}:easedAt(rawCam(p),SCREEN); if(!S.qui.look) return c; const L=S.qui.look; return UI.lookCam(c,rawCam({x:L.x,y:L.y+20})); } return rawCam(p); }
-  function rawCam(p){ let cx=p.x, cy=p.y-20; if(p===me()){ let a=null; try{ a=SOC.camAim(cx,cy); }catch(_){ /* not made yet (the first frames) */ } if(a){ cx=a.x; cy=a.y; } }   /* social hook: "where is everyone" pans (the eased camera follows) */
+  function rawCam(p){ let cx=p.x, cy=p.y-20; if(p===me()){ let a=null; try{ a=SOC.camAim(cx,cy); }catch(_){ /* not made yet (the first frames) */ } if(a){ cx=a.x; cy=a.y; } else if(map.route&&map.route.views) for(const v of map.route.views){ const b=v.box, d=Math.min(p.x-b[0]*32,(b[2]+1)*32-p.x,p.y-b[1]*32,(b[3]+1)*32-p.y); if(d>0){ const k=Math.min(1,d/90), q=k*k*(3-2*k); cx+=(v.dx||0)*q; cy+=(v.dy||0)*q; } }   /* designed roads: a place worth looking up at */ }   /* social hook: "where is everyone" pans (the eased camera follows) */
     return { x:map.pxW<=SCREEN?-((SCREEN-map.pxW)>>1):clamp(Math.round(cx-SCREEN/2),0,map.pxW-SCREEN), y:map.pxH<=SCREEN?-((SCREEN-map.pxH)>>1):clamp(Math.round(cy-SCREEN/2),0,map.pxH-SCREEN) }; }
   const WALK_ROW={down:0,left:3,right:6,up:9};
   /* footsteps and the older fixed frames count distance in strides of WALK_STRIDE pixels (onboarding) */
@@ -4356,6 +4653,7 @@ function makeWorld(env){
   // Keep the world anchor fixed and cap displacement at a few native pixels.
   function poseOffset(p){
     if(p.down||p.hp<=0) return [0,0];
+    if(p.hop){ const t=p.hop.t/(p.hop.steps||HOP_STEPS); return [0,-Math.round((p.hop.high||HOP_HIGH)*4*t*(1-t))]; }
     if(p.dash){
       const n=kit(p).skills[2].steps, t=clamp(1-p.dash.left/n,0,1);
       if(p.dash.hop){ const u=t*2%1; return [0,-Math.round(11*4*u*(1-u))]; }   // Double Time: two arcs, feet down between them
@@ -4589,13 +4887,13 @@ function makeWorld(env){
   }
   function drawTown(g){ const sh=fx.offset(), c0=camera(), cam={x:c0.x-sh.x,y:c0.y-sh.y}, p=me();
     const ms=S.t*STEP_MS;
-    if(rdraw&&road){ rdraw.ground(g,cam,ms); lifeLow(g,cam,ms,false); road.under(g,cam); } else { drawGround(g,map,img||{},cam); lifeLow(g,cam,ms,true); }   /* life hook: under everything that stands */
+    if(rdraw&&road){ rdraw.ground(g,cam,ms); lifeLow(g,cam,ms,false); if(scene) scene.under(g,cam); road.under(g,cam); } else { drawGround(g,map,img||{},cam); lifeLow(g,cam,ms,true); }   /* life hook: under everything that stands */
     drawGlows(g,cam);
     fight.drawUnder(g,cam); if(CO) CO.drawUnder(g,cam);   /* coop hook */
     /* draw order by feet position, so a player passes behind roofs and trees and in front of doorsteps */
     const list=[];
     for(const s of map.sprites){ if(s.x<cam.x-140||s.x>cam.x+SCREEN+140||s.y<cam.y-10||s.y>cam.y+SCREEN+200) continue; list.push({y:s.flat?-1e9:s.y,kind:0,draw:gg=>drawFrame(gg,sheet(s.sheet),s.frame,s.x-cam.x,s.y-cam.y)}); }
-    if(rdraw&&road){ rdraw.collect(list,cam,ms,{fireOut:!road.state().fire}); road.collect(list,cam,ms); }
+    if(rdraw&&road){ rdraw.collect(list,cam,ms,{fireOut:!road.state().fire}); road.collect(list,cam,ms); if(scene) scene.collect(list,cam,ms); }
     for(const t of map.things) if(t.type==="sign"&&!t.art) list.push({y:t.at.y,kind:1,draw:gg=>drawSign(gg,Math.round(t.at.x-cam.x),Math.round(t.at.y-cam.y))});
     fight.collect(list,cam);
     fight.collectBehind(list,cam); fx.collect(list,-cam.x,-cam.y);   /* slice-05: effects ahead of an up-facing player, rings round a body and hit bursts, in the order of feet (the body covers them) */
@@ -4603,7 +4901,9 @@ function makeWorld(env){
     if(life) life.collect(list,cam);   /* life hook */
     if(S.coins) for(const c of S.coins.list){ if(c.got||c.x<cam.x-12||c.x>cam.x+SCREEN+12||c.y<cam.y-4||c.y>cam.y+SCREEN+24) continue; const bob=calm().motion?0:Math.floor((S.t+c.id*5)/14)%2;
         const sp=calm().flash?-1:(S.t+c.id*53)%150;   /* a sparkle every two and a half seconds, out of step with its neighbours; none with reduce flashing */
-        list.push({y:c.y-1,kind:1,draw:gg=>{ gg.fillStyle=C.ink; gg.globalAlpha=.4; gg.fillRect(Math.round(c.x-cam.x)-5,Math.round(c.y-cam.y)-1,10,3); gg.globalAlpha=1; drawIcon(gg,sheet,"coin",c.x-cam.x,c.y-cam.y-10-bob,20);
+        list.push({y:c.y-1,kind:1,draw:gg=>{ gg.fillStyle=C.ink; gg.globalAlpha=.4; gg.fillRect(Math.round(c.x-cam.x)-5,Math.round(c.y-cam.y)-1,10,3); gg.globalAlpha=1; { /* it turns: four widths of the same coin; a big one is a gold record, twice the size with a glow */
+            const w=calm().motion?1:[1,.72,.3,.72][Math.floor((S.t+c.id*5)/7)%4], X=Math.round(c.x-cam.x), Y=Math.round(c.y-cam.y)-10-bob; if(c.loose&&S.t-c.t>1440&&(S.t>>3)%2) gg.globalAlpha=.4;
+            if(c.big){ gg.globalAlpha=.22; gg.fillStyle=C.gold; gg.beginPath(); gg.ellipse(X,Y+10,24,9,0,0,Math.PI*2); gg.fill(); gg.globalAlpha=1; } if(c.big) drawGoldRecord(gg,X,Y-12,calm().motion?1:w,S.t,calm().flash); else { gg.save(); gg.translate(X,Y); gg.scale(w,1); drawIcon(gg,sheet,"coin",0,0,20); gg.restore(); } gg.globalAlpha=1; }
           if(sp>=0&&sp<16){ const ash=sheet("road_anim"), f="water_sparkle_"+Math.min(3,sp>>2); if(ash&&ash.img&&hasFrame(ash,f)) drawFrame(gg,ash,f,c.x-cam.x+4,c.y-cam.y-8-bob); else { const gx=Math.round(c.x-cam.x)+5, gy=Math.round(c.y-cam.y)-18-bob, r=sp<8?sp>>1:(16-sp)>>1; gg.fillStyle=C.cream; gg.fillRect(gx,gy-r,1,r*2+1); gg.fillRect(gx-r,gy,r*2+1,1); } } }}); }
     if(S.caches){ const csh=rdraw?rdraw.sheets.nature:sheet("props"); for(const c of S.caches){ if(c.x<cam.x-40||c.x>cam.x+SCREEN+40||c.y<cam.y-10||c.y>cam.y+SCREEN+40) continue;
         const k=c.open>0&&c.open<99?c.open:0, hop=k&&k<10&&!calm().motion?[0,-3,-5,-6,-5,-3,-1,0,1,0][k]:0, glint=!c.open&&!calm().motion&&Math.floor((S.t+c.id*37)/20)%6===0;
@@ -4618,7 +4918,7 @@ function makeWorld(env){
     }
     list.sort((a,b)=>a.y-b.y||a.kind-b.kind);
     for(const o of list) o.draw(g);
-    if(rdraw&&road){ road.over(g,cam); rdraw.over(g,cam,ms); }
+    if(rdraw&&road){ road.over(g,cam); rdraw.over(g,cam,ms); if(scene) scene.over(g,cam,ms); }
     const pa=S.probe?probeSnap(g,p,cam):null;   /* slice-05 test probe: what is drawn over the body after the body */
     fight.drawOver(g,cam); SL.drawWorld(g,cam); /* setlist hook */ fx.draw(g,-cam.x,-cam.y,true); if(CO) CO.drawOver(g,cam);   /* coop hook */ PC.drawOverPlayer(g,cam); PK.drawJar(g,cam);   /* pickup hook: the fireflies' glints */   /* phase C hook; the name plates are drawn with the interface (render) */
     if(pa) probeEnd(g,p,cam,pa);
@@ -4676,7 +4976,7 @@ function makeWorld(env){
       else if(vx){ for(let k=0;k<5;k++) g.fillRect(x+ox-vx*k-(vx>0?0:0),y+oy-k,1,k*2+1); }
       else { for(let k=0;k<5;k++) g.fillRect(x+ox-k,y+oy-vy*k,k*2+1,1); } };
     for(const o of [[-1,0],[1,0],[0,-1],[0,1]]) shape(o[0],o[1],C.ink); shape(0,0,col); }
-  function drawPointer(g,cam){ if(!guideShown()) return; const t=questTarget(), p=me(), bob=reduced()?0:Math.floor(S.t/18)%2;
+  function drawPointer(g,cam){ if(!guideShown()) return; if(map.route&&map.route.designed&&S.runs>0&&!NIGHT.guided()){ const q=me(); if(q.walking||q.x!==S.idleX||q.y!==S.idleY){ S.idleX=q.x; S.idleY=q.y; S.idleT=S.t; } if(S.t-(S.idleT||0)<150) return; }   /* designed roads: the first night it leads; after that it waits until you stop and look round */ const t=questTarget(), p=me(), bob=reduced()?0:Math.floor(S.t/18)%2;
     const PJ=vproj(cam);
     if(targetInView(cam)){ drawArrow(g,"down",PJ.x(t.x),Math.max(50,PJ.y(t.y)-Math.round(34*PJ.s))+bob,7,C.cream); return; }                                // the place is in view: a marker over it, and no arrow
     const a=guideAim(); let vx, vy; if(a){ vx=a.vx; vy=a.vy; } else { const dx=t.x-p.x, dy=t.y-p.y, o=Math.round(Math.atan2(dy,dx)/(Math.PI/4)), v=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][((o%8)+8)%8]; vx=v[0]; vy=v[1]; }
@@ -4752,7 +5052,7 @@ function makeWorld(env){
       const lines=long&&done?[]:on||done?wrapText(q.text||q.why||"",w-52,TS).slice(0,3):["..."]; lines.forEach((l,n)=>put(g,l,x+38,qy+22+n*22,done?C.rimDim:on?C.text:C.rimDim));
       if(flash&&!calm().flash&&S.qflash.t%10<5) frameRect(g,x+8,qy-4,w-16,24+lines.length*22,C.gold,2);
       qy+=(lines.length?30:22)+lines.length*22+8; }
-    if(!act) put(g,"All done for now. More soon.",x+14,qy,C.text);
+    if(!act){ const gl=GG.log(); if(gl){ put(g,gl.title,x+14,qy,C.gold); wrapText(gl.line,w-28,TS).slice(0,3).forEach((l,n)=>put(g,l,x+14,qy+22+n*20,C.text)); } else put(g,"All done for now. More soon.",x+14,qy,C.text); }
     putMid(g,hint("Tap, or {b}, to close"),SCREEN/2,y+h-28,C.dim); }
   function drawHow(g){ const x=4, w=SCREEN-8; dim(g); panel(g,x,2,w,SCREEN-4,C.rim); let y=8; if(MM.drawHow(g,S.how)) return y;   /* map hook */
     putMid(g,"HOW TO PLAY",SCREEN/2,y,C.text); y+=22; put(g,"On the map",x+10,y,C.gold); y+=21;
@@ -4871,7 +5171,7 @@ function makeWorld(env){
     quickKey:i=>PC.quickKey(i), paintQuick:(g,i)=>PC.paintQuick(g,i),   /* phase C hook */
     /* the app was hidden or is going away: save, and never resume the boss mid-bar */
     hide(){ save(); if(S.mode==="battle"||S.mode==="walk") openMenu(); },
-    test:{ stories:()=>ST, npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */ online:()=>online,   /* invite hook: the online list, for the checks */
+    test:{ stories:()=>ST, gigs:()=>GG, npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */ online:()=>online,   /* invite hook: the online list, for the checks */
       looks:{ moves:id=>Object.keys((ANIMS[id||me().char]||{}).act||{}), stage:()=>stageFrames(me(),CHARS[me().char]), pic:cid=>lookPic(cid||me().char), own:(r,f)=>ownRef(me().char,lookOfP(me()),r,f||"down"), swaps:()=>S.lookSwaps|0,   /* looks: dev/check_looks.js */
         pose(o){ const p=me(); Object.assign(p,o||{}); const act=actionRef(p); return { act, split:act?splitRef(p,act):null, walk:act?null:walkRef(p), look:lookOfP(p), anim:p.anim?p.anim.k:null }; } },
       auto(v){ S.auto=v; if(S.battle) S.battle.auto(v); }, seed(v){ S.seedBase=(v>>>0)||1; if(S.run) S.run.seed=nextSeed(); }, offset(ms){ S.set.offset=ms; }, fight:()=>fight, battle:()=>S.battle, root:()=>S, chars:()=>CHARS, canPlay,
@@ -5505,6 +5805,7 @@ function makeFight(w){
 
   /* a hit on a monster. It is never refused: the phone that lands it says so, and everyone takes the damage off. */
   function strike(m,n,kx,ky,how,p,o){ if(m.dead) return; const N=NET(); if(N&&!p&&!(o&&o.combo)&&!N.mine(m)) return;   /* coop hook: a hazard's hit is dealt once, by the monster's owner */
+    if(p&&n>0&&m.asleep&&m.watch&&w.surprise){ const q=w.surprise(m,n,p); n=q.n; o=Object.assign({},o,{stun:Math.max(o&&o.stun||0,q.stun)}); }   /* designed roads: a lookout that never saw you */
     if(w.dmgMod&&p&&n>0) n=w.dmgMod(n,m,p,how,o);   /* endless hook: spotlight, Cue and Hit, Tag Team */
     if(p&&n>0&&how!=="shred"&&(m.slowB>0||m.stun>0)){ const pas=kit(p).passive; if(pas&&pas.kind==="flow") n=Math.round(n*(1+passiveStep(p).bonus)); }   /* Augie's Flow */
     if(m.lit>0&&how!=="shred"&&n>0) n=Math.round(n*(m.sea>0?((CB.status.lit&&CB.status.lit.sea)||1.4):((CB.status.lit&&CB.status.lit.taken)||1.25)));   /* coop hook: Sea of Lights */
@@ -5535,6 +5836,7 @@ function makeFight(w){
   function retune(m,by,e){ m.dead=true; const b=bodyOf(m), M=CB.monsters[m.kind], fam=FAMILY[M.family]; F.dying.push({m:Object.assign({},m,{dead:false,hurt:0,stun:0,shred:null}),t:0});   /* onboarding: the last hit is seen (an impact frame, a squash) before the burst */
     SND.retuned(m.kind); fx.burst(b.x,b.y,10,fam.color,2.2,fam.shape,26,m.y); fx.ring(b.x,b.y,C.gold,14,4,20,m.y); for(let i=0;i<3;i++) fx.rise(b.x-8+i*8,b.y-4,C.gold,"diamond");
     F.puffs.push({x:b.x,y:b.y,t:0});
+    if(w.dropCoins) w.dropCoins(m);
     S.retuned++; apply({k:"hype",n:w.mod?w.mod("hype",CB.hype.retune,null):CB.hype.retune,id:"rh:"+m.id,by:-1,beat:F.bn});   /* coop hook: every phone retunes it once, so this is never sent */
     /* tonight's crowd, and the money picked up for it: paid straight in, nothing to walk over. Once the house is packed, retunes add nothing more. */
     const run=S.run; if(run){ run.retuned++; const cap=houseTier(R,run.crowd,S.players.length).cap;
@@ -5615,7 +5917,7 @@ function makeFight(w){
     if(w.gentle&&w.gentle(p)) dmg=Math.ceil(dmg/2);   /* onboarding hook: the first night's road hits half as hard */
     if(w.soft&&w.soft(p)) dmg=Math.max(0,Math.min(dmg,Math.ceil(p.hp-p.hpMax*.4)));   /* onboarding hook: the sound check cannot knock anyone out */
     p.hp=Math.max(0,p.hp-dmg); p.inv=kit(p).stats.iframes; const c=centre(p), d=Math.hypot(c.x-fromX,c.y-fromY)||1; p.knock={vx:(c.x-fromX)/d*3,vy:(c.y-fromY)/d*3,t:5};
-    MV.hurt(p); SND.hurtPlayer(soft); p.flash=calm().flash?0:2; if(dmg>0) fx.pop(c.x,c.y-36,"-"+dmg,C.red,TS); fx.burst(c.x,c.y,5,C.red,1.6,"square",14); if(dmg>=8&&local(p)) fx.shake(-2,0,5);
+    MV.hurt(p); if(w.onHurt&&dmg>0&&local(p)) w.onHurt(p);   /* gigs hook */ SND.hurtPlayer(soft); p.flash=calm().flash?0:2; if(dmg>0) fx.pop(c.x,c.y-36,"-"+dmg,C.red,TS); fx.burst(c.x,c.y,5,C.red,1.6,"square",14); if(dmg>=8&&local(p)) fx.shake(-2,0,5);
     if(S.run&&cause) S.run.cause=cause;
     if(p.hp<=0&&w.onDown&&w.onDown(p)) return true;   /* phase C hook: the Spare Pick forgives one knock-out */
     if(p.hp<=0){ p.down=true; if(!S.players.every(q=>q.down)) SND.knockOut(); if(S.players.every(q=>q.down)) w.onKO(); }       // the run ends only when everyone is down at once
@@ -5776,8 +6078,8 @@ function makeFight(w){
   const SMALL={ amp_ghost:["amp_ghost_a","amp_ghost_b"], ear_worm:["ear_worm_a","ear_worm_b"], clip_bat:["clip_bat_a","clip_bat_b"] };
   /* a status sign: one zig-zag per stack of Shredded, twitching as each beat lands */
   function drawZig(g,x,y,color){ for(let i=0;i<6;i++){ const dx=[0,2,4,2,0,2][i]; g.fillStyle=C.ink; g.fillRect(x+dx-1,y+i*2-1,4,4); } for(let i=0;i<6;i++){ const dx=[0,2,4,2,0,2][i]; g.fillStyle=color; g.fillRect(x+dx,y+i*2,2,2); } }
-  function drawMon(g,m,cam){ const x=Math.round(m.x-cam.x), y=Math.round(m.y-cam.y), M=CB.monsters[m.kind], small=sheet("monsters_small"), fr=m.asleep?0:Math.floor((m.age+m.ph*7)/16)%2;
-    const tellOn=m.tell>0, shakeX=(m.st==="aim"||tellOn)&&!calm().motion?((tellOn?m.tell:m.t)%4<2?1:-1):0, bob=m.lift&&!m.asleep&&!calm().motion?Math.round(Math.sin((m.age+m.ph*9)/9)*2):0, white=m.flash>0||(tellOn&&!calm().flash&&m.tell%8<3), lift=m.asleep?0:m.lift, k=m.big?2:1;
+  function drawMon(g,m,cam){ const x=Math.round(m.x-cam.x), y=Math.round(m.y-cam.y), M=CB.monsters[m.kind], small=sheet("monsters_small"), rests=m.asleep&&!m.watch, fr=rests?0:Math.floor((m.age+m.ph*7)/16)%2;
+    const tellOn=m.tell>0, shakeX=(m.st==="aim"||tellOn)&&!calm().motion?((tellOn?m.tell:m.t)%4<2?1:-1):0, bob=m.lift&&!rests&&!calm().motion?Math.round(Math.sin((m.age+m.ph*9)/9)*2):0, white=m.flash>0||(tellOn&&!calm().flash&&m.tell%8<3), lift=rests?0:m.lift, k=m.big?2:1;
     if(lift){ g.fillStyle=C.ink; g.globalAlpha=.45; g.fillRect(x-7,y-2,14,3); g.globalAlpha=1; }
     if(m.stun>0&&m.stun%8<4&&m.hurt<=0) g.globalAlpha=.7;
     /* a hit squashes it wide for a few steps, then it springs back a little tall and settles (reduced motion: none) */
@@ -5791,6 +6093,7 @@ function makeFight(w){
     else drawFrame(g,sheet("monsters"),ROW[m.kind]+(m.hurt>0?2:fr),x+shakeX,y-lift+bob,white,.5*k);
     } finally{ if(sq) g.restore(); }
     g.globalAlpha=1;
+    if(m.asleep&&m.watch) return;
     if(m.asleep){ /* a rest sign floats above a sleeper once a bar */ const beat=F.bn===null?0:((F.bn%4)+4)%4, upk=calm().motion?0:Math.min(6,F.beatT>>2); if(beat===0||calm().motion){ g.fillStyle=C.ink; g.fillRect(x-5,y-36-upk,10,5); g.fillStyle=C.text; g.fillRect(x-4,y-35-upk,8,3); } return; }
     if(m.stun>0){ const a=m.age/6; for(let i=0;i<2;i++){ g.fillStyle=C.gold; g.fillRect(Math.round(x+Math.cos(a+i*Math.PI)*9)-1,y-lift-30+Math.round(Math.sin(a+i*Math.PI)*3),3,3); } }
     MV.over(g,m,x,y-lift-32);
@@ -5891,7 +6194,7 @@ function makeFight(w){
   /* setlist hook: what the Setlist's songs may use (63-setlist.js) */
   if(w.sl) w.sl.bind({ at, apply, strike, kit, power, centre, bodyOf, front, inBox, passiveStep, mons:()=>F.mons, bn:()=>F.bn, beat:()=>clock.beatAt(vnow()), level:()=>F.lvl, swing:o=>F.swings.push(o) });
   /* kits hook: the attack tiers (54-kits.js), handed what they need from in here */
-  MV=makeMonMoves({ S, CB, clock, calm, fx, SND, F, w, centre, bodyOf, onScreen, hurt, local, addEnergy, addHype, vnow, spot, moveMon, seen:(x,y)=>seenByAny(x,y,30), mine:m=>{ const N=NET(); return !N||N.mine(m); } });
+  MV=makeMonMoves({ S, CB, clock, calm, fx, SND, F, w, centre, bodyOf, onScreen, hurt, local, addEnergy, addHype, vnow, spot, moveMon, seen:(x,y)=>seenByAny(x,y,30), nav:(m,tx,ty)=>w.nav?w.nav(m,tx,ty):null, mine:m=>{ const N=NET(); return !N||N.mine(m); } });
   const bass=makeBassFight({S,F,kit,map,fx,SND,w,clock,calm,front,bodyOf,inBox,coach,addEnergy,addHype,passiveStep,inTime,strike,loud,everybody,refuse,NET,emit,vnow});
   KT=makeKits({ S, CB, R, clock, calm, fx, sheet, SND, F, w, kit, centre, bodyOf, front, inBox, strike, loud, addEnergy, addHype, inTime, beatWin, vnow, refuse, local, coach, basic, skill, everybody, passiveStep, power });
   return { kits:KT, moves:MV, queued:k=>F.q.some(e=>e.k===k), queuedSpawns:()=>F.q.filter(e=>e.k==="spawn"),   /* endless hook */ inTime, addHype, addEnergy, local:p=>local(p), touchMon:touch, land, step, reset, act, hurt, loud, strike, emit, at, apply, wake, collect, collectBehind, drawUnder, drawOver, coaching, everybody, coachTexts:()=>coachList().map(c=>c.text),
@@ -6317,15 +6620,15 @@ function makeMonMoves(X){
     if(m.cool>0) m.cool--;
     if(c.d<=A.from&&m.age>30&&!(m.cool>0)&&X.onScreen(m.x,m.y,-4,c.tp)&&turn(m)){ begin(m); m.st="wind"; m.t=toBeat(A.tell*per()*(m.elite?.8:1),A.one); m.told=m.t; m.lock=Math.floor(m.t*.45); aim(m,A,c); m.tickB=null; SND.charge(); return true; }
     const near=A.from*.8, hop=M.behave==="hop";
-    if(hop){ const b=Math.floor(beat()); if(m.hb!==b){ m.hb=b; if(c.d>near) m.hv={t:8,vx:c.dx/c.d,vy:c.dy/c.d}; else { const s=m.ph&1?1:-1; m.hv={t:8,vx:-c.dy/c.d*s*.6,vy:c.dx/c.d*s*.6}; } }
+    if(hop){ const b=Math.floor(beat()); if(m.hb!==b){ m.hb=b; if(c.d>near){ const q=X.nav(m,c.tp.x,c.tp.y); m.hv=q?{t:8,vx:q[0],vy:q[1]}:{t:8,vx:c.dx/c.d,vy:c.dy/c.d}; } else { const s=m.ph&1?1:-1; m.hv={t:8,vx:-c.dy/c.d*s*.6,vy:c.dx/c.d*s*.6}; } }
       if(m.hv&&m.hv.t>0){ m.hv.t--; c.move(m.hv.vx*M.hop/8*c.slow,m.hv.vy*M.hop/8*c.slow); } return true; }
-    if(c.d>near) { if(M.behave==="crawl") return false; c.move(c.dx/c.d*M.speed*c.slow,c.dy/c.d*M.speed*c.slow); return true; }
+    if(c.d>near) { if(M.behave==="crawl") return false; if(!M.lift){ const q=X.nav(m,c.tp.x,c.tp.y); if(q){ c.move(q[0]*M.speed*c.slow,q[1]*M.speed*c.slow); return true; } } c.move(c.dx/c.d*M.speed*c.slow,c.dy/c.d*M.speed*c.slow); return true; }
     /* it is close and it is not its turn: it circles, and keeps its distance */
     const s=m.ph&1?1:-1, out=c.d<A.from*.55?-.7:0, v=Math.max(.5,M.speed*.6)*c.slow; c.move((-c.dy/c.d*s+c.dx/c.d*out)*v,(c.dx/c.d*s+c.dy/c.d*out)*v); return true; }
   /* a crawler walks straight at its target. Held up by a tree or a wall it goes round, one side then the other; and one that has
      come no nearer for four seconds (eight, if you can see it) digs, and comes up by the edge of the view: a wave can never be stuck
      behind a hedge with nobody able to reach it. */
-  function crawl(m,at,dx,dy,d,sp){ const x0=m.x, y0=m.y; let ux=dx/d, uy=dy/d;
+  function crawl(m,at,dx,dy,d,sp){ const x0=m.x, y0=m.y; let ux=dx/d, uy=dy/d; const nav=X.nav(m,m.x+dx,m.y+dy); if(nav){ ux=nav[0]; uy=nav[1]; m.side=0; }   /* designed roads: round the walls, by the way that can be walked */
     if(m.side>0){ m.side--; const s=m.sideS; ux=-dy/d*s+dx/d*.25; uy=dx/d*s+dy/d*.25; }
     X.moveMon(m,ux*sp,uy*sp,true); const went=Math.hypot(m.x-x0,m.y-y0);
     if(went<sp*.35&&Math.abs(m.kx)+Math.abs(m.ky)<.3){ if((m.held=(m.held|0)+1)>12){ m.held=0; m.sideS=m.sideS?-m.sideS:m.ph&1?1:-1; m.side=30+(m.ph%4)*14; } } else if(m.held>0) m.held--;
@@ -6403,16 +6706,16 @@ function makeMonMoves(X){
 const ROAD_LINES={
   stack:["It blasts on beat one. Step aside.","Strum it to turn it. Guard mutes it.","Power Chord knocks it out for a while."],
   patch:["Feedback. It bites on beat three.","Walk round it, or Guard on it to mute.","It bites monsters too. Lure them in."],
-  gate:["A gate. The stack can blow it open.","Strum the stack to turn it at the gate.","One more Strum. Or just walk round."],
+  gate:["A gate. The stack can blow it open.","Strum the stack to turn it at the gate.","One more Strum. Or go by the grass."],
   sleeper:["Asleep in the grass. Keep your distance."], flowers:["Flowers hush you. Loudness falls fast."], fire:["{a} to rest. Play here and the fire goes out."] };
 const ROAD_STASH={ money:40, crowd:5 }, ROAD_MUTE={ guard:2, chord:8, patch:8 }, ROAD_PATCH_DAMAGE=6;
 function cleanRoad(o){ const r={ open:[false,false], fire:true, stash:false, guard:0, gone:[], dir:{}, fails:[0,0] }; if(!o||typeof o!=="object") return r;
-  if(Array.isArray(o.open)) r.open=[!!o.open[0],!!o.open[1]]; r.fire=o.fire!==false; r.stash=!!o.stash; r.guard=clamp(o.guard|0,0,2);
+  if(Array.isArray(o.open)) r.open=[!!o.open[0],!!o.open[1]]; r.fire=o.fire!==false; r.stash=!!o.stash; r.guard=clamp(o.guard|0,0,2); if(Array.isArray(o.den)) r.den=o.den.slice(0,8).map(n=>clamp(n|0,0,99));   /* designed roads: what is left in each den tonight */
   if(Array.isArray(o.gone)) r.gone=o.gone.filter(x=>typeof x==="string"&&x.length<8).slice(0,120);
   if(o.dir&&typeof o.dir==="object") for(const k of Object.keys(o.dir).slice(0,16)) if(FACINGS.includes(o.dir[k])) r.dir[k]=o.dir[k];
   if(Array.isArray(o.fails)) r.fails=[clamp(o.fails[0]|0,0,9),clamp(o.fails[1]|0,0,9)]; return r; }
 
-function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheets, toast, changed, onPuzzle }=o, C=L.cell, run=S.run, st=run.road=cleanRoad(run.road), me=()=>S.players[S.local];
+function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheets, toast, changed, onPuzzle }=o, W=o.world||null, guided=()=>!!(o.guided&&o.guided()), levelNow=()=>o.levelNow?o.levelNow():fight.level(), C=L.cell, run=S.run, st=run.road=cleanRoad(run.road), me=()=>S.players[S.local];
   const beatSteps=Math.max(12,Math.round(3600/(o.bpm||120))), up=()=>S.players.filter(p=>!p.down&&p.hp>0);
   const hz=L.hazards.map((h,i)=>({h,i,fire:0,pending:false,mute:0,ring:0})), stacks=hz.filter(q=>q.h.type==="stack"), patches=hz.filter(q=>q.h.type==="patch");
   const dirOf=q=>st.dir[q.i]||q.h.dir0, dist=(a,b)=>rtDist(a.x,a.y,b.x,b.y);
@@ -6424,19 +6727,26 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
   let lesson=null, said={};
 
   /* ----- coming in (a new run, or the app reopened in the middle of one) ----- */
-  function openGate(i,quiet){ st.open[i]=true; map.solids[i]=[-9,-9,-9,-9]; if(quiet) return; const pz=L.puzzles[i]; SND.puzzleSolved(); fx.burst(pz.x,pz.y-8,10,C.gold,2,"square",22); fx.ring(pz.x,pz.y-8,C.gold,18,6,40); fx.shake(0,3,8); toast("The gate blows open.",true,true); learn("gate"); if(onPuzzle) onPuzzle(0);   /* integration: a puzzle solved is a stop cleared (10 experience) */
+  function openGate(i,quiet){ st.open[i]=true; if(L.puzzles[i].keep&&W&&!W.open[L.puzzles[i].keep]){ W.open[L.puzzles[i].keep]=true; } map.solids[i]=[-9,-9,-9,-9]; if(quiet) return; const pz=L.puzzles[i]; SND.puzzleSolved(); fx.burst(pz.x,pz.y-8,10,C.gold,2,"square",22); fx.ring(pz.x,pz.y-8,C.gold,18,6,40); fx.shake(0,3,8); toast(L.puzzles[i].keep?"The gate blows open. It stays open.":"The gate blows open.",true,true); learn("gate"); if(onPuzzle) onPuzzle(0);   /* integration: a puzzle solved is a stop cleared (10 experience) */
     if(i===1&&st.guard===0){ st.guard=1; guards(); } if(changed) changed(); }
   function guards(){ const b=L.bus.approach; fight.place("g0","amp_ghost",b[0],b[1]-6,{big:true,hp:3,crowd:3}); fight.place("g1","clip_bat",b[0]-44,b[1]+4,{}); fight.place("g2","clip_bat",b[0]+44,b[1]+4,{}); }
-  function enter(){ for(const s of L.sleepers) if(!st.gone.includes(s.id)) fight.place("z"+s.id,s.kind,s.x,s.y,{asleep:true});
+  function enter(){ for(const s of L.sleepers){ if(st.gone.includes(s.id)||(s.watch&&guided())) continue; fight.place("z"+s.id,s.kind,s.x,s.y,{asleep:true}); if(s.watch){ const m=fight.mons().find(q=>q.id==="z"+s.id); if(m) m.watch=Object.assign({n:0},s.watch); } }
+    sync(); if(W) L.puzzles.forEach((z,i)=>{ if(z.keep&&W.open[z.keep]) st.open[i]=true; });
     st.open.forEach((v,i)=>{ if(v) openGate(i,true); }); if(st.guard===1) guards(); }
 
   /* ----- playing a note: sleepers within six cells wake, a lit campfire goes out ----- */
-  function played(p){ for(const m of fight.mons()) if(m.asleep&&!m.dead&&dist(m,p)<6*C) wakeUp(m);
+  function played(p){ for(const m of fight.mons()) if(m.asleep&&!m.dead&&dist(m,p)<(m.watch?(3+levelNow())*C:6*C)) wakeUp(m);
     if(inLight(p)){ st.fire=false; SND.no(); fx.burst(fireAt.x,fireAt.y,8,C.dim,1.5,"square",26); toast("The fire goes out.",false,true); } }
-  function wakeUp(m){ fight.wake(m); const id=String(m.id).slice(1); if(!st.gone.includes(id)) st.gone.push(id); learn("sleeper"); }
+  function wakeUp(m){ if(m.watch&&!m.watch.up){ const g=m.watch.g; for(const q of fight.mons()) if(q.watch&&q.watch.g===g) q.watch.up=true; for(const q of fight.mons()) if(q!==m&&q.watch&&q.watch.g===g&&q.asleep&&!q.dead) wakeUp(q); }   /* a lookout and whoever stands with it wake as one */
+    fight.wake(m); const id=String(m.id).slice(1); if(!st.gone.includes(id)) st.gone.push(id); learn("sleeper"); }
   function onBasic(p,box){ played(p); for(const q of stacks){ if(q.pending||!fight.inBox({x:q.h.x,y:q.h.y-12},box,14)) continue; q.pending=true; fight.at((fight.beat()||0)+1,{k:"rs_turn",i:q.i}); fx.pop(q.h.x,q.h.y-48,"Turning",C.cream,TS); } }
   function onLine(p,box){ played(p); for(const q of stacks){ if(q.mute||!fight.inBox({x:q.h.x,y:q.h.y-12},box,14)) continue; q.mute=ROAD_MUTE.chord; SND.bounce(); fx.pop(q.h.x,q.h.y-48,"Out!",C.cream,TS); learn("stack"); } }
-  function applyEvent(e){ if(e.k!=="rs_turn") return; const q=hz[e.i]; if(!q) return; q.pending=false; const d=STACK_DIRS[(STACK_DIRS.indexOf(dirOf(q))+1)%4]; st.dir[q.i]=d; fx.ring(q.h.x,q.h.y-14,C.cream,10,6,20); learn("stack");
+  /* co-op: what one of the band has opened is open for everyone tonight, and what is opened together stays open for all of them.
+     Chests are each player's own. Said again every ten seconds, for a phone that arrives late */
+  const tonight={}, OWN=id=>!/^chest_/.test(id); function tell(){ if(!o.share||!W||!L.designed) return; for(const id in W.open) if(OWN(id)) o.share({k:"rs_open",id:"op:"+id+":"+S.t,i:id,q:1}); }
+  function theyOpened(e){ const id=String(e.i||""); if(!L.designed||!OWN(id)||isOpen(id)) return; const pz=L.puzzles.findIndex(z=>z.keep===id), ex=extraOf(id); if(pz<0&&!ex.length) return; tonight[id]=true; if(!e.q&&W) W.open[id]=true;
+    if(pz>=0){ openGate(pz,true); if(e.q&&W) delete W.open[id]; } for(const x of ex) moving[x.solid]=S.t; sync(); if(e.q) return; const at=ex[0]&&ex[0].at&&ex[0].at[0]; SND.crumble(); if(at) fx.burst(at[0],at[1]-10,12,C.gold,2.4,"square",26); toast(id==="footbridge"?"The footbridge is down.":"A way is open.",true,true); if(o.save) o.save(); }
+  function applyEvent(e){ if(e.k==="rs_open"){ theyOpened(e); return; } if(e.k!=="rs_turn") return; const q=hz[e.i]; if(!q) return; q.pending=false; const d=STACK_DIRS[(STACK_DIRS.indexOf(dirOf(q))+1)%4]; st.dir[q.i]=d; fx.ring(q.h.x,q.h.y-14,C.cream,10,6,20); learn("stack");
     const pi=L.puzzles.findIndex(z=>z.stack===q.i); if(pi<0||st.open[pi]) SND.move(); else if(d===q.h.want) SND.puzzleRight(pi); else SND.puzzleWrong(); if(pi>=0&&!st.open[pi]&&d!==q.h.want){ st.fails[pi]++; const pz=L.puzzles[pi]; if(pz.auto&&st.fails[pi]>=pz.auto){ st.dir[q.i]=q.h.want; toast("It swings round by itself.",false,true); } } }
 
   /* ----- on the beat: stacks blast on beat one of the bar, patches bite on beat three ----- */
@@ -6462,10 +6772,11 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
     for(const m of fight.mons()){ if(m.dead||m.asleep||m.kind==="amp_ghost"||!inside(m.x,m.y-6,box)) continue; fight.strike(m,ROAD_PATCH_DAMAGE,0,0,"feedback",null,{knock:1}); } }
 
   /* ----- every step: sleepers hear footsteps, the fire's light keeps things quiet, the lessons run ----- */
-  const LESSONS=[ ["stack",()=>stacks.filter(q=>q.h.demo&&!q.h.puzzle).map(q=>q.h)], ["patch",()=>patches.filter(q=>q.h.demo).map(q=>q.h)], ["gate",()=>st.open[0]?[]:[L.puzzles[0]]], ["sleeper",()=>fight.mons().filter(m=>m.asleep&&!m.dead)], ["flowers",()=>L.meadows], ["fire",()=>st.fire?[fireAt]:[]] ];
-  function step(){ const p=me();
+  const LESSONS=[ ["stack",()=>stacks.filter(q=>q.h.demo&&!q.h.puzzle).map(q=>q.h)], ["patch",()=>patches.filter(q=>q.h.demo).map(q=>q.h)], ["gate",()=>st.open[0]||!L.puzzles.length?[]:[L.puzzles[0]]], ["sleeper",()=>fight.mons().filter(m=>m.asleep&&!m.dead)], ["flowers",()=>L.meadows], ["fire",()=>st.fire?[fireAt]:[]] ];
+  function step(){ if(S.t%600===90) tell(); const p=me();
     for(const q of hz){ if(q.fire>0) q.fire--; if(q.ring>0) q.ring--; }
-    for(const m of fight.mons()){ if(!m.asleep||m.dead) continue; for(const u of up()) if(u.walking&&!u.dash&&u.guard<=0&&dist(u,m)<2*C){ wakeUp(m); break; } }
+    if(L.designed) stepWatch();
+    for(const m of fight.mons()){ if(!m.asleep||m.dead||m.watch) continue; for(const u of up()) if(u.walking&&!u.dash&&u.guard<=0&&dist(u,m)<2*C){ wakeUp(m); break; } }
     if(st.fire) for(const u of up()) if(inLight(u)&&run.loud>0) run.loud=Math.max(0,run.loud-1.5);
     if(st.guard===1&&!fight.mons().some(m=>!m.dead&&String(m.id)[0]==="g")){ st.guard=2; toast("The bus is yours. Search it with A.",true,true); }
     /* one lesson at a time, never while a wave is on screen: a line, then two more if it is not taken up; walking away ends it */
@@ -6474,7 +6785,7 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
     else if(S.mode==="walk"&&fight.alive()===0) for(const [key,list] of LESSONS){ if(learned(key)||said[key]) continue; const near=list().find(t=>dist(p,t)<(key==="sleeper"?4:5)*C); if(!near) continue;
         lesson={key,at:{x:near.x,y:near.y},t:0,hint:0}; said[key]=true; toast(ROAD_LINES[key][0],true,true); if(ROAD_LINES[key].length===1) S.flags["learned-"+key]=true; break; } }
   const safeStart=()=>S.players.every(p=>{ const f=cellProg(p); return f>=0&&f<L.safe.until; });
-  const holdWaves=()=>st.guard===1||safeStart()||(!!lesson&&lesson.t<600);
+  const holdWaves=()=>(L.designed&&!guided()&&(levelNow()<1||!denNear()))||st.guard===1||safeStart()||(!!lesson&&lesson.t<600);
   const hush=()=>{ const p=me(); return L.meadows.some(m=>dist(p,m)<62); };
   const noSpawn=(x,y)=>(st.fire&&rtDist(x,y,fireAt.x,fireAt.y)<fire.light+2*C)||rtDist(x,y,L.start.x,L.start.y)<8*C;
   const band=()=>{ const f=cellProg(me()); return bandOf(f<0?0:f); };
@@ -6489,7 +6800,24 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
   /* ----- drawing (changes nothing) ----- */
   const DS=sheets.details, AS=sheets.anim;
   function chevron(g,x,y,d,col){ const v=DIRS[d]; g.fillStyle=col; for(let k=0;k<4;k++){ if(v.x){ g.fillRect(x-v.x*k*2,y-k-1,2,2); g.fillRect(x-v.x*k*2,y+k-1,2,2); } else { g.fillRect(x-k-1,y-v.y*k*2,2,2); g.fillRect(x+k-1,y-v.y*k*2,2,2); } } }
-  function under(g,cam){ const bn=fight.beat(), b=bn===null?0:((bn%4)+4)%4, still=calm().motion;
+  const drawLedge=(g,l,cam)=>drawCliff(g,l,cam,sheets.bits,calm().motion?0:S.t);
+  /* what a lookout can see: a cone of light, red and dotted at its rim, brighter and fuller as it notices you. It stops at walls */
+  function drawSight(g,m,cam){ const w=m.watch, v=DIRS[w.face], far=w.see*C, x0=m.x-cam.x, y0=m.y-4-cam.y, k=clamp(w.n/NOTICE,0,1), rays=9, P=[]; if(x0<-far||y0<-far||x0>SCREEN+far||y0>SCREEN+far) return;
+    for(let i=0;i<=rays;i++){ const s=(i/rays-.5)*2, ex=v.x*far+(v.x?0:s*(12+far*.42)), ey=v.y*far+(v.y?0:s*(12+far*.42)); let d=1; for(let q=1;q<=12;q++) if(kindAt(map,m.x+ex*q/12,m.y+ey*q/12)===K_BLOCK){ d=(q-1)/12; break; } P.push([x0+ex*d,y0+ey*d]); }
+    g.beginPath(); g.moveTo(x0,y0); for(const q of P) g.lineTo(q[0],q[1]); g.closePath(); g.fillStyle=k>0?C.red:"#ff8a5c"; g.globalAlpha=.26+.3*k; g.fill(); g.globalAlpha=.9; g.fillStyle=k>0?C.red:C.cream; for(const q of P) g.fillRect(Math.round(q[0])-1,Math.round(q[1])-1,2,2); for(const q of [P[0],P[rays]]) for(let i=1;i<7;i++) g.fillRect(Math.round(x0+(q[0]-x0)*i/7)-1,Math.round(y0+(q[1]-y0)*i/7)-1,2,2); g.globalAlpha=1; }
+  function underDesigned(g,cam){ for(const e of L.extra||[]){ if(e.kind!=="footbridge") continue; const x=Math.round(e.px[0]-cam.x), y=Math.round(e.px[1]-cam.y); if(x<-120||y<-90||x>SCREEN+120||y>SCREEN+90) continue; if(isOpen(e.id)){ const t=moving[e.solid]!=null?Math.min(1,(S.t-moving[e.solid])/70):1, CR=sheets.crossings, q=CR&&CR.rects&&CR.rects.bridge_h; if(q&&CR.img){ const w=Math.round(q[2]*t); g.drawImage(CR.img,q[0]+q[2]-w,q[1],w,q[3],x+(q[2]>>1)-w,y-(q[3]>>1),w,q[3]); } } }
+    for(const l of L.ledges||[]) drawLedge(g,l,cam); for(const m of fight.mons()) if(m.watch&&m.asleep&&!m.dead&&m.watch.see) drawSight(g,m,cam); }
+  /* the pieces that open, standing among everyone else */
+  function collectDesigned(list,cam,ms){ const PS=sheets.props, NS=sheets.nature, still=calm().motion; for(const e of L.extra||[]){ const o1=isOpen(e.id), since=moving[e.solid]!=null?S.t-moving[e.solid]:999;
+      if(e.kind==="footbridge"&&!o1){ const x=Math.round(e.px[0]-cam.x)+72, y=Math.round(e.px[1]-cam.y)+30; if(x>-90&&x<SCREEN+90&&y>-10&&y<SCREEN+90) list.push({y:e.px[1]+30,kind:0,draw:gg=>{ gg.save(); gg.translate(x,0); gg.scale(-1,1); drawFrame(gg,sheets.bits,"drawbridge_up",-28,y-76); gg.restore(); }}); }
+      if(e.at){ if(o1&&since>34) continue; for(const q of e.at){ const x=Math.round(q[0]-cam.x), y=Math.round(q[1]-cam.y); if(x<-60||y<-10||x>SCREEN+60||y>SCREEN+90) continue; const k=o1?since/34:0, sh=sheets.bits&&hasFrame(sheets.bits,e.art)?sheets.bits:e.art==="road_cases"?PS:NS; list.push({y:q[1],kind:0,draw:gg=>{ gg.globalAlpha=1-k; drawFrame(gg,sh,e.art,x+Math.round((rtHash(q[0]|0,q[1]|0,2)%2?1:-1)*k*26),y-Math.round(18*4*k*(1-k))); gg.globalAlpha=1; }}); } continue; }
+      if(e.x==null) continue; const x=Math.round(e.x-cam.x), y=Math.round(e.y-cam.y); if(x<-60||y<-20||x>SCREEN+60||y>SCREEN+70) continue;
+      const B=sheets.bits, bump=since<18?Math.round(5*Math.sin(since/18*Math.PI)):0;
+      if(e.kind==="chest") list.push({y:e.y,kind:0,draw:gg=>{ gg.fillStyle="rgba(13,9,30,.34)"; gg.beginPath(); gg.ellipse(x,y-3,38,8,0,0,Math.PI*2); gg.fill(); drawFrame(gg,B,o1?"chest_open":"chest",x,y-bump); if(!still){ const s=(S.t+e.x)%110; if(!o1&&s<24) drawFrame(gg,B,"sparkle_"+(s>>2),x+((e.x*7)%50)-25,y-40); if(o1&&since<40) drawFrame(gg,B,"sparkle_"+Math.min(7,since>>2),x,y-44); } }});
+      if(e.kind==="winch") list.push({y:e.y,kind:0,draw:gg=>{ gg.fillStyle="rgba(13,9,30,.34)"; gg.beginPath(); gg.ellipse(x,y-3,40,8,0,0,Math.PI*2); gg.fill(); drawFrame(gg,B,(o1&&since>60)||(o1&&!still&&(since>>3)%2)?"winch_out":"winch",x+(o1&&since<60?(since>>1)%2*2-1:0),y); }}); }
+    for(const m of fight.mons()){ const w=m.watch; if(!w||!m.asleep||m.dead||!w.see||!w.n) continue; const x=Math.round(m.x-cam.x), y=Math.round(m.y-cam.y)-52; list.push({y:m.y+1,kind:4,draw:gg=>{ const k=w.n/NOTICE; gg.fillStyle=C.ink; gg.fillRect(x-11,y-3,22,8); gg.fillStyle=C.well; gg.fillRect(x-10,y-2,20,6); gg.fillStyle=C.red; gg.fillRect(x-10,y-2,Math.round(20*k),6); }}); }
+    for(const d of L.dens||[]){ if(!(stock(d.i)>0)) continue; const x=Math.round(d.mouth[0]-cam.x), y=Math.round(d.mouth[1]-cam.y)-26; if(x<-60||y<-60||x>SCREEN+60||y>SCREEN+60) continue; if(denT[d.i]>0) denT[d.i]--; const b=fight.beatT()/beatSteps, on=denNear()===d&&levelNow()>0; list.push({y:d.y+40,kind:4,draw:gg=>{ if(still) return; gg.globalAlpha=(on?.8:.35)*(1-clamp(b,0,1)); gg.fillStyle=on?C.red:"#c9b8ff"; const r=6+Math.round(clamp(b,0,1)*(on?26:14)); for(let a=0;a<14;a++) gg.fillRect(Math.round(x+Math.cos(a*Math.PI/7)*r)-1,Math.round(y+Math.sin(a*Math.PI/7)*r*.7)-1,2,2); gg.globalAlpha=1; }}); } }
+  function under(g,cam){ if(L.designed) underDesigned(g,cam); const bn=fight.beat(), b=bn===null?0:((bn%4)+4)%4, still=calm().motion;
     for(const q of stacks){ const h=q.h; if(h.x<cam.x-200||h.x>cam.x+SCREEN+200||h.y<cam.y-200||h.y>cam.y+SCREEN+200||q.mute) continue; const d=dirOf(q), v=DIRS[d], hot=b===3||q.fire>0;
       g.globalAlpha=hot?.85:.38; for(let k=1;k<=h.long;k++) for(let s=-1;s<=1;s++) chevron(g,Math.round(h.x+v.x*k*C+(v.x?0:s*C)-cam.x),Math.round(h.y-10+v.y*k*C+(v.y?0:s*C)-cam.y),d,q.fire>0?C.gold:C.cream); g.globalAlpha=1; }
     for(const q of patches){ const h=q.h, x=Math.round(h.x-cam.x), y=Math.round(h.y-cam.y); if(x<-80||y<-80||x>SCREEN+80||y>SCREEN+80) continue;
@@ -6498,18 +6826,58 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
       const quick=b===0||b===1, t=fight.beatT(), k=still?.5:((t%(quick?beatSteps/2:beatSteps*2))/(quick?beatSteps/2:beatSteps*2)), r=Math.round(8+k*22); g.globalAlpha=q.ring>0?.9:(1-k)*.6; g.fillStyle=q.ring>0?C.red:C.cream;
       for(let a=0;a<16;a++){ const ax=Math.round(x+Math.cos(a*Math.PI/8)*r*1.3), ay=Math.round(y+Math.sin(a*Math.PI/8)*r*.8); g.fillRect(ax-1,ay-1,2,2); } g.globalAlpha=1; }
     L.puzzles.forEach((pz,i)=>{ const x=Math.round(pz.x-cam.x), y=Math.round(pz.y-cam.y); if(x<-40||y<-40||x>SCREEN+40||y>SCREEN+40) return;
-      if(st.open[i]){ if(hasFrame(DS,"gate_open")) drawFrame(g,DS,"gate_open",x,y); } }); }
-  function collect(list,cam,ms){ const still=calm().motion;
+      if(st.open[i]&&!pz.wide){ if(hasFrame(DS,"gate_open")) drawFrame(g,DS,"gate_open",x,y); } }); }
+  function collect(list,cam,ms){ if(L.designed) collectDesigned(list,cam,ms); const still=calm().motion;
     for(const q of stacks){ const h=q.h; if(h.x<cam.x-40||h.x>cam.x+SCREEN+40||h.y<cam.y-10||h.y>cam.y+SCREEN+60) continue; const d=dirOf(q), f="speaker_stack_"+(q.fire>12?1:q.fire>6?2:q.fire>0?3:0), X=Math.round(h.x-cam.x), Y=Math.round(h.y-cam.y), mute=q.mute>0;
       list.push({y:h.y,kind:0,draw:g=>{ if(mute) g.globalAlpha=.55; if(d==="left"){ g.save(); g.translate(X,0); g.scale(-1,1); drawFrame(g,AS,f,0,Y); g.restore(); } else drawFrame(g,AS,f,X,Y); g.globalAlpha=1;
         chevron(g,X+DIRS[d].x*20,Y-46+DIRS[d].y*8,d,mute?C.dim:C.gold); }}); }
-    L.puzzles.forEach((pz,i)=>{ if(st.open[i]||pz.x<cam.x-40||pz.x>cam.x+SCREEN+40||pz.y<cam.y-20||pz.y>cam.y+SCREEN+40) return; const X=Math.round(pz.x-cam.x), Y=Math.round(pz.y-cam.y), bob=still?0:Math.floor(ms/400)%2;
+    L.puzzles.forEach((pz,i)=>{ if((st.open[i]&&!pz.wide)||pz.x<cam.x-60||pz.x>cam.x+SCREEN+60||pz.y<cam.y-20||pz.y>cam.y+SCREEN+100) return; const X=Math.round(pz.x-cam.x), Y=Math.round(pz.y-cam.y), bob=still?0:Math.floor(ms/400)%2;
+      if(pz.wide&&sheets.bits){ list.push({y:pz.y,kind:0,draw:g=>{ drawFrame(g,sheets.bits,st.open[i]?"gate_open":"gate_shut",X,Y+4); }}); return; }
       list.push({y:pz.y,kind:0,draw:g=>{ if(hasFrame(DS,"gate_closed")) drawFrame(g,DS,"gate_closed",X,Y); else { g.fillStyle=C.ink; g.fillRect(X-16,Y-14,32,14); g.fillStyle=C.wood; g.fillRect(X-15,Y-13,30,12); }
         g.globalAlpha=.8; g.fillStyle=C.gold; for(let a=0;a<8;a++) g.fillRect(X+Math.round(Math.cos(a*Math.PI/4)*(9+bob))-1,Y-26+Math.round(Math.sin(a*Math.PI/4)*(9+bob))-1,2,2); g.globalAlpha=1; }}); }); }
   /* the blast itself: the kit's sound wave, three abreast, running down the lane */
   function over(g,cam){ if(!AS||!AS.img) return; for(const q of stacks){ if(q.fire<=0) continue; const h=q.h, d=dirOf(q), v=DIRS[d], k=(18-q.fire)/18, f="sound_wave_"+Math.min(3,Math.floor(k*4)), ang=d==="right"?0:d==="down"?Math.PI/2:d==="left"?Math.PI:-Math.PI/2;
       for(let s=-1;s<=1;s++){ const x=h.x+v.x*(C*.5+k*h.long*C)+(v.x?0:s*C)-cam.x, y=h.y-12+v.y*(C*.5+k*h.long*C)+(v.y?0:s*C)-cam.y; if(x<-40||y<-40||x>SCREEN+40||y>SCREEN+40) continue; g.save(); g.translate(Math.round(x),Math.round(y)); g.rotate(ang); drawFrame(g,AS,f,0,0); g.restore(); } } }
-  return { openGate, enter, step, onBeat, onBasic, onLine, applyEvent, holdWaves, hush, noSpawn, band, interact, under, collect, over, lane, patchBox, dirOf:i=>dirOf(hz[i]),
+  /* ===================== designed roads (41-roadmap.js): lookouts, dens, what opens ===================== */
+  const NOTICE=16;            /* steps in plain sight before a lookout is sure of you */
+  /* can this lookout see a point? In front of it, inside its cone, nothing solid between, and not from tall grass unless you are on top of it */
+  function sees(m,x,y){ const w=m.watch, v=DIRS[w.face], dx=x-m.x, dy=y-m.y, along=dx*v.x+dy*v.y, across=Math.abs(dx*v.y-dy*v.x), far=w.see*C; if(along<-6||along>far||across>12+Math.max(0,along)*.42) return false;
+    if(kindAt(map,x,y)===K_GRASS&&along>1.7*C) return false; const n=Math.ceil(Math.hypot(dx,dy)/10); for(let i=1;i<n;i++) if(kindAt(map,m.x+dx*i/n,m.y+dy*i/n)===K_BLOCK) return false; return true; }
+  /* where a pacing lookout is: worked out from the beat, so every phone in a room agrees without a word */
+  function pace(w){ const a=w.walk[0], b=w.walk[1], len=rtDist(a[0],a[1],b[0],b[1]), leg=Math.max(4,Math.round(len/26)), hold=3, whole=2*(leg+hold), bt=((((fight.beat()||0)+Math.min(1,fight.beatT()/beatSteps))%whole)+whole)%whole;
+    const out=bt<leg?bt/leg:bt<leg+hold?1:bt<2*leg+hold?1-(bt-leg-hold)/leg:0, back=bt>=leg+hold-1&&bt<whole-1, h=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]), pos=h?(b[0]>a[0]):(b[1]>a[1]); return { x:a[0]+(b[0]-a[0])*out, y:a[1]+(b[1]-a[1])*out, face:h?(pos!==back?"right":"left"):(pos!==back?"down":"up") }; }
+  function stepWatch(){ const p=me(); for(const m of fight.mons()){ const w=m.watch; if(!w||m.dead||!m.asleep) continue;
+      if(w.walk){ const q=pace(w), o=w.off||[0,0]; m.x=Math.round(q.x+o[0]); m.y=Math.round(q.y+o[1]); w.face=q.face; } if(DIRS[w.face].x) m.face=DIRS[w.face].x;
+      if(!w.see) continue; const on=!p.down&&p.hp>0&&!p.hop&&sees(m,p.x,p.y-4); if(on){ if(!w.n&&!(S.t-(w.said||-99)<40)){ w.said=S.t; SND.notice(); if(o.mood) o.mood("ask",m.x,m.y-46,40); } w.n+=dist(p,m)<2.4*C?3:1; if(w.n>=NOTICE){ w.n=NOTICE; SND.spotted(); if(o.mood) o.mood("alert",m.x,m.y-46,60); fx.ring(m.x,m.y-16,C.red,34,8,22); fx.shake(0,-2,5); wakeUp(m); } } else if(w.n>0&&S.t%3===0) w.n--; } }
+  /* a hit on a lookout that never saw you: twice as hard, and it is stunned */
+  function surprise(m,n,p){ SND.surprise(); fx.pop(m.x,m.y-46,"Surprise!",C.gold,TS); fx.burst(m.x,m.y-12,10,C.gold,2.4,"burst",20); return { n:n*2, stun:46 }; }
+  /* dens: a broken speaker the monsters climb out of. Loud near one brings them; each holds only so many a night */
+  const stock=i=>st.den[i], denNear=()=>{ let best=null, bd=1e9; for(const d of L.dens||[]){ if(!(stock(d.i)>0)) continue; for(const p of up()){ const q=dist(p,d); if(q<d.room*C&&q<bd){ bd=q; best=d; } } } return best; };
+  if(L.designed&&!Array.isArray(st.den)) st.den=(L.dens||[]).map(d=>d.stock);
+  function spawnAt(pm,tp){ if(!L.designed) return null; const dig=String(pm.id).startsWith("dig");
+    if(!guided()&&!dig){ const d=denNear()||(lastDen&&S.t-lastDen.t<900&&stock(lastDen.d.i)>0?lastDen.d:null); if(d){ lastDen={d,t:S.t}; st.den[d.i]--; const a=(hashStr(String(pm.id))%7-3)*9, x=d.mouth[0]+a, y=d.mouth[1]+8; SND.den(); fx.burst(x,y-6,8,C.dim,1.8,"square",20); denT[d.i]=14; if(!st.den[d.i]) toast("That speaker has nothing left.",true,false); if(boxFree(map,x-5,y-6,x+5,y)) return {x,y}; return {x:d.mouth[0],y:d.mouth[1]+8}; } }
+    const F=field(tp.x,tp.y), R=makeRng(mixSeed(run.seed,hashStr(String(pm.id)))); let best=null, bs=-1; for(let t=0;t<60;t++){ const i=R.int(F.D.length), n=F.D[i]; if(n===65535||n<6||n>15) continue; const x=(i%L.cols)*C+16, y=Math.floor(i/L.cols)*C+22, off=Math.abs(x-tp.x)>200||Math.abs(y-tp.y)>200, s=(off?40:0)-Math.abs(n-9)+R.next(); if(s>bs&&!noSpawn(x,y)){ bs=s; best={x,y}; } } return best; }
+  const denT={}; let lastDen=null;   /* called, then you ran: they still climb out of the speaker you woke */
+  /* the way round: how many cells every place is from a player, by the ways that can be walked. Kept a third of a second */
+  const fields={}; function field(px,py){ const c=clamp(Math.floor(px/C),0,L.cols-1), r=clamp(Math.floor((py-4)/C),0,L.rows-1), k=r*L.cols+c, f=fields[k]; if(f&&S.t-f.t<20) return f; for(const q in fields) if(S.t-fields[q].t>=20) delete fields[q];
+    const W0=L.cols, H0=L.rows, D=new Uint16Array(W0*H0).fill(65535), q=[k]; D[k]=0; const ok=i=>{ if(walks[i]===undefined){ const x=(i%W0)*C+16, y=Math.floor(i/W0)*C+16; walks[i]=boxFree(map,x-6,y-6,x+6,y+6)?1:0; } return walks[i]; };
+    for(let h=0;h<q.length;h++){ const i=q[h], x=i%W0, y=(i-x)/W0; for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){ const a=x+d[0], b=y+d[1]; if(a<0||b<0||a>=W0||b>=H0) continue; const j=b*W0+a; if(D[j]===65535&&ok(j)){ D[j]=D[i]+1; q.push(j); } } } return fields[k]={D,t:S.t}; }
+  let walks={};
+  const clear=(x0,y0,x1,y1)=>{ const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/9); for(let i=1;i<n;i++){ const x=x0+(x1-x0)*i/n, y=y0+(y1-y0)*i/n; if(!boxFree(map,x-6,y-6,x+6,y)) return false; } return true; };
+  function nav(m,tx,ty){ if(!L.designed) return null; if(m.navT==null||S.t-m.navT>=8||S.t<m.navT){ m.navT=S.t; m.navW=null; if(!clear(m.x,m.y,tx,ty)){ const F=field(tx,ty), c=Math.floor(m.x/C), r=Math.floor((m.y-3)/C), at=(a,b)=>a<0||b<0||a>=L.cols||b>=L.rows?65535:F.D[b*L.cols+a]; let bd=at(c,r), to=null; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const n=at(c+dx,r+dy); if(n>=bd&&!(bd===65535&&n<65535)) continue; if(dx&&dy&&(at(c+dx,r)===65535||at(c,r+dy)===65535)) continue; if(n<bd||!to){ bd=n; to=[c+dx,r+dy]; } } if(to){ const x=to[0]*C+16-m.x, y=to[1]*C+20-m.y, d=Math.hypot(x,y)||1; m.navW=[x/d,y/d]; } } } return m.navW; }
+  /* ----- what can be opened. W.open keeps it for good ----- */
+  const isOpen=id=>!!(W&&W.open[id])||!!tonight[id], extraOf=id=>(L.extra||[]).filter(e=>e.id===id), moving={};
+  function sync(){ walks={}; for(const e of L.extra||[]){ const o=isOpen(e.id); if(e.kind==="footbridge"){ const b=e.box, FN=RT.FINE; if(o) for(let y=Math.floor(b[1]/FN);y<=Math.floor((b[3]-1)/FN);y++) for(let x=Math.floor(b[0]/FN);x<=Math.floor((b[2]-1)/FN);x++) map.kind[y*L.fw+x]=K_SAFE; } else if(e.box&&e.solid!=null) map.solids[e.solid]=o?[-9,-9,-9,-9]:e.box.slice(); } if(changed) changed(); }
+  const OPENS={winch:1,note:1,chest:1,block:1,folk:1}, opens=t=>!!(L.designed&&OPENS[t.type]);
+  function openFor(id,x,y){ if(W) W.open[id]=true; if(o.share&&OWN(id)) o.share({k:"rs_open",id:"op:"+id+":"+S.t,i:id}); for(const e of extraOf(id)) moving[e.solid]=S.t; sync(); if(o.save) o.save(); fx.ring(x,y-8,C.gold,40,8,30); fx.burst(x,y-8,16,C.gold,2.6,"burst",30); }
+  function interactOpen(t){ const x=(t.rect[0]+t.rect[2])/2, y=t.rect[3];
+    if(t.type==="folk"){ if(SND.critter) SND.critter("folk"); if(o.mood) o.mood("heart",x,y-50,60); return { pages:t.pages }; }
+    if(t.type==="note") return { pages:isOpen(t.id)?["Flight cases, rolled aside. The short way is open."]:t.pages };
+    if(t.type==="winch"){ if(isOpen(t.id)) return { pages:["The winch is wound. The footbridge is down."] }; return { pages:t.pages, then:()=>{ SND.winch(); fx.shake(0,4,26); openFor(t.id,x,y); toast(t.done,true,true); } }; }
+    if(t.type==="chest"){ if(isOpen(t.id)) return { pages:["Empty. You had it all."] }; return { pages:["A road case, still locked. Not any more.","+"+t.money+" Nytecoin. Yours for good."], gold:true, then:()=>{ SND.chest(); if(o.pay) o.pay(t.money); openFor(t.id,x,y); } }; }
+    if(o.char&&o.char()!==t.who) return { pages:t.pages }; return { pages:[t.done], gold:true, then:()=>{ SND.crumble(); fx.shake(0,5,18); openFor(t.id,x,y); for(const e of extraOf(t.id)) for(const q of e.at||[]) fx.burst(q[0],q[1]-10,9,C.dim,2.6,"square",26); } }; }
+
+  return { surprise, nav, spawnAt:L.designed?spawnAt:null, sync, opens, interactOpen, isOpen, openGate, enter, step, onBeat, onBasic, onLine, applyEvent, holdWaves, hush, noSpawn, band, interact, under, collect, over, lane, patchBox, dirOf:i=>dirOf(hz[i]),
     state:()=>({ open:st.open.slice(), fire:st.fire, stash:st.stash, guard:st.guard, gone:st.gone.length, lesson:lesson?{key:lesson.key,hint:lesson.hint,t:lesson.t}:null, safe:safeStart(), hold:holdWaves(), hush:hush(), band:band(),
       stacks:stacks.map(q=>({i:q.i,x:q.h.x,y:q.h.y,dir:dirOf(q),want:q.h.want||null,mute:q.mute,fire:q.fire,puzzle:q.h.puzzle||null,demo:!!q.h.demo})), patches:patches.map(q=>({i:q.i,x:q.h.x,y:q.h.y,mute:q.mute,demo:!!q.h.demo})) }) };
 }
@@ -7218,6 +7586,69 @@ function makeBattle(env){
       combo:B.combo, best:B.best, perfect:B.perfect, good:B.good, miss:B.miss, result:B.result, frame:B.hero.frame, monFrame:B.mon.frame, flash:B.mon.white>0||B.hero.white>0, frozen:fx.frozen(), audible:clock.audible(), ask:B.ask?B.ask.i:null }) };
 }
 
+/* ===== 56-gigs.js ===== */
+/* ---------- Tock's gigs: three odd jobs, each a different way to play one night ----------
+   They replace the board's three number goals (22 Dec 2026, Dana: "start now"). The rules come from docs/studio/quests.md:
+     a job is played, not counted      carry   an old glass amp: every hit that lands breaks a valve
+                                       meter   a neighbour who cannot sleep: never leave Quiet, or walk in at Roaring
+                                       race    another band filling the same room: more people than them at the door
+     how you play picks the ending     every job has two, and both are an ending: nothing is failed, nothing is lost by a Short set
+     it shows in town                  something stands by Tock afterwards, and some endings bring people to every show after
+   A job is taken at the board (one at a time), decided at the venue's door, and told to Tock. Words and numbers: data/npcs.json
+   "board". Nytecoin only. Each phone's own, like the town stories, so nothing is sent to a room. S.gg holds it:
+     { on:id, end:the ending reached and not yet told, done:{id:ending}, f:{seed, t, knocks, peak, last} }  (f is tonight's) */
+const GIG_OFFERS=2, GIG_ROAR=3;
+function makeGigs(o){ const S=o.S, B=(o.data&&o.data.board)||{}, LIST=Array.isArray(B.gigs)?B.gigs:[], byId=id=>LIST.find(g=>g.id===id);
+  const blank=()=>({ on:null, end:null, done:{}, f:{seed:0,t:0,knocks:0,peak:0,last:0} }); if(!S.gg) S.gg=blank();
+  const T=()=>S.gg, open=()=>LIST.length>0&&o.open(), cur=()=>T().on?byId(T().on):null, say=ls=>ls.map(t=>({who:"tock",text:t}));
+  const endOf=g=>{ const k=T().done[g.id]; return k?g.ends[k]:null; }, again=g=>{ const e=endOf(g); return !!(e&&e.again); };
+  const night=()=>{ if(S.run&&T().f.seed!==S.run.seed) T().f=Object.assign(blank().f,{seed:S.run.seed}); return T().f; };
+  /* being played right now: on the road, a job in hand, its ending not reached */
+  const live=()=>{ const g=cur(); return g&&!T().end&&S.run&&!o.encore()&&o.road()?g:null; };
+  const left=g=>Math.max(0,g.of-night().knocks), rival=g=>Math.min(g.max,g.from+Math.floor(night().t/60/g.every));
+  /* ----- the night ----- */
+  function startRun(){ if(!S.run) return; night(); for(const g of LIST){ const e=endOf(g); if(e&&e.crowd) S.run.crowd+=e.crowd; } const g=cur(); if(g&&g.type==="meter"&&!T().end) S.run.loud=0; }   /* a loud start (Dee Bee's) would have woken her already */
+  function enterRoad(){ let n=0; const who=[]; for(const g of LIST){ const e=endOf(g); if(e&&e.crowd){ n+=e.crowd; who.push(e.who); } } if(n&&night().t===0) o.toast(who.join(" and ")+(who.length>1?" are":" is")+" coming too. +"+n+" crowd.",true,false); }
+  let lead=null;
+  function step(){ const g=live(); if(!g) return; const f=night(), lv=o.level(); f.t++; f.last=lv; if(lv>f.peak){ if(g.type==="meter"&&!f.peak) o.toast(g.woken,true,true); f.peak=lv; }
+    if(g.type==="race"){ const a=S.run.crowd>rival(g); if(lead!==null&&a!==lead) o.snd("tick"); lead=a; } else lead=null; }
+  /* a hit landed on this phone's player */
+  function hurt(p){ const g=live(); if(!g||g.type!=="carry") return; const f=night(); if(f.knocks>=g.of) return; f.knocks++; const n=left(g); o.snd("glass"); o.pop(p,n?n+" left":"All gone",n>0); if(!n) o.toast(g.gone,true,true); o.save(); }
+  /* the venue's door decides it. Also asked when a show is won, for the player whose partner opened the door */
+  function arrive(){ const g=live()||(S.run&&!T().end&&!o.encore()?cur():null); if(!g) return; const f=night(); let k=null, line="";
+    if(g.type==="carry") k=left(g)>0?"whole":"broken";
+    else if(g.type==="meter") k=f.peak===0?"slept":f.last>=GIG_ROAR?"woke":null;
+    else if(g.type==="race"){ const r=rival(g); k=S.run.crowd>r?"win":"lose"; line="You "+S.run.crowd+", them "+r+". "; }
+    if(!k){ o.toast(g.miss,false,true); return; }
+    T().end=k; S.qnew=true; o.snd("tick"); o.toast(line+g.ends[k].toast,true,true); o.save(); }
+  /* ----- the board and Tock ----- */
+  const waiting=()=>open()&&!S.run&&!!T().end&&!!cur();
+  function rows(){ if(!open()) return []; const g0=cur(), fresh=LIST.filter(g=>!T().done[g.id]).slice(0,GIG_OFFERS), re=LIST.filter(again); let L=fresh.concat(re); if(g0&&!L.includes(g0)) L.unshift(g0);
+    return L.map(g=>({ id:g.id, label:(g===g0?"On: ":again(g)?"Rematch: ":"")+g.title+"  +"+most(g) })); }
+  const paidFor=g=>{ const e=endOf(g); return e?e.reward:0; }, most=g=>Math.max(...Object.keys(g.ends).map(k=>g.ends[k].reward))-paidFor(g);
+  function pick(id,back){ const g=byId(id), g0=cur(); if(!g) return; if(g===g0){ o.openText(say([g.nudge]),back); return; }
+    o.openText(say(again(g)?[g.rematch]:g.ask),()=>o.openAsk(g.title+": "+g.hint,[{label:g0?"Do this one instead":"Take it",fn:()=>{ T().on=g.id; T().end=null; T().f=blank().f; S.qnew=true; o.snd("new"); o.toast("Tonight: "+g.title+".",true,true); o.save(); }},{label:"Not tonight",fn:()=>back&&back()}])); }
+  /* telling Tock how it went: true when there was something to tell */
+  function talk(then){ if(!waiting()) return false; const g=cur(), k=T().end, e=g.ends[k], had=paidFor(g), same=T().done[g.id]===k;
+    o.openText(say(same&&g.same?[g.same]:e.done),()=>{ const pay=Math.max(0,e.reward-had); T().done[g.id]=k; T().on=null; T().end=null; if(pay) o.pay(pay); o.snd("done"); if(!same) o.burst("tock"); if(pay) o.toast(g.title+", done. +"+pay+" "+o.coinName()+".",true,true); o.save(); then&&then(); }); return true; }
+  /* what Tock says between jobs: the last thing that happened at the board, if it left him a line */
+  function lines(){ const L=LIST.map(endOf).filter(e=>e&&e.after); return L.length?L.map(e=>e.after):null; }
+  /* ----- the tracker and the quest log ----- */
+  function tracked(){ if(!open()) return null; if(waiting()) return { id:"gig:tell", title:"Tock", objective:"Tell Tock", icon:{npc:"tock"}, goal:{type:"story",n:1,of:1}, where:{area:o.person("tock").area,npc:"tock"} };
+    const g=live(); if(!g) return null; const f=night(), q={ id:"gig:"+g.id, title:g.title, objective:g.track, icon:g.icon||{npc:"tock"}, goal:{type:"story",n:0,of:1}, where:null };
+    if(g.type==="carry"){ q.goal.n=left(g); q.goal.of=g.of; if(!left(g)) q.objective=g.trackGone; }
+    else if(g.type==="meter"){ if(f.peak>0) q.objective=g.trackLoud; }
+    else if(g.type==="race") q.objective="You "+S.run.crowd+", them "+rival(g);
+    return q; }
+  function log(){ if(!open()) return null; const g=cur(); if(!g) return rows().length?{title:"Tock's board",line:"There's a job going. Ask Tock."}:null; return { title:g.title, line:T().end?"Tell Tock how it went.":g.hint }; }
+  function props(area){ return LIST.map(g=>{ const e=endOf(g); return e&&e.prop&&(g.area||"first-stop")===area?Object.assign({id:"gig:"+g.id},e.prop):null; }).filter(Boolean); }
+  function save(){ const t=T(); return { on:t.on, end:t.end, done:t.done, f:t.f }; }
+  function load(v){ const t=blank(); if(v&&typeof v==="object"){ for(const g of LIST){ const k=v.done&&v.done[g.id]; if(typeof k==="string"&&Object.prototype.hasOwnProperty.call(g.ends,k)) t.done[g.id]=k; }
+      const g=typeof v.on==="string"?byId(v.on):null; if(g&&(!t.done[g.id]||g.ends[t.done[g.id]].again)){ t.on=g.id; if(typeof v.end==="string"&&Object.prototype.hasOwnProperty.call(g.ends,v.end)) t.end=v.end; }
+      if(v.f&&typeof v.f==="object") for(const k of Object.keys(t.f)) if(Number.isFinite(v.f[k])) t.f[k]=Math.max(0,Math.floor(v.f[k])); } S.gg=t; }
+  return { open, startRun, enterRoad, step, hurt, arrive, waiting, rows, pick, talk, lines, tracked, log, props, save, load, reset(){ S.gg=blank(); }, state:()=>({ on:T().on, end:T().end, done:Object.assign({},T().done), f:Object.assign({},T().f), rows:rows(), tracked:tracked(), log:log() }) };
+}
+
 /* ===== 56-net.js ===== */
 /* ---------- net: rooms, the link to a room, and the shared clock (coop hook: a new part) ----------
    Playing together goes through a small room server: one room per short code, up to four phones, and the room
@@ -7237,7 +7668,7 @@ function makeBattle(env){
    dev/build_server.py, so the room the phones test against locally is the room that is deployed. */
 
 /* ===== room core begin ===== */
-const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:2 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
+const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:3 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
 /* rules: which rules this game plays by. Phones only ever meet phones with the same number: rooms, the open-rooms list and the shared town
    are kept apart by it. Put it up by one whenever an older game could not follow what this one sends (a new monster, a new move).
    A game from before there was a number (the fan app's, December 2026) sends none and counts as 1. */
@@ -7360,9 +7791,9 @@ const NPC_STUCK=120;                           /* steps a wanderer waits for the
 const NPC_DIR_FROM={ up:"down", down:"up", left:"right", right:"left" };
 
 function makeNpcs(o){
-  const D=o.data&&Array.isArray(o.data.npcs)?o.data:null, S=o.S, defs=D?D.npcs:[], B=D&&D.board?D.board:{gigs:[]};
+  const D=o.data&&Array.isArray(o.data.npcs)?o.data:null, S=o.S, defs=D?D.npcs:[], B=D&&D.board?D.board:{}, OWED=Array.isArray(B.owed)?B.owed:[];
   const anims=(o.atlas&&o.atlas.images&&D&&o.atlas.images[D.sheet+".png"]&&o.atlas.images[D.sheet+".png"].animations)||{};
-  const blank=()=>({ met:{}, heard:{}, idx:{}, best:0, streak:0, paid:{}, board:false });
+  const blank=()=>({ met:{}, heard:{}, idx:{}, best:0, streak:0, paid:{}, board:false, owed:false });
   if(!S.npc) S.npc=blank();
   let here=[], hereMap=null, speaking=null;
   const talking=()=>speaking&&o.mode()==="text"?speaking:null;
@@ -7382,7 +7813,7 @@ function makeNpcs(o){
     for(const n of here) n.ghost=ps.some(p=>overlap(box(n),playerBox(p)));
     m.actors=here.filter(n=>!n.ghost).map(box).concat(things().map(propBox).filter(b=>!ps.some(p=>overlap(b,playerBox(p))))); }
   /* what stands beside a friend once their story is done: solid at its foot, like the town's own props */
-  const things=()=>ST()&&hereMap?ST().props(hereMap.id):[], propBox=t=>[t.x-(t.w||14),t.y-8,t.x+(t.w||14),t.y+1];
+  const things=()=>ST()&&hereMap?ST().props(hereMap.id).concat(GG()?GG().props(hereMap.id):[]):[], propBox=t=>[t.x-(t.w||14),t.y-8,t.x+(t.w||14),t.y+1];
   /* can a person's feet go here: the same walls as the player, and nobody else's box (the player's included) */
   function canStand(n,x,y){ const m=hereMap, keep=m.actors; m.actors=null;
     const ok=boxFree(m,x-NPC_HW,y-NPC_UP,x+NPC_HW-1,y+NPC_DN)&&!o.players().some(p=>overlap([x-NPC_HW,y-NPC_UP,x+NPC_HW,y+NPC_DN],playerBox(p)))&&!here.some(q=>q!==n&&overlap([x-NPC_HW,y-NPC_UP,x+NPC_HW,y+NPC_DN],box(q)));
@@ -7408,15 +7839,18 @@ function makeNpcs(o){
     return true; }
   function setOf(d){ const sets=Array.isArray(d.sets)?d.sets:[]; for(let k=0;k<sets.length;k++) if(holds(sets[k].when)) return {k,say:sets[k].say||[]}; return {k:-1,say:[]}; }
   const ready=g=>{ const G=g.goal||{}, v=G.type==="retuned"?S.retuned|0:G.type==="best"?N().best:G.type==="streak"?Math.max(N().streak,S.streak|0):0; return {n:Math.min(v,G.count|0),of:G.count|0,done:v>=(G.count|0)}; };
-  const payable=()=>B.gigs.some(g=>!N().paid[g.id]&&ready(g).done);
+  /* the board's first three gigs (number goals, until 22 Dec 2026) are off the board. Whoever was already playing then is still paid for them */
+  const owed=()=>N().owed?OWED.find(g=>!N().paid[g.id]&&ready(g).done)||null:null;
   const ST=()=>o.stories&&o.stories();   /* town stories hook (56-stories.js) */
-  const turnIn=d=>(!!d.board&&payable())||!!(ST()&&ST().wants(d.id));
+  const GG=()=>o.gigs&&o.gigs();   /* gigs hook (56-gigs.js) */
+  const turnIn=d=>(!!d.board&&(!!owed()||!!(GG()&&GG().waiting())))||!!(ST()&&ST().wants(d.id));
   /* something new to say: never met, a set of lines not yet heard (after the first boss, a bigger crowd), or a gig to be paid */
   function fresh(d){ if(!N().met[d.id]||(ST()&&ST().asks(d.id))) return true; const s=setOf(d); if(s.k>=0&&N().heard[d.id]!==s.k) return true; return turnIn(d); }
   function at(x,y){ sync(); for(const n of here){ const r=box(n); if(x>=r[0]-3&&x<r[2]+3&&y>=r[1]-4&&y<r[3]+3) return { type:"npc", key:"npc:"+n.d.id, npc:n, rect:r, pages:[] }; } return null; }
   function talk(t){ const n=t.npc, d=n.d, p=o.me(), st=N(); n.facing=NPC_DIR_FROM[p.facing]||"down"; n.walking=false;
+    if(st.met[d.id]&&d.board&&GG()){ speaking=n; if(GG().talk(()=>{ speaking=null; openBoard(); })) return; speaking=null; }   /* how the job went comes first */
     if(st.met[d.id]&&ST()){ speaking=n; if(ST().talk(d.id,()=>{ speaking=null; if(d.shop) o.openShop(d.shop); else if(d.board) openBoard(); })) return; speaking=null; }   /* their story comes before their small talk */
-    const own=ST()&&ST().lines(d.id), s=own?{k:90,say:own}:setOf(d), first=!st.met[d.id], newSet=s.k>=0&&st.heard[d.id]!==s.k; let lines;
+    const own=(ST()&&ST().lines(d.id))||(d.board&&GG()&&GG().lines()), s=own?{k:90,say:own}:setOf(d), first=!st.met[d.id], newSet=s.k>=0&&st.heard[d.id]!==s.k; let lines;
     if(first&&Array.isArray(d.first)) lines=d.first.slice();   /* onboarding: the first meeting says only the first words; the rest come one a talk */
     else if(first||newSet) lines=s.say.slice();
     else { const i=(st.idx[d.id]|0)%Math.max(1,s.say.length); lines=s.say.length?[s.say[i]]:[]; st.idx[d.id]=i+1; }
@@ -7426,16 +7860,13 @@ function makeNpcs(o){
     const after=()=>{ speaking=null; if(d.flag&&!S.flags[d.flag]){ S.flags[d.flag]=true; o.checkQuests(); } if(d.shop) o.openShop(d.shop); else if(d.board) openBoard(); o.save(); };
     if(!lines.length){ after(); return; }
     o.openText(lines.map(l=>({who:d.id,text:l})),after); }   /* onboarding hook: said in the dialogue box, with their name plate and face */
-  /* ----- Tock's Gig Board: a short list. A gig that is done pays when picked; any other says what it asks. Nytecoin only. ----- */
-  function gigLabel(g){ const r=ready(g); return !N().paid[g.id]&&r.done?"Turn in: "+g.title+"  +"+g.reward:g.title+"  "+(N().paid[g.id]?"PAID":r.n+"/"+r.of); }
-  function openBoard(){ N().board=true;
-    const dare=ST()&&ST().dareLabel();
-    o.openAsk((B.title||"GIG BOARD")+(payable()?". Choose a quest to turn in.":". Pick a gig."),(dare?[{label:dare,fn:()=>ST().takeDare(openBoard)}]:[]).concat(B.gigs.filter(g=>!dare||!N().paid[g.id]).map(g=>({label:gigLabel(g),fn:()=>pickGig(g)}))).concat([{label:"Close",fn:null}])); }
-  function pickGig(g){ const r=ready(g), st=N();
-    if(st.paid[g.id]){ o.openText([{who:"tock",text:"That one's paid. Go and play."}],openBoard); return; }
-    if(!r.done){ o.openText([g.title+": "+g.text+" ("+r.n+" of "+r.of+")"],openBoard); return; }
-    st.paid[g.id]=true; o.pay(g.reward); o.toast("Gig done: "+g.title+". +"+g.reward+" "+o.coinName(),true,true); o.save();
-    o.openText([{who:"tock",text:g.title+", done. "+g.reward+" "+o.coinName()+", as promised."}],openBoard); }
+  /* ----- Tock's Gig Board: anything still owed, tonight's dare, and the jobs (56-gigs.js). Nytecoin only. ----- */
+  function openBoard(){ N().board=true; const w=owed(), dare=ST()&&ST().dareLabel(), jobs=GG()?GG().rows():[];
+    if(!w&&!dare&&!jobs.length){ o.openText([{who:"tock",text:B.shut||"Nothing on the board yet."}],null); return; }
+    const L=[]; if(w) L.push({label:"Owed: "+w.title+"  +"+w.reward,fn:()=>settle(w)}); if(dare) L.push({label:dare,fn:()=>ST().takeDare(openBoard)}); for(const r of jobs) L.push({label:r.label,fn:()=>GG().pick(r.id,openBoard)});
+    o.openAsk((B.title||"GIG BOARD")+(jobs.length?". One job at a time.":"."),L.concat([{label:"Close",fn:null}])); }
+  function settle(g){ const st=N(); if(st.paid[g.id]||!ready(g).done) return; st.paid[g.id]=true; o.pay(g.reward); o.toast("Gig done: "+g.title+". +"+g.reward+" "+o.coinName(),true,true); o.save();
+    o.openText([{who:"tock",text:g.title+". "+g.reward+" "+o.coinName()+", as promised."}],openBoard); }
   /* ----- drawing ----- */
   function animFrame(name,k,ms,beat){ const A=anims[name]; if(!A||!A.frames) return null; const f=A.frames, t=A.ms||[];
     if(t[0]==="beat") return f[Math.floor(beat)%f.length];
@@ -7465,7 +7896,7 @@ function makeNpcs(o){
     const top=Math.max(64,y-50*proj.s);
     npcBubble(g,x,top,true);
     if(near){
-      const label=ST()&&ST().wants(n.d.id)?"Tell "+n.d.name:"Turn in Quest here", w=tw(label)+16, left=clamp(Math.round(x-w/2),4,SCREEN-w-4), ty=top-44;
+      const label=ST()&&(ST().wants(n.d.id)||(n.d.board&&GG()&&GG().waiting()))?"Tell "+n.d.name:"Turn in Quest here", w=tw(label)+16, left=clamp(Math.round(x-w/2),4,SCREEN-w-4), ty=top-44;
       kPanel(g,left,ty,w,24,C.gold,C.well);
       putMid(g,label,left+w/2,ty+4,C.gold);
     }
@@ -7475,13 +7906,13 @@ function makeNpcs(o){
   /* where the guide aims for a person: the middle of their body, so its marker bobs over their head, not on their face */
   function aim(id){ sync(); const n=here.find(q=>q.d.id===id); return n?[n.x-NPC_HW,n.y-42,n.x+NPC_HW,n.y+2]:null; }
   const takesOver=flag=>defs.some(d=>d.flag===flag);
-  function save(){ const s=N(), keys=x=>Object.keys(x).filter(k=>x[k]); return { met:keys(s.met), heard:s.heard, idx:s.idx, best:s.best|0, streak:s.streak|0, paid:keys(s.paid), board:!!s.board }; }
+  function save(){ const s=N(), keys=x=>Object.keys(x).filter(k=>x[k]); return { met:keys(s.met), heard:s.heard, idx:s.idx, best:s.best|0, streak:s.streak|0, paid:keys(s.paid), board:!!s.board, g2:1, owed:s.owed?1:0 }; }
   function load(v){ const s=blank(); if(v&&typeof v==="object"){ for(const id of [].concat(v.met||[])) s.met[id]=true; for(const id of [].concat(v.paid||[])) s.paid[id]=true;
       for(const k in (v.heard||{})) if(Number.isFinite(v.heard[k])) s.heard[k]=v.heard[k]|0; for(const k in (v.idx||{})) if(Number.isFinite(v.idx[k])) s.idx[k]=v.idx[k]|0;
-      s.best=Math.max(0,v.best|0); s.streak=Math.max(0,v.streak|0); s.board=!!v.board; } S.npc=s; }
+      s.best=Math.max(0,v.best|0); s.streak=Math.max(0,v.streak|0); s.board=!!v.board; s.owed=v.g2?!!v.owed:true; } S.npc=s; }
   function reset(){ S.npc=blank(); hereMap=null; speaking=null; }
   function state(){ sync(); return { here:here.map(n=>({ id:n.d.id, x:n.x, y:n.y, facing:n.facing, walking:n.walking, ghost:n.ghost, fresh:fresh(n.d), turnIn:turnIn(n.d), frame:frameOf(n,S.t*STEP_MS,o.beat()) })),
-      met:Object.keys(N().met), best:N().best, streak:N().streak, paid:Object.keys(N().paid), gigs:B.gigs.map(g=>Object.assign({id:g.id,label:gigLabel(g),paid:!!N().paid[g.id]},ready(g))) }; }
+      met:Object.keys(N().met), best:N().best, streak:N().streak, paid:Object.keys(N().paid), owed:N().owed, owes:owed()&&owed().id }; }
   return { person:id=>defs.find(d=>d.id===id), met:id=>!!N().met[id], step, at, talk, collect, drawTurnIn, rect, aim, takesOver, save, load, reset, state, openBoard, has:id=>defs.some(d=>d.id===id), defs:()=>defs };
 }
 /* The shop screens are phase C's. Until they are connected, a shopkeeper's talk ends here: one line, and no screen. */
@@ -10044,6 +10475,71 @@ function attachNightNote({S,env,step,render,back,save,sheet,camera,currentMap,mu
   };
 }
 
+/* ===== 59-toys.js ===== */
+/* ---------- things to play with on the Encore maps (data/endless.json "toys", placed by data/roads.json "encore") ----------
+   Dana, 22 Dec 2026: "the encore maps need to be big and feel interactive and be able to have 3-4 other players in it and not
+   just feel like a plain round map". Hit a thing and it plays, the way chests and blown amps already work, so a fan never has to
+   stop fighting to use one:
+     generator   switches its two speaker towers on for eight bars; they blast every monster near them on beat one
+     food cart   heals whoever hits it, then cooks for a while
+     gong        stuns everything within earshot
+     drum pad    step on it and it throws you to another part of the map
+     star stage  one is lit at a time; hits in time on it fill the Duet meter faster and give energy back
+     amps        every third wave there is a Sound check: switch the marked amps on, together, before the wave is over
+   What happens is shared on the beat like everything else here (en_ events, 57-coop.js), and what is lit or marked is worked out
+   from the seed and the wave, so every phone agrees. Moving a player (pads) is that player's own phone's business. */
+const TOY_BOX={ gen:[34,14], cart:[36,14], amp:[24,12], gong:[36,10] };   /* half the width and the depth of what stands in the way */
+function toyMark(m,i,px,fillBox,claim){ const q=px(m.at), B=TOY_BOX[m.kind], c=p=>claim(Math.floor(p[0])-1,Math.floor(p[1])-1,Math.floor(p[0])+1,Math.floor(p[1])+1); c(m.at); if(B) fillBox(q[0]-B[0],q[1]+10-B[1],q[0]+B[0],q[1]+10,K_BLOCK);
+  const pas=(m.pas||[]).map(p=>{ const t=px(p); c(p); fillBox(t[0]-16,t[1]-2,t[0]+16,t[1]+10,K_BLOCK); return [t[0],t[1]+10]; }); return { i, kind:m.kind, x:q[0], y:q[1]+10, pas, to:m.to?px(m.to):null }; }
+/* the amps of wave n's Sound check: every third wave, two more than there are players, never more than the map has */
+function toyCheck(TY,seed,n,players,amps){ const A=TY.amp; if(n<A.first||(n-A.first)%A.every||amps.length<2) return null; const R=makeRng(mixSeed(mixSeed(seed>>>0,hashStr("soundcheck")),n)), L=amps.slice(); for(let i=L.length-1;i>0;i--){ const j=R.int(i+1), t=L[i]; L[i]=L[j]; L[j]=t; } return L.slice(0,Math.min(L.length,A.count[Math.min(players,A.count.length)-1])).sort((a,b)=>a-b); }
+const toyStar=(TY,seed,b,stars)=>stars.length?stars[mixSeed(seed>>>0,Math.floor(b/(TY.star.bars*4))+901)%stars.length]:null;
+function makeToys(o){ const { S, E, F, me, fx, calm, SND, sheet, share, now1, bn, bf, clock, mySeat, CB, toast, onScr, levelCheck, drawIconA }=o, TY=E.toys, r=()=>S.en;
+  let L=[], amps=[], stars=[]; const beats=n=>Math.round(n*3600/(clock.bpm()||120)), st=()=>r().toy;
+  function start(list){ L=list||[]; amps=L.filter(t=>t.kind==="amp").map(t=>t.i); stars=L.filter(t=>t.kind==="star"); r().toy={ until:{}, cool:{}, hit:{}, check:null, lit:{}, done:0, pad:{} }; for(const t of L) t.blast=-99; }
+  const ready=t=>{ const q=st(); if(t.kind==="amp") return !!(q.check&&q.check.includes(t.i)&&!q.lit[t.i]); return TY[t.kind].cool?!(q.cool[t.i]>bn()):false; };
+  /* this phone's player hit something */
+  function hit(p,inB){ const q=st(), b=bn(); for(const t of L){ if(t.kind==="pad"||t.kind==="star"||!inB(t.x,t.y-14,t.kind==="amp"?14:20)||q.hit[t.i]===b) continue; q.hit[t.i]=b; if(ready(t)) share(now1(),{k:"en_toy",i:t.i,s:mySeat()}); else if(t.kind!=="amp") SND.back(); } }
+  function blast(x,y,radius,dmg,stun,knock){ const f=F(); for(const m of f.mons()){ if(m.dead) continue; const b=f.bodyOf(m), dx=b.x-x, dy=b.y-y+14, d=Math.hypot(dx,dy); if(d<radius) f.strike(m,dmg,dx/(d||1),dy/(d||1),"trap",null,{knock,stun:beats(stun)}); } }
+  function apply(e){ const q=st(), t=L[e.i], K=t&&TY[t.kind], b=e.beat; if(!t||!ready(t)) return; const p=me(), mine=e.s===mySeat();
+    if(t.kind==="gen"){ q.until[t.i]=b+K.on; q.cool[t.i]=b+K.on+K.cool; SND.alarm(); fx.ring(t.x,t.y-20,C.dana,30,6,30); fx.burst(t.x,t.y-24,10,C.gold,2.4,"square",24); if(onScr(t.x,t.y)||mine) toast(K.line,true,true); }
+    else if(t.kind==="cart"){ q.cool[t.i]=b+K.cool; if(mine&&!p.down){ p.hp=Math.min(p.hpMax,p.hp+K.heal); fx.pop(p.x,p.y-52,"+"+K.heal,"#9dffb8",TS); fx.ring(p.x,p.y-14,"#9dffb8",26,5,26); toast(K.line,true,true); } SND.potion(); if(!calm().motion) for(let k=0;k<6;k++) fx.rise(t.x-24+k*9,t.y-40,"#9dffb8","diamond"); }
+    else if(t.kind==="gong"){ q.cool[t.i]=b+K.cool; t.blast=S.t; blast(t.x,t.y,K.radius,K.monster,K.stun,K.knock); fx.ring(t.x,t.y-26,C.gold,K.radius,7,34); if(!calm().motion) fx.ring(t.x,t.y-26,C.cream,Math.round(K.radius*.6),4,24); fx.shake(0,3,12); if(SND.gong) SND.gong(); }
+    else if(t.kind==="amp"){ q.lit[t.i]=b; t.blast=S.t; const n=q.check.filter(i=>q.lit[i]).length; SND.questStep(Math.min(3,n)); fx.ring(t.x,t.y-20,"#73f4d6",44,6,28); fx.burst(t.x,t.y-20,8,"#73f4d6",2.2,"diamond",24); if(n>=q.check.length) finish(b); } }
+  /* everyone's amps are on: they all play one chord, and the breather after has more in it */
+  function finish(b){ const q=st(), R=r(), K=TY.amp; for(const i of q.check){ const t=L[i]; t.blast=S.t; blast(t.x,t.y,K.radius,K.monster,K.stun,10); fx.ring(t.x,t.y-20,C.gold,K.radius,8,34); } q.done=R.n; q.checks=(q.checks|0)+1; const n=Math.round(enNeed(E,R.lvl)*K.xp); R.xp+=n; R.xpLog.push([b,n]); levelCheck(); o.banner("SOUND CHECK!","Extra loot next breather"); SND.fanfare?SND.fanfare():SND.trailDone(); fx.shake(0,4,14); }
+  function wave(n,players){ const q=st(), c=toyCheck(TY,r().seed,n,players,amps); q.check=c; q.lit={}; if(c) toast(TY.amp.line,true,true); }
+  const extra=()=>{ const q=st(), n=q.done===r().n?TY.amp.chests:0; q.check=null; return n; };
+  function onBeat(b){ const q=st(); for(const t of L){ if(t.kind!=="gen"||!(q.until[t.i]>b)||enBB(b)!==0) continue; t.blast=S.t; for(const P of t.pas){ blast(P[0],P[1],TY.gen.radius,TY.gen.monster,TY.gen.stun,TY.gen.knock); fx.ring(P[0],P[1]-40,C.gold,TY.gen.radius,5,24); if(onScr(P[0],P[1])) SND.stackPulse(); } } }
+  const litStar=()=>toyStar(TY,r().seed,bn(),stars), onStar=p=>{ const t=litStar(); return !!t&&Math.abs(p.x-t.x)<TY.star.reach[0]&&Math.abs(p.y-(t.y-14))<TY.star.reach[1]; };
+  /* a hit in time on the lit star stage */
+  function inTime(p){ if(!onStar(p)) return 1; F().addEnergy(p,TY.star.energy); if(!calm().motion) for(const k of [-1,1]) fx.rise(p.x+k*12,p.y-34,"#ff5fa8","diamond"); return TY.star.meter; }
+  function step(){ const q=st(); for(const t of L){ if(t.kind!=="pad") continue; for(const p of S.players){ if(p.down||p.dash||p.knock||Math.abs(p.x-t.x)>TY.pad.reach[0]||Math.abs(p.y-(t.y-20))>TY.pad.reach[1]) continue; if(q.pad[t.i]==null||S.t-q.pad[t.i]>30){ if(p===me()&&(p.hop||p.padT&&S.t-p.padT<50)) continue; q.pad[t.i]=S.t; if(onScr(t.x,t.y)){ if(SND.boing) SND.boing(); } if(!calm().motion) fx.ring(t.x,t.y-22,"#73f4d6",34,5,20,()=>t.y-30); }
+        if(p===me()&&!p.hop&&!(p.padT&&S.t-p.padT<50)){ p.padT=S.t+TY.pad.steps; const dx=t.to[0]-p.x, dy=t.to[1]-p.y; p.hop={x0:p.x,y0:p.y,x1:t.to[0],y1:t.to[1],t:0,steps:TY.pad.steps,high:TY.pad.high}; p.walking=false; p.walkT=0; p.fx=p.fy=0; p.aim=null; p.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):dy>0?"down":"up"; SND.hop(); } } } }
+  function target(p){ const q=st(); if(!q||!q.check||q.done===r().n) return null; let best=null, bd=1e9; for(const i of q.check){ if(q.lit[i]) continue; const t=L[i], d=Math.hypot(t.x-p.x,t.y-p.y); if(d<bd){ bd=d; best={x:t.x,y:t.y+8}; } } return best; }
+  const line=()=>{ const q=st(); return q&&q.check&&r().phase==="fight"&&q.done!==r().n?"Sound check "+q.check.filter(i=>q.lit[i]).length+"/"+q.check.length:null; };
+
+  /* ----- drawing ----- */
+  const see=(x,y,cam,p)=>x>cam.x-p&&x<cam.x+SCREEN+p&&y>cam.y-p&&y<cam.y+SCREEN+p+60;
+  function under(g,cam,ell){ const TS2=sheet("road2_toys"), q=st(), b=bn(), still=calm().motion, lit=litStar(); for(const t of L){ if(!see(t.x,t.y,cam,120)) continue; const X=Math.round(t.x-cam.x), Y=Math.round(t.y-cam.y);
+      if(t.kind==="pad"){ const k=q.pad[t.i]==null?99:S.t-q.pad[t.i], f=k<5?1:k<14?2:k<26?3:0; drawFrame(g,TS2,"pad_"+f,X,Y); if(f===0&&!still){ const a=(bf()%1); g.globalAlpha=(1-a)*.5; g.strokeStyle="#73f4d6"; g.lineWidth=1; ell(g,X,Y-34,20+a*24,9+a*9); g.globalAlpha=1; } }
+      if(t.kind==="star"){ if(t===lit){ g.globalAlpha=calm().flash?.16:.2+.08*Math.max(0,1-(bf()%1)*2); g.fillStyle="#fff3c4"; g.beginPath(); g.ellipse(X,Y-14,66,30,0,0,Math.PI*2); g.fill(); g.globalAlpha=1; } drawFrame(g,TS2,"star_0",X,Y); } }
+    for(const t of L) if(t.kind==="gen"&&q.until[t.i]>b) for(const P of t.pas) if(see(P[0],P[1],cam,140)){ const lead=enBB(b)===3; g.globalAlpha=lead?.6:.28; g.strokeStyle=C.gold; g.lineWidth=lead?2:1; ell(g,Math.round(P[0]-cam.x),Math.round(P[1]-cam.y)-4,TY.gen.radius,TY.gen.radius*.72); g.globalAlpha=1; } }
+  function collect(list,cam){ const AR=sheet("road2_arena"), TS2=sheet("road2_toys"), q=st(), b=bn(), still=calm().motion, p=me();
+    for(const t of L){ const X=Math.round(t.x-cam.x), Y=Math.round(t.y-cam.y), k=S.t-t.blast;
+      if(t.kind==="gen"){ const on=q.until[t.i]>b; for(const P of t.pas) if(see(P[0],P[1],cam,90)){ const jump=on&&k<10&&!still?(k<4?2:1):0, x=Math.round(P[0]-cam.x), y=Math.round(P[1]-cam.y); list.push({y:P[1],kind:0,draw:g=>{ drawFrame(g,AR,"pa_tower",x,y-jump); if(on){ g.fillStyle=calm().flash||(S.t>>3)%2?"#73f4d6":C.gold; g.fillRect(x-2,y-114-jump,4,4); } }}); }
+        if(see(t.x,t.y,cam,90)) list.push({y:t.y,kind:0,draw:g=>{ drawFrame(g,AR,on?"generator_on":"generator",X+(on&&!still?(S.t>>2)%2:0),Y); }}); }
+      else if(!see(t.x,t.y,cam,90)) continue;
+      else if(t.kind==="cart") list.push({y:t.y,kind:0,draw:g=>{ const cook=!ready(t); if(cook) g.globalAlpha=.72; drawFrame(g,AR,"food_cart",X,Y-(still||cook?0:Math.floor(bf())%2)); g.globalAlpha=1; }});
+      else if(t.kind==="gong") list.push({y:t.y,kind:0,draw:g=>drawFrame(g,TS2,"gong_"+(k<40&&!still?[1,2,3,2,1,2,3,0][k>>3]&3:0),X,Y)});
+      else if(t.kind==="amp"){ const want=q.check&&q.check.includes(t.i), on=!!q.lit[t.i]; list.push({y:t.y,kind:0,draw:g=>{ drawFrame(g,TS2,"amp_"+(on?(k<30||enBB(b)===0?2:Math.floor(bf()*2)%2?3:1):0),X,Y); if(want&&!on){ const bob=still?0:Math.floor(bf())%2*3; g.fillStyle="#08021e"; g.fillRect(X-9,Y-112-bob,18,20); g.fillStyle="#73f4d6"; g.fillRect(X-8,Y-111-bob,16,18); g.fillStyle="#08021e"; g.fillRect(X-1,Y-108-bob,6,2); g.fillRect(X-1,Y-108-bob,2,10); g.fillRect(X-5,Y-100-bob,6,5); g.fillStyle="#73f4d6"; for(let i=0;i<4;i++) g.fillRect(X-4+i,Y-93-bob+i,8-i*2,1); } }}); }
+      /* close by: the button to press, or how long until it is ready again */
+      if(TY[t.kind].cool||t.kind==="amp"){ const d=Math.hypot(p.x-t.x,p.y-t.y); if(d<74&&!p.down){ const h=t.kind==="amp"?96:t.kind==="gen"?96:t.kind==="gong"?98:114; if(ready(t)) list.push({y:t.y+200,kind:2,draw:g=>drawIconA(g,X,Y-h)}); else if(q.cool[t.i]>b){ const left=clamp((q.cool[t.i]-bf())/TY[t.kind].cool,0,1); list.push({y:t.y+200,kind:2,draw:g=>{ g.fillStyle=C.ink; g.fillRect(X-17,Y-h,34,6); g.fillStyle=C.well; g.fillRect(X-16,Y-h+1,32,4); g.fillStyle="#73f4d6"; g.fillRect(X-16,Y-h+1,Math.round(32*(1-left)),4); }}); } } } } }
+  /* the light over the lit stage, see-through, over whoever stands in it */
+  function over(g,cam){ const t=litStar(); if(!t||!see(t.x,t.y,cam,120)) return; const X=Math.round(t.x-cam.x), Y=Math.round(t.y-cam.y); g.globalAlpha=calm().flash?.12:.15; g.fillStyle="#ffe9a8"; g.beginPath(); g.moveTo(X-12,Y-170); g.lineTo(X+12,Y-170); g.lineTo(X+44,Y-22); g.lineTo(X-44,Y-22); g.closePath(); g.fill(); g.globalAlpha=1; }
+  const taken=()=>L.flatMap(t=>[[t.x,t.y]].concat(t.pas,t.to?[t.to]:[]));
+  return { start, hit, apply, wave, extra, onBeat, inTime, step, target, line, under, collect, over, taken, ready, state:()=>st() }; }
+
 /* ===== 60-endless.js ===== */
 /* ---------- endless: Endless Encore, the co-op endless mode (endless hook: a new part) ----------
    studio/design/endless.md, data/endless.json. Offered only under Play Together (the host picks Story or Endless
@@ -10193,10 +10689,18 @@ function enScenery(L,type,bounds,start,portals,traps,loot,clearAt,seed){
   return {details,props,clusters};
 }
 
-function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.fw, FH=L.fh, W=A.size[0], H=A.size[1], R=makeRng(mixSeed(seed>>>0,EN_ST.arena));
+/* a designed arena (data/roads.json "encore", 41-roadmap.js): the whole map is the arena. Its ways in, its barriers and its levers are
+   where the map puts them; the traps and the loot are still dealt by the seed, on ground that can be reached with every barrier shut */
+const enPick=(RD,seed)=>{ const M=RD&&RD.encore, k=M?Object.keys(M):[]; return k.length?M[k[mixSeed(seed>>>0,hashStr("encore:map"))%k.length]]:null; };
+function enMade(area,E){ const L=area.route, FN=RT.FINE, FW=L.fw, FH=L.fh, kind=new Uint8Array(L.kind), box=(b,k)=>{ for(let y=Math.floor(b[1]/FN);y<=Math.floor((b[3]-1)/FN);y++) for(let x=Math.floor(b[0]/FN);x<=Math.floor((b[2]-1)/FN);x++) kind[y*FW+x]=k; };
+  for(let y=0;y<FH;y++) for(let x=0;x<FW;x++) if(x<5||y<6||x>=FW-5||y>=FH-5) kind[y*FW+x]=K_BLOCK; for(const s of L.shutters) box(s.box,K_BLOCK);
+  const floor={...area,kind,solids:[]}, ok=(x,y)=>feetFree(floor,x*FN+FN/2,y*FN+FN/2), seen=new Uint8Array(FW*FH), q=new Int32Array(FW*FH); let n=0; const push=(x,y)=>{ if(x<0||y<0||x>=FW||y>=FH) return; const i=y*FW+x; if(seen[i]||!ok(x,y)) return; seen[i]=1; q[n++]=i; };
+  push(Math.floor(L.start.x/FN),Math.floor(L.start.y/FN)); for(let h=0;h<n;h++){ const i=q[h], x=i%FW, y=(i-x)/FW; push(x+1,y); push(x-1,y); push(x,y+1); push(x,y-1); }
+  const x1=Math.floor((L.size[0]-32)/FN)*FN, y1=Math.floor((L.size[1]-32)/FN)*FN; return { made:true, ty:{id:L.arena.id,name:L.arena.name}, x0:32, y0:32, x1, y1, kind, seen, n, share:n/((x1-32)*(y1-32)/FN/FN), start:[L.start.x,L.start.y], landmark:[L.start.x,L.start.y] }; }
+function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.fw, FH=L.fh, W=L.arena?L.size[0]-64:A.size[0], H=L.arena?L.size[1]-64:A.size[1], R=makeRng(mixSeed(seed>>>0,EN_ST.arena));
   const types=A.types.slice(); for(let i=types.length-1;i>0;i--){ const j=R.int(i+1), t=types[i]; types[i]=types[j]; types[j]=t; }
-  let best=null;
-  for(const ty of types){ const c=enCentre(L,ty.at); if(!c) continue;
+  let best=L.arena?enMade(area,E):null;
+  if(!best) for(const ty of types){ const c=enCentre(L,ty.at); if(!c) continue;
     const x0=clamp(Math.round((c[0]-W/2)/FN)*FN,A.margin,L.size[0]-A.margin-W), y0=clamp(Math.round((c[1]-H/2)/FN)*FN,A.margin,L.size[1]-A.margin-H), x1=x0+W, y1=y0+H;
     const kind=new Uint8Array(L.encoreKind);
     for(let fy=0;fy<FH;fy++) for(let fx=0;fx<FW;fx++){ const px=fx*FN, py=fy*FN; if(px<x0+FN||py<y0+FN*2||px>=x1-FN||py>=y1-FN) kind[fy*FW+fx]=K_BLOCK; }
@@ -10222,38 +10726,39 @@ function enArena(area,E,seed){ const L=area.route, A=E.arena, FN=RT.FINE, FW=L.f
   const cx=(x0+x1)/2, cy=(y0+y1)/2, start=best.start, dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   /* portals: where the waves come in, round the edge */
   const portals=[], RP=makeRng(mixSeed(seed>>>0,EN_ST.arena^0x51)), a0=RP.next()*Math.PI*2;
-  for(let k=0;k<A.portals;k++){ const a=a0+k/A.portals*Math.PI*2, p=settle(Math.round(cx+Math.cos(a)*(W/2-64)),Math.round(cy+Math.sin(a)*(H/2-64)),12,(x,y)=>dist([x,y],start)>=170&&portals.every(o=>dist(o,[x,y])>=150)); if(p) portals.push(p); }
+  if(L.arena) for(const q of L.portals){ const p=settle(q[0],q[1],8); if(p) portals.push(p); }
+  else for(let k=0;k<A.portals;k++){ const a=a0+k/A.portals*Math.PI*2, p=settle(Math.round(cx+Math.cos(a)*(W/2-64)),Math.round(cy+Math.sin(a)*(H/2-64)),12,(x,y)=>dist([x,y],start)>=170&&portals.every(o=>dist(o,[x,y])>=150)); if(p) portals.push(p); }
   if(portals.length<3) for(let k=0;k<40&&portals.length<3;k++){ const p=settle(Math.round(x0+40+RP.int(W-80)),Math.round(y0+40+RP.int(H-80)),8,(x,y)=>dist([x,y],start)>=140); if(p) portals.push(p); }
   /* traps, on their own stream */
-  const RT2=makeRng(mixSeed(seed>>>0,EN_ST.traps)), T=E.traps, traps=[], taken=[], far=(x,y,d)=>dist([x,y],start)>=120&&portals.every(o=>dist(o,[x,y])>=80)&&taken.every(o=>dist(o,[x,y])>=d);
+  const RT2=makeRng(mixSeed(seed>>>0,EN_ST.traps)), T=E.traps, traps=[], taken=L.arena?L.toys.flatMap(t=>[[t.x,t.y]].concat(t.pas,t.to?[t.to]:[])).concat(L.levers.map(q=>[q.x,q.y])):[], much=L.arena?A.made.traps:1, far=(x,y,d)=>dist([x,y],start)>=120&&portals.every(o=>dist(o,[x,y])>=80)&&taken.every(o=>dist(o,[x,y])>=d);
   const rnd=()=>[Math.round(x0+56+RT2.int(W-112)),Math.round(y0+56+RT2.int(H-112))];
   const tries=(n,fn)=>{ for(let k=0;k<n;k++){ const t=fn(); if(t) return t; } return null; };
   const C=32;
-  for(let i=0;i<T.stack.count;i++){ const t=tries(80,()=>{ const p=rnd(); if(!far(p[0],p[1],110)||!clearAt(p[0],p[1]-8,12)) return null; const ds=FACINGS.slice(); const d=ds[RT2.int(4)], v=DIRS[d], lw=T.stack.lane[0]*C, ll=T.stack.lane[1]*C;
+  for(let i=0;i<T.stack.count*much;i++){ const t=tries(80,()=>{ const p=rnd(); if(!far(p[0],p[1],110)||!clearAt(p[0],p[1]-8,12)) return null; const ds=FACINGS.slice(); const d=ds[RT2.int(4)], v=DIRS[d], lw=T.stack.lane[0]*C, ll=T.stack.lane[1]*C;
       const box=v.x?[v.x>0?p[0]+14:p[0]-14-ll,p[1]-8-lw/2,v.x>0?p[0]+14+ll:p[0]-14,p[1]-8+lw/2]:[p[0]-lw/2,v.y>0?p[1]+2:p[1]-16-ll,p[0]+lw/2,v.y>0?p[1]+2+ll:p[1]-16];
       let good=0, all=0; for(let y=box[1]+4;y<box[3];y+=8) for(let x=box[0]+4;x<box[2];x+=8){ all++; if(at(x,y)) good++; } return good>=all*.8?{type:"stack",x:p[0],y:p[1],dir:d,box,k:i}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
-  for(let i=0;i<T.patch.count;i++){ const t=tries(80,()=>{ const p=rnd(); return far(p[0],p[1],100)&&clearAt(p[0],p[1],32)?{type:"patch",x:p[0],y:p[1],box:[p[0]-32,p[1]-32,p[0]+32,p[1]+32]}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
-  for(let i=0;i<T.cabinet.count;i++){ const t=tries(120,()=>{ const p=rnd(), hz=RT2.next()<.5, len=T.cabinet.track*C, a=hz?[p[0]-len/2,p[1]]:[p[0],p[1]-len/2], b=hz?[p[0]+len/2,p[1]]:[p[0],p[1]+len/2];
+  for(let i=0;i<T.patch.count*much;i++){ const t=tries(80,()=>{ const p=rnd(); return far(p[0],p[1],100)&&clearAt(p[0],p[1],32)?{type:"patch",x:p[0],y:p[1],box:[p[0]-32,p[1]-32,p[0]+32,p[1]+32]}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
+  for(let i=0;i<T.cabinet.count*much;i++){ const t=tries(120,()=>{ const p=rnd(), hz=RT2.next()<.5, len=T.cabinet.track*C, a=hz?[p[0]-len/2,p[1]]:[p[0],p[1]-len/2], b=hz?[p[0]+len/2,p[1]]:[p[0],p[1]+len/2];
       if(!far(p[0],p[1],120)) return null; for(let s=0;s<=10;s++){ const x=lerp(a[0],b[0],s/10), y=lerp(a[1],b[1],s/10); if(!clearAt(x,y,12)) return null; } return {type:"cabinet",x:p[0],y:p[1],a,b,off:RT2.int(8)}; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
-  for(let i=0;i<T.barrel.count;i++){ const t=tries(60,()=>{ const p=rnd(); return far(p[0],p[1],90)&&clearAt(p[0],p[1],12)?{type:"barrel",x:p[0],y:p[1],i}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
-  for(let i=0;i<T.trapdoor.count;i++){ const t=tries(80,()=>{ const p=rnd(); return far(p[0],p[1],100)&&clearAt(p[0],p[1],32)?{type:"trapdoor",x:p[0],y:p[1],box:[p[0]-32,p[1]-32,p[0]+32,p[1]+32],off:RT2.int(16)}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
+  for(let i=0;i<T.barrel.count*much;i++){ const t=tries(60,()=>{ const p=rnd(); return far(p[0],p[1],90)&&clearAt(p[0],p[1],12)?{type:"barrel",x:p[0],y:p[1],i}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
+  for(let i=0;i<T.trapdoor.count*much;i++){ const t=tries(80,()=>{ const p=rnd(); return far(p[0],p[1],100)&&clearAt(p[0],p[1],32)?{type:"trapdoor",x:p[0],y:p[1],box:[p[0]-32,p[1]-32,p[0]+32,p[1]+32],off:RT2.int(16)}:null; }); if(t){ traps.push(t); taken.push([t.x,t.y]); } }
   traps.push({type:"spotlight",x:cx,y:cy,rx:W/2-120,ry:H/2-120,ph:RT2.int(64)});
   traps.forEach((t,i)=>t.id=i);
   /* the stacks stand in the way */
   for(const t of traps) if(t.type==="stack") for(let fy=Math.floor((t.y-14)/FN);fy<=Math.floor((t.y-1)/FN);fy++) for(let fx=Math.floor((t.x-11)/FN);fx<=Math.floor((t.x+10)/FN);fx++) kind[fy*FW+fx]=K_BLOCK;
   /* loot spots: open, apart, clear of traps and portals */
   const loot=[], RL=makeRng(mixSeed(seed>>>0,EN_ST.loot));
-  for(let k=0;k<600&&loot.length<A.lootSpots;k++){ const p=[Math.round(x0+40+RL.int(W-80)),Math.round(y0+48+RL.int(H-88))]; if(!clearAt(p[0],p[1],16)) continue;
-    if(dist(p,start)<56||portals.some(o=>dist(o,p)<60)||loot.some(o=>dist(o,p)<52)) continue;
+  for(let k=0;k<(L.arena?2400:600)&&loot.length<(L.arena?A.made.lootSpots:A.lootSpots);k++){ const p=[Math.round(x0+40+RL.int(W-80)),Math.round(y0+48+RL.int(H-88))]; if(!clearAt(p[0],p[1],16)) continue;
+    if(dist(p,start)<56||(L.arena&&(L.toys.some(t=>dist([t.x,t.y],p)<56||t.to&&dist(t.to,p)<40)))||portals.some(o=>dist(o,p)<60)||loot.some(o=>dist(o,p)<52)) continue;
     if(traps.some(t=>t.type!=="spotlight"&&(t.box?p[0]>t.box[0]-24&&p[0]<t.box[2]+24&&p[1]>t.box[1]-24&&p[1]<t.box[3]+24:dist([t.x,t.y],p)<44))) continue; loot.push(p); }
   // The line and fence sit over the blocked rim. Keep the posts close enough
   // that the edge reads as one barrier even when the arena is zoomed in.
   const fence=[];
-  for(let x=x0+16;x<x1;x+=32){ fence.push([x,y0+16]); fence.push([x,y1]); }
-  for(let y=y0+28;y<y1-8;y+=24){ fence.push([x0+4,y,1]); fence.push([x1-4,y,1]); }
+  if(!L.arena) for(let x=x0+16;x<x1;x+=32){ fence.push([x,y0+16]); fence.push([x,y1]); }
+  if(!L.arena) for(let y=y0+28;y<y1-8;y+=24){ fence.push([x0+4,y,1]); fence.push([x1-4,y,1]); }
   const light=[clamp(best.landmark[0],x0+128,x1-128),clamp(best.landmark[1],y0+128,y1-128)];
   const scenery=enScenery(L,best.ty.id,best,start,portals,traps,loot,clearAt,seed);
-  return { type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, light, scenery, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
+  return { made:!!L.arena, toys:L.arena?L.toys:[], gifts:L.arena?L.gifts:[], shutters:L.arena?L.shutters:[], levers:L.arena?L.levers:[], type:best.ty.id, name:best.ty.name, x0, y0, x1, y1, kind, light, scenery, start:{x:start[0],y:start[1]}, open:Math.round(best.share*1000)/1000, portals, traps, loot, fence }; }
 
 /* the trap clock: everything below is a function of the beat number and the arena, so every phone agrees without a message */
 const enBB=b=>((b%4)+4)%4;
@@ -10269,11 +10774,13 @@ function enSurge(seed,bar,T,ar){ const h=mixSeed(seed>>>0,Math.floor(bar/T.every
    join between two 8px tiles, where the 11x7 foot box fits even in two-tile lanes.
    Only the arena is indexed. Never stamp this navigation grid back onto the map. */
 function enPaths(map,a){
-  const tile=RT.FINE, cols=(a.x1-a.x0)/tile, rows=(a.y1-a.y0)/tile, size=cols*rows;
-  const free=new Uint8Array(size), queue=new Int32Array(size), fields=new Map();
+  const tile=a.made?RT.FINE*2:RT.FINE, cols=Math.floor((a.x1-a.x0)/tile), rows=Math.floor((a.y1-a.y0)/tile), size=cols*rows;
+  const free=new Uint8Array(size), queue=new Int32Array(size), fields=new Map(), wide=tile>RT.FINE, right=wide?new Uint8Array(size):null, down=wide?new Uint8Array(size):null;
   const X=i=>a.x0+(i%cols)*tile, Y=i=>a.y0+Math.floor(i/cols)*tile+tile-1;
   const clear=(x,y)=>boxFree(map,x-5,y-6,x+5,y);
   for(let i=0;i<size;i++) free[i]=clear(X(i),Y(i))?1:0;
+  /* on the big maps the points are sixteen pixels apart, so the step between two of them is looked at as well */
+  if(wide) for(let i=0;i<size;i++) if(free[i]){ right[i]=free[i+1]&&clear(X(i)+tile/2,Y(i))?1:0; down[i]=free[i+cols]&&clear(X(i),Y(i)+tile/2)?1:0; }
   function nearest(x,y){
     const cx=clamp(Math.round((x-a.x0)/tile),1,cols-2), cy=clamp(Math.floor((y-a.y0)/tile),1,rows-2);
     const home=cy*cols+cx;
@@ -10302,7 +10809,8 @@ function enPaths(map,a){
     const visit=(i,from)=>{ if(free[i]&&!next[i]){ next[i]=from; queue[n++]=i; } };
     for(let j=0;j<n;j++){
       const i=queue[j];
-      visit(i-1,i); visit(i+1,i); visit(i-cols,i); visit(i+cols,i);
+      if(wide){ if(right[i-1]) visit(i-1,i); if(right[i]) visit(i+1,i); if(down[i-cols]) visit(i-cols,i); if(down[i]) visit(i+cols,i); }
+      else { visit(i-1,i); visit(i+1,i); visit(i-cols,i); visit(i+cols,i); }
     }
     return next;
   }
@@ -10333,7 +10841,7 @@ function enPaths(map,a){
 
 function makeEndless(env){
   const { S, data, CB, R, CHARS, audio, clock, fx, calm, SND, sheet, input, saves, me }=env, E=data.endless, F=()=>env.fight(), KIT=data.road;
-  let rd=null, card=null, ui=null, board=null, banner=null, lastKey=null, toldTrap={}, ring=null;
+  let rd=null, card=null, ui=null, board=null, banner=null, lastKey=null, toldTrap={}, ring=null, toys=null;
   const N=()=>env.net(), host=()=>{ const n=N(); return !n||n.host(); };
   const active=()=>!!(S.en&&S.en.on);
   const T=E.traps;
@@ -10371,6 +10879,7 @@ function makeEndless(env){
     const stub={ id:"encore", def:{ id:"encore", name:"Endless Encore", music:E.arena.music||"wild", wild:{ kinds:[], max:E.waves.clutter.monsters } } };
     env.make(stub,mixSeed(seed>>>0,EN_ST.arena),area=>land(area));
     return true; }
+  const drawA=(g,x,y)=>{ const lift=!calm().motion&&Math.floor(S.t/20)%2?1:0; panel(g,x-10,y-14-lift,20,24,C.gold); put(g,"A",x-5,y-9-lift,C.gold); g.fillStyle=C.ink; g.fillRect(x-3,y+10-lift,6,2); g.fillRect(x-2,y+12-lift,4,2); };
   function land(area){
     if(!area){
       env.toast("Encore art could not load. Check your signal and try again.",false,true);
@@ -10379,18 +10888,24 @@ function makeEndless(env){
     }
     const a=enArena(area,E,S.en?S.en.seed:1); if(!a){ env.toast("The arena could not be made. Try again.",false,true); leave(true); return; }
     // Story puzzle gates and stacks are absent from the arena.
-    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:[], exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
+    const L=area.route, map=Object.assign({},area,{ id:"encore", name:a.name, kind:a.kind, things:a.levers.map(q=>({type:"lever",key:"lever_"+q.id,id:q.id,pages:[],alt:null,rect:[q.x-24,q.y-22,q.x+24,q.y+2],at:{x:q.x,y:q.y},boss:null,needs:null,locked:null})), exits:[], solids:[], spots:{t:a.start}, start:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"}, respawn:{room:"encore",x:a.start.x,y:a.start.y,facing:"down"},
       route:Object.assign({},L,{kind:a.kind,encoreKind:null,shadows:true,
         details:L.details.concat(a.scenery.details),props:L.props.concat(a.scenery.props),
         coins:[],caches:[],coinVals:[],sleepers:[]}), arena:a, wild:{ kinds:Object.keys(E.waves.unlock), max:E.waves.clutter.monsters, band:null } });
+    toys=makeToys({ S, E, F, me, fx, calm, SND, sheet, share, now1, bn, bf, clock, mySeat, CB, toast:(t,q,n)=>env.toast(t,q,n), onScr, levelCheck, drawIconA:drawA, banner:(t,s)=>{ banner={text:t,sub:s,t:0,color:"#73f4d6"}; } }); toys.start(a.toys);
     S.en.ar=a; S.en.map=map; S.en.paths=enPaths(map,a); S.en.phase="wait"; S.en.stats.t0=null;
     for(const p of S.players){ p.enBase={ hpMax:p.hpMax, power:p.power||100, speed:p.speed }; p.enPk=null; }
     env.place(map,a.start.x,a.start.y,"down"); S.scene="town"; env.music(song().bpm); audio.state.encore=S.en; S.banner={t:0,text:E.name+": "+a.name};
     SND.encounter();
     share(now1(),{k:"en_hi",s:mySeat(),nm:myName(),rk:enRank(E,records().points|0).i}); }   /* the name for the board, the rank for the ring under your feet */
   /* the roadside for the arena (the world calls it in place of the route's own: 50-world.js enterRoad) */
-  function roadside(m,sheets){ rd=sheets; return { enter(){}, step, onBeat, onBasic, onLine, applyEvent:apply, holdWaves:()=>false, hush:()=>false, noSpawn:()=>false, band:()=>"A", interact:()=>null,
+  function roadside(m,sheets){ rd=sheets; return { enter(){}, step, onBeat, onBasic, onLine, applyEvent:apply, holdWaves:()=>false, hush:()=>false, noSpawn:()=>false, band:()=>"A", interact:()=>null, opens:t=>t.type==="lever", interactOpen:t=>({ then:()=>pull(t.id) }),
     under, collect, over, state:()=>({ fire:true, encore:true }) }; }
+
+  /* a lever: it opens its barrier for everyone, for the rest of the run */
+  function pull(id){ const r=S.en; if(!r||(r.open&&r.open[id])) { SND.back(); return; } share(now1(),{k:"en_open",i:id}); }
+  function openUp(id){ const r=S.en, a=r.ar; if(!a) return; r.open=r.open||{}; if(r.open[id]) return; r.open[id]=S.t||1; const s=a.shutters.find(q=>q.id===id), FN=RT.FINE; if(s) for(let y=Math.floor(s.box[1]/FN);y<=Math.floor((s.box[3]-1)/FN);y++) for(let x=Math.floor(s.box[0]/FN);x<=Math.floor((s.box[2]-1)/FN);x++) a.kind[y*S.en.map.w+x]=K_SAFE;
+    r.paths=enPaths(r.map,a); SND.crumble(); fx.shake(0,4,14); if(s) for(let x=s.box[0]+16;x<s.box[2];x+=32) fx.burst(x,s.box[3]-8,8,C.gold,2.2,"square",22); const gift=(a.gifts||[]).find(q=>q.id===id); if(gift) r.chests.push({i:r.chests.length,x:gift.at[0],y:gift.at[1],open:0,t:0,from:bn(),bonus:true}); env.toast(gift?"A barrier is down. Something shines behind it.":"A barrier is down. New way through.",true,true); }
 
   /* ----- the host's wave clock ----- */
   function pendingPicks(){ const r=S.en; let n=0; for(const s of r.seats){ const made=(r.picks[s]||[]).length; n+=Math.max(0,r.lvl-1-made); } return n; }
@@ -10402,7 +10917,7 @@ function makeEndless(env){
     if(r.phase==="rest"){ const since=(secs()-r.restAt)/beatSec(), done=since>=r.restBeats&&pendingPicks()===0, late=since>=E.waves.breatherBeats+E.waves.pickWaitBeats;
       if(done||(late&&(!r.solo||!card))){ const at=bn()+2; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:r.n+1,pl:S.players.length,lvl:S.run?loudLevel(R,S.run.loud):0,seats:seatList()}); } return; }
     if(r.phase==="fight"){ const left=W.left>0||f.queued("spawn"), alive=f.alive();
-      if(!left&&alive===0){ const at=bn()+1; r.queued={k:"en_rest",at}; share(at,{k:"en_rest",n:r.n,song:enSong(E,r.n+1)}); return; }
+      if(!left&&alive===0){ const at=bn()+1; r.queued={k:"en_rest",at}; share(at,{k:"en_rest",n:r.n,song:enSong(E,r.n+1),x:Math.round(me().x),y:Math.round(me().y)}); return; }
       if(bn()>=r.waveBeat+enF(E.waves.maxBars,r.n)*4){ const at=bn()+2; r.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:r.n+1,pl:S.players.length,lvl:S.run?loudLevel(R,S.run.loud):0,seats:seatList(),rush:1}); } } }
   function seatList(){ const c=env.co(); if(!c||!c.inRoom()) return S.players.map(rsOf).sort((a,b)=>a-b); return [mySeat()].concat(c.peerInfo().map(p=>p.seat)).sort((a,b)=>a-b); }
 
@@ -10410,6 +10925,8 @@ function makeEndless(env){
   function apply(e){ const r=S.en; if(!r||!r.on) return;
     const k=e.k;
     if(k==="combo"){ r.combos++; teamCombo(e); return; }   /* a Harmony combo (57-coop.js) counts for the score */
+    if(k==="en_open") return openUp(e.i);
+    if(k==="en_toy") return toys.apply(e);
     if(k==="en_wave") return applyWave(e);
     if(k==="en_rest") return applyRest(e);
     if(k==="en_pick"){ const L=r.picks[e.s]||(r.picks[e.s]=[]); if(L.some(x=>x.l===e.l)) return; L.push({u:e.u,l:e.l,b:e.beat}); r.pickLog.push([e.s,e.u,e.l,e.beat]);
@@ -10437,7 +10954,7 @@ function makeEndless(env){
     r.teamCombos=Math.min(goal,r.teamCombos+1);
     if(r.teamCombos<goal)return;
     const occupied=[...r.chests.filter(c=>!c.open),...r.pks.filter(q=>!q.got),...r.coins.filter(q=>!q.got)];
-    const start=r.ar.start;
+    const start=r.here||r.ar.start;
     const free=r.ar.loot.filter(([x,y])=>occupied.every(p=>Math.hypot(p.x-x,p.y-y)>28));
     free.sort((a,b)=>Math.hypot(a[0]-start.x,a[1]-start.y)-Math.hypot(b[0]-start.x,b[1]-start.y));
     if(!free.length)return;
@@ -10487,6 +11004,7 @@ function makeEndless(env){
     plan.list.forEach((m,i)=>f.at(e.beat+i*plan.gap,{k:"spawn",m,wave:e.n,tries:0}));
     r.hashDue.push({n:e.n,at:e.beat+4,start:e.beat});
     for(const p of S.players) if(p===me()) p.enSW=0;   /* Second Wind comes back each wave */
+    toys.wave(r.n,r.pl);
     if(plan.boss){ banner={text:plan.bossName.toUpperCase(),sub:E.lines.boss,t:0,color:C.red}; SND.bossRoar(); } else { banner={text:"WAVE "+e.n,sub:e.rush?"No breather: the set goes on!":(r.n===1?"4 on-beat hits stun foes":r.n===2&&r.seats.length>1?"Chain combos for a team chest.":null),t:0,color:C.gold}; if(e.n>1) SND.alarm(); }
     if(r.n>1) for(const k of song().traps) if(!toldTrap[k]&&T[k]&&T[k].line){ toldTrap[k]=1; env.toast(T[k].line,false,false); break; } }   /* one new trap taught per wave */
   function applyRest(e){ const r=S.en; if(e.n!==r.n||r.phase==="rest") return; r.queued=null; r.phase="rest"; r.restAt=secs(); r.restBeats=r.n%E.bosses.every===0?E.waves.breatherBeats:E.waves.shortRest; const p=me();
@@ -10495,10 +11013,11 @@ function makeEndless(env){
     const RL=makeRng(mixSeed(mixSeed(r.seed,EN_ST.loot),r.n)), spots=r.ar.loot.slice(); for(let i=spots.length-1;i>0;i--){ const j=RL.int(i+1), t=spots[i]; spots[i]=spots[j]; spots[j]=t; }
     const used=new Set(r.chests.filter(c=>!c.open).map(c=>c.x+","+c.y).concat(r.pks.filter(q=>!q.got).map(q=>q.x+","+q.y))); const free=spots.filter(s=>!used.has(s[0]+","+s[1])); let si=0;
     const chestDue=r.n===1||r.n%E.loot.chestEvery===0;
-    if(r.n===1){
-      const start=r.ar.start, distance=([x,y])=>Math.hypot(x-start.x,y-start.y);
-      free.sort((a,b)=>distance(a)-distance(b));
-    }
+    /* on a big map the finds lie within reach of the band: in the ten nearest places to where the host stood, still shuffled */
+    const here=r.here=Number.isFinite(e.x)?{x:e.x,y:e.y}:r.ar.start, distance=([x,y])=>Math.hypot(x-here.x,y-here.y);
+    if(r.n===1) free.sort((a,b)=>distance(a)-distance(b));
+    else if(r.ar.made){ const near=new Set(free.slice().sort((a,b)=>distance(a)-distance(b)).slice(0,10)); free.sort((a,b)=>(near.has(b)?1:0)-(near.has(a)?1:0)); }
+    for(let k=toys.extra();k>0&&free[si];k--){ const s=free[si++]; r.chests.push({i:r.chests.length,x:s[0],y:s[1],open:0,t:0,from:e.beat,bonus:true}); }
     if(chestDue&&r.chests.filter(c=>!c.open).length<E.loot.chestMax&&free[si]){
       const s=free[si++];
       r.chests.push({i:r.chests.length,x:s[0],y:s[1],open:0,t:0,from:e.beat});
@@ -10541,10 +11060,13 @@ function makeEndless(env){
   function reviveBeats(){ return up("quick_pickup")?U("quick_pickup").beats:E.revive.beats; }
   function reviveHp(q){ const r=S.en; let h=E.revive.health; for(const p of S.players) if(p!==q&&upOf(rsOf(p),"quick_pickup")) h=Math.max(h,U("quick_pickup").health); return h; }
   function awakeCap(){ const r=S.en; return Math.min(E.waves.clutter.monsters,Math.round(enF(E.waves.awake,Math.max(1,r?r.n:1))*(S.players.length>1?1.25:1))); }
-  function spawnAt(pm){ const a=ar(); if(!a||!a.portals.length) return null; const n=a.portals.length, start=(pm.side|0)%n, h=hashStr(String(pm.id));
-    for(let k=0;k<n;k++){ const P=a.portals[(start+k)%n]; if(S.players.some(p=>!p.down&&Math.hypot(p.x-P[0],p.y-P[1])<96)) continue; const x=P[0]+((h%17)-8), y=P[1]+(((h>>>5)%11)-5);
+  function spawnAt(pm,tp){ const a=ar(); if(!a||!a.portals.length) return null; const h=hashStr(String(pm.id));
+    /* a big map: the three ways in nearest the player they come for, so the wave is a fight and not a search */
+    let L=a.portals; if(a.made&&tp){ const d=P=>Math.hypot(P[0]-tp.x,P[1]-tp.y); L=L.filter(P=>d(P)>=120).sort((p,q)=>d(p)-d(q)).slice(0,3); if(!L.length) L=a.portals; }
+    const n=L.length, start=(pm.side|0)%n;
+    for(let k=0;k<n;k++){ const P=L[(start+k)%n]; if(S.players.some(p=>!p.down&&Math.hypot(p.x-P[0],p.y-P[1])<96)) continue; const x=P[0]+((h%17)-8), y=P[1]+(((h>>>5)%11)-5);
       return S.en.paths.clear(x,y)?{x,y}:{x:P[0],y:P[1]}; }
-    const P=a.portals[start]; return { x:P[0], y:P[1] }; }
+    const P=L[start]; return { x:P[0], y:P[1] }; }
   /* monster moves the older fight has no word for: the Skipbeat's hop, the Mudmix's slow walk, the Monarch's ring of waves */
   function behave(m,M,c){ const f=F(), b=f.beat();
     if(M.behave==="crawl"||M.behave==="slam"||M.behave==="hop"){
@@ -10618,7 +11140,7 @@ function makeEndless(env){
     /* everyone down, wherever it was noticed (a partner's own phone may have seen it first): the run ends here too */
     if(r.n>0&&!r.ended&&S.mode==="walk"&&S.players.every(q=>q.down)){ S.ko=1; S.mode="ko"; audio.play(null); SND.knockOut(); return; }
     if(card) card.t++; else if(r.phase==="rest"&&pendingMine()>0&&!p.down) openCard();
-    { const c=env.co(); if(banner&&!(c&&c.bannerOn())&&++banner.t>150) banner=null; } if(ring&&++ring.t>40) ring=null;   /* a Harmony combo's banner goes first; ours waits */
+    { const c=env.co(); if(banner&&!S.banner&&!(c&&c.bannerOn())&&++banner.t>150) banner=null; } if(ring&&++ring.t>40) ring=null;   /* a Harmony combo's banner goes first; ours waits */
     /* the cards changed a few numbers that the fight sets itself: A's cooldown, energy back, skill costs */
     const K=CHARS[p.char]; if(up("quick_hands")&&p.cd.a===K.basic.cooldown) p.cd.a=Math.max(1,Math.round(K.basic.cooldown*(1-U("quick_hands").cooldown*up("quick_hands"))));
     if(p.enE!=null&&p.energy<p.enE-.5&&up("overdrive")) f.addEnergy(p,(p.enE-p.energy)*U("overdrive").refund*up("overdrive")); p.enE=null;
@@ -10631,6 +11153,7 @@ function makeEndless(env){
       for(const q of r.coins){ if(q.got||q.ask) continue; if(Math.hypot(q.x-p.x,q.y-p.y)<14){ q.ask=1; share(now1(),{k:"en_coin",i:q.i,s:mySeat()}); } } }
     for(const q of r.pks) if(!q.got&&q.from!=null&&b-q.from>q.bars*4) q.got=-1;   /* uncollected pick-ups fade after a while */
     for(const c of r.chests) if(c.open) c.t++;
+    toys.step();
     /* traps that move: the rolling cabinet and the crowd surge (contact, checked every step) */
     if(trapOn("cabinet")) for(const t of r.ar.traps){ if(t.type!=="cabinet") continue; const P=T.cabinet.periodBeats/(song().double?2:1), c=enCab(t,P,bfr);
       if(!p.down&&!p.dash&&Math.hypot(p.x-c.x,p.y-c.y)<16){ const hz=t.a[1]===t.b[1], s=hz?(p.y>=c.y?1:-1):(p.x>=c.x?1:-1); if(f.hurt(p,T.cabinet.hurt,c.x,c.y,false,"cabinet")) p.knock={vx:hz?0:s*4,vy:hz?s*4:0,t:6}; }
@@ -10648,6 +11171,7 @@ function makeEndless(env){
     return enHashStr([n,r.planSig[n],r.plans[n]&&r.plans[n].song,r.pl,xp,picks,got(r.chests.map(c=>({i:c.i,got:c.open}))),got(r.pks),got(r.coins),r.booms.filter(x=>x[1]<cut).map(x=>x.join(":")).sort().join(",")].join("|")); }
   /* traps on the beat */
   function onBeat(b){ const r=S.en; if(!r||!r.on||!r.ar) return; const f=F(), p=me(), bb=enBB(b), bar=Math.floor(b/4), dbl=!!song().double;
+    toys.onBeat(b);
     if(trapOn("stack")) for(const t of r.ar.traps){ if(t.type!=="stack") continue; const every=dbl?1:T.stack.everyBars; if(bb!==0||((bar+t.k)%every+every)%every!==0) continue; t.fire=S.t;
       const v=DIRS[t.dir], inL=(x,y)=>x>=t.box[0]&&x<t.box[2]&&y>=t.box[1]&&y<t.box[3];
       if(!p.down&&!p.dash&&p.guard<=0&&inL(p.x,p.y-6)){ f.hurt(p,T.stack.hurt,t.x,t.y,true,"stack"); p.knock={vx:v.x*8,vy:v.y*8,t:Math.round(T.stack.push/8)}; }
@@ -10676,6 +11200,7 @@ function makeEndless(env){
     fx.ring(t.x,t.y-10,C.dana,B.radius,8,28); fx.burst(t.x,t.y-10,calm().motion?6:16,C.dana,3,"burst",26); fx.shake(0,4,10); SND.bossHit(); }
   /* this phone's player hit something: chests open and amps catch on any hit (A or a skill), reported once */
   function hitThings(p,box){ const r=S.en; if(!r||!r.on||p!==me()) return; const inB=(x,y,pad)=>inFront({x,y},box,pad), b=bn();
+    if(toys) toys.hit(p,inB); for(const q of r.ar.levers) if(!(r.open&&r.open[q.id])&&!q.ask&&inB(q.x,q.y-14,18)){ q.ask=1; pull(q.id); }
     for(const c of r.chests) if(!c.open&&!c.ask&&inB(c.x,c.y-12,12)){ c.ask=1; share(now1(),{k:"en_chest",i:c.i,s:mySeat()}); }
     if(trapOn("barrel")) for(const t of r.ar.traps) if(t.type==="barrel"&&r.fuse[t.id]==null&&!(r.gone[t.id]>b)&&inB(t.x,t.y-10,10)&&t.ask!==b){ t.ask=b; share(now1(),{k:"en_fuse",i:t.id}); } }
   // Each player builds a riff independently. One note per beat, even if
@@ -10704,7 +11229,7 @@ function makeEndless(env){
   function onBasic(p,box,timed,hits){
     hitThings(p,box); const r=S.en; if(!r||!r.on||p!==me()||!timed) return;
     if(hits>0&&r.phase==="fight"&&!p.down) buildRiff(r,p);
-    r.meter=Math.min(E.combos.duet.max,r.meter+E.combos.duet.inTime*(1+U("duet_training").fill*up("duet_training"))); readyCheck();
+    r.meter=Math.min(E.combos.duet.max,r.meter+E.combos.duet.inTime*toys.inTime(p)*(1+U("duet_training").fill*up("duet_training"))); readyCheck();
     if(up("aftershock")){ const u=U("aftershock"), f=F(), rad=u.radius+12*(up("aftershock")-1), c={x:p.x,y:p.y-14}; for(const m of f.mons()){ if(m.dead) continue; const b=f.bodyOf(m), d=Math.hypot(b.x-c.x,b.y-c.y); if(d<rad) f.strike(m,u.damage,(b.x-c.x)/(d||1),(b.y-c.y)/(d||1),"basic",p,{knock:3}); } fx.ring(c.x,c.y,C.gold,rad,3,14); } }
   function onLine(p,box){ hitThings(p,box); }
   const onScr=(x,y)=>{ const c=env.camera(); return x>c.x-40&&x<c.x+SCREEN+40&&y>c.y-40&&y<c.y+SCREEN+60; };
@@ -10789,7 +11314,9 @@ function makeEndless(env){
   function chevron(g,x,y,d,col){ const c=sprite("c"+d+col,12,12,gg=>chevron0(gg,6,6,d,col)); if(c&&c.width){ g.drawImage(c,Math.round(x)-6,Math.round(y)-6); return; } chevron0(g,x,y,d,col); }
   function chevron0(g,x,y,d,col){ const v=DIRS[d]; g.fillStyle=col; for(let k=0;k<4;k++){ if(v.x){ g.fillRect(x-v.x*k*2,y-k-1,2,2); g.fillRect(x-v.x*k*2,y+k-1,2,2); } else { g.fillRect(x-k-1,y-v.y*k*2,2,2); g.fillRect(x+k-1,y-v.y*k*2,2,2); } } }
   function under(g,cam){ const r=S.en; if(!r||!r.ar) return; const A=r.ar, b=bn(), bfr=bf(), bb=enBB(b), still=calm().motion, DS=rd&&rd.details, X=x=>Math.round(x-cam.x), Y=y=>Math.round(y-cam.y), vis=(x,y,pad)=>x>cam.x-pad&&x<cam.x+SCREEN+pad&&y>cam.y-pad&&y<cam.y+SCREEN+pad;
+    if(A.made){ const BS=sheet("road2_bits"); for(const l of r.map.route.ledges||[]) drawCliff(g,l,cam,BS,still?0:S.t); toys.under(g,cam,(g,x,y,rx,ry)=>{ g.beginPath(); g.ellipse(x,y,rx,ry,0,0,Math.PI*2); g.stroke(); }); }
     // Draw the perimeter from the same limits as the blocked tiles.
+    if(!A.made){
     const left=X(A.x0+RT.FINE), top=Y(A.y0+2*RT.FINE);
     const right=X(A.x1-RT.FINE), bottom=Y(A.y1-RT.FINE);
     g.fillStyle="rgba(8,2,30,.67)";
@@ -10806,7 +11333,7 @@ function makeEndless(env){
     };
     edge("rgba(20,10,38,.20)",9);
     edge("rgba(20,10,38,.55)",4);
-    edge("#b58b62",1);
+    edge("#b58b62",1); }
     // A steady pool of light grounds each landmark and gives the arena its own palette.
     const [lx,ly]=A.light, rgb=EN_ARENA_LIGHT[A.type];
     if(rgb&&vis(lx,ly,112)){
@@ -10852,6 +11379,8 @@ function makeEndless(env){
       g.strokeStyle=C.ink; g.lineWidth=3; g.beginPath(); g.ellipse(x,y,14,5,0,0,Math.PI*2); g.stroke(); g.strokeStyle=st.ring; g.lineWidth=1; g.beginPath(); g.ellipse(x,y,14,5,0,0,Math.PI*2); g.stroke();
       if(st.sparks&&!still){ const a=bfr*Math.PI; g.fillStyle=st.ring; for(let i=0;i<2;i++) g.fillRect(Math.round(x+Math.cos(a+i*Math.PI)*14)-1,Math.round(y+Math.sin(a+i*Math.PI)*5)-1,2,2); } } }
   function collect(list,cam,ms){ const r=S.en; if(!r||!r.ar) return; const A=r.ar, NS=rd&&rd.nature, AS=rd&&rd.anim, DS=rd&&rd.details, b=bn(), bfr=bf(), still=calm().motion, vis=(x,y,pad)=>x>cam.x-pad&&x<cam.x+SCREEN+pad&&y>cam.y-pad&&y<cam.y+SCREEN+pad+40;
+    if(A.made){ toys.collect(list,cam); const AS=sheet("road2_arena"); for(const q of A.levers){ if(!vis(q.x,q.y,80)) continue; const o=r.open&&r.open[q.id]; list.push({y:q.y,kind:0,draw:g=>drawFrame(g,AS,o?"lever_down":"lever_up",Math.round(q.x-cam.x),Math.round(q.y-cam.y))}); }
+      for(const s of A.shutters){ const o=r.open&&r.open[s.id], w=s.box[2]-s.box[0], n=Math.max(1,Math.round(w/128)); if(o&&S.t-o>50) continue; for(let i=0;i<n;i++){ const x=s.box[0]+(i+.5)*w/n, y=s.box[3]; if(!vis(x,y,90)) continue; const k=o?(S.t-o)/50:0; list.push({y,kind:0,draw:g=>{ g.globalAlpha=1-k; drawFrame(g,AS,o?"barrier_bent":"barrier",Math.round(x-cam.x),Math.round(y-cam.y-k*18)); g.globalAlpha=1; }}); } } }
     for(const f of A.fence){ if(!vis(f[0],f[1],40)) continue; const X=f[0]-cam.x, Y=f[1]-cam.y; if(f[2]){ list.push({y:f[1],kind:0,draw:g=>{ if(DS&&hasFrame(DS,"fence_piece")){ g.save(); g.translate(Math.round(X),Math.round(Y)); g.rotate(Math.PI/2); drawFrame(g,DS,"fence_piece",0,8); g.restore(); } }}); }
       else list.push({y:f[1],kind:0,draw:g=>{ if(NS&&hasFrame(NS,"fence")) drawFrame(g,NS,"fence",X,Y); }}); }
     for(const t of A.traps){ if(!vis(t.x,t.y,60)) continue; const X=Math.round(t.x-cam.x), Y=Math.round(t.y-cam.y), on=trapOn(t.type);
@@ -10879,7 +11408,7 @@ function makeEndless(env){
       list.push({y:q.y,kind:1,draw:g=>{ if(fade&&(S.t>>3)%2) g.globalAlpha=.4; g.fillStyle=C.gold; const a0=g.globalAlpha; g.globalAlpha=a0*.22; g.beginPath(); g.ellipse(X,Y-1,15,6,0,0,Math.PI*2); g.fill(); g.strokeStyle=C.gold; g.lineWidth=1; g.globalAlpha=a0*(.55+.3*swell); g.beginPath(); g.ellipse(X,Y-1,15+swell*2,6+swell,0,0,Math.PI*2); g.stroke(); g.globalAlpha=a0;
         if(K.icon) drawIcon(g,sheet,K.icon,X,Y-10-bob,18); else if(DS&&hasFrame(DS,K.piece)){ const rr=DS.rects&&DS.rects[K.piece], kk=rr&&Math.max(rr[2],rr[3])<=12?2:1; drawFrame(g,DS,K.piece,X,Y+1-bob,false,kk); } g.globalAlpha=1; }}); }
     for(const c of r.coins){ if(c.got||!vis(c.x,c.y,12)) continue; const X=c.x-cam.x, Y=c.y-cam.y, bob=still?0:Math.floor((S.t+c.i*5)/14)%2; list.push({y:c.y-1,kind:1,draw:g=>drawIcon(g,sheet,"coin",X,Y-10-bob,20)}); } }
-  function over(g,cam){ const r=S.en; if(!r||!r.ar) return; const A=r.ar, AS=rd&&rd.anim, X=x=>Math.round(x-cam.x), Y=y=>Math.round(y-cam.y);
+  function over(g,cam){ const r=S.en; if(!r||!r.ar) return; toys.over(g,cam); const A=r.ar, AS=rd&&rd.anim, X=x=>Math.round(x-cam.x), Y=y=>Math.round(y-cam.y);
     if(AS&&AS.img) for(const t of A.traps){ if(t.type!=="stack"||!t.fire||S.t-t.fire>=18) continue; const v=DIRS[t.dir], k=(S.t-t.fire)/18, f="sound_wave_"+Math.min(3,Math.floor(k*4)), ang=t.dir==="right"?0:t.dir==="down"?Math.PI/2:t.dir==="left"?Math.PI:-Math.PI/2;
       for(let s=-1;s<=1;s++){ const x=t.x+v.x*(16+k*T.stack.lane[1]*32)+(v.x?0:s*32)-cam.x, y=t.y-12+v.y*(16+k*T.stack.lane[1]*32)+(v.y?0:s*32)-cam.y; if(x<-40||y<-40||x>SCREEN+40||y>SCREEN+40) continue; g.save(); g.translate(Math.round(x),Math.round(y)); g.rotate(ang); drawFrame(g,AS,f,0,0); g.restore(); } }
     /* the Monarch charging: a gold glow for the two beats before its ring */
@@ -10892,7 +11421,7 @@ function makeEndless(env){
   const DUET_BTN=()=>({x:96,y:S.hype>=CB.hype.max?250:272,w:160,h:44});
   function hudLine(){ const r=S.en; if(!r) return null; if(r.phase==="wait") return r.joining?"Joining next wave":"Get ready"; if(r.phase==="rest"){ const left=Math.max(0,Math.ceil(r.restBeats-(secs()-r.restAt)/beatSec())); return "Breather"+(left>0?" "+left:""); }
     const W=F().wave(), left=(W&&W.left>0?W.left:0)+F().alive(); return "Wave "+r.n+": "+left+" left"; }
-  function trackLine(){ return null; }   /* the wave line (top right) and the level chip say it all; the strip under them is left for the headliner */
+  function trackLine(){ return toys&&S.en&&S.en.ar?toys.line():null; }   /* the wave line (top right) and the level chip say it all; the strip under them is left for the headliner */
   function drawHud(g){ const r=S.en; if(!r||!r.ar||S.scene!=="town") return; const still=calm().motion, K=env.keepOut();
     /* the level: phase C's bottom band, in the same style, showing the Encore's own level (the story level is hidden here) */
     if(card) return;   /* the card stands alone: nothing of the bottom band shows through it */
@@ -10920,7 +11449,7 @@ function makeEndless(env){
     /* the headliner's bar, under the top line, clear of the health box and the meter */
     const boss=F().mons().find(m=>!m.dead&&CB.monsters[m.kind]&&CB.monsters[m.kind].boss); if(boss){ const M=CB.monsters[boss.kind], bw=148, bx=140, by=80, nm=M.name.toUpperCase(), nw=Math.min(168,kHeadW(nm,14)); g.fillStyle=C.ink; g.globalAlpha=.7; g.fillRect(Math.min(bx-4,216-nw/2-4),by-20,Math.max(bw+8,nw+8),34); g.globalAlpha=1; kHeadMid(g,nm,216,by-17,C.red,14); drawBar(g,bx,by,bw,10,Math.max(0,boss.hp)/boss.max,C.red); mark(g,"burst",bx-1,by+5,4,C.red); }   /* a headliner's name in the heading face, its bar, a shape so it reads without colour */
     /* the banner: wave, breather, headliner, Duet; kept clear of the player */
-    if(banner&&banner.t<(banner.sub?98:48)&&!card&&!(env.co()&&env.co().bannerOn())){ const k=banner.t, w=Math.max(kHeadW(banner.text,21)+24,banner.sub?textWidth(banner.sub,TS)+24:0), h=banner.sub?58:36, below=K.y+K.h+8, above=K.y-h-8, y0=below+h<=262?below:above>=100?above:100, x0=Math.round(SCREEN/2-w/2), pop=still?0:Math.max(0,6-k);
+    if(banner&&!S.banner&&banner.t<(banner.sub?98:48)&&!card&&!(env.co()&&env.co().bannerOn())){ const k=banner.t, w=Math.max(kHeadW(banner.text,21)+24,banner.sub?textWidth(banner.sub,TS)+24:0), h=banner.sub?58:36, below=K.y+K.h+8, above=K.y-h-8, y0=below+h<=262?below:above>=100?above:100, x0=Math.round(SCREEN/2-w/2), pop=still?0:Math.max(0,6-k);
       g.globalAlpha=still?1:clamp(((banner.sub?98:48)-k)/12,0,1); kPanel(g,x0-pop,y0-pop,w+pop*2,h+pop*2,k<6&&!calm().flash?C.gold:C.rimHi); kHeadMid(g,banner.text,SCREEN/2,y0+7,banner.color||C.gold,21); if(banner.sub) putMid(g,banner.sub,SCREEN/2,y0+36,C.text); g.globalAlpha=1; }
   }
   /* Fixed touch targets while comparing cards, even if the player or camera moves. */
@@ -10971,17 +11500,17 @@ function makeEndless(env){
 
   /* ----- the world's view of the run ----- */
   function camera(cx,cy,map){ const A=map.arena, x=clamp(Math.round(cx-SCREEN/2),A.x0-12,A.x1-SCREEN+12), y=clamp(Math.round(cy-SCREEN/2),A.y0-12,A.y1-SCREEN+12); return {x,y}; }
-  function target(){ const r=S.en; if(!r||r.phase!=="rest") return null; const p=me(); let best=null, bd=1e9; for(const c of r.chests){ if(c.open) continue; const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best={x:c.x,y:c.y}; } } return best; }
+  function target(){ const r=S.en; if(r&&r.phase==="fight"&&toys) return toys.target(me()); if(!r||r.phase!=="rest") return null; const p=me(); let best=null, bd=1e9; for(const c of r.chests){ if(c.open) continue; const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best={x:c.x,y:c.y}; } } return best; }
   function state(){ const r=S.en; if(!r) return null; const W=F().wave(); return { on:r.on, seed:r.seed, arena:r.ar?{type:r.ar.type,name:r.ar.name,box:[r.ar.x0,r.ar.y0,r.ar.x1,r.ar.y1],open:r.ar.open,portals:r.ar.portals.length,traps:r.ar.traps.map(t=>t.type),loot:r.ar.loot.length,start:r.ar.start}:null,
       n:r.n, phase:r.phase, song:r.song, bpm:song().bpm, xp:r.xp, lvl:r.lvl, picks:JSON.parse(JSON.stringify(r.picks)), pending:pendingMine(), card:card?{opts:card.opts.slice(),i:card.i}:null, pl:r.pl, seats:r.seats.slice(), names:Object.assign({},r.names),
       chests:r.chests.map(c=>({i:c.i,x:c.x,y:c.y,open:!!c.open,bonus:!!c.bonus})), teamCombos:r.teamCombos, pks:r.pks.map(q=>({i:q.i,kind:q.kind,x:q.x,y:q.y,got:!!q.got})), coins:r.coins.filter(c=>!c.got).length, purse:r.purse, fuse:Object.assign({},r.fuse), booms:r.booms.length,
-      meter:r.meter, ready:Object.assign({},r.ready), duets:r.duetN, cue:r.cue, combos:r.combos+r.cue, retunes:r.stats.retunes, dmg:Object.assign({},r.stats.dmg), hurt:r.stats.hurt, hashes:Object.assign({},r.hashes), planSig:Object.assign({},r.planSig),
+      sound:r.toy?{check:r.toy.check,lit:Object.keys(r.toy.lit).map(Number),done:r.toy.done,line:toys.line()}:null, open:Object.keys(r.open||{}), meter:r.meter, ready:Object.assign({},r.ready), duets:r.duetN, cue:r.cue, combos:r.combos+r.cue, retunes:r.stats.retunes, dmg:Object.assign({},r.stats.dmg), hurt:r.stats.hurt, hashes:Object.assign({},r.hashes), planSig:Object.assign({},r.planSig),
       wave:W?{n:W.n,phase:W.phase,left:W.left,size:W.size}:null, alive:F().alive(), cap:awakeCap(), ended:r.ended, score:r.score, scored:r.scored, paid:r.paid, banner:banner?banner.text:null, hud:hudLine(), duetReady:duetReady() }; }
   const test={ start:(seed,o)=>start(seed>>>0||1,Object.assign({solo:true,test:true},o||{})), state, leave:()=>leave(false), pick:i=>{ if(card) pickCard(i==null?card.i:i); return !!card; }, card:()=>card?{opts:card.opts.slice(),i:card.i,rects:card.rects,choose:card.choose}:null,
     xp:n=>{ share(now1(),{k:"en_xp",n}); },   /* shared, like everything that moves experience */ wave:n=>{ if(!host()) return false; const at=bn()+1; S.en.queued={k:"en_wave",at}; share(at,{k:"en_wave",n:n||S.en.n+1,pl:S.players.length,lvl:0,seats:seatList()}); return true; },
-    rest:()=>{ const at=bn()+1; share(at,{k:"en_rest",n:S.en.n,song:enSong(E,S.en.n+1)}); },
+    rest:()=>{ const at=bn()+1; share(at,{k:"en_rest",n:S.en.n,song:enSong(E,S.en.n+1),x:Math.round(me().x),y:Math.round(me().y)}); },
     jump:n=>{ if(!host()) return false; const r=S.en, a1=bn()+1, a2=bn()+4; r.queued={k:"en_wave",at:a2}; share(a1,{k:"en_rest",n:r.n,song:enSong(E,n)}); share(a2,{k:"en_wave",n,pl:S.players.length,lvl:0,seats:seatList()}); return true; },   /* the checks: straight to wave n, with its song */ meter:v=>{ S.en.meter=v; readyCheck(); }, duet:()=>{ if(duetReady()){ callDuet(); return true; } return false; },
-    fuse:i=>share(now1(),{k:"en_fuse",i}), chest:i=>share(now1(),{k:"en_chest",i,s:mySeat()}), take:i=>share(now1(),{k:"en_pk",i,s:mySeat()}), board:()=>openBoard(S.mode), hash:n=>S.en&&S.en.hashes[n], over:()=>finish(), ko,
+    fuse:i=>share(now1(),{k:"en_fuse",i}), chest:i=>share(now1(),{k:"en_chest",i,s:mySeat()}), take:i=>share(now1(),{k:"en_pk",i,s:mySeat()}), toy:i=>share(now1(),{k:"en_toy",i,s:mySeat()}), toys:()=>toys, spawnAt:(pm,tp)=>spawnAt(pm,tp), lever:id=>pull(id), board:()=>openBoard(S.mode), hash:n=>S.en&&S.en.hashes[n], over:()=>finish(), ko,
     arena:()=>S.en&&S.en.ar, beat:()=>bn(), trapState:()=>{ const r=S.en; if(!r||!r.ar) return null; const b=bn(), bfr=bf(); return r.ar.traps.map(t=>({type:t.type,on:trapOn(t.type),door:t.type==="trapdoor"?enDoor(T.trapdoor,t,b):null,cab:t.type==="cabinet"?enCab(t,T.cabinet.periodBeats,Math.floor(bfr)):null,spot:t.type==="spotlight"?enSpot(T.spotlight,t,Math.floor(bfr)):null,fuse:r.fuse[t.id]!=null?r.fuse[t.id]:null,gone:r.gone[t.id]||0})); } };
   return { active, start, roadside, inputHook, step, onEvent, dmgMod, hurtMod, onDown, mod, reviveBeats, reviveHp, awakeCap, spawnAt, behave, drawMon, drawHud, drawCard, render, hudLine, trackLine, song, camera, target, ko, over:finish, onScored,
     stepEnd, stepBoard, openBoard, boardOn:()=>!!board, cardOpen:()=>!!card, leave, state, test, hash:n=>S.en&&S.en.hashes[n], ownWaves:()=>active(), modes:EN_MODES, name:()=>myName() };
@@ -11396,8 +11925,8 @@ function mount(opts){ try{ const B=typeof window!=="undefined"&&window.RPG_BUILD
    checked without a browser (dev/check_logic.js); nothing in the app calls them. */
 window.RPG_ENGINE={ version:VERSION, mount, textWidth, parts:{ makeSheets, hasFrame, lookMergeAnims, looksOf, lookIdOf, lookArt, lookOwns, lookFrames, lookPicture, lookStand, lookNearest, auditLooks, LOOK_FACES,   /* looks: never mixed (48-looks.js) */
     makeBinds, keyAction, keyName, padName, keyRefused, hint, KEY_ACTIONS, KEY_BY, KEY_GROUPS, KEYMAP, BUTTONS, KB, makeControlsScreen, setlist:{ slSongs, slSong, slHas, slAdd, slCount, slIndex, slLevelSlots, slFinds, slSlots, slSpent, slState, slTake, slFit, slDay, slRewritePrice, slRewrite, slClean, slOut, slShared },   /* setlist hook */ planLayout, clusterOf, parseMap, wrapText, textWidth, makeSaves, makeInput, makeLocalSource, makeQueueSource, makeWorld, makeBattle, makeFight, makeClock, makeAudio, makeRng, mixSeed, hashStr, typeMul, shapeRows, kitBuilt,
-  makeRoute, routeMaker, makeRouteDraw, makeRoadside, cleanRoad, ROAD_LINES, flowField, flowAim, routeArea2:routeArea, T_PATH, K_BLOCK, routeReach, routeHazardBoxes, routeArea, routeScatter, routePickups, makePickups, RT, newRun, cleanRun, loudLevel, loudFall, bandOf, wavePlan, houseTier, streakBonus, payFinished, payKnockOut, knockOutTip, farmCheck, coopRow,
-  endless:{ enF, enSong, enBossOf, enKinds, enPlan, enNeed, enLevel, enOffer, enScore, enName, enPay, enRank, enArena, enCentre, enCab, enCabAt, enDoor, enSpot, enSurge, enHashStr, makeEndless },   /* endless hook */
+  makeRoute, makeRoadMap, roadKit, makeRoadScene, kindAt, routeMaker, makeRouteDraw, makeRoadside, cleanRoad, ROAD_LINES, flowField, flowAim, routeArea2:routeArea, T_PATH, K_BLOCK, routeReach, routeHazardBoxes, routeArea, routeScatter, routePickups, makePickups, RT, newRun, cleanRun, loudLevel, loudFall, bandOf, wavePlan, houseTier, streakBonus, payFinished, payKnockOut, knockOutTip, farmCheck, coopRow,
+  endless:{ enPick, toyStar, toyCheck, enF, enSong, enBossOf, enKinds, enPlan, enNeed, enLevel, enOffer, enScore, enName, enPay, enRank, enArena, enCentre, enCab, enCabAt, enDoor, enSpot, enSurge, enHashStr, makeEndless },   /* endless hook */
   aimOf, frontBox, inFront,
   coop:{ ROOM, makeRoomCore, makeRoomCode, cleanRoomCode, makeNetClock, makeRoomLink, makeLoopHub, roomUrl, coopOnTheOne, coopOneHype, SEAT_LOOK, COMBOS, CO_TRACK, makeMoveReporter, makeRemoteTrack, makeRemoteView },   /* coop hook */
   social:{ SOCIAL, cleanChat, filterChat, makeRateGate, voiceMix, VOICE_NEAR, VOICE_FAR, makeSocialCore, makeLobbyCore, socArrow, cleanName, cleanMode, cleanKey },   /* social hook */
@@ -12414,10 +12943,11 @@ function makeHud(env){
     return false; }
 
   /* ----- the top-left plate ----- */
+  const goalNow=()=>{ if(!env.goal) return ""; if(H.goalT==null||S.t-H.goalT>20||S.t<H.goalT){ H.goalT=S.t; const q=S.en?null:env.goal(); H.goalK=q?Math.round(q.k*40)/40:null; } return H.goalK; };
   function drawTop(g){ if(S.scene!=="town") return; const p=me(), L=plateLayout(), rim=rimNow();
     meterBox.w=L.w;
     const ups=L.cells.map(c=>{ const st=H[c.e.id]; return c.s+(st.bump>0&&motion()?(st.bump>6?2:st.bump>3?1:0):0)+(st.bump>0||st.t<99?"g":""); }).join(","), hypeW=L.hype?Math.round(S.shown/env.CB.hype.max*100):-1;
-    const key=[L.w,L.h,Math.round(p.hp/p.hpMax*1000),Math.round(p.energy/p.enMax*1000),hypeW,H.pulse,rim,Math.round(H.glassA*40),ups,kit(p).color].join("|");
+    const key=[L.w,L.h,Math.round(p.hp/p.hpMax*1000),Math.round(p.energy/p.enMax*1000),hypeW,H.pulse,rim,Math.round(H.glassA*40),ups,kit(p).color,goalNow()].join("|");
     if(H.glassA==null) H.glassA=.62;
     cached(g,"plate",key,L.x,L.y,L.w,L.h+1,g=>{
     glass(g,L.x,L.y,L.w,L.h,rim,H.glassA);
@@ -12429,6 +12959,8 @@ function makeHud(env){
     g.fillStyle="#2a1856"; g.fillRect(L.px,5,1,L.h-8); g.fillStyle=C.ink; g.fillRect(L.px+1,5,1,L.h-8);
     for(const c of L.cells){ const st=H[c.e.id], up=st.bump>0&&motion()?Math.round(easeBack(1-st.bump/10)*0)+(st.bump>6?2:st.bump>3?1:0):0, hot=st.bump>0||(st.t<99);
       sticker(g,c.e.icon,c.x+9,c.y+7-up,20); kNum(g,c.s,c.x+21,c.y,hot?C.gold:C.star);
+      /* how near the next thing in the shops is: a thin gold line under the count */
+      if(c.e.id==="coin"&&H.goalK!=null){ const w=Math.max(18,c.w-22); g.fillStyle=C.ink; g.fillRect(c.x+20,c.y+14,w+2,4); g.fillStyle=C.well; g.fillRect(c.x+21,c.y+15,w,2); g.fillStyle=C.gold; g.fillRect(c.x+21,c.y+15,Math.round(w*H.goalK),2); }
     } });
     /* gains: "+3" under the plate for one beat and a bit, in the order of the pouch, each in its own colour (Nytecoin gold) */
     { let x=L.px+4; for(const c of L.cells){ const st=H[c.e.id]; if(!st.plus) continue; const t=st.plus.t, a=t<36?1:1-(t-36)/12, rise=motion()?Math.round(easeOut(Math.min(1,t/10))*4):0, s="+"+st.plus.n, y=L.y+L.h+(S.meter?meterBox.h+6:2)-rise, w=kNumW(s)+20;
@@ -13468,7 +14000,9 @@ function makePhaseC(env){
     return null; }
   /* hud hook: what the in-play display (66-hud.js) reads to draw the level medallion, the experience bar, the buffs and the potion slots */
   function hudInfo(){ const a=ch(), lvl=a[0], need=pgToNext(PD,lvl); return { lvl, xp:a[1], need, L:P.lv, lvGold:P.lvGold, buf:P.buf, rest:P.rest, restMax:PD.potions.rest_seconds*60, qpress:P.qpress, nope:P.nope, slots:[[a[5],a[6]],[a[7],a[8]]] }; }
-  return { hudInfo, spendTo:v=>env.spendTo(v), levelBusy:()=>!!P.lv||!!P.pending,   /* setlist hook */
+  /* what there is to save up for, cheapest first: gear this level can buy, then records */
+  function wants(){ const g=G(), out=[]; for(const [kind,where] of [["gear","Gear shop"],["record","Record store"]]){ if(!pgShopOpen(PD,kind,ch()[0])) continue; for(const r of pgStock(PD,kind,g,who(),1e9)) if(r.price>0&&!r.have&&(r.kind==="gear"||r.kind==="record")) out.push({key:r.kind+r.id,price:r.price,where,name:r.kind==="gear"?itemName(r.id,true):((PD.shops.record.records.find(q=>q.id===r.id)||{}).name||"a record")}); } return out.sort((a,b)=>a.price-b.price); }
+  return { hudInfo, wants, spendTo:v=>env.spendTo(v), levelBusy:()=>!!P.lv||!!P.pending,   /* setlist hook */
     hudFloor, test, load, out, apply, mod, startRun, packOne, onRetune, onStop, onPuzzle, stash, cacheFind, onDown, endRun, stepRun, frozen, stepLevel, step, render, drawHud, drawOverPlayer, whiteNow,
     openChar, openShop, shopFor:t=>t&&(t.shop||PD.shops.doors[t.key])||null, van, cardButtons, cardReady, drawCard, quickKey, paintQuick, usePotion, gain,
     state:()=>{ const a=ch(), s=P.scr; return { lvl:a[0], xp:a[1], need:pgToNext(PD,a[0]), worn:pgWorn(a), quick:[[a[5],a[6]],[a[7],a[8]]], cooler:G().p.slice(), owned:pgOwnedCount(G()), o:G().o, r:G().r, rp:G().rp, x:G().x, u:G().u,
