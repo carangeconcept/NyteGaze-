@@ -216,5 +216,10 @@
     "Deep in the pocket!"
    ]
   }
+ },
+ "ring": {
+  "about": "Elements on the road (Dana, 22 Dec 2026: more specialised in certain elements). A move whose family beats the monster's (BEATS in 00-core.js) hits this much harder. There is no weak side: nobody is ever useless alone. A move may name its own family; otherwise it is the player's.",
+  "strong": 1.25,
+  "word": "Strong!"
  }
 }

@@ -1,0 +1,290 @@
+{
+ "format": 1,
+ "about": "The character select screen (src/engine/73-heroes.js). 'order' is the line-up. For each hero: tag (one short line), style (the equaliser, 0 to 8) and moves (what each one does, then what playing it in time adds). Damage, energy and waits are NOT written here: the screen reads them from characters.json, at the player's own level and gear. style is hand-set from the kits, 24 points each, and nobody shares a best one: hit = damage, far = the longest moves, hold = stuns, slows and pulls, help = hype and healing, tank = how much they can take. The real numbers (health, energy, power, speed) are each hero's own, in characters.json. If a kit changes, look at these again. Art: GPT-6.3 Astra, cut by dev/cut_heroes.py from dev/art-src/heroes/. Words for a move the kit does not have are simply not used.",
+ "images": {
+  "hero_portraits": "uihero/hero_portraits.png",
+  "hero_stage": "uihero/hero_stage.png",
+  "hero_kit": "uihero/hero_kit.png"
+ },
+ "atlas": {
+  "hero_portraits.png": {
+   "size": [
+    512,
+    128
+   ],
+   "frame": [
+    128,
+    128
+   ],
+   "columns": 4,
+   "anchor": [
+    64,
+    122
+   ],
+   "frames": [
+    "fan",
+    "dana",
+    "augie",
+    "josh"
+   ]
+  },
+  "hero_stage.png": {
+   "size": [
+    352,
+    176
+   ],
+   "frame": [
+    352,
+    176
+   ],
+   "columns": 1,
+   "anchor": [
+    0,
+    0
+   ],
+   "frames": [
+    "stage"
+   ]
+  },
+  "hero_kit.png": {
+   "size": [
+    352,
+    176
+   ],
+   "rects": {
+    "panel": [
+     6,
+     6,
+     150,
+     84
+    ],
+    "panel2": [
+     162,
+     6,
+     110,
+     84
+    ],
+    "medal": [
+     290,
+     6,
+     44,
+     44
+    ],
+    "ped_on": [
+     290,
+     56,
+     44,
+     46
+    ],
+    "ped": [
+     212,
+     96,
+     44,
+     46
+    ],
+    "btn": [
+     16,
+     98,
+     180,
+     40
+    ],
+    "btn2": [
+     266,
+     108,
+     76,
+     40
+    ],
+    "ribbon": [
+     6,
+     146,
+     200,
+     24
+    ],
+    "bar": [
+     216,
+     158,
+     130,
+     12
+    ]
+   }
+  }
+ },
+ "order": [
+  "fan",
+  "dana",
+  "augie",
+  "josh"
+ ],
+ "bands": [
+  [
+   "hit",
+   "Hit"
+  ],
+  [
+   "far",
+   "Far"
+  ],
+  [
+   "hold",
+   "Hold"
+  ],
+  [
+   "help",
+   "Help"
+  ],
+  [
+   "tank",
+   "Tank"
+  ]
+ ],
+ "heroes": {
+  "fan": {
+   "tag": "Heals and hypes",
+   "style": {
+    "hit": 4,
+    "far": 5,
+    "hold": 4,
+    "help": 8,
+    "tank": 3
+   },
+   "moves": {
+    "clap": [
+     "A quick clap. On the beat it rings out all round you.",
+     "double, all round you"
+    ],
+    "mosh": [
+     "Shoulder first. Hits wide and shoves them back.",
+     "half again, and it stuns"
+    ],
+    "light": [
+     "Hold up your phone. They freeze, and take more damage.",
+     "the light lasts longer"
+    ],
+    "sing": [
+     "Voices hit everyone near, and give you 15 health.",
+     "half again the damage"
+    ],
+    "surf": [
+     "Leap over them, untouchable, and slam down beyond.",
+     "the landing stuns"
+    ],
+    "passive": "Claps in time fill hype faster than anyone else can.",
+    "finisher": "The whole crowd sings. It hits everything on the screen."
+   },
+   "role": "Hype crew"
+  },
+  "dana": {
+   "tag": "Loud but fragile",
+   "style": {
+    "hit": 8,
+    "far": 7,
+    "hold": 3,
+    "help": 4,
+    "tank": 2
+   },
+   "moves": {
+    "strum": [
+     "Rake the strings at what is in front. Best on the beat.",
+     "double, and it Shreds"
+    ],
+    "chord": [
+     "One chord down a long line. It goes through everything.",
+     "half again the damage"
+    ],
+    "ring": [
+     "Plant your feet and let it build. Your beard blocks a hit.",
+     "let go on beat one"
+    ],
+    "stomp": [
+     "Bare foot down. Hits all round and leaves them Shredded.",
+     "a much wider ring"
+    ],
+    "dash": [
+     "Dash straight through them. Free, quick and silent.",
+     "Shreds what you pass"
+    ],
+    "passive": "Strums in time Shred: 3 damage a beat, for four beats.",
+    "finisher": "Up on the speakers. It hits everything, and Shreds it.",
+    "solo": [
+     "Keep tapping! Every note shreds one monster.",
+     "the solo climbs"
+    ]
+   },
+   "role": "Heavy hitter"
+  },
+  "augie": {
+   "tag": "Freezes them all",
+   "style": {
+    "hit": 5,
+    "far": 5,
+    "hold": 8,
+    "help": 3,
+    "tank": 3
+   },
+   "moves": {
+    "quick_lick": [
+     "The fastest hands here. Three licks fit in every beat.",
+     "double damage"
+    ],
+    "pinch_squeal": [
+     "One screaming note. It stuns the first one it meets.",
+     "stuns those beside it"
+    ],
+    "twister": [
+     "His one mic move. A cone of words that slows them all.",
+     "let go on beat one"
+    ],
+    "hammer_on": [
+     "The hammer slows them all. The pull-off stuns them.",
+     "a wider ring"
+    ],
+    "double_time": [
+     "Two hops, untouchable in the air. Each landing slows.",
+     "slows twice as long"
+    ],
+    "passive": "He hits harder on anything that is Slowed or stunned.",
+    "finisher": "Whammy bar down. It hits everything, and Slows it.",
+    "palm_mute": [
+     "Shut off an attack as it comes, and stun who threw it.",
+     "more time to catch it"
+    ]
+   },
+   "role": "Trickster"
+  },
+  "josh": {
+   "tag": "Built to last",
+   "style": {
+    "hit": 5,
+    "far": 4,
+    "hold": 5,
+    "help": 2,
+    "tank": 8
+   },
+   "moves": {
+    "finger_fury": [
+     "Three notes in a flash. Each one finds the nearest in front.",
+     "half again the damage"
+    ],
+    "bass_fishing": [
+     "Hook one and reel it in. Too heavy? You get pulled to it.",
+     "half again the damage"
+    ],
+    "gravity_groove": [
+     "Drop a well of low end. It drags them in, then goes off.",
+     "half again the damage"
+    ],
+    "fret_train": [
+     "Rush in, carry them all along, then launch the lot.",
+     "half again the damage"
+    ],
+    "passive": "Finger Fury in time builds more hype as he levels up.",
+    "finisher": "The lowest note there is. It hits everything on the screen.",
+    "low_end": [
+     "Plant and block, for friends too. Then drop it on them.",
+     "the drop lands harder"
+    ]
+   },
+   "role": "The anchor"
+  }
+ }
+}

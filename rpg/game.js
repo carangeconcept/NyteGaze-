@@ -520,20 +520,28 @@ function makeAudio(getSettings,clock){
       impact(t,.19); bass(t,pc[0],.55,.185); string(t+.014,pc[1],.5,.043,3000,drive||dflt);
       crash(t,.052,.5);
     },
-    bassTrain(){
-      if(!cueReady("train",.05)) return;
-      const t=at(), pc=POWER[chord()];
-      if(cut("stab",t,.15,{dur:.09})){ cut("stab",t+.075,.18,{dur:.09}); cut("stab",t+.15,.23); cut("bass",t,.17,{f:pc[0],to:1.12,slide:.25}); return; }
-      for(let k=0;k<3;k++){
-        const u=t+.057*k;
-        string(u,pc[k],.105,.064,2350,drive||dflt);
-        hiss(u,.053,.09,800+420*k,"bandpass",1.2);
-      }
-      tone(t,pc[0],.24,"triangle",.13,pc[2]*2);
+    // Close up the third note is a slap: thumb on the string, string on the frets.
+    bassSlap(timed){
+      if(!cueReady("slap",.05)) return;
+      const t=at(), pc=POWER[chord()]; hiss(t,.016,.16,3600,"bandpass",1.4); body(t,260,.07,.16,120);
+      if(cut("crack",t,.26)){ cut("bass",t+.005,.3,{f:pc[2]}); if(timed) cut("stab",t+.02,.16); return; }
+      string(t,pc[2],.22,.14,5200,drive||dflt); bass(t+.005,pc[0],.24,.13); if(timed) string(t+.02,pc[2]*2,.3,.07,5200);
     },
-    bassStop(){
-      if(!cueReady("stop",.05)) return;
-      const t=at(); impact(t,.18); bass(t,POWER[chord()][0],.23,.135);
+    // Hold the Low End: one held note under everything. It climbs a step with each hit he takes.
+    lowHold(){
+      if(!cueReady("lowhold",.08)) return;
+      const t=at(), pc=POWER[chord()], d=clock.beatLen()*2; body(t,150,.16,.2,60); kick(t,.16); bass(t+.01,pc[0],Math.min(1.1,d),.13); chordPulse(t+.04,pc,d*.9);
+    },
+    lowBlock(n){
+      if(!cueReady("lowblock",.05)) return;
+      const t=at(), pc=POWER[chord()], k=Math.min(4,n|0); body(t,190+k*24,.12,.2,80); hiss(t,.03,.1,1700,"bandpass",1.4,700); string(t,pc[k%3]*(k>2?2:1),.3,.11,2600,drive||dflt); bell(t+.01,pc[2]*4*Math.pow(1.122,k),.24,.035);
+    },
+    lowDrop(n,timed){
+      if(!cueReady("lowdrop",.1)) return;
+      const t=at(), pc=POWER[chord()], k=Math.min(4,n|0);
+      kick(t,.26); impact(t,.18+k*.015); tone(t,pc[0]*2,.7,"sine",.15,pc[0]*.75); crash(t,.045+k*.008,.6+k*.12);
+      if(cut("hit",t,.34)){ cut("thump",t,.34); cut("bass",t,.34,{f:pc[0]}); } else { bass(t,pc[0],.7,.18); string(t+.01,pc[1],.6,.06,2800,drive||dflt); }
+      if(timed) bell(t+.02,pc[2]*8,.4,.03);
     },
     /* Power Chord: a pick scrape, the chord through the amp, a thump, and a tail where the octave feeds back and
        dips at the end */
@@ -542,16 +550,27 @@ function makeAudio(getSettings,clock){
     /* Barefoot Dash: three quick slaps of bare feet, rising, over a light rush of air */
     dash(){ const t=at(); hiss(t,.21,.1,580,"bandpass",1,2500,.068); for(let i=0;i<3;i++) slap(t+i*.05,.11-i*.015,1+i*.12); hiss(t,.18,.04,900,"bandpass",1.2,3200,.03); },
     dashEnd(){ const t=at(); slap(t,.16,.9); body(t,200,.09,.1,110); },                                                 // the landing: one firm slap of a bare foot
-    // The heel meets the boards, the amp responds a fraction later.
-    heel(timed){
-      if(!cueReady("heel",.065)) return;
-      const t=at(), root=(POWER[chord()]||POWER.Em)[0];
-      slap(t,.17,.76); body(t,164,.2,.15,61); kick(t+.012,.12);
-      if(cut("thump",t+.01,.3)){ cut("bass",t+.02,.3,{f:root}); if(timed) cut("stab",t+.06,.2); return; }
-      hiss(t+.024,.15,.08,1750,"bandpass",1,640);
-      string(t+.042,root,.34,.07,1700,drive||dflt);
-      if(timed) string(t+.075,root*2,.36,.06,3500);
-    },
+    /* Tapping Solo. No pick: fingers hammer the notes on. The run climbs the key with the heat, so a clean solo is a melody that
+       only goes up; a filler is a dead, dry version of the note it is on. */
+    soloStart(){
+      if(!cueReady("solo",.1)) return;
+      const t=at(), pc=POWER[chord()]||POWER.Em; hiss(t,.16,.09,900,"bandpass",2.4,5200); string(t+.02,pc[1],.3,.09,2800,drive||dflt); if(cut("stab",t+.02,.2)) return; string(t+.03,pc[2],.3,.08,3200,drive||dflt); },
+    tapNote(heat,hot,close){
+      if(!cueReady("tap",.03)) return;
+      const t=at(), f=penta(hot?heat-1:Math.max(0,heat-1))*.5;
+      hiss(t,.012,hot?.07:.045,close?2300:4400,"bandpass",1.8);
+      if(!hot){ string(t,f,.07,.07,2200,drive||dflt); return; }
+      string(t,f,.24,.13,5600,drive||dflt); tone(t,f,.13,"sawtooth",.02,f*1.006,drive||dflt); if(heat>3) string(t+.006,f*1.4983,.2,.06,5600,drive||dflt); if(heat>6) bell(t,f*2,.26,.035);
+      if(close) body(t,230,.05,.1,130); },
+    soloEnd(heat,hit){
+      if(!cueReady("soloend",.1)) return;
+      const t=at(), pc=POWER[chord()]||POWER.Em, f=penta(Math.max(1,heat))*.5, d=.28+heat*.05;
+      tone(t,f*.891,.09,"sawtooth",.05,f,drive||dflt); chop(t+.08,f,d,"sawtooth",.06,6.5,f*1.004,.3,drive||dflt); string(t+.06,f,d+.2,.12,6200,drive||dflt); tone(t+.08,f*2,d,"sine",.02);
+      if(hit){ hiss(t+.05,.05,.16,3000,"bandpass",1.2); kick(t+.05,.24); if(cut("crack",t+.05,.3)) cut("hit",t+.06,.2+heat*.02); else { impact(t+.05,.18); powerAt(t+.06,.8,.08); } if(heat>6) crash(t+.06,.06,1); } },
+    /* the Shred comes off: a pick scrape down a wound string, a tick for each stack */
+    shredRip(n){
+      if(!cueReady("rip",.05)) return;
+      const t=at(), ch=chordNow(); hiss(t,.14,.13,5200,"bandpass",2.6,900); for(let i=0;i<Math.min(3,n);i++){ hiss(t+.02+i*.035,.02,.11,3400-i*500,"bandpass",2); string(t+.02+i*.035,ch[3-i]*2,.12,.07,5200,drive||dflt); } },
     // A shoulder check starts with a short inhalation, then a unison shout.
     mosh(timed){
       if(!cueReady("mosh",.055)) return;
@@ -592,12 +611,13 @@ function makeAudio(getSettings,clock){
       if(cut("stab",t,n===1?.3:.2)){ body(t,190,.06,.1,110); if(n===1) cut("crack",t,.16); else { cut("thump",t+.01,.34); cut("hit",t+g*2,.3); } return; }
       if(n===1){ body(t,190,.06,.13,110); hiss(t,.02,.06,2200,"bandpass",2); string(t,ch[0]*2,.2,.09,3000,drive||dflt); string(t+g,ch[1]*2,.2,.09,3200,drive||dflt); string(t+g*2,ch[2]*2,.3,.085,3400,drive||dflt); return; }
       impact(t+.02,.17); string(t,ch[3]*2,.18,.08,4600,drive||dflt); string(t+g,ch[2]*2,.2,.08,4200,drive||dflt); string(t+g*2,ch[0],.7,.09,3000,drive||dflt); string(t+g*2+.008,ch[2],.7,.07,3400,drive||dflt); bell(t+g*2,ch[3]*4,.4,.03); },
-    /* Double Time: rubber soles, a semitone up each time */
-    hop(n){
-      if(!cueReady("hop"+n,.04)) return;
-      const t=at(), f=chordNow()[n%4]*2;
-      if(n===0){ hiss(t,.09,.05,900,"bandpass",1.2,2600); return; }
-      body(t,210,.07,.13,120); hiss(t,.03,.07,1900,"bandpass",1.4,900); string(t,f,.16,.07,4400); },
+    /* Palm Mute: a chug with the hand on the bridge, dead at once. When it catches something: their noise is cut off, and a harmonic rings */
+    mute(timed,won){
+      if(!cueReady(won?"mutewon":"mute",.05)) return;
+      const t=at(), pc=POWER[chord()]||POWER.Em, ch=chordNow();
+      for(let i=0;i<3;i++) string(t+i*.003,pc[i],.075,.13,1500,drive||dflt); body(t,170,.08,.17,75); hiss(t,.02,.08,1400,"bandpass",1.4);
+      if(!won) return;
+      hiss(t,.05,.15,2600,"bandpass",1.2); chop(t,ch[2]*4,.06,"square",.04,50,ch[2]); if(cut("crack",t+.01,.28)) cut("stab",t+.05,.26); else impact(t+.01,.15); bell(t+.07,ch[3]*4,.55,.05); bell(t+.12,ch[1]*4,.5,.035); },
     // The crowd's call is shared. The instrument answering it on the downbeat
     // belongs to the caller, even when that caller is on another phone.
     headliner(who){
@@ -1020,6 +1040,7 @@ const CORE_IMAGES={ dana_walk:"regions/first-stop/dana_walk.png", dana_battle:"r
 const CORE_DATA={ atlas:"regions/first-stop/atlas.json", world:"data/world.json", combat:"data/combat.json", battle:"data/battle.json", quests:"data/quests.json", chars:"data/characters.json", run:"data/run.json", road:"data/road.json", progress:"data/progress.json", art6:"data/art6.json", art8:"data/art8.json", art9:"data/art9.json", art11:"data/art11.json",
   npcs:"data/npcs.json", talents:"data/talents.json", pickups:"data/pickups.json", hud:"data/hud.json", endless:"data/endless.json" };   /* endless hook */   /* hud hook */   /* pickup hook */   /* setlist hook */   /* npc hook: the townspeople */   /* phase C hook */
 CORE_DATA.critters="data/critters.json"; CORE_DATA.roads="data/roads.json"; CORE_DATA.road2="data/road2.json";   /* the designed roads (41-roadmap.js) */
+CORE_DATA.heroes="data/heroes.json";   /* line-up hook: the character select screen */
 CORE_DATA.onb="data/onboarding.json";   /* onboarding hook: the first night's words */   /* life hook: critters and the sky in the water */
 const AREA_DIR="data/areas/";
 
@@ -1040,7 +1061,7 @@ function makeAssets(opts){
     const dn=Object.keys(CORE_DATA);
     if(!store.core) store.core=Promise.all(dn.map(n=>getJson(CORE_DATA[n]))).then(d=>{ const data={}; dn.forEach((n,i)=>data[n]=d[i]); return data; }).catch(e=>{ store.core=null; throw e; });   // a failed load can be tried again
     return store.core.then(data=>{ const extra=(data.world&&data.world.art)||{};
-      return Promise.all(Object.keys(CORE_IMAGES).map(n=>image(n,CORE_IMAGES[n])).concat(Object.keys(extra).filter(n=>extra[n].core).map(n=>image(n,extra[n].file))).concat(Object.keys((data.art6&&data.art6.images)||{}).map(n=>image(n,data.art6.images[n]).catch(()=>null))).concat(Object.keys((data.art8&&data.art8.images)||{}).map(n=>image(n,data.art8.images[n]).catch(()=>null))).concat(Object.keys((data.art9&&data.art9.images)||{}).map(n=>image(n,data.art9.images[n]).catch(()=>null))).concat(Object.keys((data.art11&&data.art11.done&&data.art11.images)||{}).map(n=>image(n,data.art11.images[n]).catch(()=>null))).concat(Object.keys((data.hud&&data.hud.images)||{}).map(n=>image(n,data.hud.images[n]).catch(()=>null)))   /* hud hook */   /* round 11 moves and the split-body layers */   /* integration: the title and the meter */   /* phase C hook */).then(()=>({data,img})); }); }
+      return Promise.all(Object.keys(CORE_IMAGES).map(n=>image(n,CORE_IMAGES[n])).concat(Object.keys(extra).filter(n=>extra[n].core).map(n=>image(n,extra[n].file))).concat(Object.keys((data.art6&&data.art6.images)||{}).map(n=>image(n,data.art6.images[n]).catch(()=>null))).concat(Object.keys((data.art8&&data.art8.images)||{}).map(n=>image(n,data.art8.images[n]).catch(()=>null))).concat(Object.keys((data.art9&&data.art9.images)||{}).map(n=>image(n,data.art9.images[n]).catch(()=>null))).concat(Object.keys((data.art11&&data.art11.done&&data.art11.images)||{}).map(n=>image(n,data.art11.images[n]).catch(()=>null))).concat(Object.keys((data.hud&&data.hud.images)||{}).map(n=>image(n,data.hud.images[n]).catch(()=>null)))   /* hud hook */.concat(Object.keys((data.heroes&&data.heroes.images)||{}).map(n=>image(n,data.heroes.images[n]).catch(()=>null)))   /* line-up hook */   /* round 11 moves and the split-body layers */   /* integration: the title and the meter */   /* phase C hook */).then(()=>({data,img})); }); }
   /* an area's file, then the pictures it names (parse: turns the file into a map and says which pictures it needs) */
   function area(id,parse){
     if(!areaSrc[id]&&!areaWait[id]) areaWait[id]=getJson(AREA_DIR+id+".json").then(s=>{ areaSrc[id]=s; delete areaWait[id]; return s; }).catch(e=>{ delete areaWait[id]; throw e; });
@@ -2622,7 +2643,7 @@ const ICON_FLAT={
 };
 // Josh's skill stickers share the same pixel grid on touch, keyboard, controls and stage cards.
 // The touch layout leaves the bottom ten pixels free for the ability name.
-const MINT_STICKERS=["quick_lick","pinch_squeal","tongue_twister","hammer_on","double_time"];
+const MINT_STICKERS=["quick_lick","pinch_squeal","tongue_twister","hammer_on","palm_mute"], FIRE_STICKERS=["tapping_solo"];
 const BASS_STICKERS={
   // Augie's, in his mint
   quick_lick:[
@@ -2677,18 +2698,32 @@ const BASS_STICKERS={
     " gpppdg gpppdg ",
     "  gggg   gggg  "
   ],
-  double_time:[
-    "   ggg   ggg   ",
-    "  g   g g   g  ",
-    " g     g     g ",
-    "             g ",
-    "  ggg   gggg gg",
-    " gwppg gwpppggg",
-    " gwppgggwppppg ",
-    " gppppggppppppg",
-    " gwwwwggwwwwwwg",
-    "  gggg  ggggggg",
-    "               "
+  palm_mute:[
+    "  gg gg gg     ",
+    " gpggpggpg gg  ",
+    " gpggpggpggpg  ",
+    " gwggwggwggpg  ",
+    " gwwwwwwwwppg  ",
+    "ggwwwwwwppppggg",
+    "gwwppppppppppwg",
+    "gggwwpppppppggg",
+    "   gppppppdg   ",
+    "    gdddddg    ",
+    "     ggggg     "
+  ],
+  // Dana's, in his orange: two hands on the neck
+  tapping_solo:[
+    "  g    g    g  ",
+    " gwg  gpg  gwg ",
+    " gwg  gpg  gwg ",
+    "ggwgggggggggwgg",
+    "gdwddddpddddwdg",
+    "gggggggpggggggg",
+    "gdddwddpddwdddg",
+    "ggggwggpggwgggg",
+    "   gwg gpg gwg ",
+    "   gwg     gwg ",
+    "    g       g  "
   ],
   finger_fury:[
     "            gg ",
@@ -2729,6 +2764,19 @@ const BASS_STICKERS={
     "   ggggggg     ",
     "               "
   ],
+  low_end:[
+    "gg  ggggggg  gg",
+    "gpg gwwwppg gpg",
+    "gpg gwpppdg gpg",
+    "gpggwppppdggpg ",
+    " gggwpwwpdggg  ",
+    "   gppwwpdg    ",
+    "gggwppppppdgggg",
+    "gwppppppppppddg",
+    "ggggggggggggggg",
+    " gpg  gpg  gpg ",
+    "  g    g    g  "
+  ],
   fret_train:[
     "     ggggg     ",
     "     gwppg  gg ",
@@ -2743,9 +2791,10 @@ const BASS_STICKERS={
     "               "
   ]
 };
-function bassSticker(g,rows,cx,cy,size,mint){
+function bassSticker(g,rows,cx,cy,size,who){
+  const mint=who==="mint", fire=who==="fire";
   const scale=size>=40?2:1, x0=Math.round(cx-rows[0].length*scale/2), y0=Math.round(cy-rows.length*scale/2);
-  const colors={g:C.gold,w:"#fff9e2",p:mint?"#2ee6b6":"#ff5fa8",d:mint?"#127a68":"#9a286a"};
+  const colors={g:C.gold,w:"#fff9e2",p:mint?"#2ee6b6":fire?"#ff7a1a":"#ff5fa8",d:mint?"#127a68":fire?"#8a2f1c":"#9a286a"};
   for(let y=0;y<rows.length;y++) for(let x=0;x<rows[y].length;x++){
     if(rows[y][x]===" ") continue;
     g.fillStyle=C.ink;
@@ -2769,7 +2818,7 @@ let goldRecord=null; function drawGoldRecord(g,x,y,w,t,calmFlash){ if(!goldRecor
     for(let b=0;b<32;b++) for(let a=0;a<32;a++){ const dx=a-15.5, dy=b-15.5, d=Math.sqrt(dx*dx+dy*dy); if(d>15.6) continue; const shine=Math.abs(Math.atan2(dy,dx)+.78)<.34||Math.abs(Math.atan2(dy,dx)-2.36)<.34; q.fillStyle=d>14.2?C.ink:d>12.8?"#fff0b0":d<1.6?C.ink:d<3?"#fff5d8":d<6.2?"#8a4fd0":d<7.3?"#5a2a9a":Math.floor(d)%2?(shine?"#fff0b0":"#f7c544"):(shine?"#ffd86a":"#dd9426"); q.fillRect(a,b,1,1); } goldRecord=c; }
   const W=Math.max(5,Math.round(32*w)); if(!calmFlash){ g.globalAlpha=.28; g.fillStyle="#ffe28a"; for(let i=0;i<8;i++){ const a=t/50+i*Math.PI/4; for(let k=20;k<27;k+=3) g.fillRect(Math.round(x+Math.cos(a)*k)-1,Math.round(y+Math.sin(a)*k)-1,2,2); } g.globalAlpha=1; } g.drawImage(goldRecord,x-(W>>1),y-16,W,32); }
 function drawIcon(g,sheet,name,cx,cy,size){
-  if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size,MINT_STICKERS.includes(name)); return true; }
+  if(Object.hasOwn(BASS_STICKERS,name)){ bassSticker(g,BASS_STICKERS[name],cx,cy,size,MINT_STICKERS.includes(name)?"mint":FIRE_STICKERS.includes(name)?"fire":""); return true; }
   const s=iconSource(sheet,name);
   if(s){ const w=s.sh.rects?s.sh.rects[s.f][2]:s.sh.fw, h=s.sh.rects?s.sh.rects[s.f][3]:s.sh.fh, k=size&&w>size?.5:1;
     if(s.sh.rects){ const r=s.sh.rects[s.f]; g.drawImage(s.sh.img,r[0],r[1],w,h,Math.round(cx-w*k/2),Math.round(cy-h*k/2),Math.round(w*k),Math.round(h*k)); }
@@ -3670,7 +3719,7 @@ const PLAYER_KEYS=["hp","energy","inv","guard","lvl","power","down","cd","facing
 
 function makeWorld(env){
   const { data, img, saves, input, audio, clock, areas }=env, hooks=env.hooks||{};
-  const sheet=makeSheets(Object.assign({},data.atlas,{images:Object.assign({},data.atlas.images,(data.art6&&data.art6.atlas)||{},(data.art8&&data.art8.atlas)||{},(data.art9&&data.art9.atlas)||{},(data.art11&&data.art11.done&&data.art11.atlas)||{},(data.hud&&data.hud.atlas)||{})}),img||{}),   /* phase C hook; art8: the meter */   /* phase C hook: the round 6 sheets join the atlas */
+  const sheet=makeSheets(Object.assign({},data.atlas,{images:Object.assign({},data.atlas.images,(data.art6&&data.art6.atlas)||{},(data.art8&&data.art8.atlas)||{},(data.art9&&data.art9.atlas)||{},(data.art11&&data.art11.done&&data.art11.atlas)||{},(data.hud&&data.hud.atlas)||{},(data.heroes&&data.heroes.atlas)||{})}),img||{}),   /* line-up hook */   /* phase C hook; art8: the meter */   /* phase C hook: the round 6 sheets join the atlas */
     CB=data.combat, R=data.run, CHARS=data.chars.characters, WORLD=data.world, KIT=roadKit(data.road,data.road2)||null;
   let life=null, sky=null; const LIFE=data.critters||null;   /* life hook: critters (57-critters.js) and the sky in the water (58-sky.js) */
   let map=null, road=null, rdraw=null, scene=null, gen=null, guide=null;   // road: the roadside of the generated route being walked; rdraw: its drawing; gen: the route made last; guide: the guide arrow's field
@@ -3784,7 +3833,7 @@ function makeWorld(env){
   const SOC=makeSocial({ S, vproj, me, input, audio, clock, fight, calm, SND, CHARS, toast:(t,gold,now)=>toast(t,gold,now), camera:()=>camera(), keepOut:cam=>keepOut(cam), co:()=>CO,
     captions:cam=>{ const L=layoutCaptions(cam); return { strip:L.strip, banner:L.banner, track:L.track, chip:L.chip, hype:S.hype>=CB.hype.max&&S.mode==="walk"?HYPE_BTN:null, meter:S.meter?{x:MBOX.x,y:MBOX.y,w:MBOX.w,h:MBOX.h+12}:null, floor:HUD.floor(), zones:()=>HUD.zones(), hud:S.meter?MBOX.y+MBOX.h+4:46 }; } });
   /* coop hook: playing together (57-coop.js). Everything it needs from the world, and nothing more. */
-  CO=makeCoop({ S, data, input, audio, clock, fight, me, sources, makePlayer, CHARS, fx, calm, SND, toast:(t,gold,now)=>toast(t,gold,now), map:()=>map, canPlay, playAs:id=>{ playAs(id); save(); }, openAsk:(t,o,b)=>openAsk(t,o,b),
+  CO=makeCoop({ S, data, input, audio, clock, fight, me, sources, makePlayer, CHARS, fx, calm, SND, toast:(t,gold,now)=>toast(t,gold,now), map:()=>map, canPlay, playAs:id=>{ playAs(id); save(); }, openHeroes:o=>!!HS&&HS.open(o),   /* line-up hook */ openAsk:(t,o,b)=>openAsk(t,o,b),
     keepOut:()=>keepOut(camera()), onKO:()=>{ S.ko=1; S.mode="ko"; audio.play(null); SND.knockOut(); save(); }, headOut:seed=>headOut(seed), canUse:()=>!!(roadOn()&&map&&!map.wild&&!S.run),
     avatarId:()=>env.town?.self(), socket:SOC.socketFor(env.socket||null), roomUrl:()=>SOC.roomUrl(env.roomUrl||null), social:SOC,   /* social hook: the room's socket and address pass through 58-social.js */
     endless:seed=>{ callOff(); return EN.start(seed); }, encoreAlone:()=>{ if(!EN) return false; callOff(); return EN.start(mixSeed(S.seedBase,S.runs*31+S.t),{solo:true}); }, endlessOn:()=>!!EN, ownWaves:()=>!!EN&&EN.active(), devEncore:()=>!!EN&&saves.slot==="tester"&&typeof window!=="undefined"&&!!window.RPG_TEST_ENCORE, encoreSolo:()=>{ callOff(); return EN.start(mixSeed(S.seedBase,S.runs*31+S.t),{solo:true,test:true}); }, scores:()=>EN.openBoard("coop"), onScored:m=>EN.onScored(m), reviveBeats:()=>EN&&EN.active()?EN.reviveBeats():null, reviveHp:q=>EN&&EN.active()?EN.reviveHp(q):null });   /* endless hook */
@@ -3811,6 +3860,14 @@ function makeWorld(env){
   function headOut(seed){ callOff(); if(S.card&&S.mode==="card"){ S.card=null; S.mode="walk"; }   /* the room heads out while this phone still shows its card: the card gives way */ const ex=map&&map.exits.find(e=>e.road&&destOf(e)===WORLD.road.area); if(!ex||S.run){ toast("Meet at the van in town to head out together.",false,true); return; } S.mode="walk"; startRun(destOf(ex),seed); travel(destOf(ex),ex.spot,ex.dir); }
   /* keys hook: the Controls screen (74-controls.js), opened from More options */
   const CTL=makeControlsScreen({ S, input, audio, clock, calm, sheet, save:()=>save(), openAsk:(t,o,b)=>openAsk(t,o,b), skillIcon:i=>{ const k=kit(me()).skills[i]; return k?(k.icon||k.id):null; } });
+  /* line-up hook: the character select screen (73-heroes.js). Its little fights run on this world's own state, lent for the
+     length of one call and put back whatever happens, so the real fight, players and map are never touched. */
+  const inStage=(d,fn)=>{ const k={fight:S.fight,players:S.players,local:S.local,run:S.run,hype:S.hype,retuned:S.retuned,coach:S.coach,seen:S.seen,en:S.en,t:S.t}, m=map;
+    S.fight=d.F||null; S.players=d.players||[makePlayer(0,d.id)]; S.local=0; S.run=null; S.en=null; S.hype=d.hype; S.seen=Object.assign({},S.seen); S.t=d.st; map=d.map;
+    try{ return fn(); } finally{ d.hype=S.hype; d.st=S.t; Object.assign(S,k); map=m; } };
+  const HS=makeHeroSelect({ S, data, img, sheet, input, audio, clock, calm, CB, R, CHARS, canPlay, makePlayer, animPress, animAfter, drawPlayer, inStage, current:()=>me().char, lookPic:id=>{ const q=lookPic(id); return q&&q.ref; },
+    statsFor:id=>{ const a=(S.prog&&S.prog.c&&S.prog.c[id])||pgNewChar(data.progress,id); return Object.assign({level:a[0]},pgStats(data.progress,pgBase(CHARS[id]),a[0],pgWorn(a),0)); },
+    choose:id=>{ if(id!==me().char){ playAs(id); rest(me()); } if(S.menu) closeMenu(); else { S.mode="walk"; save(); } } });
   input.binds.showReserved(saves.slot==="tester");   // testers see the actions other branches have reserved, greyed
 
   /* ----- what a player is worth: health, energy and speed from the character (levels and gear add to these later) ----- */
@@ -3939,7 +3996,10 @@ function makeWorld(env){
       return;
     }
     SND.ok(); beginGame(); }
-  function beginGame(){ S.fresh=false; const first=!S.seen.intro&&Array.isArray(WORLD.intro)&&WORLD.intro.length&&S.loaded==="start";
+  /* line-up hook (Dana, 22 Dec: "you should see this screen everytime you start"): the character select screen comes first, for a new
+     game and a loaded one. The one time it does not: a save in the middle of a night, because a night belongs to who began it. */
+  function beginGame(){ if(HS&&!S.run&&map&&Object.keys(CHARS).filter(canPlay).length>1&&HS.open({back:"title",start:S.loaded==="save"?"load":"new",then:playGame})){ music(); return; } playGame(); }
+  function playGame(){ S.fresh=false; const first=!S.seen.intro&&Array.isArray(WORLD.intro)&&WORLD.intro.length&&S.loaded==="start";
       /* cutscene hook: The Night Note plays first when its art is there; it tells the same story as the narrator's opening words,
          so after it the first quest's banner follows at once. Without it (or with its art missing) the narrator speaks, as before. */
       const go=narrate=>fadeTo(()=>{ S.scene="town"; music(); if(!first) S.banner={t:0,text:map.name}; },"walk",first?()=>{ S.seen.intro=true; if(!narrate){ UI.give(activeQuest()); return; } openText((ONBD.intro||WORLD.intro).map(text=>({who:"narrator",text})),()=>{ UI.give(activeQuest()); });   /* the area name shows once the quest banner is away (it is stepped only on the map) */ }:null);
@@ -4368,6 +4428,7 @@ function makeWorld(env){
         openAsk(S.run?"Switch between runs.":"Use Swap in the room.",[{label:"Back",fn:null}],"menu");
         return;
       }
+      if(HS&&HS.open({back:"menu"})) return;   /* line-up hook: the character select screen (73-heroes.js) */
       const choices=Object.keys(CHARS).filter(canPlay).map(key=>({
         label:"Play as "+CHARS[key].name,
         fn(){ if(key!==me().char) playAs(key); closeMenu(); }
@@ -4422,6 +4483,7 @@ function makeWorld(env){
     else if(S.mode==="ask") stepAsk(); else if(S.mode==="log") stepLog(); else if(S.mode==="how") stepHow(); else if(S.mode==="ko") stepKO(); else if(S.mode==="card"){ if(S.card) stepCard(); else { S.mode="walk"; music(); } }   /* a card mode with no card never stands */ else if(S.mode==="pc") PC.step();   /* phase C hook */ else if(S.mode==="map") MM.stepFull();   /* map hook */ else if(S.mode==="sl") SL.screen.step();   /* setlist hook */ else if(S.mode==="coop") CO.lobby();   /* coop hook */
     else if(S.mode==="quest") UI.stepQuest();   /* onboarding hook: a quest banner, a stamp or a look at a place */
     else if(S.mode==="keys") CTL.step();   /* keys hook */
+    else if(S.mode==="heroes") HS.step();   /* line-up hook */
     else if(S.mode==="players") online.step();
     else if(S.mode==="social") SOC.stepPanel();   /* social hook */
     else if(S.mode==="encore_end") EN.stepEnd(); else if(S.mode==="encore_board") EN.stepBoard();   /* endless hook */
@@ -4489,7 +4551,7 @@ function makeWorld(env){
   const leadMs=(A,an)=>Math.min(rawLead(A),MAX_LEAD(an));
   function animPress(p,rec){ const an=animOf(p); if(!an||!an.act) return; const pr=rec.press||(rec.press={});
     if(p.pend&&S.t>=p.pend.due){ pr[p.pend.key]=p.pend.stamp; if(p.pend.timed!=null){ rec.timed=rec.timed||{}; rec.timed[p.pend.key]=p.pend.timed; } p.pend=null; return; }
-    if(p.pend||p.dash||p.down||p.hp<=0) return;
+    if(p.pend||p.dash||p.solo||p.down||p.hp<=0) return;   /* a tapped note never waits for a wind-up */
     for(const key of ["a"].concat(SKILL_KEYS)){ if(!(key in pr)||p.cd[key]>0) continue; if(key==="b"&&kit(p).skills[0]&&kit(p).skills[0].hold) continue;   /* kits hook: B is a tap or a hold, told apart on release, so its press is never held back */
       const id=actId(p,key), A=moveOf(an,id,p), lead=leadMs(A,an); if(!lead) continue;
       p.pend={key,stamp:pr[key],timed:rec.timed?rec.timed[key]:null,due:S.t+Math.max(1,Math.round(lead/STEP_MS))}; delete pr[key];
@@ -4509,10 +4571,11 @@ function makeWorld(env){
     }
     if(p.anim?.wind&&!p.pend) p.anim=null;
   }
-  const holding=(p,h)=>h==="dash"?!!p.dash:h==="guard"?p.guard>0:h==="charge"?!!p.charge:false;   /* kits hook: charge */
+  const holding=(p,h)=>h==="dash"?!!p.dash:h==="guard"?p.guard>0:h==="charge"?!!p.charge:h==="solo"?!!p.solo:false;   /* kits hook: charge */
   /* where a list is at, el ms after it started: the frames before the hit compressed to the lead; a hold frame kept while the
      move lasts, then the rest played from when it ended. Returns the frame index, or -1 when the list is over. */
   function animAt(p,A,an){
+    if(A.hold==="solo"&&p.solo){ const s=p.solo, on=S.t-s.last<6; return s.heat>=5?(on?(s.n&1?3:4):5):on?(s.n&1?1:2):0; }   /* Dana's solo: each tap is a hand on the neck, left then right; leaning back once it burns */
     const d=durs(A), hit=A.hit||0;
     let el=(S.t-p.anim.t0)*STEP_MS;
     // A tier's held animation (Phone Light / Let It Ring) lasts as long as
@@ -4615,7 +4678,8 @@ function makeWorld(env){
         phase=t-step*n<step*.52?[1,3,3][n]:n===2?5:2;
       } else if(a.key==="b"){
         phase=u<.24?Math.round(3*easeOut(u/.24)):u<.52?3:u<.82?4:5;
-      } else if(a.key==="c") phase=u<.45?Math.round(3*easeOut(u/.45)):u<.67?3:u<.87?4:5;
+      } else if(a.key==="d") phase=a.rel?(t<7?4:5):t<4?0:t<8?1:S.t-(p.lowEnd&&p.lowEnd.hitT!=null?p.lowEnd.hitT:-99)<8?3:2;   // plant, brace, take a hit; then the drop and the settle
+      else if(a.key==="c") phase=u<.45?Math.round(3*easeOut(u/.45)):u<.67?3:u<.87?4:5;
       p.pic={k:a.key,i:phase};
       return ["josh",a.dir+"_"+a.key+"_"+phase+(p.walking&&a.key!=="d"?"_"+bassStride(p,a.dir):"")];
     }
@@ -4656,7 +4720,6 @@ function makeWorld(env){
     if(p.hop){ const t=p.hop.t/(p.hop.steps||HOP_STEPS); return [0,-Math.round((p.hop.high||HOP_HIGH)*4*t*(1-t))]; }
     if(p.dash){
       const n=kit(p).skills[2].steps, t=clamp(1-p.dash.left/n,0,1);
-      if(p.dash.hop){ const u=t*2%1; return [0,-Math.round(11*4*u*(1-u))]; }   // Double Time: two arcs, feet down between them
       // A surf has a long float and a quick landing. Bare feet skim the floor.
       const rise=p.dash.surf?Math.min(1,t*4,(1-t)*4):4*t*(1-t);
       const height=p.dash.surf?8+1.5*Math.sin(t*Math.PI*4):2;
@@ -4680,7 +4743,7 @@ function makeWorld(env){
         // Throw the hook, plant, then pull against the string.
         push=t<5?3*(1-t/5):t<10?-(t-5)*.6:-3*(1-easeOut((t-10)/11));
       } else if(a.key==="c") lift=t<12?Math.round(t*(12-t)/12):t<16?-1:0;
-      else if(a.key==="d") lift=t<11?1:-1;
+      else if(a.key==="d") lift=a.rel?(t<3?3:t<8?-2:0):S.t-(p.lowEnd&&p.lowEnd.hitT!=null?p.lowEnd.hitT:-99)<4?-1:0;
     } else if(p.charge){
       // A brief brace on each new charge level. The aim remains free to turn.
       push=-1; lift=p.charge.lvl&&fight.beatT()<4?-1:0;
@@ -4688,7 +4751,9 @@ function makeWorld(env){
       push=-1;
     } else if(p.anim?.contact){
       const t=S.t-p.anim.t0, k=p.anim.k;
-      if(k==="stomp") lift=t<4?-1:t<10?Math.round((10-t)/4):0;
+      if(k==="solo") push=S.t-(p.solo?p.solo.last:-99)<3?1:0;
+      else if(k==="solo_go") push=t<4?-3:t<9?5:5*(1-easeOut((t-9)/10));
+      else if(k==="palm_mute") lift=t<3?1:t<7?-1:0;
       else if(k==="sing") lift=t<13?Math.round(t*(13-t)/21):0;
       else if(k==="light_go") push=-2*(1-easeOut(t/16));
       else if(k==="mosh") push=t<5?3:3*(1-easeOut((t-5)/7));
@@ -5127,6 +5192,7 @@ function makeWorld(env){
   /* map hook: pass "world" draws only the world, into a view of N world pixels; pass "hud" only what sits over it (the shell
      shows the two at their own scales when the view is zoomed); no pass draws both, as before */
   function render(g,pass,N){
+    if(S.mode==="heroes"&&HS&&HS.on()){ if(pass!=="world") HS.render(g); return; }   /* line-up hook: it covers the whole screen, so nothing under it is drawn */
     if(pass==="world"){ g.fillStyle=C.ink; g.fillRect(0,0,N,N); MM.worldPass(N,()=>{ const c=drawTown(g); drawExits(g,c); }); return; }
     if((S.mode==="keys"||(S.mode==="ask"&&S.ask&&S.ask.back==="keys"))&&CTL.on()){ CTL.backdrop(g,()=>{ drawScene(g,pass); dim(g); }); if(S.mode==="keys") CTL.render(g); else { CTL.render(g); drawAsk(g); } return; }   /* keys hook: the scene under the Controls screen is kept, not redrawn */
     drawScene(g,pass); drawOver(g); }
@@ -5171,7 +5237,7 @@ function makeWorld(env){
     quickKey:i=>PC.quickKey(i), paintQuick:(g,i)=>PC.paintQuick(g,i),   /* phase C hook */
     /* the app was hidden or is going away: save, and never resume the boss mid-bar */
     hide(){ save(); if(S.mode==="battle"||S.mode==="walk") openMenu(); },
-    test:{ stories:()=>ST, gigs:()=>GG, npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */ online:()=>online,   /* invite hook: the online list, for the checks */
+    test:{ heroes:()=>HS,   /* line-up hook */ stories:()=>ST, gigs:()=>GG, npcs:()=>npcs,   /* npc hook */ mm:()=>MM.test,   /* map hook */ online:()=>online,   /* invite hook: the online list, for the checks */
       looks:{ moves:id=>Object.keys((ANIMS[id||me().char]||{}).act||{}), stage:()=>stageFrames(me(),CHARS[me().char]), pic:cid=>lookPic(cid||me().char), own:(r,f)=>ownRef(me().char,lookOfP(me()),r,f||"down"), swaps:()=>S.lookSwaps|0,   /* looks: dev/check_looks.js */
         pose(o){ const p=me(); Object.assign(p,o||{}); const act=actionRef(p); return { act, split:act?splitRef(p,act):null, walk:act?null:walkRef(p), look:lookOfP(p), anim:p.anim?p.anim.k:null }; } },
       auto(v){ S.auto=v; if(S.battle) S.battle.auto(v); }, seed(v){ S.seedBase=(v>>>0)||1; if(S.run) S.run.seed=nextSeed(); }, offset(ms){ S.set.offset=ms; }, fight:()=>fight, battle:()=>S.battle, root:()=>S, chars:()=>CHARS, canPlay,
@@ -5347,30 +5413,92 @@ const StageFX=(()=>{
     glint(g,px,py,paper,b.crit?6:3);
     g.restore();
   }
-  // The initial heel strike sends cracks along the floor, then loose
-  // fragments travel on short arcs and the tips cool from yellow to red.
-  function stomp(g,e,cam,q){
-    const x=e.x-cam.x,y=e.y-cam.y-3,u=e.t/20,t=q.motion?.45:u;
+  /* ----- Dana's Tapping Solo. The colour is the heat: ember, fire, sun, white hot. Shapes change with it too. ----- */
+  const HEAT=[ember,ember,fire,fire,"#ff9d2e",sun,sun,"#ffe9a8",paper];
+  const hot=n=>HEAT[Math.max(0,Math.min(8,n|0))];
+  // A burst of tapered spikes, long and short in turn. Reads as an impact in black and white.
+  function spikes(g,x,y,n,r0,r1,c,c2,turn){
+    for(let i=0;i<n;i++){ const a=i*tau/n+turn, dx=Math.cos(a),dy=Math.sin(a), R=i%2?r1*.62:r1, m=(r0+R)/2;
+      line(g,x+dx*r0,y+dy*r0,x+dx*R,y+dy*R,ink,5); line(g,x+dx*r0,y+dy*r0,x+dx*m,y+dy*m,c,4); line(g,x+dx*m,y+dy*m,x+dx*R,y+dy*R,i%2?c2:c,2); }
+  }
+  // A lightning run of string from a to b: hard corners, never the same twice.
+  function zig(g,x,y,X,Y,amp,seed,size,c){
+    const D=Math.hypot(X-x,Y-y)||1,vx=(X-x)/D,vy=(Y-y)/D,n=Math.max(3,Math.round(D/13)); let A=x,B=y;
+    for(let i=1;i<=n;i++){ const k=i/n, w=i===n?0:(i%2?1:-1)*amp*(.55+.45*Math.sin(seed*2.3+i*1.9)), P=x+vx*D*k-vy*w,Q=y+vy*D*k+vx*w; line(g,A,B,P,Q,c,size); A=P; B=Q; }
+  }
+  // Far off: the note flies on a lightning tail and lands as a spark.
+  function tapFly(g,e,cam,q){
+    const x=e.x-cam.x,y=e.y-cam.y,X=e.ex-cam.x,Y=e.ey-cam.y,D=Math.hypot(X-x,Y-y)||1,vx=(X-x)/D,vy=(Y-y)/D,
+      fly=q.motion?1:sat((e.t+1)/5),c=e.hot?hot(e.heat):ember,c2=e.hot?hot(e.heat+2):fire,land=e.t-4;
+    stage(g,q,e.t/e.life);
+    const s=sat(fly-.55), x0=lerp(x+vx*14,X,q.motion?0:s),y0=lerp(y+vy*14,Y,q.motion?0:s),x1=lerp(x+vx*14,X,fly),y1=lerp(y+vy*14,Y,fly);
+    if(land<4){
+      const amp=e.hot?4+e.heat*.7:3;
+      zig(g,x0,y0,x1,y1,amp,e.n,e.hot?6:4,ink); zig(g,x0,y0,x1,y1,amp,e.n,e.hot?4:2,c); if(e.hot) zig(g,x0,y0,x1,y1,amp,e.n,1,paper);
+      if(e.hot&&e.heat>4&&!q.motion) zig(g,x0,y0,x1,y1,-amp*1.5,e.n+3,2,c2);
+    }
+    if(land<0){ drawShape(g,"pick",x1,y1,e.hot?8:5,ink); drawShape(g,"pick",x1,y1,e.hot?6:4,c); if(e.hot) glint(g,x1,y1,paper,4); }
+    else if(e.hit){ const k=q.motion?.7:out(land/6); spikes(g,X,Y,e.hot?8:4,3+k*6,(e.hot?13+e.heat:9)*(.5+k*.6),c,c2,e.n*.7); if(e.hot) glint(g,X,Y,paper,4); }
+    else note(g,X,Y-land,c);
+    g.restore();
+  }
+  // At arm's length: both hands on the neck, and each tap is a raking slash across them. Hot ones cross into an X.
+  function tapSlash(g,e,cam,q){
+    const X=e.ex-cam.x,Y=e.ey-cam.y,u=e.t/e.life,t=q.motion?.6:out(u*2.6),c=e.hot?hot(e.heat):ember,c2=e.hot?hot(e.heat+2):fire,L=e.hot?15+e.heat*1.5:11;
     stage(g,q,u);
-    const r=10+(e.r-10)*out(t*1.55);
-    drawRing(g,x,y,r,ember,3); drawRing(g,x,y,r-2,sun,2);
-    for(let i=0;i<9;i++){
-      const a=i*tau/9+.19, dx=Math.cos(a),dy=Math.sin(a), s=i%2?1:-1;
-      let px=x+dx*10,py=y+dy*10;
-      for(let j=1;j<=4;j++){
-        const d=10+(r-10)*j/4, w=(j%2?4:-3)*s;
-        const X=x+dx*d-dy*w,Y=y+dy*d+dx*w;
-        line(g,px,py,X,Y,ink,4);
-        line(g,px,py,X,Y,j===4&&t<.6?sun:j<2?ember:fire,2);
-        if(j===3) line(g,px,py,px+dx*8+dy*s*9,py+dy*8-dx*s*9,fire,2);
-        px=X; py=Y;
-      }
-      if(!q.motion){
-        const lift=(14+i%3*4)*4*t*(1-t);
-        dot(g,px,py-lift,ink,5); dot(g,px,py-lift-1,i%2?fire:sun,3);
-      }
+    const rake=(sg,n)=>{ for(let j=0;j<n;j++){ const o=(j-(n-1)/2)*10, ax=X-sg*L+o*.4,ay=Y-L*.8+o*.75,bx=X+sg*L+o*.4,by=Y+L*.8+o*.75,k=sat(t*1.3-j*.12),tail=q.motion?0:sat(u*2-.75);
+        const px=lerp(ax,bx,tail),py=lerp(ay,by,tail),qx=lerp(ax,bx,k),qy=lerp(ay,by,k),mx=(px+qx)/2,my=(py+qy)/2;
+        line(g,px,py,qx,qy,ink,4); line(g,lerp(px,mx,.35),lerp(py,my,.35),lerp(qx,mx,.35),lerp(qy,my,.35),ink,7); line(g,px,py,qx,qy,c,2); line(g,lerp(px,mx,.4),lerp(py,my,.4),lerp(qx,mx,.4),lerp(qy,my,.4),j===1?paper:c2,4); line(g,lerp(px,mx,.65),lerp(py,my,.65),lerp(qx,mx,.65),lerp(qy,my,.65),j===1?c2:paper,2); } };
+    const sg=e.n%2?1:-1; rake(sg,e.hot?3:2); if(e.hot&&e.heat>4) rake(-sg,2);
+    if(e.hot&&!q.motion) for(let i=0;i<5;i++){ const a=e.n+i*1.26,d=8+t*(12+e.heat*1.6); dot(g,X+Math.cos(a)*d,Y+Math.sin(a)*d-6*t,ink,5); dot(g,X+Math.cos(a)*d,Y+Math.sin(a)*d-6*t,i%2?c:c2,3); }
+    if(e.hot) glint(g,X,Y,paper,5);
+    g.restore();
+  }
+  // The end of the solo. One string, bent until it cannot take any more. Then it lets go.
+  function stringRip(g,e,cam,q){
+    const x=e.x-cam.x,y=e.y-cam.y,X=e.ex-cam.x,Y=e.ey-cam.y,D=Math.hypot(X-x,Y-y)||1,vx=(X-x)/D,vy=(Y-y)/D,snap=q.motion?9:e.t-4,
+      c=hot(e.heat),c2=hot(e.heat+2),R=22+e.heat*4+e.stacks*5,bend=(e.dir&&upWay(e.dir)?1:-1)*(14+e.heat*2.5);
+    stage(g,q,e.t/e.life);
+    const arc=(amp,size,col,wob)=>{ let A=x+vx*10,B=y+vy*10; for(let i=1;i<=18;i++){ const k=i/18,w=Math.sin(Math.PI*k)*amp+Math.sin(k*22+e.t*2)*wob,P=lerp(x+vx*10,X,k)-vy*w,Q=lerp(y+vy*10,Y,k)+vx*w; line(g,A,B,P,Q,col,size); A=P; B=Q; } };
+    if(snap<0){ const b=bend*sat((e.t+1)/4); arc(b,8,ink,0); arc(b,5,c,0); arc(b,2,paper,0); glint(g,X,Y,paper,5+e.t*2); g.restore(); return; }
+    const k=q.motion?.7:out(snap/9),die=1-sat(snap/11);
+    if(die>.05){ const amp=bend*Math.cos(snap*1.9)*die; arc(amp,7*die+1|0,ink,3*die); arc(amp,4*die+1|0,c,3*die); arc(-amp*.6,2,c2,4*die); }
+    if(e.hit||e.big){
+      // a gash straight through it, then everything that was stuck in it comes out
+      const L=R*(.7+k*.6),nx=-vy,ny=vx,w=Math.max(1,Math.round((e.big?9:6)*(1-sat(snap/18))));
+      line(g,X-nx*L,Y-ny*L,X+nx*L,Y+ny*L,ink,w+5); line(g,X-nx*L,Y-ny*L,X+nx*L,Y+ny*L,c,w+1); line(g,X-nx*L*.8,Y-ny*L*.8,X+nx*L*.8,Y+ny*L*.8,paper,Math.max(1,w-2));
+      spikes(g,X,Y,8+e.heat,6+k*R*.45,10+k*R,c,c2,.2);
+      drawRing(g,X,Y,8+k*R*1.25,ink,5); drawRing(g,X,Y,8+k*R*1.25,c2,3); if(e.big) drawRing(g,X,Y,4+k*R*1.75,sun,2);
+      if(!q.motion) for(let i=0;i<4+e.heat;i++){ const a=i*2.4+.3,d=R*(.4+k*(.9+i%3*.25)),h=14*4*sat(snap/22)*(1-sat(snap/22)),P=X+Math.cos(a)*d,Q=Y+Math.sin(a)*d*.8-h; drawShape(g,"pick",P,Q,5,ink); drawShape(g,"pick",P,Q,3,i%2?c:c2); }
+      glint(g,X,Y,paper,8);
     }
     g.restore();
+  }
+  // A Shred mark torn off: the zig-zag itself spins away.
+  function shard(g,e,cam,q){
+    const u=e.t/e.life,t=q.motion?.5:out(u),a=-Math.PI/2+(e.n-(e.of-1)/2)*.9,x=e.x-cam.x+Math.cos(a)*34*t,y=e.y-cam.y-14+Math.sin(a)*34*t+(q.motion?0:22*u*u),r=q.motion?0:e.t*.5+e.n,ux=Math.cos(r),uy=Math.sin(r);
+    stage(g,q,u);
+    for(const [z,c] of [[6,ink],[3,fire],[1,paper]]){ let A=x-ux*9,B=y-uy*9; for(let i=1;i<=4;i++){ const d=-9+i*4.5,w=i===4?0:(i%2?5:-5),P=x+ux*d-uy*w,Q=y+uy*d+ux*w; line(g,A,B,P,Q,c,z); A=P; B=Q; } }
+    g.restore();
+  }
+  // One tongue of flame: a fat foot, a waist, a tip that leans. Drawn in 2 px steps so it stays pixel art.
+  function flame(g,x,y,h,w,lean,c){ g.fillStyle=c; h=Math.max(2,Math.round(h)); for(let j=0;j<h;j+=2){ const k=j/h,W=Math.max(1,Math.round(w*(k<.25?.75+k:1-k*k*.95)*(k>.8?.7:1))); g.fillRect(Math.round(x+lean*k*k*2-W/2),Math.round(y-j-2),W,2); } }
+  // He burns while he plays: a flame round his feet for every hot note in a row, taller as it climbs.
+  function soloAura(g,p,s,cam,q,now){
+    const x=p.x-cam.x,y=p.y-cam.y-2,n=s.heat; if(!n) return;
+    g.save(); g.globalAlpha*=q.flash?.6:.92;
+    const N=n*2; for(let i=0;i<N;i++){ const a=i*tau/N+.4,X=x+Math.cos(a)*(17+n*.6),Y=y+Math.sin(a)*(9+n*.3); const f=q.motion?.7:.55+.45*Math.sin(now*.45+i*2.1),h=Math.round((7+n*2.6)*f),lean=q.motion?0:Math.round(Math.sin(now*.23+i)*2);
+      flame(g,X,Y,h+3,9,lean,ink); flame(g,X,Y-1,h,6,lean,n>5?fire:ember); flame(g,X,Y-1,h*.68,4,lean*.6,hot(n)); flame(g,X,Y-1,h*.36,2,0,paper); }
+    if(!q.motion) for(let i=0;i<n;i++){ const k=(now*.02+i*.37)%1,X=x+Math.sin(i*2.7+now*.06)*20,Y=y-6-k*(34+n*3); dot(g,X,Y,ink,4); dot(g,X,Y,k<.5?hot(n):ember,2); }
+    g.restore();
+  }
+  // The solo's own lane, over his head: one pick for every eighth note. What to tap, when, and what landed.
+  function soloLane(g,p,s,n,at,cam,q){
+    const step=10,w=n*step,x=Math.round(p.x-cam.x-w/2),y=Math.round(p.y-cam.y-88),now=Math.floor(at+.5),near=Math.abs(at-Math.round(at));
+    g.fillStyle=ink; g.globalAlpha=.86; g.fillRect(x-4,y-8,w+8,17); g.fillRect(x-6,y-6,w+12,13); g.globalAlpha=1; g.fillStyle="#4a3568"; g.fillRect(x,y,w,1);
+    for(let i=0;i<n;i++){ const X=x+i*step+step/2,on=s.marks[i],cur=i===now; drawShape(g,"pick",X,y,on?5:cur?5:3,ink); drawShape(g,"pick",X,y,on?4:cur?4:2,on?hot(Math.min(8,i+2)):cur?(near<.25?paper:lavender):i<now?"#5a3a52":"#7d6a99"); if((i+Math.round(s.from*2))%2===0&&!on){ g.fillStyle=sun; g.fillRect(X-1,y+6,2,2); } }
+    const hx=Math.round(x+Math.max(0,Math.min(n,at+.5))*step); g.fillStyle=ink; g.fillRect(hx-2,y-9,5,19); g.fillStyle=paper; g.fillRect(hx-1,y-8,3,17); g.fillStyle=sun; g.fillRect(hx-3,y-10,7,3);
+    if(s.n<3){ const t="TAP!",W=textWidth(t,1),b=!q.motion&&near<.2?1:0; g.fillStyle=ink; g.fillRect(Math.round(x+w/2-W/2)-3,y-21-b,W+6,11); drawText(g,t,Math.round(x+w/2-W/2),y-19-b,sun,1); }
   }
   // Charging collects light from the edges of the actual aim guide.
   // Its central beat ring and timing pips stay clear.
@@ -5432,10 +5560,6 @@ const StageFX=(()=>{
         const h=Math.round(7+5*Math.sin(phase));
         hand(g,x+v.x*a-v.y*b,y+v.y*a+v.x*b+6,h,i%2?ice:lavender);
       }
-    } else if(d.hop){
-      // Two quick notes trail each of Augie's hops, on short mint speed lines.
-      for(let i=-1;i<=1;i++) l(-6,i*8,-20-(i?0:8),i*10,i?mintLo:mint,i?2:3);
-      if(!q.motion) for(let i=0;i<d.trail.length;i+=2){ const pt=d.trail[i]; note(g,pt.x-cam.x-v.y*(i?6:-6),pt.y-cam.y-6+v.x*(i?6:-6),i?mintHi:mint); }
     } else {
       const L=Math.min(44,10+d.trail.length*8);
       for(let i=-2;i<=2;i++){
@@ -5536,22 +5660,38 @@ const StageFX=(()=>{
     dot(g,x,y,c,7); dot(g,x,y,ink,3);
     if(!q.motion&&t>.72) drawRing(g,x,y,lerp(R,core,(t-.72)/.28),rose,2);
   }
-  // Fret Train leaves two rails with crossbars at actual previous positions.
-  function train(g,trail,cam,q){
-    if(!trail.length||q.motion) return;
-    g.save();
-    for(let i=0;i<trail.length;i++){
-      const a=trail[i], b=trail[i+1]||a, v=vecOf(a.dir), x=a.x-cam.x,y=a.y-cam.y;
-      g.globalAlpha=(q.flash?.64:.92)*(1-a.t/10);
-      line(g,x-v.y*10,y+v.x*10,x+v.y*10,y-v.x*10,wine,4);
-      line(g,x-v.y*9,y+v.x*9,x+v.y*9,y-v.x*9,rose,1);
-      for(const side of [-1,1]){
-        const dx=-v.y*side*7,dy=v.x*side*7;
-        line(g,x+dx,y+dy,b.x-cam.x+dx,b.y-cam.y+dy,ink,5);
-        line(g,x+dx,y+dy,b.x-cam.x+dx,b.y-cam.y+dy,bass,3);
-        if(i<2) glint(g,x+dx,y+dy,sun,3);
-      }
-    }
+  // The slap: the third note of a riff at arm's length. A square fist of sound with the string whipping back off it.
+  function slap(g,r,cam,q){
+    const X=r.ex-cam.x,Y=r.ey-cam.y,u=r.t/13,t=q.motion?.6:out(u*2.2),v=vecOf(r.dir),S0=6+t*13;
+    stage(g,q,u);
+    for(const s of [-1,1]) line(g,r.x-cam.x+v.x*8,r.y-cam.y+v.y*8,X-v.y*s*10*(1-t),Y+v.x*s*10*(1-t),s>0?r.color:wine,3);
+    for(const [z,c,k] of [[7,ink,1],[4,r.color,1],[2,rose,.62]]){ const a=S0*k; line(g,X-a,Y-a,X+a,Y-a,c,z); line(g,X+a,Y-a,X+a,Y+a,c,z); line(g,X+a,Y+a,X-a,Y+a,c,z); line(g,X-a,Y+a,X-a,Y-a,c,z); }
+    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ const d=S0+4+t*7; line(g,X+a*S0,Y+b*S0,X+a*d,Y+b*d,ink,5); line(g,X+a*S0,Y+b*S0,X+a*d,Y+b*d,sun,2); }
+    glint(g,X,Y,paper,6);
+    g.restore();
+  }
+  // Hold the Low End: a wall of standing waves round him. Whoever is inside it is safe. Each hit it takes lights a block.
+  function lowEnd(g,p,E,cam,q,now){
+    const x=p.x-cam.x,y=p.y-cam.y-3,hit=E.hitT!=null&&now-E.hitT<9,n=Math.min(4,E.blocks),N=26,c=hit?sun:bass;
+    g.save(); g.globalAlpha*=q.flash?.6:.9;
+    drawRing(g,x,y,E.r,ink,5); drawRing(g,x,y,E.r,c,3); drawRing(g,x,y,E.r-6,wine,2);
+    for(let i=0;i<N;i++){ const a=i*tau/N,X=x+Math.cos(a)*E.r,Y=y+Math.sin(a)*E.r*.8,h=Math.round((6+n*3+(hit?7:0))*(q.motion?.7:.45+.55*Math.abs(Math.sin(now*.16+i*.9)))+3);
+      line(g,X,Y,X,Y-h,ink,5); line(g,X,Y,X,Y-h,i%2?c:wine,3); dot(g,X,Y-h,i%2?rose:bass,3); }
+    if(!q.motion){ const k=(now%30)/30; drawRing(g,x,y,E.r*(1-k*.75),rose,1); }
+    g.restore();
+    for(let i=0;i<4;i++){ const X=Math.round(x-18+i*12),Y=Math.round(y-84),on=i<n; drawShape(g,"square",X,Y,on?5:4,ink); drawShape(g,"square",X,Y,on?4:3,on?sun:wine); }
+  }
+  // Planting: the floor takes his weight. Dropping it: an equaliser rolls out through the floor, a bar taller for every hit he took.
+  function lowWave(g,e,cam,q){
+    const x=e.x-cam.x,y=e.y-cam.y-3,u=e.t/e.life,t=q.motion?.6:out(u*1.5);
+    stage(g,q,u);
+    if(e.kind==="brace"){ drawRing(g,x,y,lerp(e.r*1.5,e.r,t),ink,4); drawRing(g,x,y,lerp(e.r*1.5,e.r,t),bass,2); for(const s of [-1,1]) for(let i=0;i<3;i++) line(g,x+s*(10+i*5),y+i,x+s*(16+i*7),y-3+i*2,i?wine:rose,2); g.restore(); return; }
+    const c=e.color,R=10+(e.r-10)*t,N=30;
+    drawRing(g,x,y,R,ink,7); drawRing(g,x,y,R,c,4); drawRing(g,x,y,R*.72,wine,3); drawRing(g,x,y,R*.45,bass,2);
+    for(let j=0;j<2;j++) for(let i=0;i<N;i++){ const a=(i+j*.5)*tau/N,r=R*(j?.74:1),X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8,H=(13+e.n*7)*(j?.6:1)*Math.sin(Math.PI*sat(u*1.25))*(.45+.55*Math.abs(Math.cos(i*1.7+(q.motion?0:e.t*.35)))); if(H<2) continue;
+      line(g,X,Y,X,Y-H,ink,6); line(g,X,Y,X,Y-H,i%3?bass:c,4); line(g,X,Y,X,Y-H*.4,wine,4); dot(g,X,Y-H,paper,3); }
+    for(let i=0;i<8;i++){ const a=i*tau/8+.2,d=R*.9; let A=x,B=y; for(let k=1;k<=4;k++){ const P=x+Math.cos(a)*d*k/4-Math.sin(a)*(k%2?4:-4),Q=y+Math.sin(a)*d*.8*k/4+Math.cos(a)*(k%2?3:-3); line(g,A,B,P,Q,ink,4); line(g,A,B,P,Q,i%2?rose:c,2); A=P; B=Q; } }
+    if(!q.motion) for(let i=0;i<10+e.n*3;i++){ const a=i*2.4,d=R*(.3+(i%4)*.18),h=(24+i%3*10)*4*u*(1-u); drawShape(g,"square",x+Math.cos(a)*d,y+Math.sin(a)*d*.8-h,4,ink); drawShape(g,"square",x+Math.cos(a)*d,y+Math.sin(a)*d*.8-h,3,i%2?c:rose); }
     g.restore();
   }
 
@@ -5641,13 +5781,32 @@ const StageFX=(()=>{
     for(let i=0;i<2;i++){ const X=x+(i*2-1)*7,on=i<e.n; drawShape(g,"pick",X,y,6,ink); drawShape(g,"pick",X,y,on?4:3,on?c:mintLo); if(on) dot(g,X-1,y-2,paper,1); }
     g.restore();
   }
-  // Double Time: each landing stamps a pair of quick notes and a low ring on the floor.
-  function hop(g,e,cam,q){
-    const x=e.x-cam.x,y=e.y-cam.y-3,u=e.t/e.life,t=q.motion?.6:out(u*1.6),c=e.timed?sun:mint;
+  // Palm Mute: six strings shaking all round him, and a hand comes down. They go dead flat in an instant.
+  function mute(g,e,cam,q,p){
+    const x=(p?p.x:e.x)-cam.x,y=(p?p.y-14:e.y)-cam.y,u=e.t/e.life,R=e.r,c=e.timed?sun:mint,live=q.motion?0:Math.max(0,1-e.t/5),close=q.motion?1:out(e.t/6);
     stage(g,q,u);
-    drawRing(g,x,y,lerp(8,e.r,t),ink,4); drawRing(g,x,y,lerp(8,e.r,t),c,2);
-    if(!q.motion) for(const s of [-1,1]){ line(g,x+s*8,y,x+s*(13+t*9),y-4*(1-t),mintHi,2); note(g,x+s*(12+t*10),y-6-t*12,s>0?mintHi:c); }
+    for(let i=0;i<6;i++){ const o=(i-2.5)*R*.3,h=Math.sqrt(Math.max(0,R*R-o*o))*(1-.25*sat(u*1.4)); let A=x-h,B=y+o*.8; const n=16;
+      for(let k=1;k<=n;k++){ const P=x-h+2*h*k/n,Q=y+o*.8+Math.sin(k*2.2+i+e.t*2)*9*live*Math.sin(Math.PI*k/n); line(g,A,B,P,Q,ink,4); line(g,A,B,P,Q,i%2?mint:mintHi,live>.05?2:1); A=P; B=Q; } }
+    const r=lerp(R*1.25,R,close); drawRing(g,x,y,r,ink,5); drawRing(g,x,y,r,c,3);
+    for(const s of [-1,1]){ const X=x+s*lerp(R+22,R-4,close); line(g,X,y-16,X,y+16,ink,8); line(g,X,y-15,X,y+15,c,5); line(g,X-s*2,y-13,X-s*2,y+13,paper,1); }
     g.restore();
+  }
+  // What it does to them: their noise is a wave on a scope, and two hard bars shut on it.
+  function muteCut(g,e,cam,q){
+    const x=e.x-cam.x,y=e.y-cam.y,u=e.t/e.life,k=q.motion?1:out(e.t/5),amp=q.motion?0:13*Math.max(0,1-e.t/5);
+    stage(g,q,u);
+    zig(g,e.sx-cam.x,e.sy-cam.y,x,y,4*(1-k)+1,2,3,mintLo);
+    let A=x-22,B=y; for(let i=1;i<=14;i++){ const P=x-22+44*i/14,Q=y+(i%2?1:-1)*amp; line(g,A,B,P,Q,ink,5); line(g,A,B,P,Q,mintHi,2); A=P; B=Q; }
+    for(const s of [-1,1]){ const Y=y+s*lerp(34,9,k); line(g,x-19,Y,x+19,Y,ink,9); line(g,x-18,Y,x+18,Y,mint,6); line(g,x-17,Y-s*2,x+17,Y-s*2,paper,1); }
+    if(k>.9){ const r=sat((e.t-5)/9); spikes(g,x,y,8,20+r*6,27+r*13,sun,mintHi,.39); }
+    g.restore();
+  }
+  // Over his head: a flat bar while he listens for it, and a pick going round a note while the free Squeal is his.
+  function muteSign(g,p,free,cam,q,now){
+    const x=Math.round(p.x-cam.x),y=Math.round(p.y-cam.y-88);
+    if(!free){ line(g,x-10,y,x+10,y,ink,6); line(g,x-9,y,x+9,y,mint,3); return; }
+    const a=q.motion?.8:now*.16; note(g,x,y+3,sun);
+    for(const s of [0,Math.PI]){ const X=x+Math.cos(a+s)*13,Y=y+Math.sin(a+s)*7; drawShape(g,"pick",X,Y,5,ink); drawShape(g,"pick",X,Y,3,s?mint:mintHi); }
   }
   /* the Slowed sign: a small bubble with three dots that fill one after another. Lost for words. */
   function tongueTied(g,x,y,age){
@@ -5687,7 +5846,7 @@ const StageFX=(()=>{
     }
     g.restore();
   }
-  return {swing,chord,charge,light,stomp,mosh,travel,chorus,pluck,hook,groove,train,finale,lick,squeal,spray,hammer,pips,hop,tongueTied};
+  return {swing,chord,charge,light,tapFly,tapSlash,stringRip,shard,soloAura,soloLane,mosh,travel,chorus,pluck,slap,hook,groove,lowEnd,lowWave,finale,lick,squeal,spray,hammer,pips,mute,muteCut,muteSign,tongueTied};
 })();
 
 /* ===== 52-fight.js ===== */
@@ -5716,7 +5875,7 @@ const StageFX=(()=>{
    data/combat.json, data/run.json and data/characters.json and are starting values. */
 const SKILL_KEYS=["b","c","d"];
 const COACH_DONE=9;
-const BASIC_KINDS=["sweep","fury"], SKILL_KINDS=["fishing","groove","train","line","dash","guard","chorus_ring","beam","surf"];   /* phase D: the fan's three */
+const BASIC_KINDS=["sweep","fury"], SKILL_KINDS=["fishing","groove","line","dash","guard","chorus_ring","beam","surf"];   /* phase D: the fan's three */
 /* can the engine play this character at all? (every move built; the art is checked where the sheets are known) */
 const kitBuilt=ch=>!!ch&&!!ch.basic&&BASIC_KINDS.includes(ch.basic.kind)&&Array.isArray(ch.skills)&&ch.skills.length===3&&ch.skills.every(k=>SKILL_KINDS.includes(k.kind));
 
@@ -5746,7 +5905,7 @@ function makeFight(w){
 
   const answers=[];
   let MV=null;   /* how monsters fight (53-monsters.js), set below */
-  function reset(){ answers.length=0; bass.reset(); if(KT) KT.augie.reset(); F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
+  function reset(){ answers.length=0; bass.reset(); if(KT){ KT.augie.reset(); KT.dana.reset(); } F.lights=[]; F.dying=[]; F.mons=[]; F.shots=[]; F.swings=[]; F.beams=[]; F.puffs=[]; F.nova=null; F.gather=null; F.novaDue=false; F.coachT=0; F.q=[]; F.bn=null; F.lvlShow=null;
     F.wave=map()&&map().wild?{n:0,phase:"rest",lvl:0,left:0,size:0,armed:false}:null; F.lvl=S.run?loudLevel(R,S.run.loud):0; audio.state.heat=F.wave?F.lvl:0; if(audio.setIntensity) audio.setIntensity(F.wave?F.lvl:1); }
 
   /* ----- the beat queue: one-off things happen ON a numbered beat; things that repeat are worked out from the beat number itself -----
@@ -5763,7 +5922,11 @@ function makeFight(w){
   /* every beat: statuses tick. Statuses last whole beats, so a delay of under a beat never changes what they do. */
   function onBeat(bn){ const sh=CB.status.shredded;
     for(const m of F.mons){ if(m.lit>0) m.lit--; if(m.slowB>0) m.slowB--; }   /* Phone Light: lit for whole beats */
-    let shredN=0; for(const m of F.mons){ if(m.dead||!m.shred) continue; if(onScreen(m.x,m.y-10,0)) shredN=Math.max(shredN,m.shred.n); const tk=m.melt>0?2:1; apply({k:"dmg",id:"sh:"+m.id+":"+bn,m:m.id,n:sh.damage*m.shred.n*tk,kx:0,ky:0,how:"shred",by:m.shred.by==null?-1:m.shred.by,beat:bn}); if(m.shred&&--m.shred.beats<=0) m.shred=null; }   /* coop hook: a tick is the same on every phone (same beat, same id), so it is never sent; Face Melter ticks twice */
+    let shredN=0; for(const m of F.mons){ if(m.dead||!m.shred) continue; if(onScreen(m.x,m.y-10,0)) shredN=Math.max(shredN,m.shred.n); const tk=m.melt>0?2:1, by=m.shred.by==null?-1:m.shred.by, N=NET();
+      /* coop hook: in a room, whoever laid the Shred deals its ticks and sends them. It used to be worked out on every phone, but a Shred
+         that can be torn off between two beats would then tick once more on the phone that hears of it late. Face Melter ticks twice */
+      if(!N||by<0||by===me().seat){ const e={k:"dmg",id:"sh:"+m.id+":"+bn,m:m.id,n:sh.damage*m.shred.n*tk,kx:0,ky:0,how:"shred",by,beat:bn}; apply(e); if(N&&by>=0) N.out(e); }
+      if(m.shred&&--m.shred.beats<=0) m.shred=null; }
     for(const m of F.mons){ if(m.melt>0) m.melt--; if(m.sea>0) m.sea--; }
     if(shredN) SND.shredTick(shredN,clock.timeOf(bn));
     /* a wave two beats away: the warning call, once per wave */
@@ -5808,6 +5971,8 @@ function makeFight(w){
     if(p&&n>0&&m.asleep&&m.watch&&w.surprise){ const q=w.surprise(m,n,p); n=q.n; o=Object.assign({},o,{stun:Math.max(o&&o.stun||0,q.stun)}); }   /* designed roads: a lookout that never saw you */
     if(w.dmgMod&&p&&n>0) n=w.dmgMod(n,m,p,how,o);   /* endless hook: spotlight, Cue and Hit, Tag Team */
     if(p&&n>0&&how!=="shred"&&(m.slowB>0||m.stun>0)){ const pas=kit(p).passive; if(pas&&pas.kind==="flow") n=Math.round(n*(1+passiveStep(p).bonus)); }   /* Augie's Flow */
+    /* elements (Dana, 22 Dec 2026): a move whose family beats the monster's hits harder. Never a weak side */
+    if(p&&n>0&&how!=="shred"&&CB.ring){ const M=CB.monsters[m.kind], fam=o&&o.fam||kit(p).family; if(fam&&M&&BEATS[fam]===M.family){ n=Math.round(n*CB.ring.strong); o=Object.assign({},o,{strong:fam}); } }
     if(m.lit>0&&how!=="shred"&&n>0) n=Math.round(n*(m.sea>0?((CB.status.lit&&CB.status.lit.sea)||1.4):((CB.status.lit&&CB.status.lit.taken)||1.25)));   /* coop hook: Sea of Lights */
     if(p&&n>0){ const h=MV.onHit(m,n,how,p,o); if(h){ n=h.n; delete h.n; o=Object.assign({},o,h); } }   /* the pocket, a counter, an opening */
     emit("dmg",Object.assign({m:m.id,n,kx,ky,how,by:p?p.seat:-1,ob:clock.going()?Math.round(clock.beatAt(vnow())):null},o||null)); }
@@ -5817,8 +5982,10 @@ function makeFight(w){
     m.taken+=e.n; m.hp=m.max-m.taken; m.flash=calm().flash||tick?0:3; m.hurt=tick?4:10;
     if(e.counter&&m.hp>0) MV.countered(m,CB.monsters[m.kind]);
     if(!tick&&stagger(m,e)){ const k=e.knock||5; m.kx=e.kx*k; m.ky=e.ky*k; if(m.st==="swoop"||(m.st==="aim"&&how==="time")){ m.st="rest"; m.t=CB.monsters[m.kind].rest||40; } }   /* slice-05: a braced monster is not pushed or stopped */
+    if(e.rip&&m.shred){ if(KT) KT.dana.ripped(m,bodyOf(m),m.shred.n); m.shred=null; }   /* Dana tears his Shred off for a burst */
     if(e.status) addStatus(m,e.status,e.smax,e.by); if(e.stun) m.stun=Math.max(m.stun,e.stun); if(e.lit) m.lit=Math.max(m.lit||0,e.lit); if(e.slow) m.slowB=Math.max(m.slowB||0,e.slow);   /* coop hook: statuses travel with the hit */
     const b=bodyOf(m), fam=FAMILY[CB.monsters[m.kind].family], gold=how==="time";
+    if(e.strong&&!tick){ const f2=FAMILY[e.strong]; fx.burst(b.x,b.y,4,f2.color,2.4,f2.shape,18,m.y); if(!(S.t-(m.strongT==null?-999:m.strongT)<100)){ m.strongT=S.t; fx.pop(b.x,b.y-40,CB.ring.word,f2.color,TS); } }   /* the family's own shape and a word: never colour alone */
     /* the numbers themselves are combat-text's (46-ctext.js, from the fight's events): no number pops here (slice-05) */
     if(!tick){ fx.burst(b.x,b.y,gold?7:4,gold?C.gold:fam.color,1.8,gold?"burst":"square",14,m.y); }   /* slice-05: at the monster's depth (a hit ahead of an up-facing player bursts behind the body) */
     if(m.hp<=0) retune(m,e.by,e); else if(!tick) SND.hurt(m.kind); }
@@ -5870,13 +6037,15 @@ function makeFight(w){
     if(timed&&n>0) fx.hitStop(3);   /* a hit in time: the monsters hold still for three steps (the music never does) */
     if(timed){ if(local(p)) F.ringFlash=8; if(n>0){ addEnergy(p,k.energy+(p.perk&&p.perk.sustain||0)); addHype(pas&&pas.kind==="hype_in_time"&&step?step.hype:k.hype,p); if(pas&&pas.kind==="hype_in_time"&&step) SND.frontRow(); fx.pop(p.x,p.y-52,"In time!",C.gold,TS); SND.inTime(); coach("time",p); } }
     if(n>0) coach(k.id,p); return timed; }   /* kits hook: returns whether it was in time */
+  /* what a move that rips (data: rip, a stack) adds for the Shred on this monster */
+  const rip=(m,k)=>k.rip&&m.shred?k.rip*m.shred.n:0;
   /* the three skills, by kind */
   function skill(p,k,key,stamp,judged){ const it=k.inTime, timed=!!it&&p.lvl>=it.level&&(judged==null?inTime(stamp):!!judged), cost=timed&&it.free?0:(k.cost||0);   // a skill's in-time bonus is learned at a level
     if(p.energy<cost&&!F.remote){ refuse(p); if(local(p)) w.toast("Not enough energy for "+k.name+".",false,true); return; }
     p.energy-=cost; p.cd[key]=k.cooldown; const v=vecOf(aimOf(p)), step=passiveStep(p);
     if(timed){ if(local(p)) F.ringFlash=8; fx.pop(p.x,p.y-66,"In time!",C.gold,TS); SND.inTime(); }
     if(k.kind==="line"){ p.swing=12; const box=front(p,k.reach,k.width), dmg=Math.round(k.damage*power(p)*(timed&&it.damage||1));
-      for(const m of F.mons){ if(!m.dead&&inBox(bodyOf(m),box,8)) strike(m,dmg,v.x,v.y,timed?"time":"chord",p,{knock:k.knock||7}); }
+      for(const m of F.mons){ if(!m.dead&&inBox(bodyOf(m),box,8)){ const r=rip(m,k); strike(m,dmg+Math.round(r*power(p)),v.x,v.y,timed?"time":"chord",p,{knock:k.knock||7,rip:r?1:0}); } }
       for(const s of F.shots) if(!s.dead&&!s.friendly&&inBox(s,box,8)){ s.dead=true; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); }
       F.beams.push({x:p.x,y:p.y-14,dir:aimOf(p),len:k.reach,wide:k.width,crit:timed,t:0,seat:p.seat}); SND.chord(); fx.shake(v.x*2,v.y*2,6); if(w.onLine) w.onLine(p,box); }
     else if(k.kind==="dash"){ const go=vecOf(goWay(p)); p.dash={left:k.steps,vx:go.x*k.distance/k.steps,vy:go.y*k.distance/k.steps,id:F.tid++,trail:[],dmg:Math.round(k.damage*power(p)),status:timed&&it.status||null,smax:step&&step.max}; SND.dash(); }
@@ -5912,6 +6081,8 @@ function makeFight(w){
   /* cause: what did it (a monster's kind, a hazard's name), for the one tip on the knock-out card */
   function hurt(p,dmg,fromX,fromY,soft,cause){ if(NET()&&!local(p)) return false;   /* coop hook: a hit on you is decided by your phone */
     if(p.inv>0||p.dash||p.down||p.hp<=0) return false;
+    if(bass.shelter(p,fromX,fromY)) return false;   /* Josh is holding the low end, for himself or for whoever stands by him */
+    if(KT&&KT.guarded(p,fromX,fromY,cause)) return false;   /* Augie muted it */
     if(w.hurtMod){ dmg=w.hurtMod(p,dmg); if(dmg<=0) return false; }   /* endless hook: armour cards; nothing lands while a level-up card is open */
     if(w.sl&&w.sl.shield(p)) return false;   /* setlist hook: Locked In / The Beard Knows takes the hit */
     if(w.gentle&&w.gentle(p)) dmg=Math.ceil(dmg/2);   /* onboarding hook: the first night's road hits half as hard */
@@ -6030,7 +6201,7 @@ function makeFight(w){
     const nb=bodyOf(m), reach=m.st==="swoop"?17:m.st==="strike"?(M.attack&&M.attack.wide||16)/2+9:15, only=MV.only(m,M); MV.ring(m,M,N?[me()]:S.players);
     for(const p of (N?[me()]:S.players)){ if(p.down) continue; const pc=centre(p), dd=Math.hypot(pc.x-nb.x,pc.y-nb.y); if(dd>=reach) continue; const ux=(nb.x-pc.x)/(dd||1), uy=(nb.y-pc.y)/(dd||1);
       if(MV.inMove(p)&&(only?m.st===only:m.st==="swoop")) MV.close(p,m);
-      if(p.dash&&(p.dash.surf||p.dash.hop)){ }
+      if(p.dash&&p.dash.surf){ }
       else if(p.dash){ if(m.dashed!==p.dash.id){ m.dashed=p.dash.id; strike(m,p.dash.dmg,-uy,ux,"dash",p,{status:p.dash.status,smax:p.dash.smax}); } }
       else if(stunned){ }
       else if(p.guard>0){ const g=skillOf(p,"guard"); m.stun=g.stun; strike(m,g.damage,ux||m.face,uy,"guard",p,{knock:g.knock,stun:g.stun}); SND.bounce(); fx.pop(nb.x,nb.y-30,"Bonk!",C.cream,TS); blocked(p); }
@@ -6196,7 +6367,7 @@ function makeFight(w){
   /* kits hook: the attack tiers (54-kits.js), handed what they need from in here */
   MV=makeMonMoves({ S, CB, clock, calm, fx, SND, F, w, centre, bodyOf, onScreen, hurt, local, addEnergy, addHype, vnow, spot, moveMon, seen:(x,y)=>seenByAny(x,y,30), nav:(m,tx,ty)=>w.nav?w.nav(m,tx,ty):null, mine:m=>{ const N=NET(); return !N||N.mine(m); } });
   const bass=makeBassFight({S,F,kit,map,fx,SND,w,clock,calm,front,bodyOf,inBox,coach,addEnergy,addHype,passiveStep,inTime,strike,loud,everybody,refuse,NET,emit,vnow});
-  KT=makeKits({ S, CB, R, clock, calm, fx, sheet, SND, F, w, kit, centre, bodyOf, front, inBox, strike, loud, addEnergy, addHype, inTime, beatWin, vnow, refuse, local, coach, basic, skill, everybody, passiveStep, power });
+  KT=makeKits({ S, CB, R, clock, calm, fx, sheet, SND, F, w, kit, centre, bodyOf, front, inBox, strike, loud, addEnergy, addHype, inTime, beatWin, vnow, refuse, local, coach, basic, skill, everybody, passiveStep, power, rip });
   return { kits:KT, moves:MV, queued:k=>F.q.some(e=>e.k===k), queuedSpawns:()=>F.q.filter(e=>e.k==="spawn"),   /* endless hook */ inTime, addHype, addEnergy, local:p=>local(p), touchMon:touch, land, step, reset, act, hurt, loud, strike, emit, at, apply, wake, collect, collectBehind, drawUnder, drawOver, coaching, everybody, coachTexts:()=>coachList().map(c=>c.text),
     alive:count, wave:()=>F.wave, nextWave:()=>{ if(F.hold||(w.holdWaves&&w.holdWaves())) return null; const e=F.q.find(x=>x.k==="wave"); return e?e.beat:null; }, mons:()=>F.mons, shots:()=>F.shots, beat:()=>F.bn, beatT:()=>F.beatT, level:()=>F.lvl, levelShow:()=>F.lvlShow, front, inBox, bodyOf, newMon, place(id,kind,x,y,o){ const m=newMon(id,kind,x,y,o); F.mons.push(m); return m; },
     test:{ spawn(kind,x,y,o){ const m=newMon("t"+(F.tid++),kind,x,y,Object.assign({age:99},o)); F.mons.push(m); return m; },
@@ -6213,17 +6384,17 @@ function makeFight(w){
      B tap    Pinch Squeal     one screaming bent note down a line: the first monster it meets is stunned, longer if it was Slowed
      B hold   Tongue Twister   his only mic move: a spray of words that grows with each beat held, and leaves everything Slowed
      C        Hammer-On        a ring round him: the hammer on "one" Slows, the pull-off on "two", the next beat, stuns
-     V        Double Time      two quick hops; each landing Slows what is close
+     V        Palm Mute        shuts off an attack as it comes and stuns whoever threw it; then a free Squeal that goes through everyone
      passive  Flow             he hits Slowed and stunned monsters harder (52-fight.js strike)
    He rides on the attack tiers (54-kits.js), so the buttons, the charge ring, saves and co-op work as for Dana and the fan.
    Slowed is a status like Shredded and Lit: whole beats, carried by the hit that lays it, so every phone in a room agrees.
    A partner's moves are replayed here for show; only the phone that plays Augie deals the hits. */
-SKILL_KINDS.push("squeal","hammer","hops");
+SKILL_KINDS.push("squeal","hammer","mute");
 const TWIST=["BLAH","YADA","RAP","TIK","TAK","BAP"];
 
 function makeAugieMoves(X,T){
   const { S, F, clock, calm, fx, SND, w, kit }=X, { stepsOf, posNow, going, local }=T;
-  const lines=[], hammers=new Map(), hopping=new Map();
+  const lines=[], hammers=new Map();
   const mint="#2ee6b6";
   const mine=p=>!p.remote;                                              // a partner's hits arrive from their own phone
   /* the big ones (elites, headliners) shake a stun off in half the time */
@@ -6239,26 +6410,28 @@ function makeAugieMoves(X,T){
   function pop(shots,hit){ for(const s of F.shots) if(!s.dead&&!s.friendly&&hit(s)){ s.dead=true; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); } }
 
   /* ----- Pinch Squeal ----- */
-  function squeal(p,k,stamp,judged){ if(!pay(p,k)) return; const timed=judge(p,k,stamp,judged), v=vecOf(aimOf(p)), c=X.centre(p), box=X.front(p,k.reach,k.width);
+  function squeal(p,k,stamp,judged){ const free=freeNow(p); if(!free&&!pay(p,k)) return; p.freeT=0; const timed=judge(p,k,stamp,judged), v=vecOf(aimOf(p)), c=X.centre(p), box=X.front(p,k.reach,k.width);
     p.cd.b=k.cooldown||60; p.swing=12;
     let hit=null, far=k.reach;
     for(const m of F.mons){ if(m.dead||!X.inBox(X.bodyOf(m),box,8)) continue; const b=X.bodyOf(m), d=(b.x-c.x)*v.x+(b.y-c.y)*v.y; if(d<far){ far=d; hit=m; } }
+    if(free) far=k.reach;                                                  // the free one rings on to the end of the line
     pop(F.shots,s=>X.inBox(s,box,8)&&(s.x-c.x)*v.x+(s.y-c.y)*v.y<=far+8);
-    const to=hit?X.bodyOf(hit):{x:c.x+v.x*far,y:c.y+v.y*far};
+    const to=hit&&!free?X.bodyOf(hit):{x:c.x+v.x*far,y:c.y+v.y*far};
     if(hit&&mine(p)){ const dmg=Math.round(k.damage*X.power(p)*(timed&&it(k).damage||1));
       const st=stunFor(hit,slowed(hit)?k.stunBeatsSlowed:k.stunBeats);
       X.strike(hit,dmg,v.x,v.y,timed?"time":"chord",p,{knock:k.knock||3,stun:st});
+      if(free) for(const m of F.mons){ if(m===hit||m.dead||!X.inBox(X.bodyOf(m),box,8)) continue; X.strike(m,dmg,v.x,v.y,timed?"time":"chord",p,{knock:k.knock||3,stun:stunFor(m,k.stunBeats)}); }
       /* in time, the note rings on into the ones beside it */
       if(timed) for(const m of F.mons){ if(m===hit||m.dead||m.asleep) continue; const b=X.bodyOf(m); if(Math.hypot(b.x-to.x,b.y-to.y)>it(k).splash) continue; X.strike(m,0,0,0,"stun",p,{nostag:true,stun:stunFor(m,k.stunBeats)}); }
       if(timed) fx.hitStop(3); }
-    lines.push({kind:"squeal",x:c.x,y:c.y,ex:to.x,ey:to.y,dir:aimOf(p),seat:p.seat,hit:!!hit,timed,splash:timed?it(k).splash:0,t:0,life:24});
+    lines.push({kind:"squeal",x:c.x,y:c.y,ex:to.x,ey:to.y,dir:aimOf(p),seat:p.seat,hit:!!hit,free,timed,splash:timed?it(k).splash:0,t:0,life:24});
     SND.squeal(timed,!!hit); if(hit) fx.shake(v.x*2,v.y*2,5); if(w.onLine) w.onLine(p,box); played(p,k); }
   const it=k=>k.inTime||{};
 
   /* ----- Tongue Twister, let go: called by the charge in 54-kits.js ----- */
   function twister(p,H,lv,mul,one,at){ const v=vecOf(aimOf(p)), c=X.centre(p), reach=at(H.reach), dmg=Math.round(at(H.damage)*X.power(p)*mul), beats=at(H.slowBeats)+(one?H.slowBeatsCrit||0:0); let n=0;
     const inside=(q,pad)=>{ const a=(q.x-c.x)*v.x+(q.y-c.y)*v.y, b=Math.abs((q.x-c.x)*v.y-(q.y-c.y)*v.x); return a>=0&&a<=reach&&b<=H.widthAtEnd/2*Math.max(.25,a/reach)+pad; };
-    for(const m of F.mons){ if(m.dead||m.asleep||!inside(X.bodyOf(m),10)) continue; n++; if(mine(p)) X.strike(m,dmg,v.x,v.y,one?"time":"chord",p,{nostag:true,slow:beats}); }
+    for(const m of F.mons){ if(m.dead||m.asleep||!inside(X.bodyOf(m),10)) continue; n++; if(mine(p)) X.strike(m,dmg,v.x,v.y,one?"time":"chord",p,{nostag:true,slow:beats,fam:H.family}); }
     pop(F.shots,s=>inside(s,8));
     lines.push({kind:"spray",x:c.x,y:c.y,dir:aimOf(p),seat:p.seat,reach,wide:H.widthAtEnd,lv,one,t:0,life:20+lv*4});
     SND.twister(lv,one); return n; }
@@ -6275,34 +6448,133 @@ function makeAugieMoves(X,T){
     lines.push({kind:"hammer",n,x:c.x,y:c.y,r,seat:p.seat,t:0,life:n===1?22:28}); SND.hammer(n); if(n===2) fx.shake(0,3,5);
     if(w.onLine) w.onLine(p,[c.x-r,c.y-r,c.x+r,c.y+r]); }
 
-  /* ----- Double Time: two hops, untouchable in the air (hurt() and touch() in 52-fight.js) ----- */
-  function hops(p,k,stamp,judged){ const v=vecOf(goWay(p)), timed=judge(p,k,stamp,judged); p.cd.d=k.cooldown||90;
-    const h={k,timed,half:Math.floor(k.steps/2),n:0};
-    p.dash={left:k.steps,vx:v.x*k.distance/k.steps,vy:v.y*k.distance/k.steps,id:F.tid++,trail:[],dmg:0,hop:h};
-    hopping.set(p,h); SND.hop(0); played(p,k); }
-  function touchdown(p,h){ const k=h.k, c=X.centre(p), beats=k.slowBeats+(h.timed?it(k).slowBeats||0:0); h.n++;
-    for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), d=Math.hypot(b.x-c.x,b.y-c.y); if(d>k.radius||!mine(p)) continue; X.strike(m,0,0,0,"slow",p,{nostag:true,slow:beats}); }
-    lines.push({kind:"hop",x:p.x,y:p.y,r:k.radius,seat:p.seat,timed:h.timed,t:0,life:14}); SND.hop(h.n); }
+  /* ----- Palm Mute: the hand comes down on the strings and everything stops (Dana, 22 Dec 2026: "not everyone should have a
+     movement ability"). It shuts off whatever is winding up within reach, near or beside him; and for a moment after, an attack
+     that would have hit him does not, wherever it came from. Either way the attacker is stunned, the mute is ready again at once,
+     and his next Pinch Squeal is free and goes through everyone. ----- */
+  const HOT={wind:1,aim:1,charge:1,strike:1,swoop:1};
+  function mute(p,k,stamp,judged){ const timed=judged==null?X.inTime(stamp):!!judged, c=X.centre(p); p.cd.d=k.cooldown||90;
+    p.muteT=timed?k.windowInTime:k.window; p.muteK=k; p.swing=8; let n=0;
+    for(const m of F.mons){ if(m.dead||m.asleep||!(HOT[m.st]||m.tell>0)) continue; const b=X.bodyOf(m); if(Math.hypot(b.x-c.x,b.y-c.y)>k.radius) continue; n++; stop(p,k,m); }
+    pop(F.shots,s=>{ if(Math.hypot(s.x-c.x,s.y-c.y)>k.radius) return false; n++; return true; });
+    lines.push({kind:"mute",x:c.x,y:c.y,r:k.radius,seat:p.seat,timed,t:0,life:18}); SND.mute(timed,n>0); played(p,k); if(n) won(p,k); }
+  function stop(p,k,m){ const c=X.centre(p), b=X.bodyOf(m), d=Math.hypot(b.x-c.x,b.y-c.y)||1;
+    if(mine(p)) X.strike(m,Math.round(k.damage*X.power(p)),(b.x-c.x)/d,(b.y-c.y)/d,"time",p,{knock:2,stun:stunFor(m,k.stunBeats)});
+    lines.push({kind:"cut",x:b.x,y:b.y,sx:c.x,sy:c.y,seat:p.seat,dir:"down",t:0,life:20}); }
+  function won(p,k){ if(p.muteWon===S.t) return; p.muteWon=S.t; p.muteT=0; p.inv=Math.max(p.inv,16); p.cd.d=Math.min(p.cd.d,k.cooldownAgain); p.freeT=S.t+stepsOf(k.freeBeats);
+    if(mine(p)){ X.addEnergy(p,k.energy); X.addHype(k.hype,p); } fx.pop(p.x,p.y-66,"Muted!",C.gold,TS+1); fx.hitStop(4); }
+  /* hurt() in 52-fight.js asks, before anything lands: was he waiting for it? */
+  function caught(p,x,y,cause){ if(!(p.muteT>0)||!p.muteK) return false; const k=p.muteK; let hit=null, bd=260;
+    for(const m of F.mons){ if(m.dead||m.asleep||m.kind!==cause) continue; const b=X.bodyOf(m), d=Math.hypot(b.x-x,b.y-y); if(d<bd){ bd=d; hit=m; } }
+    if(hit) stop(p,k,hit); SND.mute(true,true); won(p,k); return true; }
+  const freeNow=p=>(p.freeT||0)>S.t;
 
   function step(){
     for(const [p,c] of hammers){ if(p.down||p.hp<=0||!S.players.includes(p)){ hammers.delete(p); continue; }
       if(posNow()>=c.due){ hammers.delete(p); ring(p,c.k,c.r,2); } }
-    for(const [p,h] of hopping){ if(p.down||p.hp<=0||!S.players.includes(p)){ hopping.delete(p); continue; }
-      if(p.dash&&p.dash.hop===h){ if(h.n===0&&p.dash.left<=h.half) touchdown(p,h); }
-      else { hopping.delete(p); touchdown(p,h); } }
+    for(const p of S.players) if(p.muteT>0) p.muteT--;
     for(let i=lines.length-1;i>=0;i--) if(++lines[i].t>=lines[i].life) lines.splice(i,1); }
-  function reset(){ lines.length=0; hammers.clear(); hopping.clear(); }
+  function reset(){ lines.length=0; hammers.clear(); for(const p of S.players) p.muteT=p.freeT=0; }
 
   /* ----- drawing: what lies ahead of an up-facing Augie, and every ring round him, goes behind the body ----- */
-  const behind=e=>e.kind==="hammer"||e.kind==="hop"||upWay(e.dir);
+  const behind=e=>e.kind==="hammer"||e.kind==="mute"||(e.kind!=="cut"&&upWay(e.dir));
   const owner=e=>S.players.find(q=>q.seat===e.seat);
   function drawOne(g,e,cam){ const q=calm();
     if(e.kind==="squeal") StageFX.squeal(g,e,cam,q); else if(e.kind==="spray") StageFX.spray(g,e,cam,q,TWIST);
-    else if(e.kind==="hammer") StageFX.hammer(g,e,cam,q,owner(e)); else StageFX.hop(g,e,cam,q); }
+    else if(e.kind==="hammer") StageFX.hammer(g,e,cam,q,owner(e)); else if(e.kind==="cut") StageFX.muteCut(g,e,cam,q); else StageFX.mute(g,e,cam,q,owner(e)); }
   function collectBehind(list,cam){ for(const e of lines) if(behind(e)){ const p=owner(e); list.push({y:(p?p.y:e.y)-.01,kind:2,draw:g=>drawOne(g,e,cam)}); } }
   function drawOver(g,cam){ for(const e of lines) if(!behind(e)) drawOne(g,e,cam);
-    for(const e of lines) if(e.kind==="hammer"){ const p=owner(e); if(p) StageFX.pips(g,p,e,cam,calm()); } }
-  return { squeal, twister, hammer, hops, step, reset, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind+(e.n||"")), hammers:hammers.size, hopping:hopping.size }), mint };
+    for(const e of lines) if(e.kind==="hammer"){ const p=owner(e); if(p) StageFX.pips(g,p,e,cam,calm()); }
+    for(const p of S.players) if(!p.down&&(p.muteT>0||freeNow(p))) StageFX.muteSign(g,p,freeNow(p),cam,calm(),S.t); }
+  return { squeal, twister, hammer, mute, caught, step, reset, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind+(e.n||"")), hammers:hammers.size }), mint };
+}
+
+/* ===== 53-dana.js ===== */
+/* ---------- Dana: the shredder ----------
+   Design: docs/dana.md. One barefoot move (the Dash); everything else is the guitar (Dana, 22 Dec 2026).
+     A        Strum          close: in time it lays Shred
+     B tap    Power Chord    far: a line that rips the Shred off whatever it goes through
+     B hold   Let It Ring    the same, bigger each beat, beard up
+     C        Tapping Solo   he plays it: for a bar, every tap of C (or A) is a note. On an eighth note it is hot: the solo climbs,
+                             and close up it Shreds. On the last beat the string bends, and everything he built comes off at once
+     V        Barefoot Dash  works in the middle of a solo without ending it
+   A note finds its own monster: the one he is on, else the nearest one ahead. Close up it slashes, further off it flies.
+   He rides on the attack tiers (54-kits.js). A partner's taps are replayed here for show; only Dana's own phone deals hits. */
+SKILL_KINDS.push("solo");
+
+function makeDanaMoves(X,T){
+  const { S, F, clock, calm, fx, SND, w }=X, { stepsOf, posNow, posAt, going, local, setCd }=T;
+  const lines=[], mine=p=>!p.remote;
+  const bpm=()=>going()&&clock.bpm()?clock.bpm():120;
+  const total=s=>Math.round((s.end-s.from)*2);
+
+  function start(p,k,stamp){
+    if(p.energy<(k.cost||0)&&!p.remote){ X.refuse(p); if(local(p)) w.toast("Not enough energy for "+k.name+".",false,true); return; }
+    p.energy=Math.max(0,p.energy-(k.cost||0));
+    const from=Math.round(posAt(stamp)*2)/2;                            // it starts on the eighth note he pressed on and ends on a beat
+    p.solo={ k, from, end:Math.ceil(from)+k.beats, t0:S.t, heat:0, best:0, n:0, slot:null, fill:0, marks:[], last:-99, tg:null, hp:p.hp };
+    p.anim={k:k.id,t0:S.t}; p.kact=k.id; p.cd.c=0;
+    fx.ring(p.x,p.y-10,"#ff7a1a",18,6,34,()=>p.y-.01); SND.soloStart();
+    if(!(w.noLoud&&w.noLoud())) X.loud(k.loud||0,p); X.coach(k.id,p); tap(p,stamp); }
+
+  /* who the next note goes to: whoever is at arm's length, else the nearest ahead; it stays on the one it was on */
+  function target(p){ const s=p.solo, k=s.k, c=X.centre(p), v=vecOf(aimOf(p)); let best=null, bd=1e9;
+    for(const m of F.mons){ if(m.dead||m.asleep) continue; const b=X.bodyOf(m), dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1; if(d>k.reach) continue;
+      const near=d<=k.close; if(!near&&(dx*v.x+dy*v.y)/d<.35) continue;
+      const score=d+(near?0:60)-(m===s.tg?36:0); if(score<bd){ bd=score; best=m; } }
+    return s.tg=best; }
+
+  /* one tap is one note */
+  function tap(p,stamp){ const s=p.solo, k=s.k; if(S.t-s.last<k.gap) return; s.last=S.t; s.n++;
+    const pos=posAt(stamp), slot=Math.round(pos*2), off=Math.abs(pos*2-slot)/2*60000/bpm(), i=slot-s.from*2;
+    /* one filler between two hot notes is a run of sixteenths; more is mashing, and that eighth is lost */
+    const land=slot!==s.slot&&i>=0&&i<total(s)&&(!going()||off<=(S.set.wide?k.windowWide:k.window)), hot=land&&s.fill<=k.fillers; if(land){ s.slot=slot; s.fill=0; } else s.fill++;
+    if(hot){ s.marks[i]=1; s.heat=Math.min(k.heatMax,s.heat+1); s.best=Math.max(s.best,s.heat); if(local(p)) F.ringFlash=4; }
+    const c=X.centre(p), v=vecOf(aimOf(p)), m=target(p), b=m?X.bodyOf(m):{x:c.x+v.x*k.reach*.8,y:c.y+v.y*k.reach*.8}, dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1, close=!!m&&d<=k.close, N=k.note;
+    if(m&&!p.walking&&!p.dash&&mine(p)&&(dx*v.x+dy*v.y)/d<.5){ p.facing=Math.abs(dx)>=Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"); p.aim=null; }   // standing still, he turns to whoever he is playing at
+    if(m&&mine(p)){ const dmg=Math.max(1,Math.round((close?N.close:N.far)*(hot?1:N.filler)*X.power(p)));
+      X.strike(m,dmg,dx/d,dy/d,hot?"time":"basic",p,{nostag:true,knock:0,status:hot&&close?"shredded":null,smax:k.stack});
+      if(hot) X.addHype(k.hype,p); }
+    for(const q of F.shots) if(!q.dead&&!q.friendly&&Math.hypot(q.x-c.x,q.y-c.y)<k.close){ q.dead=true; SND.pop(); fx.burst(q.x,q.y,5,C.text,1.5,"square",12); }   // a wave that comes close is swatted out of the air
+    lines.push({kind:close?"slash":"fly",x:c.x,y:c.y,ex:b.x,ey:b.y,dir:aimOf(p),seat:p.seat,heat:s.heat,hot,hit:!!m,n:s.n,t:0,life:close?11:15});
+    SND.tapNote(s.heat,hot,close); if(hot&&s.heat===k.heatMax&&s.best===s.heat&&!s.full){ s.full=true; if(local(p)) fx.pop(p.x,p.y-94,"On fire!",C.gold,TS+1); fx.ring(p.x,p.y-10,C.gold,22,8,46,()=>p.y-.01); } }
+
+  /* the last note: the string bends up and lets go. It takes the Shred with it, and hurts more if the monster cannot move */
+  function finale(p){ const s=p.solo, k=s.k, E=k.end, c=X.centre(p), v=vecOf(aimOf(p)), m=target(p); p.solo=null;
+    const stacks=m&&m.shred?m.shred.n:0, held=!!m&&m.stun>0, b=m?X.bodyOf(m):{x:c.x+v.x*k.reach*.7,y:c.y+v.y*k.reach*.7}, dx=b.x-c.x, dy=b.y-c.y, d=Math.hypot(dx,dy)||1;
+    const big=s.heat>=k.heatMax-1;
+    if(m&&mine(p)){ X.strike(m,Math.round((E.damage+E.heat*s.heat+E.shred*stacks)*(held?E.stunned:1)*X.power(p)),dx/d,dy/d,"time",p,{knock:E.knock,rip:1}); }
+    if(m&&!calm().motion) fx.hitStop(big?6:3); fx.shake(dx/d*(big?5:3),dy/d*(big?5:3),big?12:7);
+    if(big) fx.pop(p.x,p.y-94,s.heat>=k.heatMax?"Perfect solo!":"What a solo!",C.gold,TS+1); else if(held) fx.pop(b.x,b.y-40,"Wide open!",C.gold,TS);
+    lines.push({kind:"rip",x:c.x,y:c.y,ex:b.x,ey:b.y,dir:aimOf(p),seat:p.seat,heat:s.heat,stacks,hit:!!m,big,t:0,life:30});
+    p.anim={k:k.id+"_go",t0:S.t}; p.kact=k.id+"_go"; p.kslow=null; p.busy=stepsOf(.5); setCd(p,"c",stepsOf(k.cooldownBeats)); p.lastSolo={heat:s.heat,n:s.n,stacks,held,hit:!!m};
+    SND.soloEnd(s.heat,!!m); }
+
+  /* while he solos this has the buttons: C and A are notes, B ends it early. True when it took them */
+  function play(p,pr){ const s=p.solo; if(!s) return false;
+    if("b" in pr){ s.end=posNow(); return true; }
+    if("c" in pr) tap(p,pr.c); else if("a" in pr) tap(p,pr.a);
+    p.kslow=s.k.walk; return true; }
+
+  /* Shred torn off (the wire says so with every rip): shards fly, on every phone */
+  function ripped(m,b,n){ for(let i=0;i<n;i++) lines.push({kind:"shard",x:b.x,y:b.y,n:i,of:n,dir:"down",t:-i*2,life:18}); SND.shredRip(n); }
+
+  function step(){
+    for(const p of S.players){ const s=p.solo; if(!s) continue; if(p.down||p.hp<=0){ p.solo=null; p.kslow=null; continue; }
+      if(p.hp<s.hp){ s.heat=s.heat>>1; if(local(p)) fx.pop(p.x,p.y-94,"Missed a note!",C.cream,TS); } s.hp=p.hp;
+      if(!p.anim||p.anim.k!==s.k.id){ if(!p.dash) p.anim={k:s.k.id,t0:S.t}; }
+      if(posNow()>=s.end) finale(p); }
+    for(let i=lines.length-1;i>=0;i--) if(++lines[i].t>=lines[i].life) lines.splice(i,1); }
+  function reset(){ lines.length=0; for(const p of S.players) p.solo=null; }
+
+  /* ----- drawing ----- */
+  const owner=e=>S.players.find(q=>q.seat===e.seat), behind=e=>e.kind!=="shard"&&upWay(e.dir);
+  function drawOne(g,e,cam){ const q=calm(); if(e.kind==="fly") StageFX.tapFly(g,e,cam,q); else if(e.kind==="slash") StageFX.tapSlash(g,e,cam,q); else if(e.kind==="rip") StageFX.stringRip(g,e,cam,q); else if(e.t>=0) StageFX.shard(g,e,cam,q); }
+  function collectBehind(list,cam){ for(const p of S.players) if(p.solo) list.push({y:p.y-.02,kind:2,draw:g=>StageFX.soloAura(g,p,p.solo,cam,calm(),S.t)});
+    for(const e of lines) if(behind(e)){ const p=owner(e); list.push({y:(p?p.y:e.y)-.01,kind:2,draw:g=>drawOne(g,e,cam)}); } }
+  function drawOver(g,cam){ for(const e of lines) if(!behind(e)) drawOne(g,e,cam);
+    for(const p of S.players) if(p.solo&&local(p)) StageFX.soloLane(g,p,p.solo,total(p.solo),(posNow()-p.solo.from)*2,cam,calm()); }
+  return { start, tap, play, step, reset, ripped, collectBehind, drawOver, state:()=>({ lines:lines.map(e=>e.kind) }) };
 }
 
 /* ===== 53-josh.js ===== */
@@ -6311,10 +6583,12 @@ function makeAugieMoves(X,T){
 const JoshBass=(()=>{
 // Distances are world pixels. Durations and cooldowns are musical beats.
 const moves = {
-  a: { name: "Finger Fury", cost: 0, cooldown: .5, loud: 2, damage: 4, range: 120, width: 14, notes: 3, spacing: .125 },
+  a: { name: "Finger Fury", cost: 0, cooldown: .5, loud: 2, damage: 4, range: 120, width: 14, notes: 3, spacing: .125, slap: 38, slapDamage: 2.5, slapKnock: 8 },
   b: { name: "Bass Fishing", cost: 20, cooldown: 3, loud: 6, damage: 16, range: 172, width: 18, reel: 8, stop: 24 },
-  c: { name: "Gravity Groove", cost: 25, cooldown: 8, loud: 10, damage: 14, range: 56, radius: 84, duration: 2, pull: 2 },
-  d: { name: "Fret Train", cost: 0, cooldown: 4, loud: 6, damage: 12, range: 96, width: 22, speed: 8, launch: 9 }
+  c: { name: "Gravity Groove", cost: 25, cooldown: 8, loud: 10, damage: 14, range: 56, radius: 84, duration: 2, pull: 2, spread: true },
+  // Hold the Low End (22 Dec 2026, in place of Fret Train): he plants, blocks for himself and whoever is close, then drops it.
+  // per: what each hit he blocked adds, up to most. The drop lands by itself after hold beats, or on the next press.
+  d: { name: "Hold the Low End", cost: 0, cooldown: 6, loud: 8, damage: 16, range: 84, width: 0, shelter: 52, per: 7, most: 4, wider: 8, knock: 12, hold: 2 }
 };
 const D=Math.SQRT1_2;
 const axes = { left: [-1,0], right: [1,0], up: [0,-1], down: [0,1], "up-left": [-D,-D], "up-right": [D,-D], "down-left": [-D,D], "down-right": [D,D] };
@@ -6328,7 +6602,7 @@ const alive = m => !m.dead && !m.asleep;
 // One controller per local player. The world owns energy regeneration and pause.
 // Pass the real fight interface so kills, damage modifiers and loudness use normal rules.
 function makeJoshKit({ player: p, fight, free, bpm, stats, cue=()=>{} }) {
-  let beat = 0, burst, hook, well, train;
+  let beat = 0, burst, hook, well, hold;
   const ready = {a:0,b:0,c:0,d:0};
   const cooldown = key => Math.max(0,ready[key]-beat);
 
@@ -6369,17 +6643,28 @@ function makeJoshKit({ player: p, fight, free, bpm, stats, cue=()=>{} }) {
   function notes() {
     while(burst && beat+1e-8>=burst.next){
       const m=target(burst.move,burst.dir);
-      if(m) hit(m,burst);
-      cue("note",burst,m);
+      // Up close the third note is a slap: the melee side of a ranged riff.
+      const slap=!!m&&burst.left===1&&distance(p,m)<=burst.move.slap;
+      if(slap) hit(m,{...burst,move:{...burst.move,damage:burst.move.damage*burst.move.slapDamage}},{knock:burst.move.slapKnock},burst.dir);
+      else if(m) hit(m,burst);
+      cue(slap?"slap":"note",burst,m);
       burst.next+=burst.move.spacing;
       if(--burst.left===0) burst=null;
     }
   }
   function press(key,stamp,timed) {
-    const move={...moves[key]}, dir=key==="d"&&p.walking&&p.wayV||axis(look(p));   // the train runs the way he is walking, diagonals too
-    if(stats) for(const k of ["damage","cost","range","width"]) if(Number.isFinite(stats[key][k])) move[k]=stats[key][k];
-    if(!Object.hasOwn(ready,key)||!dir||p.down||p.hp<=0||train||cooldown(key)>1e-8||p.energy<move.cost) return false;
+    const move={...moves[key]}, dir=axis(look(p));
+    if(stats){
+      for(const k of ["damage","cost","range","width","shelter","per","most","knock"]) if(Number.isFinite(stats[key][k])) move[k]=stats[key][k];
+      if(stats[key].slap) Object.assign(move,{slap:stats[key].slap.reach,slapDamage:stats[key].slap.damage,slapKnock:stats[key].slap.knock});
+      if(stats[key].holdBeats) move.hold=stats[key].holdBeats;
+    }
+    if(!Object.hasOwn(ready,key)||!dir||p.down||p.hp<=0||(hold&&key!=="d")||cooldown(key)>1e-8||p.energy<move.cost) return false;
     if(key!=="d" && (hook||burst)) return false;
+    if(key==="d"&&hold){                                              // a second press drops it: on the beat it lands harder
+      if(beat-hold.from<.4) return false;
+      drop(timed??fight.inTime(stamp)); return true;
+    }
     const cast={move,dir,facing:look(p),timed:timed??fight.inTime(stamp)};
     const [vx,vy]=dir;
     if(key==="b"){
@@ -6393,42 +6678,39 @@ function makeJoshKit({ player: p, fight, free, bpm, stats, cue=()=>{} }) {
       travel(point,vx*move.range,vy*move.range);
       well={...cast,...point,progress:0,end:beat+move.duration};
     } else if(key==="d"){
-      if(!free(p.x+vx,p.y+vy)) return false;
       burst=hook=null;
-      train={...cast,remaining:move.range,cargo:new Set(),heavy:new Set()};
-      p.inv=Math.max(p.inv||0,Math.ceil(move.range/move.speed));
+      p.lowEnd={r:move.shelter,blocks:0,from:beat,wide:move.range};
+      hold={...cast,from:beat,end:beat+move.hold,shield:p.lowEnd};
+      cue("brace",hold);
+      p.joshAction={key,dir:p.facing,aim:look(p),way:look(p),t:0,duration:Math.ceil(move.hold*3600/bpm())+2};
+      p.joshMoving=true;
+      p.energy-=move.cost;
+      fight.loud(move.loud,p);
+      return true;                                                    // it waits from the moment it is dropped
     } else {
       burst={...cast,next:beat,left:move.notes};
       notes();
     }
     const pluckSteps=3600/(8*bpm());
-    p.joshAction={key,dir:p.facing,aim:look(p),way:key==="d"&&p.walking&&p.way||look(p),t:0,duration:{a:Math.max(12,Math.ceil(pluckSteps*3)+1),b:22,c:24,d:14}[key]};
-    p.joshMoving=!!(train||hook?.m.big);
+    p.joshAction={key,dir:p.facing,aim:look(p),way:look(p),t:0,duration:{a:Math.max(12,Math.ceil(pluckSteps*3)+1),b:22,c:24}[key]};
+    p.joshMoving=!!(hold||hook?.m.big);
     p.energy-=move.cost; ready[key]=beat+move.cooldown;
     fight.loud(move.loud,p);
     return true;
   }
-  function rush() {
-    const {move,dir,cargo,heavy}=train, [vx,vy]=dir;
-    const x=p.x,y=p.y, advance=Math.min(train.remaining,move.speed);
-    const open=travel(p,vx*advance,vy*advance);
-    train.remaining-=advance;
-    for(const m of cargo) if(alive(m)&&!travel(m,p.x-x,p.y-y)) cargo.delete(m);
+  // Let go: everything he soaked up goes back out through the floor. Heavy enemies take it but keep their ground.
+  function drop(timed) {
+    const {move,shield}=hold, n=Math.min(move.most,shield.blocks), range=move.range+move.wider*n;
+    const cast={...hold,timed,blocks:n,range,x:p.x,y:p.y,move:{...move,damage:move.damage+move.per*n}};
+    hold=null; p.lowEnd=null; ready.d=beat+move.cooldown;
     for(const m of fight.mons()){
-      if(!alive(m)||distance(m,p)>move.width||!clear(p,m)) continue;
-      if(m.big){
-        // Heavy enemies take the impact once but stay planted.
-        if(!heavy.has(m)){ heavy.add(m); hit(m,train); }
-      } else if(!cargo.has(m)){
-        cargo.add(m);
-        m.stun=Math.max(m.stun||0,Math.ceil(train.remaining/move.speed)+2);
-      }
+      const d=distance(p,m);
+      if(!alive(m)||d>range||!clear(p,m)) continue;
+      hit(m,cast,m.big?{nostag:true}:{knock:move.knock+n},[(m.x-p.x)/(d||1),(m.y-p.y)/(d||1)]);
     }
-    if(open&&train.remaining>0) return;
-    for(const m of cargo) if(alive(m)) hit(m,train,{knock:move.launch},dir);
-    cue("stop",train);
-    train=null;
-    if(p.x%1||p.y%1){ const x=Math.round(p.x), y=Math.round(p.y); if(free(x,y)){ p.x=x; p.y=y; } else { p.x=Math.floor(p.x); p.y=Math.floor(p.y); if(!free(p.x,p.y)){ p.x=x; p.y=y; } } }
+    p.inv=Math.max(p.inv||0,14);
+    p.joshAction={key:"d",rel:true,dir:p.facing,aim:look(p),way:look(p),t:0,duration:20};
+    cue("drop",cast);
   }
   function step() {
     beat+=bpm()/3600; // 60 simulation steps per second
@@ -6440,20 +6722,24 @@ function makeJoshKit({ player: p, fight, free, bpm, stats, cue=()=>{} }) {
     }
     if(well){
       well.progress=1-(well.end-beat)/well.move.duration;
-      const finish=beat+1e-8>=well.end;
+      const finish=beat+1e-8>=well.end, caught=[];
       for(const m of fight.mons()){
         if(!alive(m)||distance(well,m)>well.move.radius||!clear(well,m)) continue;
-        if(!m.big&&!train?.cargo.has(m)) toward(m,well,well.move.pull);
-        if(finish) hit(m,well);
+        if(!m.big) toward(m,well,well.move.pull);
+        if(finish) caught.push(m);
       }
+      // Dana's Shred is catching: one Shredded monster in the pile and they all are.
+      const shred=well.move.spread?Math.max(0,...caught.map(m=>m.shred?.n||0)):0;
+      for(const m of caught) hit(m,well,shred&&!m.shred?{nostag:true,status:"shredded",smax:1}:{nostag:true});
+      if(shred&&caught.length>1) cue("spread",well);
       if(finish){ cue("collapse",well); well=null; }
     }
-    if(train) rush();
-    p.joshMoving=!!(train||hook?.m.big);
+    if(hold&&beat+1e-8>=hold.end) drop(!!hold.timed);                 // started on the beat, it lands on the beat
+    p.joshMoving=!!(hold||hook?.m.big);
     if(p.joshAction&&++p.joshAction.t>=p.joshAction.duration) p.joshAction=null;
   }
-  function cancel(){ burst=hook=well=train=null; p.joshMoving=false; p.joshAction=null; }
-  return {press,step,cancel,cooldown,field:()=>well,tether:()=>hook?.m,controlsMovement:()=>!!(train||hook?.m.big)};
+  function cancel(){ burst=hook=well=hold=null; p.lowEnd=null; p.joshMoving=false; p.joshAction=null; }
+  return {press,step,cancel,cooldown,field:()=>well,tether:()=>hook?.m,holding:()=>hold,controlsMovement:()=>!!(hold||hook?.m.big)};
 }
 
 return {moves,makeJoshKit};
@@ -6469,16 +6755,17 @@ function makeBassFight(X){
   function create(p){
     const remote=!!p.remote, actor=remote?{...p}:p;
     const K=kit(p), stats={a:K.basic,b:K.skills[0],c:K.skills[1],d:K.skills[2]};
-    const rays=[], trail=[];
+    const rays=[], waves=[];
     let tether=null;
     function cue(kind,cast,m){
       const color=cast.timed?C.gold:pink;
-      if(kind==="note"||kind==="hook"){
+      if(kind==="note"||kind==="slap"||kind==="hook"){
+        const slap=kind==="slap"; if(slap) kind="note";
         const [vx,vy]=cast.dir, x=actor.x,y=actor.y-14;
         const end=m?X.bodyOf(m):{x:x+vx*cast.move.range,y:y+vy*cast.move.range};
         if(kind==="note"){
-          rays.push({x,y,ex:end.x,ey:end.y,t:0,color,dir:cast.facing,hit:!!m,note:cast.move.notes-cast.left});
-          SND.bassFury(cast.move.notes-cast.left,cast.timed);
+          rays.push({x,y,ex:end.x,ey:end.y,t:0,color,dir:cast.facing,hit:!!m,note:cast.move.notes-cast.left,slap});
+          if(slap){ SND.bassSlap(cast.timed); fx.shake(vx*2,vy*2,4); } else SND.bassFury(cast.move.notes-cast.left,cast.timed);
           if(cast.left===cast.move.notes&&!remote){
             F.strums++;
             const box=X.front(actor,cast.move.range,cast.move.width*2);
@@ -6501,9 +6788,18 @@ function makeBassFight(X){
         fx.ring(cast.x,cast.y,color,16,5,32);
         fx.burst(cast.x,cast.y,12,color,2,"square",14);
         SND.bassCollapse();
-      } else if(kind==="stop"){
-        fx.burst(actor.x,actor.y-6,8,pink,2,"square",12);
-        SND.bassStop();
+      } else if(kind==="brace"){
+        waves.push({kind:"brace",x:actor.x,y:actor.y,r:cast.move.shelter,t:0,life:14,color});
+        SND.lowHold();
+      } else if(kind==="spread"){
+        fx.pop(cast.x,cast.y-40,"Shred spreads!",FAMILY.STRINGS.color,TS);
+      } else if(kind==="drop"){
+        waves.push({kind:"drop",x:cast.x,y:cast.y,r:cast.range,n:cast.blocks,t:0,life:30,color});
+        for(const sh of F.shots) if(!sh.dead&&!sh.friendly&&Math.hypot(sh.x-cast.x,sh.y-cast.y)<cast.range){ sh.dead=true; fx.burst(sh.x,sh.y,5,C.text,1.5,"square",12); }
+        fx.shake(0,4+cast.blocks,8+cast.blocks*2); fx.hitStop(cast.timed||cast.blocks>1?5:3);
+        fx.pop(cast.x,cast.y-66,cast.blocks>=cast.move.most?"Bring the house down!":cast.timed?"On the one!":"Drop!",cast.timed||cast.blocks?C.gold:C.cream,TS+(cast.blocks>1?1:0));
+        SND.lowDrop(cast.blocks,cast.timed);
+        p.cd.d=(p.cdMax||(p.cdMax={})).d=Math.round(controller.cooldown("d")*3600/bpm());
       }
     }
     const controller=JoshBass.makeJoshKit({
@@ -6518,15 +6814,21 @@ function makeBassFight(X){
       const pr=rec.press||{};
       if(p.down||p.hp<=0) return;
       if(remote) Object.assign(actor,{x:p.x,y:p.y,facing:p.facing,aim:p.aim,energy:100,hp:p.hp,down:p.down});
+      const held=!!controller.holding();
       if("e" in pr) X.everybody(p);
       for(const key of ["d","b","c","a"]) if(key in pr){
         const timed=rec.timed?.[key]??X.inTime(pr[key]);
         if(!controller.press(key,pr[key],timed)){
           if(!remote){
             X.refuse(p);
-            if(key==="b"&&controller.cooldown(key)<=0&&p.energy>=stats.b.cost&&!p.joshMoving)
+            if(key==="b"&&!held&&controller.cooldown(key)<=0&&p.energy>=stats.b.cost&&!p.joshMoving)
               w.toast("Face an enemy to hook it.",false,true);
           }
+          return;
+        }
+        if(key==="d"&&(held||controller.holding())){                    // planted, or dropped: the wait starts at the drop
+          if(timed&&!remote){ F.ringFlash=8; SND.inTime(); }
+          if(!held&&!remote){ X.coach(stats.d.id,p); if(X.NET()) X.emit("sk",{by:p.seat,sk:stats.d.id,kind:stats.d.kind,ob:clock.going()?Math.round(clock.beatAt(X.vnow())):null}); }
           return;
         }
         const steps=Math.round(controller.cooldown(key)*3600/bpm());
@@ -6534,7 +6836,6 @@ function makeBassFight(X){
         if(timed&&!remote){ F.ringFlash=8; SND.inTime(); }
         if(key==="b") SND.bassHook(timed);
         if(key==="c") SND.bassGravity();
-        if(key==="d") SND.bassTrain();
         if(!remote&&key!=="a"){
           const sk=stats[key];
           X.coach(sk.id,p);
@@ -6546,27 +6847,41 @@ function makeBassFight(X){
     }
     function step(){
       if(remote){ actor.hp=p.hp; actor.down=p.down; }
-      if(actor.joshAction?.key==="d"&&!calm().motion) trail.unshift({x:p.x,y:p.y-4,dir:actor.joshAction.way||actor.joshAction.dir,t:0});
       controller.step();
-      if(remote) p.joshAction=actor.joshAction;
+      if(remote){ p.joshAction=actor.joshAction; p.lowEnd=actor.lowEnd; }
       if(tether){ tether.age++; const m=controller.tether(); if(m) Object.assign(tether,X.bodyOf(m)); else if(++tether.t>6) tether=null; }
-      for(const list of [trail,rays]) for(let i=list.length-1;i>=0;i--) if(++list[i].t>8) list.splice(i,1);
+      for(let i=rays.length-1;i>=0;i--) if(++rays[i].t>(rays[i].slap?12:8)) rays.splice(i,1);
+      for(let i=waves.length-1;i>=0;i--) if(++waves[i].t>=waves[i].life) waves.splice(i,1);
       for(const key of Object.keys(stats)) p.cd[key]=Math.max(0,Math.round(controller.cooldown(key)*3600/bpm()));
     }
     function draw(g,cam,behind){
       const z=controller.field(), quiet=calm();
       if(behind){
         if(z) StageFX.groove(g,z,cam,quiet);
-        StageFX.train(g,trail,cam,quiet);
+        for(const e of waves) StageFX.lowWave(g,e,cam,quiet);
+        if(p.lowEnd) StageFX.lowEnd(g,p,p.lowEnd,cam,quiet,S.t);
       }
       // A note can still be ringing after a turn. Keep each effect on its
       // original side of the body rather than borrowing the next cast's facing.
-      for(const ray of rays) if(upWay(ray.dir)===behind) StageFX.pluck(g,ray,cam,quiet);
+      for(const ray of rays) if(upWay(ray.dir)===behind) (ray.slap?StageFX.slap:StageFX.pluck)(g,ray,cam,quiet);
       if(tether&&upWay(tether.dir)===behind) StageFX.hook(g,p,tether,cam,quiet);
     }
-    return {act,step,draw,cancel(){ controller.cancel(); p.joshAction=null; }};
+    return {act,step,draw,cancel(){ controller.cancel(); p.joshAction=null; p.lowEnd=null; }};
   }
   return {
+    /* something is about to hurt p: is a Josh holding the low end, p himself or one close enough to stand behind? */
+    shelter(p,x,y){
+      for(const q of S.players){
+        const E=q.lowEnd;
+        if(!E||q.down||(q!==p&&Math.hypot(q.x-p.x,q.y-p.y)>E.r)) continue;
+        E.blocks++; E.hitT=S.t; p.inv=Math.max(p.inv||0,20);
+        X.addHype(3,p); SND.lowBlock(E.blocks);
+        fx.burst(p.x+Math.sign(x-p.x)*14,p.y-16,7,C.gold,2.2,"square",14); fx.shake(Math.sign(p.x-x)*2,0,4);
+        fx.pop(q.x,q.y-66,E.blocks<5?"Held! x"+E.blocks:"Held!",C.gold,TS);
+        return true;
+      }
+      return false;
+    },
     act(p,rec){
       if(!active.has(p)) active.set(p,create(p));
       active.get(p).act(rec);
@@ -6638,7 +6953,7 @@ function makeMonMoves(X){
 
   /* the state a monster's body must be in to hurt: a state's name, "none", or null (any) */
   const only=(m,M)=>gentle(m,M)?null:own(M)?null:M.attack?(M.attack.kind==="ring"?"none":"strike"):M.only||null;
-  const inMove=p=>!!p.dash||!!p.joshMoving;
+  const inMove=p=>!!p.dash||(!!p.joshMoving&&!p.lowEnd);   /* holding the low end is taking it, not slipping it */
   /* a ring lands: every phone works out its own player. Called every step for every monster, whoever runs it. */
   function ring(m,M,players){ const A=M.attack; if(!A||A.kind!=="ring"||own(M)) return; if(m.st!=="strike"){ m.rang=0; return; } if(m.rang) return; m.rang=1;
     const x=m.x, y=m.y-4; fx.ring(x,y,FAMILY_COL(M),A.ring,4,16,m.y); if(!calm().motion) fx.burst(x,y,8,FAMILY_COL(M),2.4,"square",16,m.y);
@@ -6893,8 +7208,10 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
               let go on a beat and it lands, on beat one it crits, between beats it is half, before a full beat nothing fires.
               The charge ring sits just outside the beat ring: the gold arc is the charge, the white dot is now, the gold notch
               under the feet is beat one.
-     AREA     C (skills[1]).
-     MOVE     V (skills[2]): works any time, even during another move's beats, and cancels a charge.
+     C        skills[1]: the character's own specialty. The fan sings (heals), Dana solos (one monster), Josh gathers, Augie locks.
+     V        skills[2]: the character's own answer to danger, any time, even during another move's beats; it cancels a charge.
+              Dana and the fan get out, Josh stands and blocks, Augie shuts the attack off. (Dana, 22 Dec 2026: "not everyone should
+              have a movement ability not everyone should have aoe")
      FINISHER the character's own Everybody Now (data finisher).
    Moves cost beats: while a move's beats last no other attack starts (walking, the move and the finisher always work).
    A press up to the timing window early is taken, so a move pressed on the beat ends on a beat.
@@ -6902,21 +7219,17 @@ function makeRoadside(o){ const { S, L, map, KIT, R, fight, fx, SND, calm, sheet
    This file only adds: it is reached through marked hooks ("kits hook") in 20-input.js, 50-world.js, 52-fight.js and
    60-shell.js, listed in docs/tech.md section 16. Nothing here reads the wall clock: musical time is the beat clock,
    everything else is logic steps. Numbers are in data/characters.json; the design is studio/design/attack-tiers.json. */
-SKILL_KINDS.push("shove","stomp");                                   /* kits hook: the two new kinds (Mosh, Barefoot Stomp) */
+SKILL_KINDS.push("shove","anchor");                                   /* kits hook: Mosh, and Josh's Hold the Low End (53-josh.js) */
 /* kits hook, through the key registry (18-keys.js, slice-05): the attack tiers ride on the same buttons for everybody, so the
    buttons take the tiers' names, and J K L ; are their second keys beside Z Q E R (rebindable on the Controls screen) */
 keyAction("a","Light attack (the fan: hold for a steady stream), and OK in menus",["KeyZ","Enter"],"Fight",{short:"Attack, OK",pad:[0],also:["NumpadEnter","KeyJ"],touch:"A",icon:"a",note:"Left click attacks on the map. The fan can hold to keep playing."});
 keyAction("b","Medium attack (hold: charged), and Back in menus",["KeyQ","KeyK"],"Fight",{short:"Medium",pad:[1],touch:"B",icon:"skill1",note:"Tap for the medium move; hold to charge it. In menus it goes back."});
-keyAction("c","Area attack",["KeyE","KeyL"],"Fight",{short:"Area",pad:[2],touch:"Skill 2",icon:"skill2"});
-keyAction("d","Move (dash or surf)",["KeyR","Semicolon"],"Fight",{short:"Move",pad:[3],touch:"Skill 3",icon:"skill3"});
+keyAction("c","Specialty (Dana: keep tapping it)",["KeyE","KeyL"],"Fight",{short:"Specialty",pad:[2],touch:"Skill 2",icon:"skill2"});
+keyAction("d","Answer (dash, surf, hold or mute)",["KeyR","Semicolon"],"Fight",{short:"Answer",pad:[3],touch:"Skill 3",icon:"skill3"});
 keyAction("e","Finisher (full hype)",["Space",null],"Fight",{short:"Finisher",pad:[5],touch:"the crowd button",icon:"crowd"});
 const kitTiered=ch=>!!(ch&&ch.basic&&ch.basic.tier);
 
-/* the skill buttons' faces: the word under each icon, the charge sign on B, and pictures the sheets do not have yet */
-function kitPaintFace(g,sheet,k,st){
-  if(k.icon==="stomp"){ drawIcon(g,sheet,"dash",20,19,40); drawRing(g,20,20,17,C.gold,2); }   /* stand-in until Astra's Stomp sticker: the footprint, ringed */
-  else return false;
-  return true; }
+/* the skill buttons' faces: the word under each icon and the charge sign on B */
 function kitPaintExtras(g,k,st){
   if(k.hold){ const x=31, y=9, lv=st.charge|0;                                                 // the charge sign: a small ring of four on a dark badge, one lit per beat held
     fillShape(g,"circle",x,y,8,C.ink); fillShape(g,"circle",x,y,6,"#35245c");
@@ -6926,7 +7239,7 @@ function kitPaintExtras(g,k,st){
 
 function makeKits(X){
   const { S, clock, calm, fx, sheet, SND, F, w, kit }=X;
-  const kfx=[];                                                      // this file's own effects: the Mosh streak, the Phone Light wedge, the Stomp dust
+  const kfx=[];                                                      // this file's own effects: the Mosh streak, the Phone Light wedge
   let freezeN=0;
   const tiered=p=>kitTiered(kit(p));
   const local=p=>X.local(p);
@@ -6941,10 +7254,11 @@ function makeKits(X){
   const setCd=(p,key,n)=>{ p.cd[key]=n; (p.cdMax||(p.cdMax={}))[key]=n; };
   const beatsToSteps=b=>Math.round(b*3600/bpm());
   const augie=makeAugieMoves(X,{ stepsOf, posNow, going, local });     // Augie's own moves (53-augie.js)
+  const dana=makeDanaMoves(X,{ stepsOf, posNow, posAt, going, local, setCd });     // Dana's solo (53-dana.js)
   const teach=(p,id,text)=>{ if(!local(p)||S.seen["kit-"+id]) return; S.seen["kit-"+id]=true; w.toast(text,false,true); };
 
   /* let go of everything (a menu opened mid-charge, a knock-out): nothing fires and nothing is spent */
-  function drop(p){ if(p.charge&&p.charge.H.guard) p.guard=0; p.charge=null; p.bq=null; p.ha=null; p.kslow=null; p.kbuf=null; }
+  function drop(p){ if(p.charge&&p.charge.H.guard) p.guard=0; p.charge=null; p.solo=null; p.bq=null; p.ha=null; p.kslow=null; p.kbuf=null; }
 
   /* one player's presses this step. rec.held: buttons held down; rec.rel: the time each button was let go (both from the
      input source, so a player on another phone sends them in the same record). Returns false for a character with no tiers. */
@@ -6954,9 +7268,10 @@ function makeKits(X){
     if(p.kt!=null&&S.t-p.kt>3) drop(p); p.kt=S.t;                   // the world stood still in between (a menu, a text box): start clean
     /* MOVE: always there, even mid-move; it cancels a charge */
     const mv=K.skills[2];
-    if("d" in pr&&!p.dash){ if(p.cd.d>0) X.refuse(p); else { if(p.charge) cancel(p); p.bq=null; if(mv.kind==="hops") augie.hops(p,mv,pr.d,tm.d); else X.skill(p,mv,"d",pr.d,tm.d); if(p.dash) fx.pop(p.x,p.y-52,mv.name+"!",C.cream,TS); } }
+    if("d" in pr&&!p.dash){ if(p.cd.d>0) X.refuse(p); else { if(p.charge) cancel(p); p.bq=null; if(mv.kind==="mute") augie.mute(p,mv,pr.d,tm.d); else X.skill(p,mv,"d",pr.d,tm.d); if(p.dash) fx.pop(p.x,p.y-52,mv.name+"!",C.cream,TS); } }
     if(p.dash){ p.ha=null; p.kslow=null; return true; }
     if("e" in pr) X.everybody(p);
+    if(dana.play(p,pr)){ p.ha=null; p.bq=null; p.kbuf=null; return true; }                                      // in a solo, the buttons are his notes
     /* a press made while the last move's beats were still running waits for them (up to half a beat), keeping its own time */
     if(p.kbuf&&free(p)&&!p.charge&&!p.bq){ const q=p.kbuf; p.kbuf=null; if(!(q.key in pr)){ pr[q.key]=q.stamp; if(q.timed!=null) tm[q.key]=q.timed; } }
     const later=key=>{ if((p.busy|0)-winSteps()>stepsOf(.5)) return false; p.kbuf={key,stamp:pr[key],timed:tm[key]}; return true; };
@@ -7013,17 +7328,8 @@ function makeKits(X){
     SND.mosh(timed); X.loud(k.loud||0,p); X.coach(k.id,p); }
 
   /* ----- AREA ----- */
-  function area(p,k,stamp,judged){ if(k.kind==="stomp") stomp(p,k,stamp,judged); else if(k.kind==="hammer") augie.hammer(p,k,stamp,judged); else X.skill(p,k,"c",stamp,judged);
+  function area(p,k,stamp,judged){ if(k.kind==="solo"){ dana.start(p,k,stamp); return; } if(k.kind==="hammer") augie.hammer(p,k,stamp,judged); else X.skill(p,k,"c",stamp,judged);
     if(p.cd.c>0){ setCd(p,"c",k.cooldownBeats&&going()?stepsOf(k.cooldownBeats):(k.cooldown||p.cd.c)); p.busy=stepsOf(k.beats||2); } }
-  /* Barefoot Stomp: a ring round him; everything in it is hit, pushed out a little and Shredded once */
-  function stomp(p,k,stamp,judged){ const it=k.inTime, timed=!!it&&p.lvl>=it.level&&(judged==null?X.inTime(stamp):!!judged), cost=k.cost||0;
-    if(p.energy<cost){ X.refuse(p); if(local(p)) w.toast("Not enough energy for "+k.name+".",false,true); return; }
-    p.energy-=cost; p.cd.c=k.cooldown||240; const c=X.centre(p), r=timed&&it.radius||k.radius, dmg=Math.round(k.damage*X.power(p)), st=X.passiveStep(p);
-    if(timed){ if(local(p)) F.ringFlash=8; fx.pop(p.x,p.y-66,"In time!",C.gold,TS); SND.inTime(); }
-    for(const m of F.mons){ if(m.dead) continue; const b=X.bodyOf(m), d=Math.hypot(b.x-c.x,b.y-c.y); if(d>r) continue; X.strike(m,dmg,(b.x-c.x)/(d||1),(b.y-c.y)/(d||1),timed?"time":"chord",p,{knock:k.knock||4,status:k.status,smax:st&&st.max}); }
-    for(const s of F.shots) if(!s.dead&&!s.friendly&&Math.hypot(s.x-c.x,s.y-c.y)<r){ s.dead=true; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); }
-    kfx.push({kind:"stomp",x:p.x,y:p.y,r,t:0,seat:p.seat}); fx.burst(p.x,p.y-2,8,C.cream,1.6,"square",16,()=>p.y-.01); fx.shake(0,3,5); p.swing=14;
-    SND.heel(timed); if(w.onLine) w.onLine(p,[c.x-r,c.y-r,c.x+r,c.y+r]); X.loud(k.loud||0,p); X.coach(k.id,p); }
 
   /* ----- CHARGED ----- */
   function startCharge(p,H,q){ if(p.energy<(H.cost||0)){ X.refuse(p); if(local(p)) w.toast("Not enough energy for "+H.name+".",false,true); return; }
@@ -7051,7 +7357,7 @@ function makeKits(X){
     X.loud(H.loud||0,p); p.last={lvl:lv,fired:true,one,onBeat,mul,dmg:Math.round(at(H.damage)*X.power(p)*mul),hit}; }
   /* Let It Ring: a Power Chord that grows with each beat held */
   function fireLine(p,H,lv,mul,one,at){ const v=vecOf(aimOf(p)), reach=at(H.reach), wide=at(H.width), box=X.front(p,reach,wide), dmg=Math.round(at(H.damage)*X.power(p)*mul); let n=0;
-    for(const m of F.mons){ if(!m.dead&&X.inBox(X.bodyOf(m),box,8)){ n++; X.strike(m,dmg,v.x,v.y,one?"time":"chord",p,{knock:H.knock||9}); } }
+    for(const m of F.mons){ if(!m.dead&&X.inBox(X.bodyOf(m),box,8)){ n++; const r=X.rip(m,H); X.strike(m,dmg+Math.round(r*X.power(p)),v.x,v.y,one?"time":"chord",p,{knock:H.knock||9,rip:r?1:0}); } }
     for(const s of F.shots) if(!s.dead&&!s.friendly&&X.inBox(s,box,8)){ s.dead=true; fx.burst(s.x,s.y,5,C.text,1.5,"square",12); }
     F.beams.push({x:p.x,y:p.y-14,dir:aimOf(p),len:reach,wide,crit:one,t:0,seat:p.seat}); SND.ring(one); fx.shake(v.x*3,v.y*3,6); if(w.onLine) w.onLine(p,box); return n; }
   /* Phone Light, held: a silent cone that reaches further each beat; what it catches is hit, frozen and Lit. Sleepers are shown, never woken. */
@@ -7065,9 +7371,9 @@ function makeKits(X){
   /* a hit the guard soaked up: during Let It Ring the beard catches its hits, then drops */
   function onBlock(p){ const c=p.charge; if(!c||!c.H.guard) return; if(--c.guard<=0) p.guard=0; }
 
-  function step(){ if(freezeN>0) freezeN--; augie.step();
+  function step(){ if(freezeN>0) freezeN--; augie.step(); dana.step();
     for(const p of S.players){ if(p.busy>0) p.busy--; if(p.charge&&(p.down||p.dash)) drop(p); }
-    for(const e of kfx) e.t++; for(let i=kfx.length-1;i>=0;i--) if(kfx[i].t>(kfx[i].kind==="beam"?22:kfx[i].kind==="stomp"?20:10)) kfx.splice(i,1); }
+    for(const e of kfx) e.t++; for(let i=kfx.length-1;i>=0;i--) if(kfx[i].t>(kfx[i].kind==="beam"?22:10)) kfx.splice(i,1); }
 
   /* ----- drawing: reads the state, changes nothing ----- */
   function arcDots(g,cx,cy,rx,ry,a0,a1,color,z){ const n=Math.max(2,Math.ceil(Math.abs(a1-a0)*rx/1.6)); g.fillStyle=color;
@@ -7104,23 +7410,24 @@ function makeKits(X){
       for(const o of fill?[-half,-half*.5,0,half*.5,half]:[-half,half]){ const px=x+v.x*d-v.y*o, py=y+v.y*d+v.x*o; g.fillRect(Math.round(px)-1,Math.round(py)-1,2,2); } } }
   function drawK(g,e,p,cam,ef){
     if(e.kind==="shove") StageFX.mosh(g,e,cam,calm());
-    else if(e.kind==="beam") StageFX.light(g,e,cam,calm());
-    else if(e.kind==="stomp") StageFX.stomp(g,e,cam,calm()); }
+    else if(e.kind==="beam") StageFX.light(g,e,cam,calm()); }
   /* slice-05: what lies ahead of an up-facing player (the charge preview, the Phone Light wedge, the Mosh streak), the
      charge ring's far marks and the Stomp's rings (round the body) are drawn just before the body in the order of feet */
-  const kBehind=e=>e.kind==="stomp"||((e.kind==="beam"||e.kind==="shove")&&upWay(e.dir));
-  function collectBehind(list,cam){ const ef=sheet("effects"); augie.collectBehind(list,cam);
+  const kBehind=e=>(e.kind==="beam"||e.kind==="shove")&&upWay(e.dir);
+  function collectBehind(list,cam){ const ef=sheet("effects"); augie.collectBehind(list,cam); dana.collectBehind(list,cam);
     for(const p of S.players) if(p.charge&&!p.down&&local(p)){ list.push({y:p.y-.01,kind:2,draw:g=>{ if(upWay(aimOf(p))) preview(g,p,cam); chargeMarks(g,p,cam,true); }}); }
     for(const e of kfx){ if(!kBehind(e)) continue; const p=e.seat!=null?S.players.find(q=>q.seat===e.seat):null; list.push({y:(p?p.y:e.y)-.01,kind:2,draw:g=>drawK(g,e,p,cam,ef)}); } }
-  function drawOver(g,cam){ const ef=sheet("effects"); augie.drawOver(g,cam);
+  function drawOver(g,cam){ const ef=sheet("effects"); augie.drawOver(g,cam); dana.drawOver(g,cam);
     for(const p of S.players) if(p.charge&&!p.down&&local(p)){ if(!upWay(aimOf(p))) preview(g,p,cam); chargeMarks(g,p,cam,false); }
     for(const e of kfx){ if(kBehind(e)) continue; const p=e.seat!=null?S.players.find(q=>q.seat===e.seat):null; drawK(g,e,p,cam,ef); } }
 
   /* for the skill buttons: how far into the charge the local player is */
   const chargeOf=p=>p.charge?p.charge.lvl:0;
   function state(){ return S.players.map(p=>({ seat:p.seat, busy:p.busy|0, kslow:p.kslow==null?null:p.kslow, held:p.held|0, bq:!!p.bq, hold:p.ha?!!p.ha.on:false, guard:p.guard|0,
-    charge:p.charge?{id:p.charge.H.id,lvl:p.charge.lvl,pos:p.charge.pos,guard:p.charge.guard}:null, last:p.last||null, cdMax:Object.assign({},p.cdMax||{}) })); }
-  return { act, step, onBlock, drawUnder, drawOver, collectBehind, state, chargeOf, frozen:()=>freezeN>0, tiered, drop, augie }; }
+    charge:p.charge?{id:p.charge.H.id,lvl:p.charge.lvl,pos:p.charge.pos,guard:p.charge.guard}:null, solo:p.solo?{heat:p.solo.heat,n:p.solo.n,from:p.solo.from,end:p.solo.end}:null, lastSolo:p.lastSolo||null, mute:p.muteT|0, free:Math.max(0,(p.freeT||0)-S.t), last:p.last||null, cdMax:Object.assign({},p.cdMax||{}) })); }
+  return { act, step, onBlock, drawUnder, drawOver, collectBehind, state, chargeOf, frozen:()=>freezeN>0, tiered, drop, augie, dana,
+    /* something is about to hurt this player: did Augie have it muted? */
+    guarded:(p,x,y,cause)=>augie.caught(p,x,y,cause) }; }
 
 /* ===== 55-battle.js ===== */
 /* ---------- battle: the boss stage, one bar at a time, played with swipes ----------
@@ -7668,7 +7975,7 @@ function makeGigs(o){ const S=o.S, B=(o.data&&o.data.board)||{}, LIST=Array.isAr
    dev/build_server.py, so the room the phones test against locally is the room that is deployed. */
 
 /* ===== room core begin ===== */
-const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:3 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
+const ROOM={ letters:"ACDEFHJKMNPRTWXY", len:4, max:4, idleMs:45000, maxText:4096, rules:4 };   /* letters with no look-alikes (no B/8, I/1, O/0, S/5, G/6, U/V, Z/2, L, Q) */
 /* rules: which rules this game plays by. Phones only ever meet phones with the same number: rooms, the open-rooms list and the shared town
    are kept apart by it. Put it up by one whenever an older game could not follow what this one sends (a new monster, a new move).
    A game from before there was a number (the fan app's, December 2026) sends none and counts as 1. */
@@ -8404,6 +8711,7 @@ function makeCoop(c){
   function pickEncorePlayer(){
     const ids=charsHere(), current=me().char;
     if(ids.length<2){ encoreAlone(); return; }
+    if(c.openHeroes&&c.openHeroes({then:()=>encoreAlone()})) return;   /* line-up hook: the character select screen */
     const choices=[current,...ids.filter(id=>id!==current)].map(id=>({
       label:"Play as "+charName(id),
       fn(){ if(id!==current) c.playAs(id); encoreAlone(); }
@@ -12868,7 +13176,8 @@ function makeHud(env){
     return list.slice(0,4).map((k,i)=>{ const key=SKILL_KEYS[i]||k.id, o=env.skillInfo?env.skillInfo(p,i,k):null;   /* hud hook: kits-2 can say a slot's cooldown, cost and beats here */
       const cd=o&&o.cd!=null?o.cd:(p.cd[key]||0), max=o&&o.max?o.max:((p.cdMax&&p.cdMax[key])||k.cooldown||1), cost=o&&o.cost!=null?o.cost:(k.cost||0), beats=o&&o.beats!=null?o.beats:k.beats;   /* kits-2: p.cdMax holds a beat-based wait */
       const F=fight(), charge=i===0&&F&&F.kits&&F.kits.chargeOf?F.kits.chargeOf(p):0;   /* kits-2: the charge on B (hold), in beats held */
-      return { i, id:k.id, k, icon:k.icon||k.id, label:k.label||null, name:k.name, tier:k.tier||null, hold:!!k.hold, charge, action:k.action||key, cd, max, frac:cd>0?clamp(cd/max,0,1):0, cost, beats, poor:cost>p.energy, ready:cd<=0&&cost<=p.energy }; }); }
+      const live=!!k.live&&(k.kind==="solo"?!!p.solo:!!p.lowEnd);   /* a move you play while it runs (Dana's solo, Josh's hold): its button says what to press */
+      return { i, id:k.id, k, live, icon:k.icon||k.id, label:live?k.live:k.label||null, name:k.name, tier:k.tier||null, hold:!!k.hold, charge, action:k.action||key, cd, max, frac:cd>0?clamp(cd/max,0,1):0, cost, beats, poor:!live&&cost>p.energy, ready:live||(cd<=0&&cost<=p.energy) }; }); }
 
   /* ----- stepping: rolls, bumps, the beat pulse, cooldowns ending ----- */
   function roll(st,v,id){ if(st.shown==null){ st.shown=v; st.to=v; return; } if(v!==st.to){ const d=v-st.to; st.from=st.shown; st.to=v; st.t=0; if(d>0){ st.bump=10; st.plus={n:d+(st.plus&&st.plus.t<30?st.plus.n:0),t:0}; } }
@@ -13066,13 +13375,13 @@ function makeHud(env){
     drawRow(g,I); }
   /* the keyboard / controller row: one round socket per skill, then two square potion slots */
   function drawRow(g,I){ const R0=bottomRow(); if(!R0) return; const p=me(), sk=skillSlots(p), gb=clock.going()?Math.floor((((beatNow()%4)+4)%4)*8):0;
-    const key=sk.map((s,i)=>[s.id,Math.ceil(s.frac*24),s.poor,s.ready,s.charge,H.used[i]>0,H.ready[i]>8,s.ready&&gb<4?gb:9,keyCap(s.action)].join(":")).join(",")+"|"+I.slots.join(",")+"|"+I.qpress.map(v=>v>0).join(",")+"|"+I.nope.join(",")+"|"+Math.ceil(I.rest/Math.max(1,I.restMax)*8)+"|"+H.pulse+"|"+(motion()?1:0)+(flash()?1:0);
+    const key=sk.map((s,i)=>[s.id,s.live,Math.ceil(s.frac*24),s.poor,s.ready,s.charge,H.used[i]>0,H.ready[i]>8,s.ready&&gb<4?gb:9,keyCap(s.action)].join(":")).join(",")+"|"+I.slots.join(",")+"|"+I.qpress.map(v=>v>0).join(",")+"|"+I.nope.join(",")+"|"+Math.ceil(I.rest/Math.max(1,I.restMax)*8)+"|"+H.pulse+"|"+(motion()?1:0)+(flash()?1:0);
     const x0=Math.min(...R0.skills.map(r=>r.x))-3, y0=R0.skills[0]?R0.skills[0].y-4:SCREEN-40;
     cached(g,"row",key,x0,y0,SCREEN-x0,SCREEN-y0,g=>drawRowNow(g,I,R0,p,sk)); }
   function drawRowNow(g,I,R0,p,sk){
     sk.forEach((s,i)=>{ const r=R0.skills[i]; if(!r) return; const cx=r.x+15, cy=r.y+13, press=H.used[i]>0, pop=H.ready[i]>8&&motion()?1:0;
       socket(g,cx,cy,14,press?C.gold:s.ready&&H.pulse?C.rim:C.rimDim);
-      if(s.icon==="stomp"){ drawIcon(g,sheet,"dash",cx,cy-pop,20); drawRing(g,cx,cy,9,C.gold,1); } else drawIcon(g,sheet,s.icon,cx,cy-pop,20);   /* kits-2's Stomp stand-in, at row size */ if(s.poor) { g.globalAlpha=.5; fillShape(g,"circle",cx,cy,12,C.ink); g.globalAlpha=1; }
+      drawIcon(g,sheet,s.icon,cx,cy-pop,20); if(s.poor) { g.globalAlpha=.5; fillShape(g,"circle",cx,cy,12,C.ink); g.globalAlpha=1; }
       sweep(g,cx,cy,12,s.frac); if(s.ready) glint(g,cx,cy,13);
       if(s.cd>0){ ringPix(g,cx,cy,14,1-s.frac,C.text,C.rimDim); }
       if(s.poor&&s.cd<=0){ fillShape(g,"circle",cx+9,cy+8,5,C.ink); fillShape(g,"circle",cx+9,cy+8,4,"#3a1030"); g.fillStyle=C.down; g.fillRect(cx+9,cy+5,2,3); g.fillRect(cx+8,cy+7,3,1); g.fillRect(cx+8,cy+8,2,3); }
@@ -13137,16 +13446,15 @@ function makeHud(env){
 
   /* ----- the skill faces of the touch buttons (40 x 40 art pixels, shrunk by the shell) ----- */
   function faceKey(i){ const p=me(), s=skillSlots(p)[i]; if(!s) return "none"; const gl=s.ready&&clock.going()&&flash()&&motion()?Math.floor((((beatNow()%4)+4)%4)*8):0;
-    return s.id+"|"+Math.ceil(s.frac*24)+"|"+(s.poor?1:0)+"|"+(gl<4?gl:9)+"|"+(H.ready[i]>8?1:0)+"|"+s.charge+"|"+(sheet("icons")&&sheet("icons").img?1:0); }
+    return s.id+"|"+(s.live?1+((p.solo&&S.t-p.solo.last<5)?1:0):0)+"|"+Math.ceil(s.frac*24)+"|"+(s.poor?1:0)+"|"+(gl<4?gl:9)+"|"+(H.ready[i]>8?1:0)+"|"+s.charge+"|"+(sheet("icons")&&sheet("icons").img?1:0); }
   function paintFace(g,i){ const p=me(), s=skillSlots(p)[i]; g.clearRect(0,0,40,40); g.imageSmoothingEnabled=false; if(!s) return;
-    const pop=H.ready[i]>8&&motion()?1:0, kitFace=typeof kitPaintFace==="function", st={charge:s.charge, poor:s.poor, cd:s.cd};
+    const pop=H.ready[i]>8&&motion()?1:0, st={charge:s.charge, poor:s.poor, cd:s.cd};
     if(Object.hasOwn(BASS_STICKERS,s.icon)) drawIcon(g,sheet,s.icon,20,14-pop,40);
-    else if(kitFace&&kitPaintFace(g,sheet,s.k,st)){}   /* kits-2: stand-in faces (the Stomp) */
     else if(iconSource(sheet,s.icon)) drawIcon(g,sheet,s.icon,20,20-pop,40); else { g.save(); g.translate(20,20); g.scale(2,2); drawIcon(g,sheet,s.icon,0,0,20); g.restore(); }
     if(s.poor||s.cd>0){ g.globalAlpha=.45; g.fillStyle=C.ink; g.fillRect(0,0,40,40); g.globalAlpha=1; }
     sweep(g,20,20,20,s.frac); if(s.ready) glint(g,20,20,19);
     if(typeof kitPaintExtras==="function") kitPaintExtras(g,{hold:s.k.hold},st);   /* kits-2: the charge sign on B */
-    if(s.label){ const w=textWidth(s.label,1); g.globalAlpha=.78; g.fillStyle=C.ink; g.fillRect(4,27,32,10); g.globalAlpha=1; put(g,s.label,Math.round(20-w/2),28,s.poor?C.down:C.cream,1); }   /* kits-2's word under the icon; in the energy colour's warning tone when there is not enough energy */
+    if(s.label){ const w=textWidth(s.label,1); g.globalAlpha=.78; g.fillStyle=C.ink; g.fillRect(4,27,32,10); g.globalAlpha=1; put(g,s.label,Math.round(20-w/2),28,s.poor?C.down:s.live?C.gold:C.cream,1); if(s.live) ringPix(g,20,20,p.solo&&S.t-p.solo.last<5?16:19,1,C.gold,C.gold); }   /* kits-2's word under the icon; in the energy colour's warning tone when there is not enough energy */
     else if(s.poor&&s.cd<=0){ fillShape(g,"circle",8,30,6,C.ink); fillShape(g,"circle",8,30,5,"#3a1030"); g.fillStyle=C.down; g.fillRect(8,26,2,3); g.fillRect(7,28,4,1); g.fillRect(7,29,2,4); }
     pips(g,s.label?11:20,s.label?6:37,s); }
 
@@ -13235,8 +13543,10 @@ function pgGearStats(PD,worn){ const s={health:0,energy:0,power:0,speed:0}; for(
 function pgPerks(PD,worn){ const out={}; for(const id of worn||[]){ const it=id&&pgItem(PD,id); if(it&&it.perk&&PD.perks[it.perk]) Object.assign(out,PD.perks[it.perk].effect); } return out; }
 /* the four stats of a character: base 100 each (health from the character), plus level, plus gear, plus the record on the van's player.
    base: { hp, energy } from characters.json. Speed's bonus is capped (hazards are timed round walking speed). */
+/* a hero's own four numbers. pace is the walking speed as a share of the band's old one, 2 pixels a step (100 = 2) */
+const pgBase=c=>({ hp:c.stats.hp, energy:c.stats.energy, power:c.stats.power||100, speed:Math.round((c.stats.speed||2)*50) });
 function pgStats(PD,base,lvl,worn,record){ const L=pgLevelBonus(PD,lvl), g=pgGearStats(PD,worn), cap=PD.stats.speed_bonus_cap;
-  const s={ health:base.hp+L.health+g.health, energy:base.energy+L.energy+g.energy, power:100+L.power+g.power, speed:100+Math.min(cap,L.speed+g.speed) };
+  const s={ health:base.hp+L.health+g.health, energy:base.energy+L.energy+g.energy, power:(base.power||100)+L.power+g.power, speed:(base.speed||100)+Math.min(cap,L.speed+g.speed) };   /* 22 Dec 2026: every hero has a power and a speed of their own (characters.json stats; pgBase) */
   if(record===5){ s.power=Math.round(s.power*1.2); s.health=Math.max(1,s.health-30); }        // Thin and Fast
   return s; }
 function pgWorn(ch){ return [ch[2],ch[3],ch[4]]; }
@@ -13536,11 +13846,11 @@ function makePhaseC(env){
   const out=()=>pgOut(G());
 
   /* ----- what a player is worth: the four stats from level, gear and the record, put on the player ----- */
-  function apply(p){ const c=CHARS[p.char], g=G(), a=g.c[p.char]||(g.c[p.char]=pgNewChar(PD,p.char)), st=pgStats(PD,{hp:c.stats.hp,energy:c.stats.energy},a[0],pgWorn(a),S.run?g.rp:0), perks=pgPerks(PD,pgWorn(a));
-    const wasMax=p.hpMax; p.hpMax=st.health; p.enMax=st.energy; p.power=st.power; p.speed=c.stats.speed*st.speed/100; p.lvl=a[0];
+  function apply(p){ const c=CHARS[p.char], g=G(), a=g.c[p.char]||(g.c[p.char]=pgNewChar(PD,p.char)), st=pgStats(PD,pgBase(c),a[0],pgWorn(a),S.run?g.rp:0), perks=pgPerks(PD,pgWorn(a));
+    const wasMax=p.hpMax; p.hpMax=st.health; p.enMax=st.energy; p.power=st.power; p.speed=2*st.speed/100; p.lvl=a[0];
     p.perk={ sustain:perks.sustain||0, quiet:perks.quiet||0 }; P.perks=perks;
     if(wasMax&&st.health>wasMax) p.hp+=st.health-wasMax; p.hp=Math.min(p.hp,p.hpMax); p.energy=Math.min(p.energy,p.enMax); return st; }
-  const statsOf=(worn,rp)=>{ const c=CHARS[who()], a=ch(); return pgStats(PD,{hp:c.stats.hp,energy:c.stats.energy},a[0],worn||pgWorn(a),rp==null?(S.run?G().rp:0):rp); };
+  const statsOf=(worn,rp)=>{ const c=CHARS[who()], a=ch(); return pgStats(PD,pgBase(c),a[0],worn||pgWorn(a),rp==null?(S.run?G().rp:0):rp); };
 
   /* ----- the record on the van's player: one modifier the fight and the run rules ask ----- */
   function mod(key,v,p){ const g=G(); let x=pgRecordMod(PD,R,S.run?g.rp:0)(key,v);
@@ -14041,6 +14351,321 @@ function makeQuickButtons(root,input){ if(!document.getElementById("rpgQuickCss"
     },
     paint(world){ for(let i=0;i<2;i++){ const k=world.quickKey(i); if(k!==keys[i]){ keys[i]=k; world.paintQuick(faces[i],i); } } },
     release(){ for(const [id,i] of held){ els[i].classList.remove("on"); input.set("touch","q"+(i+1),false); } held.clear(); } }; }
+
+/* ===== 73-heroes.js ===== */
+/* ---------- the line-up: choosing who to play ----------
+   Dana, 22 Dec 2026: "an incredibly unique and cool character selection screen for the game with cool stats and spell
+   breakdowns in a panel very rpg style thats animated".
+   352 by 352. Top: a night stage. The hero stands in front of a record the size of a moon, the others wait in the dark beside
+   them. Bottom: a pedalboard. The first pedal is the hero's numbers (level, health, energy, power, speed, all at the
+   player's own level and gear) and an equaliser of how they play; every other pedal is one move. Step on a move and the hero
+   slides over, the needle drops on that track, and a screen on the bass stack plays the move FOR REAL: a small fight of its
+   own (makeFight, the same rules, numbers, frames and effects as the road), so what is shown can never be wrong.
+   The D-pad: left and right change the hero, down goes to the pedals, up comes back. A plays as the hero shown, B leaves.
+   Everything also answers a tap. Words and the equaliser: data/heroes.json. Damage, energy and waits: characters.json.
+   Reduced motion: no slides, the record stands still, and a move is played once and then rests. */
+function makeHeroSelect(env){
+  const { S, data, sheet, input, audio, clock, calm, CB, R, CHARS }=env, SND=audio.S, HD=data.heroes, img=env.img||{};
+  if(!HD) return null;
+  const STAGE_H=156, PED_Y=157, PED_S=48, TXT_Y=215, BTN_Y=306, HOME=176, ASIDE=82, WHO_X=88, WHO_H=186, TILE_Y=212, TILE_H=92, MON={x:158,y:3,w:192,h:151};
+  const GO_STEPS=66, SWAP=16;
+  let s=null, D=null;
+  const fx=makeFx(calm), still=()=>calm().motion, noFlash=()=>calm().flash;
+  const beat=()=>clock.going()?clock.beatAt(clock.now()-(S.set.offset||0)/1000):s?s.t/32:0;
+  const frac=()=>{ const b=beat(); return b-Math.floor(b); };
+  const kick=()=>still()?0:Math.max(0,1-frac()*3.2);                          // 1 on the beat, gone a third of the way to the next
+  const line=()=>{ const o=HD.order.filter(id=>CHARS[id]&&env.canPlay(id)); for(const id in CHARS) if(!o.includes(id)&&env.canPlay(id)) o.push(id); return o; };
+  const cur=()=>s.ids[s.i], words=id=>HD.heroes[id]||{ tag:"", style:{}, moves:{} }, hue=id=>CHARS[id].color||C.cream;
+
+  /* ----- what each pedal says: worked out from the kit, at this player's level ----- */
+  function moves(id){ const K=CHARS[id], W=words(id).moves, st=env.statsFor(id), pw=st.power/100, out=[{ id:"stats", key:"stats" }];
+    const say=m=>W[m]||["",""], n=v=>Math.round(v*pw), steps=v=>(Math.round(v/6)/10)+"s";
+    const dmg=k=>k.kind==="solo"?n(k.note.close)+" a tap":k.kind==="fury"?n(k.damage)+"x"+JoshBass.moves.a.notes:k.kind==="hammer"?n(k.damage)+"+"+n(k.damage):Array.isArray(k.damage)?n(k.damage[0])+"-"+n(k.damage[k.damage.length-1]):k.damage?String(n(k.damage)):null;
+    const wait=k=>k.cooldownBeats?k.cooldownBeats+(k.cooldownBeats===1?" beat":" beats"):k.tier==="move"?steps(k.cooldown):k.beats?k.beats+(k.beats===1?" beat":" beats"):null;
+    const add=(key,k,press,bonus,lvl)=>{ const w=say(k.id); out.push({ id:k.id, key, kind:k.kind, name:k.name, icon:k.icon, press, does:w[0], dmg:dmg(k), cost:k.cost||0, wait:key==="a"?Math.round(1/(k.beats||.5))+" a beat":wait(k), bonus:bonus||("In time: "+w[1]), lvl:lvl||0, open:st.level>=(lvl||0) }); };
+    const touch=input.mode()==="touch", key=(k,b)=>touch&&k.label&&b!=="a"?k.label:"{"+b+"}"; add("a",K.basic,"Tap {a}");
+    K.skills.forEach((k,i)=>{ const b=["b","c","d"][i]; add(b,k,"Tap "+key(k,b),null,k.inTime&&k.inTime.level);
+      if(k.hold){ const H=k.hold, w=say(H.id); add("h",H,"Hold "+key(k,b),/^let go/.test(w[1])?"Best: "+w[1]:"In time: "+w[1],H.inTime&&H.inTime.level); } });
+    const P=K.passive; if(P){ let q=P.steps[0], nx=null; for(const x of P.steps) if(st.level>=x.level) q=x; else if(!nx) nx=x;
+      const val=x=>P.kind==="flow"?"+"+Math.round(x.bonus*100)+"% damage":P.kind==="hype_in_time"?"+"+x.hype+" hype a hit":x.max+(x.max===1?" stack":" stacks");
+      out.push({ id:P.id, key:"p", name:P.name, press:"Always on", does:W.passive||P.does, now:val(q), bonus:nx?"Level "+nx.level+": "+val(nx):"As strong as it gets", lvl:nx?nx.level:0, open:!nx }); }
+    const f=K.finisher; if(f) out.push({ id:"finisher", key:"e", name:f.name, icon:"crowd", press:"Full hype", does:W.finisher||"", dmg:String(CB.hype.everybody.damage), cost:0, wait:"next beat", bonus:"Fill the hype meter to call it", lvl:0, open:true });
+    return out; }
+
+  /* ----- the screen on the bass stack: a fight of its own ----- */
+  const HX=2000, HY=2000;
+  const per=()=>3600/(D.clock.bpm()||110);
+  const now=()=>D.clock.beatAt(D.t/60);
+  /* what is set out for a move, and when it is pressed (beats) */
+  const SET={ near:[["ear_worm",32,2],["snapback",46,-14],["ear_worm",50,16]], row:[["ear_worm",52,2],["click_track",84,-4],["ear_worm",116,4]], ring:[["ear_worm",44,-2],["snapback",-42,4],["ear_worm",14,-36],["click_track",6,38]], far:[["ear_worm",112,0],["snapback",60,34]], heap:[["ear_worm",38,-26],["snapback",74,-16],["ear_worm",46,30],["click_track",84,18]], way:[["ear_worm",36,0],["snapback",60,4],["ear_worm",82,-3]] };
+  const SETUP={ clap:"near", strum:"near", quick_lick:"near", finger_fury:"row", mosh:"near", light:"row", sing:"ring", surf:"way", chord:"row", ring:"row", stomp:"ring", dash:"way", pinch_squeal:"row", twister:"row", hammer_on:"ring", double_time:"way", bass_fishing:"far", gravity_groove:"heap", fret_train:"way", solo:"near", low_end:"ring", palm_mute:"ring", finisher:"ring", passive:"near" };
+  /* moves that go on after the press: how long they are given */
+  const LONG={ solo:8.4, anchor:6.2, mute:5.4 };
+  const LEN={ a:6.4, b:5.2, h:10.6, c:6.4, d:4.8, e:5.4, p:6.4 }, FROM={ h:3.2 };
+  function demoOn(id,m,loud){ if(!m||m.key==="stats"){ D=null; return; }
+    const d=D={ id, m, t:0, st:1000, hype:0, loud:!!loud, runs:0, hits:0, top:0, done:false, fx:makeFx(calm), map:{ id:"lineup", wild:null, pxW:4000, pxH:4000, w:1, h:1, kind:[K_BLOCK===0?1:0], grid:{ox:0,oy:0,tile:4000}, solids:[], things:[], exits:[], sprites:[] } };
+    d.clock=makeClock({now:()=>d.t/60}); d.clock.start(clamp(clock.going()&&clock.bpm()||108,90,132));
+    /* it is heard once, when it is chosen; after that the loop plays on without a sound */
+    const hush={ shredTick:1, move:1, no:1, waveWarn:1 };
+    d.snd=new Proxy({},{ get:(_,k)=>(...a)=>{ if(d.loud&&!hush[k]&&typeof SND[k]==="function") return SND[k](...a); } });
+    d.audio={ S:d.snd, state:{}, song:()=>null, play(){}, setIntensity(){} };
+    env.inStage(d,()=>{ d.fight=makeFight({ S, CB, R, CHARS, audio:d.audio, clock:d.clock, calm, fx:d.fx, sheet, map:()=>d.map, camera:()=>({x:HX-176,y:HY-176}), toast(){}, onRetune(){}, onKO(){}, noLoud:()=>true, hurtMod:()=>0,
+        onEvent:e=>{ if(e.k!=="dmg"||!(e.n>0)) return; const q=d.fight.mons().find(x=>x.id===e.m)||null; d.hits++; d.top=Math.max(d.top,e.n); if(q) d.fx.pop(q.x,q.y-42,e.n,e.how==="time"?C.gold:e.how==="shred"?C.dana:C.cream,TS); } }); d.F=S.fight; });
+    demoReset(); }
+  function demoReset(){ const d=D; env.inStage(d,()=>{ const p=env.makePlayer(0,d.id), st=env.statsFor(d.id); Object.assign(p,{ x:HX, y:HY, facing:"right", lvl:st.level, power:st.power, hp:st.health, hpMax:st.health, energy:st.energy, enMax:st.energy });
+      d.players=S.players=[p]; S.local=0; d.t=Math.round((FROM[d.m.key]||.6)*per()); d.end=(LONG[d.m.kind]||LEN[d.m.key]||6)*per(); d.i=0; d.hype=S.hype=d.m.key==="e"?CB.hype.max:0; d.fight.reset(); d.fx.clear();
+      const T=d.fight.test; T.hold(true); d.up=null;
+      for(const [kind,x,y] of SET[SETUP[d.m.key==="p"?"passive":d.m.id]||"near"]){ if(!CB.monsters[kind]) continue; const q=T.spawn(kind,HX+x,HY+y,{hp:3,tame:true}); q.spd=.0001; q.home=[HX+x,HY+y]; q.face=x<0?-1:1; if(d.m.key==="p"&&CHARS[d.id].passive.kind==="flow") q.slowB=9; } });
+    d.runs++; d.fade=8; }
+  function demoRec(p){ const d=D, k=d.m.key, b=now(), prev=b-1/per(), at=x=>prev<x&&b>=x, rec={ dir:null, face:null, press:{}, timed:{}, held:{}, rel:{} };
+    if(k==="a"||k==="p"){ const gap=CHARS[d.id].basic.beats||.5; for(let i=0;i*gap<3.99;i++){ const x=1+i*gap; if(at(x)){ rec.press.a=0; rec.timed.a=Math.abs(x-Math.round(x))<.02; } } }
+    else if(k==="h"){ if(at(4)) rec.press.b=0; if(b>=4&&b<8) rec.held.b=true; else if(at(8)) rec.rel.b=0; }
+    else if(k==="e"){ if(at(1)) rec.press.e=0; }
+    else if(d.m.kind==="solo"){ for(let i=0;i<8;i++) if(at(2+i*.5)) rec.press.c=0; }                       // every eighth note is a tap
+    else if(at(2)){ rec.press[k]=0; rec.timed[k]=true; }
+    /* a move that answers an attack needs one: the monsters wind up, and their hits arrive */
+    if(d.m.kind==="mute"&&at(1.2)) for(const m of d.fight.mons()){ m.st="wind"; m.t=m.told=Math.round(per()); m.vx=m.x<p.x?1:-1; m.vy=0; m.tx=p.x; m.ty=p.y; }
+    if(d.m.kind==="anchor") for(const [x,i] of [[2.4,0],[2.9,1],[3.4,2]]) if(at(x)){ const m=d.fight.mons()[i]; if(m){ p.inv=0; m.hurt=4; d.fight.hurt(p,5,m.x,m.y-10,false,m.kind); } }
+    return rec; }
+  /* the hero's own dash, leap or shove, on an open floor */
+  function demoMove(p){ const d=p.dash; if(d){ d.trail.push({x:p.x,y:p.y}); if(d.trail.length>4) d.trail.shift(); p.x+=d.vx; p.y+=d.vy; p.walkT+=2; if(--d.left<=0){ p.dash=null; p.x=Math.round(p.x); p.y=Math.round(p.y); if(d.surf){ p.surfed=d.surf; D.fight.land(p); } } }
+    else if(p.knock){ p.x+=p.knock.vx; p.y+=p.knock.vy; if(--p.knock.t<=0){ p.knock=null; p.x=Math.round(p.x); p.y=Math.round(p.y); } } }
+  function demoStep(){ const d=D; if(!d||d.done) return; if(d.fade>0) d.fade--;
+    env.inStage(d,()=>{ S.t++; d.t++; const p=S.players[0], rec=demoRec(p); p.pocket=0; p.pocketB=null; demoMove(p); env.animPress(p,rec); const cd=Object.assign({},p.cd); d.fight.act(p,rec); env.animAfter(p,cd); d.fight.step(); d.fx.step();
+      /* the light attacks keep going, so what they push away comes back for more */
+      if(d.m.key==="a"||d.m.key==="p") for(const m of d.fight.mons()) if(!m.hurt&&m.home){ m.x+=(m.home[0]-m.x)*.14; m.y+=(m.home[1]-m.y)*.14; } });
+    if(d.t>=d.end){ d.loud=false; if(still()) d.done=true; else demoReset(); } }
+  function demoDraw(g,x,y,w,h){ const d=D; g.save(); try{ g.beginPath(); g.rect(x,y,w,h); g.clip(); g.translate(x,y);
+      g.fillStyle="#241257"; g.fillRect(0,0,w,h); for(let j=0;j*18<h+18;j++) for(let i=0;i*36<w+36;i++){ g.fillStyle=(i+j)%2?"#3a2175":"#331c69"; g.fillRect(i*36-(j%2?18:0),j*18,35,17); }
+      const ring=SETUP[d.m.id]==="ring", ox=ring?w>>1:d.m.key==="d"?36:44, oy=(h>>1)+(ring?14:20), cam={x:HX-ox,y:HY-oy};
+      g.fillStyle=hue(d.id); for(const [r,a] of [[62,.10],[44,.12]]){ g.globalAlpha=a; g.beginPath(); g.ellipse(ox+(ring?0:26),oy-2,r*(ring?1:1.25),r*.5,0,0,Math.PI*2); g.fill(); } g.globalAlpha=1;
+      env.inStage(d,()=>{ const p=S.players[0], list=[]; d.fight.drawUnder(g,cam); d.fight.collect(list,cam); d.fight.collectBehind(list,cam); d.fx.collect(list,-cam.x,-cam.y); list.push({y:p.y,kind:2,draw:gg=>env.drawPlayer(gg,p,Math.round(p.x-cam.x),Math.round(p.y-cam.y))});
+        list.sort((a,b)=>a.y-b.y||a.kind-b.kind); for(const o of list) o.draw(g); d.fight.drawOver(g,cam); d.fx.draw(g,-cam.x,-cam.y,true); });
+    } finally{ g.restore(); } }
+
+  /* ----- opening, closing, choosing ----- */
+  function open(o){ o=o||{}; const ids=line(); if(!ids.length) return false;
+    s={ t:0, ids, i:Math.max(0,ids.indexOf(env.current())), was:0, dir:0, sw:99, row:0, p:0, pt:99, hx:still()?WHO_X:-60, page:0, back:o.back||"walk", start:o.start||null, then:o.then||null, go:null, turn:0, spin:0, nope:0, list:null };
+    s.list=moves(cur()); D=null; fx.clear(); S.mode="heroes"; SND.ok(); return true; }
+  function leave(){ const b=s.back; s=null; D=null; if(b==="title"){ audio.play(null); S.mode="title"; } else S.mode=b==="menu"&&S.menu?"menu":"walk"; SND.back(); }
+  function hero(i,dir){ const n=s.ids.length; if(n<2||s.go) return; s.was=s.i; s.i=((i%n)+n)%n; if(s.i===s.was) return; s.dir=dir||1; s.sw=0; s.spin=dir*-26; s.list=moves(cur()); s.p=Math.min(s.p,s.list.length-1); s.pt=0;
+    demoOn(cur(),s.list[s.p],true); SND.move(); SND.bassHook&&SND.bassHook(false); if(!still()) for(let k=0;k<5;k++) fx.rise(s.hx-30+k*15,STAGE_H-12-(k%2)*8,hue(cur()),CHARS[cur()].shape==="pick"?"pick":"diamond"); }
+  function pedal(i){ if(i===s.p){ if(D){ D.loud=true; D.done=false; demoReset(); SND.ok(); s.pt=0; } return; } s.p=i; s.pt=0; SND.menuSelect(); demoOn(cur(),s.list[i],true); }
+  function choose(){ if(s.go) return; s.go={t:0,id:cur()}; D=null; SND.slStab?SND.slStab():SND.ok(); SND.levelUp&&SND.levelUp();
+    fx.clear(); fx.burst(HOME,150,18,hue(cur()),3.2,CHARS[cur()].shape==="circle"?"circle":"burst",30); }
+  function done(){ const id=s.go.id, then=s.then; s=null; D=null; env.choose(id); if(then) then(id); }
+
+  /* where things are, for the finger and the eye alike. Two pages: who (row 0) and moves (row 1) */
+  const pedRect=i=>{ const n=s.list.length-1, w=PED_S, x0=Math.round((352-n*w)/2); return { x:x0+(i-1)*w, y:PED_Y, w, h:48 }; };
+  const tileRect=i=>{ const n=s.ids.length, w=Math.min(84,Math.floor(344/n)), x0=Math.round((352-n*w)/2); return { x:x0+i*w, y:TILE_Y, w, h:TILE_H }; };
+  const BACK={x:4,y:BTN_Y,w:68,h:44}, MORE={x:74,y:BTN_Y,w:86,h:44}, PLAY={x:162,y:BTN_Y,w:186,h:44};
+  function toMoves(){ s.row=1; s.page=0; pedal(1); }
+  function toWho(){ s.row=0; s.page=0; s.p=0; s.pt=0; D=null; SND.back(); }
+  function step(){ if(!s) return; s.t++; s.sw++; s.pt++; s.page++; fx.step();
+    const to=s.go?HOME:s.row?ASIDE:WHO_X; s.hx=still()?to:Math.abs(to-s.hx)<.6?to:s.hx+(to-s.hx)*.24;
+    if(!still()){ s.turn+=.09+(s.go?1.2:0)+s.spin*.055; s.spin*=.86; if(s.t%46===0&&!s.go) fx.rise(20+(s.t*37)%150,STAGE_H-26,hue(cur()),"diamond"); }
+    if(s.go){ if(++s.go.t>=(still()?20:GO_STEPS)) done(); return; }
+    demoStep();
+    if(input.took("menu")){ leave(); return; }
+    if(input.took("b")){ if(s.row) toWho(); else leave(); return; }
+    if(s.t<6) return;
+    const t=S.taps&&S.taps[0];
+    if(t){ if(kHit(BACK,t)){ if(s.row) toWho(); else leave(); return; } if(kHit(PLAY,t)){ choose(); return; } if(kHit(MORE,t)){ if(s.row) hero(s.i+1,1); else toMoves(); return; }
+      if(s.row){ for(let i=1;i<s.list.length;i++) if(kHit(pedRect(i),t)){ pedal(i); return; } if(t.y<STAGE_H){ if(t.x>=MON.x) pedal(s.p); else hero(s.i+1,1); } }
+      else { for(let i=0;i<s.ids.length;i++) if(kHit(tileRect(i),t)){ if(i===s.i) choose(); else hero(i,i>s.i?1:-1); return; } if(t.y<TILE_Y) toMoves(); }
+      return; }
+    if(input.took("a")){ choose(); return; }
+    if(input.took("down")&&!s.row){ toMoves(); return; } if(input.took("up")&&s.row){ toWho(); return; }
+    const lr=input.took("left")?-1:input.took("right")?1:0; if(lr){ if(s.row){ const n=s.list.length-1; pedal((s.p-1+lr+n)%n+1); } else hero(s.i+lr,lr); } }
+
+  /* ===================== drawing ===================== */
+  const mk=(w,h)=>{ if(typeof document==="undefined"||!document.createElement) return null; const c=document.createElement("canvas"); c.width=w; c.height=h; return c; };
+  const CACHE={};
+  /* a hero's portrait in one colour: laid over it (a=how much) */
+  function tint(id,col,a){ const key=id+col+a; if(CACHE[key]) return CACHE[key]; const sh=sheet("hero_portraits"), c=sh&&sh.img&&hasFrame(sh,id)&&mk(sh.fw,sh.fh); if(!c) return null; const q=c.getContext("2d"); drawFrame(q,sh,id,sh.ax,sh.ay); q.globalCompositeOperation="source-atop"; q.globalAlpha=a; q.fillStyle=col; q.fillRect(0,0,c.width,c.height); return CACHE[key]=c; }
+  function portrait(g,id,x,y,lift){ const sh=sheet("hero_portraits");
+    if(!sh||!sh.img||!hasFrame(sh,id)){ const r=env.lookPic(id); if(r) drawFrame(g,sheet(r[0]),r[1],x,y-lift,false,2); return; }
+    const cut=92, sx=(sh.index[id]%sh.cols)*sh.fw, X=Math.round(x)-64, Y=Math.round(y)-122;     // the breath: head, arms and guitar rise a pixel on the beat, the hips stay
+    g.drawImage(sh.img,sx,cut,sh.fw,sh.fh-cut,X,Y+cut,sh.fw,sh.fh-cut); g.drawImage(sh.img,sx,0,sh.fw,cut+(lift?1:0),X,Y-lift,sh.fw,cut+(lift?1:0)); }
+  function flat(g,id,col,a,x,y){ const c=tint(id,col,a); if(c) g.drawImage(c,Math.round(x)-64,Math.round(y)-122); }
+  function glow(g,id,x,y,r){ for(const [dx,dy] of [[-r,0],[r,0],[0,-r],[r,-r],[-r,-r]]) flat(g,id,hue(id),1,x+dx,y+dy); }
+
+  /* the record as big as a moon: grooves, craters, two still gleams, turning. Thirty pictures, made a few at a time */
+  const REC=73, RN=30, recs=[];
+  function rec(n){ if(recs[n]!==undefined) return recs[n]; recs[n]=null; const c=mk(REC*2+1,REC*2+1), q=c&&c.getContext("2d"); if(!q||typeof q.createImageData!=="function") return null; let im; try{ im=q.createImageData(c.width,c.height); }catch(_){ return null; } if(!im||!im.data) return null;
+    const px=im.data, A=n/RN*Math.PI*2, hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+    const pal=["#120636","#1d0f4a","#2b1a63","#3d2a80","#5b46a6","#8a76cf","#c9b8ff"].map(hex), pits=[[.55,.4,.13],[.72,2.2,.1],[.6,3.5,.16],[.82,4.7,.08],[.66,5.5,.11],[.86,1.3,.07],[.48,2.9,.07]];
+    for(let y=-REC;y<=REC;y++) for(let x=-REC;x<=REC;x++){ const r=Math.hypot(x,y)/REC; if(r>1.002) continue; const a=Math.atan2(y,x); let v=r>.975?5:r>.95?2:r<.3?1:(Math.floor(r*REC)%4===0?1:2);
+      const sh=Math.max(Math.cos(a+.85),Math.cos(a+.85+Math.PI)*.8); if(r>.32&&r<.95){ if(sh>.985) v+=3; else if(sh>.95) v+=2; else if(sh>.88) v+=1; }     // the gleams stay put while the record turns under them
+      if(r>.32&&r<.95) for(const [pr,pa,pz] of pits){ const b=pa+A, dx=x/REC-Math.cos(b)*pr, dy=y/REC-Math.sin(b)*pr, d=Math.hypot(dx,dy)/pz; if(d<1){ v=d>.82?Math.min(6,v+(dy>0?2:0)):Math.max(0,v-1); break; } }
+      const o=pal[Math.min(6,v)], i=((y+REC)*c.width+x+REC)*4; px[i]=o[0]; px[i+1]=o[1]; px[i+2]=o[2]; px[i+3]=255; }
+    q.putImageData(im,0,0); return recs[n]=c; }
+  function record(g,x,y,id){ const n=((Math.round(s.turn)%RN)+RN)%RN, c=rec(n)||recs.find(Boolean); if(recs.length<RN) rec(recs.length);
+    const k=kick(), col=hue(id); g.globalAlpha=.16+.12*k; fillShape(g,"circle",x,y,REC+5+Math.round(k*2),col); g.globalAlpha=1; if(c) g.drawImage(c,x-REC,y-REC); else fillShape(g,"circle",x,y,REC,"#1d0f4a");
+    fillShape(g,"circle",x,y,21,C.ink); fillShape(g,"circle",x,y,20,col); fillShape(g,"circle",x,y,2,C.ink);
+    /* the needle, on the track that is playing */
+    if(s.p>0){ const q=still()?1:easeOut(s.pt/14), tr=REC*(.92-.52*(s.p-1)/Math.max(1,s.list.length-2)), a=-.62, nx=Math.round(x-Math.cos(a)*tr), ny=Math.round(y+Math.sin(a)*tr*q-(1-q)*REC); for(const [w,cl] of [[5,C.ink],[3,"#cdb8c8"]]){ g.fillStyle=cl; const sx=x-REC-2, sy=y-REC-6; for(let i=0;i<=24;i++) g.fillRect(Math.round(lerp(sx,nx,i/24))-(w>>1),Math.round(lerp(sy,ny,i/24))-(w>>1),w,w); } g.fillStyle=C.ink; g.fillRect(nx-4,ny-3,8,8); g.fillStyle=C.gold; g.fillRect(nx-3,ny-2,6,6); } }
+  function sky(g,H){ g.fillStyle="#0b0632"; g.fillRect(0,0,352,H); const im=img.title_sky, st=img.title_stars, sec=still()?0:s.t/60;
+    if(im) for(const [sy,h,y,v] of [[122,122,34,2.2],[0,120,-6,4]]){ const o=Math.round(sec*v)%704; g.drawImage(im,0,sy,704,h,-o,y,704,h); g.drawImage(im,0,sy,704,h,704-o,y,704,h); }
+    if(st) g.drawImage(st,0,0,352,H,0,0,352,H); }
+
+  /* ----- slanted pieces: every plate, bar and tile on this screen leans the same way ----- */
+  const LEAN=.18, ink=C.ink;
+  function slab(g,x,y,w,h,col,k){ k=k==null?LEAN:k; g.fillStyle=col; for(let r=0;r<h;){ const o=Math.round((h-1-r)*k); let n=1; while(r+n<h&&Math.round((h-1-r-n)*k)===o) n++; g.fillRect(Math.round(x)+o,Math.round(y)+r,Math.round(w),n); r+=n; } }
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), hex=a=>"#"+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");
+  const MIX={}; function mix(a,b,k){ const key=a+b+k; return MIX[key]||(MIX[key]=hex(rgb(a).map((v,i)=>lerp(v,rgb(b)[i],k)))); }
+  const NIGHT="#120636", dark=c=>mix(c,NIGHT,.62), deep=c=>mix(c,NIGHT,.84), lite=c=>mix(c,"#ffffff",.5);
+  /* a gradient the pixel way: bands with a two-row checker where they meet, never a blur */
+  function ramp(g,x,y,w,h,a,b,n){ n=n||6; const bh=h/n; for(let i=0;i<n;i++){ const c=mix(a,b,Math.round(i/(n-1)*100)/100), Y=Math.round(y+i*bh), Y2=Math.round(y+(i+1)*bh); g.fillStyle=c; g.fillRect(x,Y,w,Y2-Y); if(i<n-1){ g.fillStyle=mix(a,b,Math.round((i+1)/(n-1)*100)/100); for(let q=0;q<w;q+=2){ g.fillRect(x+q,Y2-2,1,1); g.fillRect(x+q+1,Y2-1,1,1); } } } }
+  /* the sculpted frames (Astra's kit), stretched by their straight parts only; drawn plain when the sheet is not there */
+  const KIT=()=>{ const sh=sheet("hero_kit"); return sh&&sh.img?sh:null; };
+  /* corners: left, top, right, bottom; then the plain stretch of the edges that is repeated (from, length), across and down; then the crest */
+  const CUT={ panel:{m:[28,26,28,26],ax:[28,26],ay:[28,26],crest:[55,0,41,18]}, panel2:{m:[18,18,18,18],ax:[18,14],ay:[24,30],crest:[33,0,44,18]}, btn:{m:[24,14,24,14],ax:[26,120],ay:[14,12]}, btn2:{m:[16,14,16,14],ax:[17,40],ay:[14,12]}, ribbon:{m:[20,10,20,8],ax:[24,140],ay:[10,6]} };
+  function nine(g,n,x,y,w,h,bare){ const sh=KIT(), r=sh&&sh.rects[n], K=CUT[n]; if(!r) return false; const [sx,sy,sw,shh]=r, [l,tp,rt,b]=K.m; x=Math.round(x); y=Math.round(y); w=Math.round(w); h=Math.round(h);
+    const X=[[0,l,0,l],[K.ax[0],K.ax[1],l,w-l-rt],[sw-rt,rt,w-rt,rt]], Y=[[0,tp,0,tp],[K.ay[0],K.ay[1],tp,h-tp-b],[shh-b,b,h-b,b]];
+    for(const [a,aw,c,cw] of X) for(const [d,dh,e,eh] of Y) for(let u=0;u<cw;u+=aw) for(let v=0;v<eh;v+=dh){ const W=Math.min(aw,cw-u), H=Math.min(dh,eh-v); g.drawImage(sh.img,sx+a,sy+d,W,H,x+c+u,y+e+v,W,H); }
+    const c=K.crest; if(c&&!bare) g.drawImage(sh.img,sx+c[0],sy+c[1],c[2],c[3],x+(w>>1)-(c[2]>>1),y,c[2],c[3]); return true; }
+  function box(g,x,y,w,h,bare){ if(!nine(g,"panel2",x,y,w,h,bare)) kPanel(g,x,y,w,h,C.gold); }
+  function gem(g,x,y,col){ const k=kick(); if(!KIT()) for(const [r,c] of [[7,ink],[6,"#8a5a24"]]) fillShape(g,"diamond",x,y,r,c); for(const [r,c] of [[5,ink],[4,mix(col,NIGHT,.3)],[3,col],[1,lite(col)]]) fillShape(g,"diamond",x,y,r,c); g.fillStyle="#ffffff"; g.fillRect(x-1,y-2,1,2); if(k>.3&&!noFlash()){ g.globalAlpha=(k-.3)*.9; g.fillStyle=lite(col); g.fillRect(x-16,y,32,1); g.fillRect(x,y-8,1,16); g.globalAlpha=1; } }
+  /* a bright bar that runs across a plate every two bars of music */
+  function sheen(g,x,y,w,h,every,k){ if(still()||noFlash()) return; const q=(s.t%(every||150))/26; if(q>=1) return; g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.globalAlpha=.38*(k||1); slab(g,x-30+q*(w+60),y,9,h,"#ffffff",.5); slab(g,x-14+q*(w+60),y,3,h,"#ffffff",.5); g.restore(); }
+
+  /* ----- behind the hero: rays that turn, a giant shadow of them, and what each one brings with them ----- */
+  function rays(g,x,y,col,H){ const n=14, a0=still()?0:s.t*.0045, k=kick(); g.save(); g.beginPath(); g.rect(0,0,352,H); g.clip(); for(let i=0;i<n;i++){ const a=a0+i/n*Math.PI*2; g.globalAlpha=(i%2?.13:.2)+(noFlash()?0:.05*k); g.fillStyle=i%2?lite(col):col; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*340,y+Math.sin(a)*340); g.lineTo(x+Math.cos(a+.2)*340,y+Math.sin(a+.2)*340); g.closePath(); g.fill(); } g.restore(); g.globalAlpha=1; }
+  function ghost(g,id,x,feet){ const c=tint(id,hue(id),1); if(!c) return; const d=still()?0:Math.sin(s.t/70)*5; g.globalAlpha=.17; g.drawImage(c,0,0,128,122,Math.round(x-128-14+d),feet-226,256,244); g.globalAlpha=1; }
+  const hsh=n=>{ n=Math.imul(n^0x5bd1,0x27d4eb2d)>>>0; n^=n>>>15; return ((Math.imul(n,0x85ebca6b)>>>0)%1000)/1000; };
+  const AURA={
+    /* Dana: the floor is on fire behind him */
+    dana(g,x,f,t,k){ for(let i=0;i<26;i++){ const X=x-72+i*5.8, life=(t*.9+hsh(i)*60)%60/60, h=(26+hsh(i+40)*46+k*12)*(1-Math.abs((i-12.5)/15)**2*.6); for(let j=0;j<7;j++){ const q=(j/7+life)%1, sz=Math.max(2,Math.round((1-q)*9)), sway=Math.sin(t/7+i*1.7+j)*3*q; g.fillStyle=q<.22?"#fff1c9":q<.45?"#ffd671":q<.72?"#ff7a1a":"#bd3844"; g.globalAlpha=q>.8?.5:.9; g.fillRect(Math.round(X+sway-sz/2),Math.round(f-q*h-sz),sz,sz); } } g.globalAlpha=1;
+      for(let i=0;i<14;i++){ const q=((t*.6+hsh(i+90)*140)%140)/140; g.fillStyle=i%3?"#ffd671":"#ff7a1a"; g.globalAlpha=1-q; const z=i%4?2:3; g.fillRect(Math.round(x-80+hsh(i+7)*160+Math.sin(t/16+i)*6),Math.round(f-14-q*130),z,z); } g.globalAlpha=1; },
+    /* Augie: lightning, a new bolt every few steps */
+    augie(g,x,f,t,k){ const e=Math.floor(t/5); for(let b=0;b<4;b++){ if(hsh(e*7+b*31)>.62) continue; const side=b%2?1:-1; let X=x+side*(30+hsh(e+b)*22), Y=f-130+hsh(e*3+b)*26; for(let n=0;n<9;n++){ const nx=X+(hsh(e*13+b*5+n)-.5)*26+side*3, ny=Y+13; for(const [w,c] of [[5,"#0d5b5c"],[3,"#2ee6b6"],[1,"#eafff8"]]){ g.fillStyle=c; for(let q=0;q<=6;q++) g.fillRect(Math.round(lerp(X,nx,q/6))-(w>>1),Math.round(lerp(Y,ny,q/6)),w,3); } if(n===3){ g.fillStyle="#2ee6b6"; for(let q=0;q<9;q++) g.fillRect(Math.round(nx+side*q*2),Math.round(ny+q*(1+hsh(e+n)))-1,2,2); } X=nx; Y=ny; } }
+      for(let i=0;i<16;i++){ const q=((t*1.6+hsh(i)*70)%70)/70, a=hsh(i+20)*6.28, r=34+q*62; g.globalAlpha=1-q; g.fillStyle=i%2?"#2ee6b6":"#eafff8"; g.fillRect(Math.round(x+Math.cos(a)*r),Math.round(f-62+Math.sin(a)*r*.8),q<.4?3:2,q<.4?3:2); } g.globalAlpha=1; },
+    /* Josh: low end. Rings roll out over the floor on the beat, and four strings shake behind him */
+    josh(g,x,f,t,k){ for(let n=0;n<4;n++){ const Y=f-118+n*22, amp=2+k*(9-n), p=t*.22+n; for(let X=0;X<176;X+=2){ const y=Y+Math.sin(X*.085+p)*amp*Math.sin(X/176*Math.PI); g.globalAlpha=.75; g.fillStyle=n%2?"#ffbedd":"#ff5fa8"; g.fillRect(x-88+X,Math.round(y),2,2); g.globalAlpha=.3; g.fillRect(x-88+X,Math.round(y)+3,2,1); } }
+      const b=beat(); for(let i=0;i<3;i++){ const q=((b/2+i/3)%1+1)%1, R=20+q*104; g.globalAlpha=(1-q)*.95; for(const [w,c,o] of [[3,"#992776",2],[2,"#ff5fa8",0],[1,"#ffe3f0",-1]]){ g.fillStyle=c; const n2=Math.ceil(R*1.5); for(let j=0;j<n2;j++){ const a=j/n2*Math.PI*2; g.fillRect(Math.round(x+Math.cos(a)*R),Math.round(f-14+Math.sin(a)*R*.24)+o,w+1,w); } } } g.globalAlpha=1; },
+    /* the fan: a crowd in the dark, holding up its phones, swaying in time */
+    fan(g,x,f,t,k){ const b=beat(), sw=Math.sin(b*Math.PI/2)*4; for(let row=0;row<3;row++) for(let i=0;i<13;i++){ const X=x-98+i*16+row*7+sw*(1+row*.4), hop=Math.round(Math.max(0,Math.sin((b+hsh(i+row*13)*.4)*Math.PI*2))*3), Y=f-46+row*13-hop-Math.round(hsh(i*3+row)*8); g.fillStyle=["#1c0f45","#170b3c","#120833"][row]; g.fillRect(Math.round(X)-4,Y,9,9); g.fillRect(Math.round(X)-7,Y+9,15,30); if(hsh(i*7+row*3)>.3){ const px=Math.round(X)+6, py=Y-13; g.fillRect(px-1,py+4,3,14); const c=hsh(i+row*9)>.5?"#fff1c9":"#c9f4ff"; g.globalAlpha=.2+.12*k; fillShape(g,"diamond",px,py,7,c); g.globalAlpha=1; g.fillStyle=ink; g.fillRect(px-3,py-4,6,9); g.fillStyle=c; g.fillRect(px-2,py-3,4,7); g.fillStyle="#ffffff"; g.fillRect(px-1,py-2,2,3); if(hsh(i*5+row+Math.floor(t/24))>.82){ g.fillRect(px-6,py,12,1); g.fillRect(px,py-7,1,14); } } }
+      for(let i=0;i<9;i++){ const q=((t*.7+hsh(i)*120)%120)/120, X=Math.round(x-84+hsh(i+5)*168+Math.sin(t/14+i)*6), Y=Math.round(f-40-q*105); g.globalAlpha=1-q; g.fillStyle=i%2?"#ffe28a":"#c9b8ff"; g.fillRect(X-2,Y,4,3); g.fillRect(X+1,Y-8,1,8); g.fillRect(X+1,Y-8,4,2); } g.globalAlpha=1; } };
+  function aura(g,id,x,f){ const fn=AURA[id]||AURA.fan; g.save(); fn(g,Math.round(x),f,still()?20:s.t,kick()); g.restore(); g.globalAlpha=1; }
+
+  /* the lights: two beams that cross on the hero, swinging a little with the bar */
+  function beams(g,x,col,k,H){ if(noFlash()) k=0; const sw=still()?0:Math.sin(beat()*Math.PI/4)*9; g.fillStyle=lite(col); for(const side of [-1,1]){ const X=x+side*96+sw*side; for(const [a,w0,w1] of [[.08+.05*k,5,46],[.09,3,26]]){ g.globalAlpha=a; g.beginPath(); g.moveTo(X-w0,0); g.lineTo(X+w0,0); g.lineTo(x+w1,H); g.lineTo(x-w1,H); g.closePath(); g.fill(); } } g.globalAlpha=1; }
+  /* the amps breathe: valves and the cones answer the beat */
+  function amps(g,k,oy){ if(!k||noFlash()) return; g.globalAlpha=.42*k; g.fillStyle="#ffd671"; for(const y of [35,74,114]) for(const x of [20,26,32]) g.fillRect(x,y+oy+1,4,7); g.globalAlpha=.6*k; for(const [x,y,r] of [[320,105,21],[311,60,9],[332,60,9],[312,27,8],[332,27,8]]) drawRing(g,x,y+oy,r+Math.round(k*2),"#d58be0",1); g.globalAlpha=1; }
+  const shook=()=>{ if(calm().shake||still()) return [0,0]; const a=s.sw<14&&s.sw>5?(14-s.sw)/9*4:s.go&&s.go.t<10?(10-s.go.t)/10*5:0; return a?[Math.round(Math.sin(s.t*2.4)*a),Math.round(Math.cos(s.t*3.1)*a*.7)]:[0,0]; };
+  function stage(g){ const id=cur(), H=s.row?STAGE_H:WHO_H, k=kick(), oy=H-176, x=Math.round(s.hx), feet=H, q=still()?1:clamp(s.sw/SWAP,0,1), sh=shook();
+    g.save(); g.beginPath(); g.rect(0,0,352,H); g.clip(); g.translate(sh[0],sh[1]); sky(g,H); rays(g,x,H-78,hue(id),H); ghost(g,id,x,feet); record(g,x,H-92,id);
+    const sg=sheet("hero_stage"); if(sg&&sg.img) drawFrame(g,sg,"stage",0,oy); else { g.fillStyle="#3a1d55"; g.fillRect(0,132+oy,352,44); } amps(g,k,oy);
+    if(q>.35) aura(g,id,x,feet-6);
+    beams(g,x,hue(id),k,H);
+    /* a change: the last one is thrown off as a flat shape, the new one lands with a small overshoot, and the stage jumps */
+    if(q<1){ const w=s.ids[s.was]; g.globalAlpha=1-q; flat(g,w,hue(w),1,x-s.dir*easeIn(q)*170,feet); g.globalAlpha=1; }
+    const inx=q<1?s.dir*(1-easeBack(q))*150:0, X=x+inx;
+    if(q<1&&q>.1) for(let i=1;i<4;i++){ g.globalAlpha=.3-i*.07; flat(g,id,hue(id),1,X+s.dir*i*16*(1-q),feet); } g.globalAlpha=1;
+    glow(g,id,X,feet,k>.5?3:2); portrait(g,id,X,feet,!still()&&(Math.floor(beat()*2)&1)===0?1:0);
+    if(!noFlash()&&!still()&&(s.sw===7||s.sw===8)) flat(g,id,"#ffffff",1,X,feet);
+    fx.draw(g,0,0); slash(g,H); g.restore(); }
+  /* three blades of colour cut across as the hero changes */
+  function slash(g,H){ if(still()||s.sw>13) return; const q=s.sw/13, col=hue(cur()), d=s.dir||1; for(const [o,w,c,a] of [[0,70,col,.95],[78,22,"#ffffff",noFlash()?.25:.9],[-34,26,ink,.9],[108,8,lite(col),.9]]){ const X=d>0?460-q*980+o:-160+q*980-o-w; g.globalAlpha=a; slab(g,X,0,w,H,c,.55); } g.globalAlpha=1; }
+
+  /* ----- the name: a leaning plate in the hero's colour, punched in ----- */
+  const PLATES={};
+  function plate(id,w,h){ const key=id+w; if(PLATES[key]) return PLATES[key]; const c=mk(w+12,h+10), g=c&&c.getContext("2d"); if(!g) return null; const col=hue(id), W=w-10;
+    slab(g,3,5,W,h,"#08021e"); slab(g,0,0,W,h,ink); slab(g,2,2,W-4,h-4,"#8a5a24"); slab(g,3,2,W-6,h-4,C.gold); slab(g,4,4,W-8,h-8,ink);
+    for(let r=0;r<h-10;r++){ const q=r/(h-11); g.fillStyle=q<.08?lite(col):q<.5?mix(col,lite(col),.25):q<.56?mix(col,NIGHT,.12):q<.9?mix(col,NIGHT,.3):mix(col,NIGHT,.5); g.fillRect(5+Math.round((h-6-r)*LEAN),5+r,W-10,1); }
+    for(let i=0;i<W;i+=9) for(let r=0;r<h-10;r+=3){ const z=Math.max(0,Math.round(3*(i/W)-(r/h))); if(z>0){ g.globalAlpha=.22; g.fillStyle=NIGHT; g.fillRect(5+Math.round((h-6-r)*LEAN)+i+(r%2?4:0),5+r,Math.min(z,W-10-i),2); g.globalAlpha=1; } } return PLATES[key]=c; }
+  function nameWho(g){ const id=cur(), nm=CHARS[id].name.toUpperCase(), q=still()?1:clamp((s.sw-5)/8,0,1); if(q<=0) return; const sh=shook(), x=166+Math.round((1-easeBack(q))*200)+sh[0], y=8+sh[1], w=196, h=42, c=plate(id,w,h);
+    if(c) g.drawImage(c,x,y); sheen(g,x+4,y+4,w-14,h-8,170); const cx=x+(w>>1)-2, big=!still()&&s.sw>=9&&s.sw<13; if(big){ g.save(); g.globalAlpha=.45; g.translate(cx,y+21); g.scale(1.5,1.5); kHeadMid(g,nm,0,-14,"#ffffff",28); g.restore(); g.globalAlpha=1; }
+    kHead(g,nm,cx-Math.round(kHeadW(nm,28)/2)+2,y+10,NIGHT,28); kHead(g,nm,cx-Math.round(kHeadW(nm,28)/2),y+7,"#ffffff",28,true); kShape(g,CHARS[id].shape||"circle",x+22,y+21,7,"#ffffff"); kShape(g,CHARS[id].shape||"circle",x+w-26,y+21,7,"#ffffff"); }
+  function nameMoves(g){ const id=cur(), nm=CHARS[id].name.toUpperCase(), q=still()?1:clamp((s.sw-5)/8,0,1); if(q<=0) return; const w=kHeadW(nm,28), x=Math.round(s.hx), y=Math.round(lerp(-34,6,easeBack(q))); kHead(g,nm,x-Math.round(w/2)+2,y+3,NIGHT,28); kHead(g,nm,x-Math.round(w/2),y,hue(id),28,true); for(const o of [-1,1]) kShape(g,CHARS[id].shape||"circle",x+o*(Math.round(w/2)+14),y+14,6,hue(id)); }
+  /* ----- how they play: leaning bars that charge up, each with a spark on its tip ----- */
+  const heat=(col,q)=>q<.5?mix(mix(col,"#6a0f5c",.5),col,Math.round(q*200)/100):mix(col,lite(col),Math.round((q-.5)*160)/100);
+  function ratings(g){ const id=cur(), col=hue(id), st=words(id).style||{}, enter=still()?1:easeOut((s.page-2)/10), x0=158+Math.round((1-enter)*200), y0=46, h=WHO_H-y0-1, w=192, k=kick();
+    box(g,x0,y0,w,h,true); const q=still()?1:clamp((s.sw-6)/8,0,1); g.globalAlpha=q;
+    kHeadMid(g,(words(id).role||"").toUpperCase(),x0+96,y0+13,lite(col),14,true); putMid(g,words(id).tag,x0+96,y0+29,C.star); g.globalAlpha=1; g.fillStyle=mix(col,NIGHT,.4); g.fillRect(x0+14,y0+45,w-28,1); g.fillStyle=ink; g.fillRect(x0+14,y0+46,w-28,1);
+    HD.bands.forEach(([key,label],i)=>{ const y=y0+50+i*16, v=clamp(st[key]|0,0,8), bx=x0+63, on=still()?v:clamp((s.sw-8-i*2)*.62,0,v), full=on>=v; put(g,label,x0+13,y,C.text);
+      for(let j=0;j<8;j++){ const X=Math.round(bx+j*14.4), lit=j<Math.floor(on), tip=j===v-1&&full; slab(g,X,y,14,13,ink,.3); slab(g,X+1,y+1,12,11,"#2f1866",.3); slab(g,X+4,y+1,9,1,"#160a3a",.3);
+        if(lit){ const c=heat(col,(j+.5)/8); slab(g,X+1,y+1,12,11,c,.3); slab(g,X+4,y+1,9,2,mix(c,"#ffffff",.55),.3); slab(g,X+1,y+9,12,3,mix(c,NIGHT,.38),.3); if(tip&&k>.2&&!noFlash()){ g.globalAlpha=k*.75; slab(g,X+1,y+1,12,11,"#ffffff",.3); g.globalAlpha=1; } } }
+      if(!full&&on>0&&!still()){ const X=Math.round(bx+on*14.4)+5; g.fillStyle="#ffffff"; g.fillRect(X-1,y-2,3,17); g.fillRect(X-6,y+5,13,2); g.globalAlpha=.4; g.fillStyle=lite(col); g.fillRect(X-16,y+4,12,4); g.globalAlpha=1; } });
+    sheen(g,x0+12,y0+12,w-24,h-22,260,.3); }
+  /* ----- the numbers: a jewelled strip under the stage ----- */
+  function numbers(g){ const st=env.statsFor(cur()), y=WHO_H-1, col=hue(cur()), k=still()?1:clamp((s.sw-6)/14,0,1), sh=KIT(), m=sh&&sh.rects.medal; if(!nine(g,"ribbon",14,y,336,24)) kPanel(g,14,y,336,24,C.gold);
+    [["health",st.health],["energy",st.energy],["power",st.power],["speed",st.speed]].forEach(([n,v],i)=>{ const x=53+i*69; if(i){ g.fillStyle="#6b4a86"; g.fillRect(x-5,y+6,1,12); } K_STAT_ICON[n](g,x+7,y+12); /* what a hero is known for stands out in gold with a rising mark, what they lack is dim with a falling one */
+      const up=v-st.level*(n==="health"?3:1)>=104, dn=v-st.level*(n==="health"?3:1)<=89, tx=String(Math.round(v*k)); kNum(g,tx,x+17,y+5,up?C.gold:dn?C.dim:C.star); if(up||dn) kTri(g,up?"up":"down",x+22+kNumW(tx),y+12,3,up?C.gold:C.down); });
+    /* the level, on a gold record */
+    const X=2, Y=y-19; g.globalAlpha=.25+.25*kick(); fillShape(g,"circle",X+22,Y+22,24,col); g.globalAlpha=1; if(m) g.drawImage(sh.img,m[0],m[1],m[2],m[3],X,Y,m[2],m[3]); else { fillShape(g,"circle",X+22,Y+22,21,C.gold); fillShape(g,"circle",X+22,Y+22,18,ink); }
+    putMid(g,"LV",X+22,Y+9,mix(C.gold,"#8a5a24",.2),1); const l=String(st.level); kNum(g,l,X+22-(kNumW(l,TS)>>1),Y+17,C.gold,TS); }
+
+  /* ----- the roster: leaning tiles, a face in each. The one picked lifts off the row ----- */
+  const FACE={ fan:[24,6], dana:[16,4], augie:[14,4], josh:[16,4] }, TILES={};
+  function tile(id,w,h){ const key=id+w+"x"+h; if(TILES[key]) return TILES[key]; const lean=Math.ceil(h*.1), c=mk(w+lean+2,h), a=c&&c.getContext("2d"), t0=c&&mk(w+lean+2,h), q=t0&&t0.getContext("2d"); if(!q) return null; const col=hue(id), W=w+lean+2;
+    ramp(q,0,0,W,h,mix(col,NIGHT,.18),deep(col),7); q.globalAlpha=.3; for(let i=-h;i<W;i+=14) slab(q,i,0,5,h,lite(col),.7); q.globalAlpha=1; for(let y=0;y<34;y+=4) for(let x=0;x<W;x+=4){ const z=y<8?3:y<18?2:1; q.globalAlpha=.35; q.fillStyle=lite(col); q.fillRect(x+(y%8?2:0),y,z,z); } q.globalAlpha=1;
+    const sh=sheet("hero_portraits"), f=FACE[id]||[20,4]; if(sh&&sh.img&&hasFrame(sh,id)){ const sx=(sh.index[id]%sh.cols)*sh.fw, sil=tint(id,NIGHT,1), pw=Math.min(W,128-f[0]); if(sil) q.drawImage(sil,f[0],f[1],pw,h-4,4,5,pw,h-4); q.drawImage(sh.img,sx+f[0],f[1],pw,h-2,0,2,pw,h-2); }
+    else { const r=env.lookPic(id); if(r) drawFrame(q,sheet(r[0]),r[1],W>>1,h-20,false,1); }
+    for(let y=h-22;y<h;y++){ q.globalAlpha=clamp((y-h+26)/8,0,.92); q.fillStyle=ink; q.fillRect(0,y,W,1); } q.globalAlpha=1; kHeadMid(q,CHARS[id].name.toUpperCase(),(W>>1)-2,h-18,"#ffffff",14,true);
+    if(typeof a.drawImage!=="function") return null; for(let r=0;r<h;r++){ const o=Math.round((h-1-r)*.1); a.drawImage(t0,o+2,r,w-4,1,o+2,r,w-4,1); } return TILES[key]=c; }
+  function edge(g,x,y,w,h,col,z){ const o=r=>Math.round((h-1-r)*.1); g.fillStyle=col; g.fillRect(x+o(0),y,w,z); g.fillRect(x,y+h-z,w,z); for(let r=0;r<h;r++){ g.fillRect(x+o(r),y+r,z,1); g.fillRect(x+o(r)+w-z,y+r,z,1); } }
+  function roster(g){ const now=env.current(); g.fillStyle="#0c0428"; g.fillRect(0,WHO_H,352,BTN_Y-WHO_H); ramp(g,0,TILE_Y,352,BTN_Y-TILE_Y,"#1c0c44","#0a031f",6);
+    const col=hue(cur()); if(!still()) for(let i=0;i<9;i++){ const v=(s.t*(1.2+hsh(i)*2)+hsh(i+3)*420)%420-40; g.globalAlpha=.35; g.fillStyle=col; g.fillRect(Math.round(352-v),TILE_Y+4+Math.round(hsh(i+11)*(TILE_H-12)),26+Math.round(hsh(i)*30),1); } g.globalAlpha=1;
+    const order=s.ids.map((_,i)=>i).filter(i=>i!==s.i).concat(s.i); for(const i of order){ const id=s.ids[i], r=tileRect(i), on=i===s.i, h=r.h-6, w=r.w-9, en=still()?1:easeBack(clamp((s.t-4-i*3)/12,0,1)), up=on?(still()?4:Math.round(4+Math.min(1,s.sw/6)*2-kick()*1)):0, x=r.x-1, y=Math.round(r.y+4-up+(1-en)*110), c=tile(id,w,h); if(!c) continue;
+      if(on){ g.globalAlpha=.3+.2*kick(); edge(g,x-4,y-4,w+8,h+8,hue(id),4); g.globalAlpha=1; } g.globalAlpha=.6; g.fillStyle="#05011a"; g.fillRect(x+4,y+h-2,w,6); g.globalAlpha=1; g.drawImage(c,x,y);
+      if(!on){ g.globalAlpha=.52; slab(g,x+2,y,w-4,h,"#0e0530",.1); g.globalAlpha=1; }
+      edge(g,x,y,w,h,ink,3); edge(g,x,y,w,h,on?C.gold:"#6b4a86",2); if(on){ edge(g,x+2,y+2,w-4,h-4,"#8a5a24",1); sheen(g,x+8,y+2,w-10,h-4,120,.8);
+        /* a light runs round the frame, and the player's tag hangs on its corner */
+        if(!still()){ const P=2*(w+h), d=(s.t*3.2)%P; for(let j=0;j<16;j++){ const e=(d-j*2.4+P)%P, [ex,ey]=e<w?[e,0]:e<w+h?[w-2,e-w]:e<2*w+h?[2*w+h-e,h-2]:[0,P-e]; g.globalAlpha=1-j/16; g.fillStyle=j<4?"#ffffff":lite(hue(id)); g.fillRect(Math.round(x+ex+(h-1-ey)*.1)-1,Math.round(y+ey)-1,4,4); } g.globalAlpha=1; } }
+      if(id===now&&s.start!=="new"){ g.fillStyle=ink; g.fillRect(x+10,y+4,26,15); g.fillStyle=C.gold; g.fillRect(x+11,y+5,24,13); put(g,"YOU",x+14,y+8,ink,1); } } }
+
+  /* the screen: warms up from a line, snow for a moment, then the move */
+  function monitor(g){ if(!D||s.go) return; const q=still()?1:clamp((s.pt-3)/9,0,1); const {x,y,w}=MON, col=hue(cur()); if(q<=0) return; const h=Math.max(6,Math.round(MON.h*easeOut(q))), Y=y+((MON.h-h)>>1);
+    if(h<40){ g.fillStyle=ink; g.fillRect(x,Y,w,h); g.fillStyle="#f3eeff"; g.fillRect(x+4,Y+(h>>1)-1,w-8,2); return; }
+    g.globalAlpha=.25+.2*kick(); g.fillStyle=col; g.fillRect(x-3,Y-3,w+6,h+6); g.globalAlpha=1; box(g,x,Y,w,h); const ix=x+10, iy=Y+12, iw=w-20, ih=h-20; g.fillStyle=ink; g.fillRect(ix-2,iy-2,iw+4,ih+4); demoDraw(g,ix,iy,iw,ih);
+    if(D.fade>0&&!noFlash()){ g.globalAlpha=D.fade/14; for(let i=0;i<90;i++){ const v=(i*7919+s.t*613)%9973; g.fillStyle=v&1?C.text:C.ink; g.fillRect(ix+v%(iw-6),iy+(v*31)%(ih-2),4,2); } g.globalAlpha=1; }
+    g.globalAlpha=.14; g.fillStyle=ink; for(let i=0;i<ih;i+=3) g.fillRect(ix,iy+i,iw,1); g.globalAlpha=.1; slab(g,ix+16,iy,22,ih,"#ffffff",.5); g.globalAlpha=1; gem(g,x+(w>>1),Y+8,col);
+    const b=Math.floor(now()); for(let i=0;i<4;i++){ const on=((b%4)+4)%4===i; g.fillStyle=ink; g.fillRect(ix+iw-48+i*11,iy+ih-9,9,7); g.fillStyle=on?C.gold:C.rimDim; g.fillRect(ix+iw-47+i*11,iy+ih-8,7,5); } }
+
+  function face(g,m,cx,cy){ if(m.key==="p"){ const sh=CHARS[cur()].shape||"circle"; kShape(g,sh,cx,cy,11,hue(cur())); kShape(g,sh,cx,cy,5,C.panel); return; }
+    if(m.icon==="stomp"){ drawIcon(g,sheet,"dash",cx,cy,40); drawRing(g,cx,cy,14,C.gold,2); return; }
+    drawIcon(g,sheet,m.icon||m.id,cx,cy,40); }
+  function pedals(g){ const col=hue(cur()); g.fillStyle="#0c0428"; g.fillRect(0,STAGE_H,352,352-STAGE_H); ramp(g,0,STAGE_H,352,60,mix(col,NIGHT,.8),"#0c0428",5); g.fillStyle=ink; g.fillRect(0,STAGE_H,352,3); g.fillStyle=col; g.fillRect(0,STAGE_H+1,352,1);
+    g.fillStyle=ink; g.fillRect(0,PED_Y+23,352,7); g.fillStyle="#35245c"; g.fillRect(0,PED_Y+25,352,3); if(!still()){ const x=Math.round(frac()*392)-40; for(let i=0;i<5;i++){ g.globalAlpha=1-i*.18; g.fillStyle=i?col:"#ffffff"; g.fillRect(x-i*9,PED_Y+25,9,3); } g.globalAlpha=1; }
+    s.list.forEach((m,i)=>{ if(!i) return; const r=pedRect(i), on=i===s.p, down=on&&s.pt<6&&!still()?3:0, enter=still()?0:Math.round((1-easeBack(clamp((s.page-i*2)/12,0,1)))*70), x=r.x+2, y=r.y+1+down+enter; g.save(); g.beginPath(); g.rect(0,STAGE_H+3,352,190); g.clip();
+      if(on){ g.globalAlpha=.35+.25*kick(); g.fillStyle=col; g.fillRect(x-2,y-1,48,50); g.globalAlpha=1; } const sh=KIT(), kr=sh&&sh.rects[on?"ped_on":"ped"]; if(kr){ g.drawImage(sh.img,kr[0],kr[1],kr[2],kr[3],x+22-(kr[2]>>1),y+23-(kr[3]>>1),kr[2],kr[3]); face(g,m,x+22,y+26); } else kSlot(g,x+1,y+3,42,{ sel:on, rim:C.rimDim, pic:(gg,cx,cy)=>face(gg,m,cx,cy) });
+      if(m.key==="h"){ g.fillStyle=ink; g.fillRect(x+7,y+35,30,10); putMid(g,"HOLD",x+22,y+36,C.gold,1); }
+      if(on&&s.pt<16&&!still()){ const q=s.pt/16; g.globalAlpha=1-q; drawRing(g,x+22,y+24,Math.round(18+q*26),lite(col),3); g.globalAlpha=1; }
+      g.restore(); }); }
+  function hourglass(g,x,y){ kMask(g,"hourglass",x,y,C.text,1); }
+  function spell(g,m){ const y=TXT_Y, col=hue(cur()), n=still()?9999:Math.max(0,(s.pt-2)*3); box(g,1,y-10,350,BTN_Y-y+9); gem(g,176,y-2,col); sheen(g,12,y,328,BTN_Y-y-12,220,.3);
+    put(g,m.name,14,y,mix(col,"#ffffff",.25)); kPutR(g,hint(m.press),338,y,C.gold); g.fillStyle=mix(col,NIGHT,.45); g.fillRect(14,y+16,324,1); let left=n; wrapText(m.does,324,TS).slice(0,2).forEach((l,i)=>{ put(g,l.slice(0,left),14,y+19+i*15,C.star); left=Math.max(0,left-l.length); });
+    let x=14; const Y=y+50; if(m.now){ put(g,"Now "+m.now,x,Y,C.star); }
+    else { if(m.dmg){ K_STAT_ICON.power(g,x+8,Y+7); x+=20; put(g,m.dmg,x,Y,C.star); x+=tw(m.dmg)+14; } if(m.cost){ K_STAT_ICON.energy(g,x+8,Y+7); x+=20; kNum(g,String(m.cost),x,Y,C.star); x+=kNumW(String(m.cost))+14; } else if(m.key!=="e"){ K_STAT_ICON.energy(g,x+8,Y+7); x+=20; put(g,"free",x,Y,C.star); x+=tw("free")+14; } if(m.wait){ hourglass(g,x+6,Y+7); x+=17; put(g,m.wait,x,Y,C.star); } }
+    const lk=m.lvl&&!m.open&&m.key!=="p"; put(g,fitText((lk?"Level "+m.lvl+": ":"")+m.bonus.replace(lk?/^In time: /:/^$/,""),324,TS),14,y+65,lk||m.key==="p"&&!m.open?C.dim:C.gold); }
+
+  function press(g,r,label,o){ o=o||{}; const main=o.main, n=main?"btn":"btn2"; if(main&&!still()){ g.fillStyle=C.gold; for(const [z,a] of [[3,.16],[1,.3]]){ g.globalAlpha=a*(.4+.6*kick()); for(let q=0;q<r.h;q++){ const o=Math.round(Math.abs(q-r.h/2)*.82)-z; g.fillRect(r.x+Math.max(-z,o-3),r.y+q,r.w-2*Math.max(-z,o-3),1); } } g.globalAlpha=1; } if(!nine(g,n,r.x,r.y+2,r.w,r.h-4)) kButton(g,r.x,r.y,r.w,r.h,"",{sel:main}); if(main) sheen(g,r.x+10,r.y+5,r.w-20,r.h-12,90,.9);
+    const chip=main?kAChipW()+6:0, w=textWidth(label,TS), x=Math.round(r.x+r.w/2-(w+chip)/2); if(chip) kAChip(g,x,r.y+11); put(g,label,x+chip+1,r.y+16,ink); put(g,label,x+chip,r.y+15,main?C.gold:C.text); }
+  function buttons(g){ const id=cur(); g.fillStyle="#0a031f"; g.fillRect(0,BTN_Y-1,352,47); press(g,BACK,"Back"); press(g,MORE,s.row?"Next":"Moves"); press(g,PLAY,(id===env.current()&&!s.start?"Stay as ":"Play as ")+CHARS[id].name,{main:true}); }
+
+  /* ----- chosen: everything goes dark, a blade of colour opens, and the hero fills it ----- */
+  function cutin(g){ const n=s.go.t, id=s.go.id, col=hue(id), nm=CHARS[id].name.toUpperCase(), c=tint(id,NIGHT,1), sh=sheet("hero_portraits"), out=still()?0:easeIn((n-54)/11), open=still()?1:easeOut((n-4)/8)*(1-out), h=Math.round(150*open), y=176-(h>>1);
+    g.globalAlpha=.78*Math.min(1,n/6); g.fillStyle="#05011a"; g.fillRect(0,0,352,352); g.globalAlpha=1;
+    if(n<3&&!noFlash()&&!still()){ g.globalAlpha=.8; g.fillStyle="#ffffff"; g.fillRect(0,0,352,352); g.globalAlpha=1; return; }
+    if(h>2){ g.save(); g.beginPath(); g.moveTo(0,y+14*open); g.lineTo(352,y-14*open); g.lineTo(352,y+h-14*open); g.lineTo(0,y+h+14*open); g.closePath(); g.fillStyle=C.gold; g.save(); g.translate(0,-4); g.fill(); g.translate(0,8); g.fill(); g.restore(); g.clip();
+      ramp(g,0,y-16,352,h+32,mix(col,"#ffffff",.12),mix(mix(col,"#6a0f5c",.6),NIGHT,.35),8); for(let i=0;i<34;i++){ const v=still()?hsh(i)*352:(n*(16+hsh(i)*20)+hsh(i+50)*600)%600-160, Y=y-14+Math.round(hsh(i+9)*(h+28)); g.globalAlpha=.25+hsh(i+2)*.5; g.fillStyle=i%3?lite(col):"#ffffff"; slab(g,352-v,Y,60+hsh(i)*110,1+(i%3),i%3?lite(col):"#ffffff",0); } g.globalAlpha=1;
+      for(let Y=0;Y<h+28;Y+=6) for(let X=(Y%12)?3:0;X<150;X+=6){ const z=Math.round(4*(1-X/150)); if(z>0){ g.globalAlpha=.2; g.fillStyle=NIGHT; g.fillRect(352-X,y-14+Y,z,z); } } g.globalAlpha=1; g.save(); g.translate(118,y+h+10); g.scale(2,2); aura(g,id,0,0); g.restore();
+      if(sh&&sh.img&&hasFrame(sh,id)){ const sx=(sh.index[id]%sh.cols)*sh.fw, q=still()?1:easeOut((n-7)/10), X=Math.round(lerp(300,-14,q)-(still()?0:(n-17)*.35)), Y=y-22; g.imageSmoothingEnabled=false; if(c) g.drawImage(c,0,0,128,100,X+10,Y+8,256,200); g.drawImage(sh.img,sx,0,128,100,X,Y,256,200); }
+      g.restore();
+      if(n>14||still()){ const q=still()?1:clamp((n-14)/6,0,1), z=lerp(3.2,1.7,easeOut(q)), w=kHeadW(nm,28); g.save(); g.globalAlpha=q*(1-out); g.translate(Math.round(338-w*z/2-(still()?0:(20-Math.min(20,n-14))*.4)),206); g.scale(z,z); kHeadMid(g,nm,1,3,NIGHT,28); kHeadMid(g,nm,0,0,"#ffffff",28,true); g.restore(); g.globalAlpha=1; }
+      if(n>20||still()) putMid(g,"Let's go!",268,262,C.gold,TS+1,true); }
+    if(out>0){ g.globalAlpha=1; slab(g,-420+out*460,0,420,352,col,.3); slab(g,-452+out*460,0,24,352,"#ffffff",.3); } }
+  function render(g){ if(!s) return; stage(g);
+    if(s.row){ monitor(g); nameMoves(g); pedals(g); if(s.list[s.p].key!=="stats") spell(g,s.list[s.p]); }
+    else { ratings(g); nameWho(g); roster(g); numbers(g); }
+    buttons(g); if(s.go) cutin(g); }
+
+  return { open, step, render, moves, on:()=>!!s, rects:()=>s?{ back:BACK, more:MORE, play:PLAY, tiles:s.ids.map((_,i)=>tileRect(i)), pedals:s.list.map((_,i)=>i?pedRect(i):null), screen:MON }:null,
+    state:()=>s?{ hero:cur(), i:s.i, ids:s.ids.slice(), row:s.row, pedal:s.p, move:s.list[s.p].id, moves:s.list.map(m=>m.id), going:!!s.go, start:s.start, demo:D?{ id:D.id, move:D.m.id, runs:D.runs, hits:D.hits, t:D.t, mons:D.fight.mons().length }:null }:null,
+    test:{ demo:()=>D, moves } };
+}
 
 /* ===== 74-controls.js ===== */
 /* ---------- the Controls screen: Options > More options > Controls ----------

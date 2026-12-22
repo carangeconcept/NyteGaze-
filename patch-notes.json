@@ -3,6 +3,19 @@
   "updates": [
     {
       "date": "2026-12-22",
+      "title": "NYTEGAZE RPG: pick your player",
+      "items": [
+        "A brand new character select screen, every time you start. See everyone's stats and watch each move play before you choose.",
+        "Everyone plays differently now. The fan heals and hypes, Dana hits hardest, Augie is the quickest, and Josh can take the most.",
+        "Dana has a Tapping Solo. Keep tapping on the beat, and the last note lets it all go at once.",
+        "Josh can Hold the Low End. He blocks for himself and anyone beside him, then drops it back on the monsters.",
+        "Augie has Palm Mute. Shut off an attack as it comes, and stun whoever threw it.",
+        "Moves can now hit harder against the right kind of monster. Watch for the word that pops up.",
+        "Playing with friends? Everyone needs this update to join the same room."
+      ]
+    },
+    {
+      "date": "2026-12-22",
       "title": "NYTEGAZE RPG: a whole new road",
       "items": [
         "The night road is a real place now. Forks, cliffs to jump off, lookouts to sneak past, and shortcuts that stay open once you find them.",

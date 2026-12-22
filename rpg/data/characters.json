@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Everyone starts as Fan and can choose Fan, Dana, Josh or Augie between runs.",
+ "about": "Who can be played. One entry per character: stats, the basic attack on A, three skills on the three buttons, one passive, the coach's lines and the 'How to play' lines. The engine reads everything about a character from here; nothing in the code names one. Steps are sixtieths of a second, distances are game pixels, the same units as combat.json. kind says which of the engine's moves a skill is (sweep, line, dash, solo, anchor, mute and guard are built). A character can be picked only when selectable is true, every kind is built and its art sheets exist. Kits are written at level 10: a skill's inTime bonus has the level it is learned at, and a passive has steps by level (studio/design/progression.json). From studio/design/member-kits.json; starting values. Everyone starts as Fan and can choose Fan, Dana, Josh or Augie between runs.",
  "default": "fan",
  "characters": {
   "dana": {
@@ -14,11 +14,12 @@
     "battle": "dana_battle"
    },
    "stats": {
-    "hp": 100,
-    "energy": 100,
+    "hp": 80,
+    "energy": 90,
     "speed": 2,
     "regen": 3,
-    "iframes": 50
+    "iframes": 50,
+    "power": 118
    },
    "basic": {
     "name": "Strum",
@@ -52,7 +53,7 @@
    "skills": [
     {
      "name": "Power Chord",
-     "why": "Hit a line",
+     "why": "Hit a line. Rips Shred off.",
      "cost": 30,
      "cooldown": 40,
      "damage": 26,
@@ -123,39 +124,55 @@
        "stands_firm",
        "mutes_patch"
       ],
-      "body": "full"
+      "body": "full",
+      "rip": 12
      },
-     "label": "CHORD"
+     "label": "CHORD",
+     "rip": 8
     },
     {
-     "id": "stomp",
-     "kind": "stomp",
+     "id": "solo",
+     "kind": "solo",
      "tier": "area",
-     "name": "Barefoot Stomp",
-     "icon": "stomp",
-     "why": "Shred foes",
-     "cost": 25,
-     "beats": 2,
-     "cooldown": 240,
-     "cooldownBeats": 8,
-     "radius": 64,
-     "damage": 14,
-     "knock": 4,
-     "status": "shredded",
-     "loud": 8,
-     "inTime": {
-      "level": 7,
-      "radius": 96
+     "name": "Tapping Solo",
+     "icon": "tapping_solo",
+     "label": "SOLO",
+     "live": "TAP!",
+     "why": "Tap, tap, tap! Shred one foe.",
+     "cost": 30,
+     "beats": 4,
+     "cooldown": 720,
+     "cooldownBeats": 12,
+     "walk": 0.65,
+     "gap": 4,
+     "window": 75,
+     "windowWide": 115,
+     "reach": 156,
+     "close": 50,
+     "heatMax": 8,
+     "note": {
+      "about": "One tap. close: a slash at arm's length, far: a note that flies. hot: on an eighth note; any other tap is a filler.",
+      "close": 7,
+      "far": 5,
+      "filler": 0.4
      },
-     "tags": [
-      "loud_ranged"
-     ],
+     "stack": 3,
+     "hype": 2,
+     "end": {
+      "damage": 10,
+      "heat": 5,
+      "shred": 8,
+      "stunned": 1.5,
+      "knock": 10
+     },
+     "loud": 8,
+     "tags": [],
      "body": "upper",
-     "label": "STOMP"
+     "fillers": 1
     },
     {
      "name": "Barefoot Dash",
-     "why": "Escape",
+     "why": "His one barefoot move. Dash through.",
      "cost": 0,
      "cooldown": 80,
      "damage": 12,
@@ -198,7 +215,7 @@
       "max": 3
      }
     ],
-    "does": "Every Strum in time leaves the monster Shredded: 3 damage a beat for 4 beats. One stack at first; two at level 5, three at level 10."
+    "does": "Every Strum in time leaves the monster Shredded: 3 damage a beat for 4 beats. One stack at first; two at level 5, three at level 10. A Power Chord or the end of a solo rips the stacks off for a burst."
    },
    "coach": [
     {
@@ -214,8 +231,8 @@
      "text": "Tap {b}: Power Chord. Hold {b}: Let It Ring."
     },
     {
-     "on": "stomp",
-     "text": "{c}: Barefoot Stomp hits all round, and Shreds."
+     "on": "solo",
+     "text": "{c}: Tapping Solo. Keep tapping {c} to the music!"
     },
     {
      "on": "dash",
@@ -225,7 +242,7 @@
    "how": [
     [
      "a",
-     "{a}: Strum. Tap it on the beat."
+     "{a}: Strum. In time, it Shreds."
     ],
     [
      "ring",
@@ -233,11 +250,11 @@
     ],
     [
      "chord",
-     "{b}: Chord. Hold: Let It Ring."
+     "{b}: Chord rips Shred. Hold: Let It Ring."
     ],
     [
-     "stomp",
-     "{c}: Barefoot Stomp."
+     "tapping_solo",
+     "{c}: Solo. Tap, tap, tap!"
     ],
     [
      "dash",
@@ -418,59 +435,6 @@
         ]
        }
       }
-     },
-     "stomp": {
-      "sheet": "a9_dana_actions_anim",
-      "byFacing": {
-       "down": {
-        "frames": [
-         "guard_down_0",
-         "guard_down_3",
-         "guard_down_4"
-        ],
-        "ms": [
-         90,
-         220,
-         140
-        ]
-       },
-       "left": {
-        "frames": [
-         "guard_left_0",
-         "guard_left_3",
-         "guard_left_4"
-        ],
-        "ms": [
-         90,
-         220,
-         140
-        ]
-       },
-       "right": {
-        "frames": [
-         "guard_right_0",
-         "guard_right_3",
-         "guard_right_4"
-        ],
-        "ms": [
-         90,
-         220,
-         140
-        ]
-       },
-       "up": {
-        "frames": [
-         "guard_up_0",
-         "guard_up_3",
-         "guard_up_4"
-        ],
-        "ms": [
-         90,
-         220,
-         140
-        ]
-       }
-      }
      }
     },
     "hurt": "hurt",
@@ -516,11 +480,12 @@
     "fx": "fan5_fan_fx"
    },
    "stats": {
-    "hp": 100,
-    "energy": 100,
-    "speed": 1.8334,
+    "hp": 95,
+    "energy": 120,
+    "speed": 1.84,
     "regen": 3,
-    "iframes": 50
+    "iframes": 50,
+    "power": 100
    },
    "basic": {
     "id": "clap",
@@ -974,11 +939,12 @@
     }
    },
    "stats": {
-    "hp": 100,
-    "energy": 100,
-    "speed": 2,
+    "hp": 130,
+    "energy": 90,
+    "speed": 1.76,
     "regen": 3,
-    "iframes": 50
+    "iframes": 50,
+    "power": 95
    },
    "basic": {
     "id": "finger_fury",
@@ -1000,7 +966,13 @@
     "tags": [
      "turns_stack"
     ],
-    "body": "upper"
+    "body": "upper",
+    "slap": {
+     "reach": 38,
+     "damage": 2.5,
+     "knock": 8,
+     "about": "Up close, the third note is a slap: harder, and it shoves."
+    }
    },
    "skills": [
     {
@@ -1029,7 +1001,7 @@
      "tier": "area",
      "icon": "gravity_groove",
      "label": "PULL",
-     "why": "Pull the crowd into a bass well.",
+     "why": "Pull them in. Shred spreads.",
      "cost": 25,
      "damage": 14,
      "range": 56,
@@ -1038,26 +1010,31 @@
      "cooldown": 240,
      "cooldownBeats": 8,
      "loud": 10,
-     "body": "upper"
+     "body": "upper",
+     "spread": true
     },
     {
-     "id": "fret_train",
-     "name": "Fret Train",
-     "kind": "train",
+     "id": "low_end",
+     "name": "Hold the Low End",
+     "kind": "anchor",
      "tier": "move",
-     "icon": "fret_train",
-     "label": "TRAIN",
-     "why": "Rush through and launch the pack.",
+     "icon": "low_end",
+     "label": "HOLD",
+     "live": "DROP!",
+     "why": "Plant and block, then drop it.",
      "cost": 0,
-     "damage": 12,
-     "range": 96,
-     "distance": 96,
-     "width": 22,
-     "steps": 12,
+     "damage": 16,
+     "range": 84,
+     "width": 0,
+     "shelter": 52,
+     "per": 7,
+     "most": 4,
+     "knock": 12,
+     "holdBeats": 2,
      "beats": 0.5,
-     "cooldown": 120,
-     "cooldownBeats": 4,
-     "loud": 6,
+     "cooldown": 180,
+     "cooldownBeats": 6,
+     "loud": 8,
      "body": "full"
     }
    ],
@@ -1100,14 +1077,14 @@
      "text": "{c}: Pull monsters together for two beats."
     },
     {
-     "on": "fret_train",
-     "text": "{d}: Rush the pack and send it flying."
+     "on": "low_end",
+     "text": "{d}: Hold. Block, then {d} on the beat to drop it."
     }
    ],
    "how": [
     [
      "a",
-     "{a}: Finger Fury. Three notes."
+     "{a}: Finger Fury. Close up: Slap."
     ],
     [
      "ring",
@@ -1122,8 +1099,8 @@
      "{c}: Gravity Groove. Pull."
     ],
     [
-     "fret_train",
-     "{d}: Fret Train. Rush."
+     "low_end",
+     "{d}: Hold. Again: drop it."
     ],
     [
      "crowd",
@@ -1202,11 +1179,12 @@
     }
    },
    "stats": {
-    "hp": 100,
-    "energy": 100,
-    "speed": 2,
+    "hp": 90,
+    "energy": 105,
+    "speed": 2.16,
     "regen": 3,
-    "iframes": 50
+    "iframes": 50,
+    "power": 95
    },
    "basic": {
     "id": "quick_lick",
@@ -1305,7 +1283,8 @@
       "tags": [
        "loud_ranged"
       ],
-      "body": "upper"
+      "body": "upper",
+      "family": "RHYTHM"
      }
     },
     {
@@ -1335,29 +1314,29 @@
      "body": "upper"
     },
     {
-     "id": "double_time",
-     "name": "Double Time",
-     "kind": "hops",
+     "id": "palm_mute",
+     "name": "Palm Mute",
+     "kind": "mute",
      "tier": "move",
-     "icon": "double_time",
-     "label": "HOPS",
-     "why": "Two quick hops. Landings slow.",
+     "icon": "palm_mute",
+     "label": "MUTE",
+     "why": "Time it: their attack is off.",
      "cost": 0,
-     "damage": 0,
-     "distance": 84,
-     "steps": 16,
-     "radius": 44,
-     "slowBeats": 3,
-     "cooldown": 90,
+     "damage": 10,
+     "radius": 66,
+     "window": 15,
+     "windowInTime": 24,
+     "stunBeats": 4,
+     "energy": 18,
+     "hype": 8,
+     "freeBeats": 6,
+     "cooldown": 100,
+     "cooldownAgain": 24,
      "loud": 0,
-     "inTime": {
-      "level": 7,
-      "slowBeats": 3
-     },
      "tags": [
-      "passes"
+      "silent"
      ],
-     "body": "full"
+     "body": "upper"
     }
    ],
    "passive": {
@@ -1398,8 +1377,8 @@
      "text": "{c}: Hammer-On. Slow them, then stun them."
     },
     {
-     "on": "double_time",
-     "text": "{d}: Double Time. Hop clear and slow them."
+     "on": "palm_mute",
+     "text": "{d}: Palm Mute as they strike. Then a free {b}."
     }
    ],
    "how": [
@@ -1420,8 +1399,8 @@
      "{c}: Hammer-On."
     ],
     [
-     "double_time",
-     "{d}: Double Time, two hops."
+     "palm_mute",
+     "{d}: Palm Mute their attack."
     ],
     [
      "crowd",
@@ -1683,22 +1662,19 @@
       ],
       "hit": 1
      },
-     "double_time": {
+     "palm_mute": {
       "frames": [
-       "hop_{f}_0",
-       "hop_{f}_1",
-       "hop_{f}_2",
-       "hop_{f}_3",
-       "hop_{f}_4"
+       "mute_{f}_0",
+       "mute_{f}_1",
+       "mute_{f}_2",
+       "mute_{f}_3"
       ],
       "ms": [
-       30,
-       100,
-       34,
-       100,
-       110
-      ],
-      "hold": "dash"
+       50,
+       170,
+       90,
+       80
+      ]
      }
     },
     "hurt": {
@@ -1818,6 +1794,16 @@
         "right": true,
         "up": true
        }
+      },
+      "palm_mute": {
+       "split": true,
+       "slow": 1,
+       "fullIn": {
+        "down": true,
+        "left": true,
+        "right": true,
+        "up": true
+       }
       }
      },
      "sheets": {
@@ -1909,7 +1895,23 @@
         "hammer_up_1": 0,
         "hammer_up_2": 0,
         "hammer_up_3": 0,
-        "hammer_up_4": 0
+        "hammer_up_4": 0,
+        "mute_down_0": 0,
+        "mute_down_1": 0,
+        "mute_down_2": 0,
+        "mute_down_3": 0,
+        "mute_left_0": 0,
+        "mute_left_1": 0,
+        "mute_left_2": 0,
+        "mute_left_3": 0,
+        "mute_right_0": 0,
+        "mute_right_1": 0,
+        "mute_right_2": 0,
+        "mute_right_3": 0,
+        "mute_up_0": 0,
+        "mute_up_1": 0,
+        "mute_up_2": 0,
+        "mute_up_3": 0
        }
       }
      }

@@ -774,15 +774,15 @@
     "tier": 3,
     "cost": 1,
     "requires": "loud_2",
-    "name": "Rail Sparks",
-    "effect": "Fret Train leaves sparks for four beats.",
+    "name": "Live Floor",
+    "effect": "The Low End leaves the floor sparking for four beats.",
     "numbers": {
      "beats": 4,
      "damage_per_beat": 4
     },
-    "short": "Rail Sparks",
-    "line": "Fret Train leaves sparks for four beats.",
-    "brief": "Sparking rails",
+    "short": "Live Floor",
+    "line": "The Low End leaves the floor sparking for four beats.",
+    "brief": "Sparking floor",
     "glyph": "feet",
     "built": false,
     "soon": "Coming soon."
@@ -1092,14 +1092,14 @@
     "cost": 1,
     "requires": "loud_2",
     "name": "Footnotes",
-    "effect": "Double Time leaves quick notes that nip for four beats.",
+    "effect": "A Palm Mute leaves quick notes that nip for four beats.",
     "numbers": {
      "beats": 4,
      "damage_per_beat": 4
     },
     "short": "Footnotes",
-    "line": "Double Time leaves quick notes that nip for four beats.",
-    "brief": "Hops leave notes",
+    "line": "A Palm Mute leaves quick notes that nip for four beats.",
+    "brief": "Mutes leave notes",
     "glyph": "feet",
     "built": false,
     "soon": "Coming soon."
