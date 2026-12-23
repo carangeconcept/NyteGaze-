@@ -3,11 +3,11 @@
  "about": "Where the game starts, a few lines the game itself says, and which round 2 art files exist (written by dev/copy_art.py; an entry with core: true loads with the game, the rest with their area).",
  "start": "first-stop",
  "intro": [
-  "A star fell on the island tonight. It got into every sound.",
-  "Now the sounds are alive, and they come for anything loud.",
-  "The band is stuck at the gate. Every note they play brings more.",
-  "But hit one in time with the music and it retunes, and joins the crowd.",
-  "Fill the crowd, reach the Moth Room, and the show goes on."
+  "Last chorus. Best night of the tour.",
+  "Then a star fell in it, and broke the song in four.",
+  "Now nobody can remember how it goes.",
+  "The sounds woke up too. Hit one in time and it joins the crowd.",
+  "Find the pieces, reach the Moth Room, and play it back."
  ],
  "road": {
   "about": "The generated road. on: the way out of town that used to lead to 'replaces' leads to a new generated route every run. A tester can switch the painted areas back on (the flag painted-wild); the painted areas are no longer part of the game otherwise.",
@@ -22,9 +22,9 @@
    "The river road ferry is not running yet. More of the tour is coming."
   ],
   "vanFirst": [
-   "A note is taped to the van door. It is from Gaff, the band's roadie.",
-   "A star fell tonight. Every sound it touched is alive now, and they all come for anything loud.",
-   "The band is stuck at the Moth Room. Take the ferry. Retune what you meet and bring them along. Gaff."
+   "A note is taped to the van door. It is from Gaff.",
+   "A star broke the song in four. Every sound it touched is alive now, and they all come for anything loud.",
+   "The Moth Room opens at eight. Take the ferry. Retune what you meet and bring everyone along. Gaff."
   ]
  },
  "art": {

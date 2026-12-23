@@ -1,30 +1,49 @@
 {
  "format": 2,
- "about": "The first night, as a chain of short steps. title: the short line on the game screen. why: one line of reason, shown when the step begins and in the quest log. goal types: loud (tonight's Loudness reaches a level while the step is on), flag (a thing done once), enter (an area), retune (count, lifetime), seen (a lesson shown), crowd (tonight's crowd; 'or' names a flag that also completes it), boss, runs. where: what the guide arrow leads to in town (an area's way out, a thing, or a townsperson by 'npc', which wins when they are there); on the road it always leads to the venue. 'painted' is the older chain, used only when a tester switches the painted areas on. Shown as quests (the first night's banner, tracker and stamp): objective (plain words beside the count), icon (a frame of a sheet, a townsperson's face by 'npc', the Loudness meter by 'meter', or an interface arrow by 'arrow'), reward (one line on the completed stamp), giver (who says the lines in onboarding.json 'give' before the banner).",
+ "about": "The first night, as a chain of short steps. title: the short line on the game screen. why: one line of reason, shown when the step begins and in the quest log. goal types: song (a part of the missing song is back: beat, low, riff, voice), strays (the front row brought along), loud (tonight's Loudness reaches a level while the step is on), flag (a thing done once), enter (an area), retune (count, lifetime), seen (a lesson shown), crowd (tonight's crowd; 'or' names a flag that also completes it), boss, runs. where: what the guide arrow leads to in town (an area's way out, a thing, or a townsperson by 'npc', which wins when they are there); on the road it always leads to the venue. 'painted' is the older chain, used only when a tester switches the painted areas on. Shown as quests (the first night's banner, tracker and stamp): objective (plain words beside the count), icon (a frame of a sheet, a townsperson's face by 'npc', the Loudness meter by 'meter', or an interface arrow by 'arrow'), reward (one line on the completed stamp), giver (who says the lines in onboarding.json 'give' before the banner).",
  "quests": [
   {
    "id": "van",
-   "title": "Find the roadie",
-   "why": "He's by the van. He knows what happened to the band.",
+   "title": "Wake the van",
+   "why": "The beat fell in the engine. She coughs in time.",
    "goal": {
-    "type": "flag",
-    "flag": "van-talk"
+    "type": "song",
+    "bit": "beat"
    },
    "where": {
     "area": "first-stop",
-    "npc": "gaff",
     "thing": "van"
    },
-   "objective": "Talk to Gaff",
+   "objective": "Thump the van",
    "icon": {
-    "npc": "gaff"
+    "song": "beat"
    },
-   "reward": "Tonight's plan"
+   "reward": "The beat is back",
+   "giver": "gaff"
+  },
+  {
+   "id": "purr",
+   "title": "The cat ate the bass",
+   "why": "It purrs in bass. You can see it in the ground.",
+   "goal": {
+    "type": "song",
+    "bit": "low"
+   },
+   "where": {
+    "area": "first-stop",
+    "song": "cat"
+   },
+   "objective": "Follow the purr",
+   "icon": {
+    "song": "low"
+   },
+   "reward": "The low end is back",
+   "giver": "gaff"
   },
   {
    "id": "ferry",
-   "title": "Take the ferry",
-   "why": "Monsters only come out where it's wild. The town is safe.",
+   "title": "Over the water",
+   "why": "The riff went that way. So did the front row.",
    "goal": {
     "type": "enter",
     "area": "road"
@@ -36,31 +55,32 @@
    "icon": {
     "arrow": "down"
    },
-   "reward": "Out into the wild"
+   "reward": "Out into the wild",
+   "giver": "deebee"
   },
   {
    "id": "sound-check",
-   "title": "Sound check",
-   "why": "Hit one in time with the beat and it retunes.",
+   "title": "Trade licks",
+   "why": "An Earworm has the riff stuck in its head.",
    "goal": {
-    "type": "retune",
-    "count": 3
+    "type": "song",
+    "bit": "riff",
+    "of": 3
    },
    "where": {
     "area": "road"
    },
-   "objective": "Retune monsters",
+   "objective": "Win back the riff",
    "icon": {
-    "sheet": "monsters_small",
-    "frame": "ear_worm_a"
+    "song": "riff"
    },
-   "reward": "3 fans in the crowd",
+   "reward": "The riff is back",
    "giver": "deebee"
   },
   {
    "id": "loudness",
-   "title": "Turn it up",
-   "why": "Louder brings bigger waves, and a bigger crowd.",
+   "title": "Let them hear you",
+   "why": "The front row is out here, hiding in the dark.",
    "goal": {
     "type": "loud",
     "level": 1
@@ -68,37 +88,36 @@
    "where": {
     "area": "road"
    },
-   "objective": "Strum until HEARD",
+   "objective": "Play until HEARD",
    "icon": {
     "meter": true
    },
-   "reward": "Bigger waves, bigger crowd",
+   "reward": "Phone lights in the dark",
    "giver": "deebee"
   },
   {
    "id": "house",
-   "title": "Fill the house",
-   "why": "Everyone you retune comes to the show.",
+   "title": "Bring the front row",
+   "why": "Every one you bring makes the show bigger.",
    "goal": {
-    "type": "crowd",
-    "count": 30,
+    "type": "strays",
+    "count": 3,
     "or": "at-door"
    },
    "where": {
     "area": "road"
    },
-   "objective": "Crowd",
+   "objective": "Front row",
    "icon": {
-    "sheet": "icons",
-    "frame": "everybody_now_crowd"
+    "song": "row"
    },
-   "reward": "Half house: a head start on stage",
+   "reward": "A parade, and a head start on stage",
    "giver": "deebee"
   },
   {
    "id": "door",
-   "title": "Get to the venue",
-   "why": "A fuller house gives you a head start on stage.",
+   "title": "Doors at eight",
+   "why": "The voice is on that stage. Something's wearing it.",
    "goal": {
     "type": "flag",
     "flag": "at-door"
@@ -106,7 +125,7 @@
    "where": {
     "area": "road"
    },
-   "objective": "Reach the venue",
+   "objective": "Reach the Moth Room",
    "icon": {
     "arrow": "up"
    },
@@ -115,7 +134,7 @@
   },
   {
    "id": "show",
-   "title": "Play the show",
+   "title": "Get the voice back",
    "why": "Beat the thing that took the stage.",
    "goal": {
     "type": "boss",

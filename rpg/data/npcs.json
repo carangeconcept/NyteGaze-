@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "The townspeople (studio/design/world-life.md section 2). Invented people with joke names; never like a real person. Each one: area and where they stand (at: [x, y] in world pixels, feet), behaviour (stand, sit, sleep, or wander along 'loop', a closed list of corners joined by straight lines), the frames they use from the sheet (anims: names in the atlas's 'animations'; 'alt' plays now and then instead of idle; 'still' is the frame held while the player stands near), what they say, and what talking does afterwards (shop: calls openShop(id); board: opens the Gig Board; flag: sets a flag, the first time). Lines: 'first' is said in full at the first meeting; then the first set in 'sets' whose 'when' holds is said in full the first time it is reached, and one line a talk after that. when: after (a flag, such as the first boss beaten), best (best crowd on one night, at least), level (the player's level, at most). Positions are checked by node dev/check_npc.js: on open ground, solid, never on a door, a sign, an exit or the only way.",
+ "about": "The townspeople (studio/design/world-life.md section 2). Invented people with joke names; never like a real person. Each one: area and where they stand (at: [x, y] in world pixels, feet), behaviour (stand, sit, sleep, or wander along 'loop', a closed list of corners joined by straight lines), the frames they use from the sheet (anims: names in the atlas's 'animations'; 'alt' plays now and then instead of idle; 'still' is the frame held while the player stands near), what they say, and what talking does afterwards (shop: calls openShop(id); board: opens the Gig Board; flag: sets a flag, the first time). Lines: 'first' is said in full at the first meeting; then the first set in 'sets' whose 'when' holds is said in full the first time it is reached, and one line a talk after that. when: after (a flag, such as the first boss beaten), best (best crowd on one night, at least), level (the player's level, at most). Positions are checked by node dev/check_npc.js: on open ground, solid, never on a door, a sign, an exit or the only way. hello: what they say, once, to each hero ('band' for any of the band without a line of their own). when.quest: only while that first-night step is on.",
  "sheet": "npc_town_a",
  "cue": {
   "draw": "bubble",
@@ -22,12 +22,33 @@
    },
    "flag": "van-talk",
    "first": [
-    "Oh good. A fan. You're the only one not hiding.",
-    "A star fell. Now every sound on this island bites. Including my kettle.",
-    "The band's at the Moth Room. One note and the whole island shows up.",
-    "So it's on you. The ferry's at the end of the jetty. Hold the way to board."
+    "She's a good van. She just forgets how to start."
    ],
    "sets": [
+    {
+     "when": {
+      "quest": "van"
+     },
+     "say": [
+      "She coughs, you thump. In time. It's not surgery."
+     ]
+    },
+    {
+     "when": {
+      "quest": "purr"
+     },
+     "say": [
+      "Rings in the ground? That's bass. Or a cat. Tonight it's both."
+     ]
+    },
+    {
+     "when": {
+      "quest": "ferry"
+     },
+     "say": [
+      "End of the jetty. Hold the way to board. Mind the gap."
+     ]
+    },
     {
      "when": {
       "after": "headliner"
@@ -59,6 +80,17 @@
     "alt": "deebee_nod"
    },
    "sets": [
+    {
+     "when": {
+      "quest": [
+       "van",
+       "purr"
+      ]
+     },
+     "say": [
+      "Shh. I'm listening. There's a bass line in that cat."
+     ]
+    },
     {
      "when": {
       "after": "headliner"
@@ -104,7 +136,15 @@
       "No refunds. It's a gear shop, not a library."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "A fan with taste, or a fan with money. Either's fine.",
+    "dana": "Dana. That cherry guitar. Don't tell me what it weighs.",
+    "augie": "Augie. Careful with that sunburst near the window.",
+    "josh": "Josh. Four strings. Twice the trouble.",
+    "naya": "Naya. I don't sell voices. Nobody does.",
+    "drummer": "I felt a draught. Was that a drum fill?"
+   }
   },
   {
    "id": "bundle",
@@ -134,7 +174,15 @@
       "Merch keeps a band alive. And you."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "That's the old shirt. The good one. Respect.",
+    "dana": "We don't sell shoes, Dana. You know why.",
+    "augie": "Augie! I've got caps, you've got caps. Let's not fight.",
+    "josh": "Josh, that shirt's louder than the bass. I love it.",
+    "naya": "Naya! Half my shirts are just your hair now.",
+    "drummer": "I printed your shirt. It's blank. Selling well."
+   }
   },
   {
    "id": "tock",
@@ -165,7 +213,12 @@
       "Showtime waits for nobody. Except me."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "On time. For a fan, that's rare.",
+    "band": "The band, on time. I'll mark the day.",
+    "drummer": "On time. You're always on time. Who ARE you?"
+   }
   },
   {
    "id": "nan",
@@ -216,7 +269,12 @@
       "Moths love a lamp. So do I."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "You've a moth on you, love. That's good luck.",
+    "dana": "No shoes again, love? You'll catch a splinter.",
+    "band": "The moths sit on your amps, love. They've good taste."
+   }
   },
   {
    "id": "velvet",
@@ -260,7 +318,7 @@
       "level": 2
      },
      "say": [
-      "Not tonight, kid."
+      "Not tonight."
      ]
     },
     {
@@ -268,7 +326,11 @@
       "Still not tonight. Bring a crowd first."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "band": "Band goes in round the back. There isn't a back.",
+    "drummer": "Didn't see you there. Nobody did."
+   }
   },
   {
    "id": "mug",
@@ -296,7 +358,11 @@
       "The campfire's the only quiet out there. Don't play near it."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "You're with the loud ones. I can tell by my teacup.",
+    "band": "You're one of the loud ones. I can tell by my teacup."
+   }
   },
   {
    "id": "tiny",
@@ -326,7 +392,15 @@
       "On the beat hits twice as hard. Everybody knows that."
      ]
     }
-   ]
+   ],
+   "hello": {
+    "fan": "Shh. I'm practising.",
+    "dana": "Do your feet get cold? Mine do. I tried it.",
+    "augie": "Show me the fast bit. THE FAST BIT.",
+    "josh": "Is bass hard? It looks like a big guitar.",
+    "naya": "You're NAYA. I sing your part in the bath.",
+    "drummer": "Are you the secret one? I won't tell."
+   }
   }
  ],
  "board": {

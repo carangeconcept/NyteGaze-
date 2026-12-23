@@ -120,64 +120,222 @@
      22
     ]
    }
+  },
+  "fan_mohawk": {
+   "name": "Rex",
+   "role": "Front row",
+   "colour": "#ff7a1a",
+   "voice": {
+    "wave": "square",
+    "f": 210,
+    "spread": 1.4,
+    "vol": 0.022
+   }
+  },
+  "fan_punk": {
+   "name": "Pip",
+   "role": "Front row",
+   "colour": "#7ee07a",
+   "voice": {
+    "wave": "triangle",
+    "f": 640,
+    "spread": 2,
+    "vol": 0.022
+   }
+  },
+  "fan_goth": {
+   "name": "Morrow",
+   "role": "Front row",
+   "colour": "#ff5fa8",
+   "voice": {
+    "wave": "square",
+    "f": 420,
+    "spread": 0.8,
+    "vol": 0.022
+   }
+  },
+  "fan_beard": {
+   "name": "Big Al",
+   "role": "Front row",
+   "colour": "#c9b8ff",
+   "voice": {
+    "wave": "triangle",
+    "f": 130,
+    "spread": 0.7,
+    "vol": 0.022
+   }
+  },
+  "fan_afro": {
+   "name": "Solo",
+   "role": "Front row",
+   "colour": "#ffb43c",
+   "voice": {
+    "wave": "square",
+    "f": 360,
+    "spread": 1.6,
+    "vol": 0.022
+   }
   }
  },
  "intro": [
-  "Tonight a star fell on the island. It landed in every sound.",
-  "Now the sounds are alive. They love anything loud. Bad news for a band.",
-  "The band is stuck out at the Moth Room. Every note they play brings more.",
-  "But hit one in time with the music and it retunes. Then it joins the crowd.",
-  "You are a fan with a ticket. Start with Gaff, the roadie. He's by the van."
+  "Last chorus. Best night of the tour.",
+  "Then a star fell in it, and broke the song in four.",
+  "Now nobody can remember how it goes.",
+  "The Moth Room opens at eight. Find the pieces. Play it back."
  ],
  "give": {
-  "van": [],
-  "ferry": [],
+  "van": [
+   {
+    "who": "gaff",
+    "text": "You. Front row. Still standing. Good.",
+    "by": {
+     "dana": "Dana! You're up. Shoes? No. Why do I even ask.",
+     "augie": "Augie! You're up. Cap's still on, too. Somehow.",
+     "josh": "Josh! You're up. Even your shirt looks shaken.",
+     "naya": "Naya! Easy. That was some note to end on.",
+     "drummer": "And you're... huh. Have you been here all night?"
+    }
+   },
+   {
+    "who": "gaff",
+    "text": "A star landed in the last chorus. It broke the song in four."
+   },
+   {
+    "who": "gaff",
+    "text": "Now nobody knows how it goes. Not even the band. Look at them.",
+    "by": {
+     "band": "Now nobody knows how it goes. Not you. Not the rest. Look at them."
+    }
+   },
+   {
+    "who": "gaff",
+    "text": "The Moth Room opens at eight. No song, no show."
+   },
+   {
+    "who": "gaff",
+    "text": "The beat fell in my engine. Hear her cough? Thump the van in time.",
+    "by": {
+     "drummer": "Your beat fell in my engine. Hear her cough? Thump the van in time."
+    }
+   }
+  ],
+  "purr": [
+   {
+    "who": "gaff",
+    "text": "She lives! That's the beat back."
+   },
+   {
+    "who": "gaff",
+    "text": "Next, the low end. Something small and furry ate it.",
+    "by": {
+     "josh": "Next, the low end. Your low end, Josh. A cat ate it."
+    }
+   },
+   {
+    "who": "gaff",
+    "text": "You can feel the purr in your feet. Follow it.",
+    "by": {
+     "dana": "You can feel the purr in your feet. You more than most. Follow it."
+    }
+   }
+  ],
+  "ferry": [
+   {
+    "who": "deebee",
+    "text": "Dee Bee, sound desk. Did that cat just burp a bass line?",
+    "by": {
+     "josh": "Dee Bee, sound desk. Josh, that cat just burped your bass line."
+    },
+    "near": true
+   },
+   {
+    "who": "deebee",
+    "text": "Take my walkie. Your ears are better than the band's.",
+    "by": {
+     "dana": "Take my walkie, Dana. Turn yourself down for once.",
+     "augie": "Take my walkie, Augie. No, it has no whammy bar.",
+     "josh": "Take my walkie, Josh. Wipe the cat off that bass line first.",
+     "naya": "Take my walkie, Naya. Don't sing into it. It's old.",
+     "drummer": "Take my walkie. What do I call you? Fine. Question marks."
+    },
+    "near": true
+   },
+   {
+    "who": "deebee",
+    "text": "The riff went over the water. Take the ferry, by the van.",
+    "by": {
+     "dana": "Your riff went over the water. Take the ferry, by the van.",
+     "augie": "Your riff went over the water. Take the ferry, by the van."
+    },
+    "near": true
+   }
+  ],
   "sound-check": [
    {
     "who": "deebee",
-    "text": "Dee Bee, sound desk. You're on my walkie. Lucky you."
+    "text": "See that Earworm? The riff's stuck in its head. Of course it is.",
+    "by": {
+     "dana": "See that Earworm? Your riff's stuck in its head. Of course it is.",
+     "augie": "See that Earworm? Your riff's stuck in its head. Of course it is."
+    }
    },
    {
     "who": "deebee",
-    "text": "Sound check. One's coming. Slow one. Can't hurt you much."
-   },
-   {
-    "who": "deebee",
-    "text": "When the ring round you closes, press A. On the beat. That retunes it."
+    "text": "It plays a lick, you play it back. Same rhythm. Press A."
    }
   ],
   "loudness": [
    {
     "who": "deebee",
-    "text": "Three for three. My levels are weeping with joy."
+    "text": "That's the riff! I've got goosebumps. On my headphones."
    },
    {
     "who": "deebee",
-    "text": "Now turn it up. Strum with A until the meter says HEARD."
+    "text": "The front row ran out here when the lights died. They're hiding.",
+    "by": {
+     "fan": "Your mates in the front row ran out here. They're hiding."
+    }
+   },
+   {
+    "who": "deebee",
+    "text": "Let them hear you. Play with A until the meter says HEARD."
    }
   ],
   "house": [
    {
     "who": "deebee",
-    "text": "They heard you! Louder means bigger waves. And a bigger crowd."
+    "text": "Look! Phone lights. They heard you!",
+    "by": {
+     "dana": "Look! Phone lights. They'd know that guitar anywhere.",
+     "augie": "Look! Phone lights. They'd know that guitar anywhere.",
+     "josh": "Look! Phone lights. They felt that one in their teeth.",
+     "naya": "Look! Phone lights. They'd know that voice anywhere."
+    }
+   },
+   {
+    "who": "deebee",
+    "text": "Go and get three of them. Bring them with you."
    },
    {
     "who": "deebee",
     "text": "Here, water. You're topped up."
-   },
-   {
-    "who": "deebee",
-    "text": "Stop playing and it calms down. Now fill the house: thirty, please."
    }
   ],
   "door": [
    {
     "who": "deebee",
-    "text": "Thirty! That's a half house. I'm almost smiling."
+    "text": "Look behind you. That's not a crowd, that's a parade."
    },
    {
     "who": "deebee",
-    "text": "Get to the venue door. Follow the arrow. Don't stop for autographs."
+    "text": "The voice is at the Moth Room. So is the thing wearing it.",
+    "by": {
+     "naya": "Your voice is at the Moth Room, Naya. Something's wearing it."
+    }
+   },
+   {
+    "who": "deebee",
+    "text": "Follow the lamps to the door. Take everyone in."
    }
   ],
   "show": [],
@@ -185,7 +343,11 @@
   "again": [
    {
     "who": "gaff",
-    "text": "You got paid? Nobody gets paid. Take the ferry and do it again."
+    "text": "You got paid? Nobody gets paid. Same road, new night. Do it again.",
+    "by": {
+     "dana": "Paid, Dana? Buy shoes. Joking. Same road, new night. Do it again.",
+     "band": "A band that got paid. I've seen it all. New night. Do it again."
+    }
    }
   ]
  },
@@ -203,7 +365,7 @@
    "button": "a"
   },
   "loud": {
-   "text": "Strum with A. Watch the meter rise.",
+   "text": "Play with A. Watch the meter rise.",
    "button": "a"
   },
   "chord": {
@@ -232,13 +394,410 @@
   "wraith": {
    "text": "A Wraith shoots slow rings. Strum to pop them.",
    "button": "a"
+  },
+  "thump": {
+   "text": "Thump on the beat. Press A as the ring closes.",
+   "button": "a"
+  },
+  "sneak": {
+   "text": "Walk while it purrs. Freeze when it stops.",
+   "button": "dir"
   }
  },
  "grace": [
   {
    "who": "gaff",
-   "text": "Up you get. First nights are rough. Back off when they swarm you."
+   "text": "Up you get. First nights are rough. Back off when they swarm you.",
+   "by": {
+    "band": "Up you get, {hero}. Back off when they swarm you. Then go again."
+   }
   }
  ],
- "radioTag": "on the walkie"
+ "radioTag": "on the walkie",
+ "song": {
+  "about": "The missing song (src/engine/49-song.js). A star breaks the band's song into four parts. Each comes back by a different kind of play, and with it an instrument in the music and some of the colour. Lines may carry 'by': {hero id: words}, 'band' for any member of the band; {hero} is the name of who you are playing. The band's own members never speak here: what they do is told, never quoted. name: what the missing song is called; its letters come back a few at a time. pieces: heading and sub for the moment one is won. mates: what a bandmate by the van is doing, before and after their part is back. duel: the Earworm's licks, in beats. strays: the front row, by the marks on the road (data/roads.json 'stray'). find / lead: who is next, in the tracker and in words. strays.at: where they are, said by whoever you found last. strays.gives: what they bring. talk: what the front row says as you pass a place (cells of the road), once a night.",
+  "need": 3,
+  "crowdEach": 9,
+  "heroes": {
+   "dana": "Dana",
+   "augie": "Augie",
+   "josh": "Josh",
+   "naya": "Naya",
+   "drummer": "whoever you are"
+  },
+  "pieces": {
+   "beat": [
+    "THE BEAT",
+    "Your van has a heartbeat."
+   ],
+   "low": [
+    "THE LOW END",
+    "Warm. Slightly chewed."
+   ],
+   "riff": [
+    "THE RIFF",
+    "It's stuck in YOUR head now."
+   ],
+   "voice": [
+    "THE VOICE",
+    "That's how it goes."
+   ]
+  },
+  "owner": {
+   "beat": {
+    "drummer": "This one was always yours."
+   },
+   "low": {
+    "josh": "This one was always yours."
+   },
+   "riff": {
+    "dana": "This one was always yours.",
+    "augie": "This one was always yours."
+   },
+   "voice": {
+    "naya": "This one was always yours."
+   }
+  },
+  "mates": {
+   "dana": [
+    "Dana starts the riff. Stops. Starts a different riff. Stops. Looks at his feet for help.",
+    "Dana has the riff back. He isn't giving it up again."
+   ],
+   "augie": [
+    "Augie's fingers remember something. His face doesn't.",
+    "Augie is playing the riff faster than it needs to go. It doesn't mind."
+   ],
+   "josh": [
+    "Josh tries one low note. It comes out as a shrug.",
+    "Josh hits one note. Every window in the van agrees with him."
+   ],
+   "naya": [
+    "Naya takes a big breath, and nothing comes. A moth lands on her mic.",
+    "Naya hums it. The moths hum it back."
+   ],
+   "drummer": [
+    "??? taps four on nothing. Nothing taps back.",
+    "??? is keeping time with the engine. The engine is trying hard."
+   ]
+  },
+  "caught": "It heard you. Freeze when the purr stops.",
+  "ferryShut": {
+   "van": [
+    "The ferry runs off the van's battery. The van isn't running."
+   ],
+   "purr": [
+    "You can't leave without the low end. The ferry won't sail quiet."
+   ]
+  },
+  "duel": {
+   "licks": [
+    [
+     0,
+     1,
+     2,
+     3
+    ],
+    [
+     0,
+     1,
+     2,
+     2.5,
+     3
+    ],
+    [
+     0,
+     1,
+     1.5,
+     2,
+     3
+    ]
+   ],
+   "listen": "LISTEN",
+   "you": "YOUR TURN",
+   "again": [
+    "So close. Listen again.",
+    "Nearly. It's laughing at you."
+   ],
+   "good": [
+    "Got it!",
+    "Ha! Again!",
+    "IT'S RATTLED!"
+   ],
+   "over": [
+    {
+     "who": "deebee",
+     "text": "Oh, it hates losing. Now hit it on the beat. That retunes it."
+    }
+   ],
+   "ready": "GET READY",
+   "early": "A BIT EARLY",
+   "late": "A BIT LATE"
+  },
+  "strays": {
+   "fan_mohawk": {
+    "name": "Rex",
+    "call": "Behind you! Beside you! They're EVERYWHERE!",
+    "join": [
+     "You came back for us? That's so metal."
+    ],
+    "by": {
+     "dana": [
+      "Dana fought them. BAREFOOT. Nobody's going to believe me."
+     ],
+     "band": [
+      "{hero} just saved my life. I'm never washing this jacket."
+     ],
+     "drummer": [
+      "Who said that? Who saved me? Hello?"
+     ]
+    },
+    "at": "by the cliffs, up the gate road",
+    "gives": "Lookouts stare at Rex first. You get twice as long."
+   },
+   "fan_punk": {
+    "name": "Pip",
+    "call": "Stay back! It's in the grass! It's ALL in the grass!",
+    "join": [
+     "I wasn't scared. My hair does this on its own."
+    ],
+    "by": {
+     "naya": [
+      "You're NAYA. I wasn't scared. I was saving my voice, like you do."
+     ]
+    },
+    "at": "in the tall grass, down the right-hand road",
+    "gives": "Pip knows this grass. Nothing asleep in it wakes up."
+   },
+   "fan_goth": {
+    "name": "Morrow",
+    "call": "How do I know you're real? Clap what I clap.",
+    "join": [
+     "You leave the gap in the right place. You're real."
+    ],
+    "by": {
+     "drummer": [
+      "Perfect time. Either you're real, or you're a clock. Come on."
+     ],
+     "band": [
+      "You play it like the record. You're really {hero}."
+     ]
+    },
+    "at": "in the market, by the fountain",
+    "gives": "Morrow keeps time. Your hype builds faster."
+   },
+   "fan_beard": {
+    "name": "Big Al",
+    "call": "It wants my sandwich! It can't HAVE my sandwich!",
+    "join": [
+     "Sandwich is safe. So am I, probably. Lead on."
+    ],
+    "by": {
+     "josh": [
+      "Josh! Half this sandwich is yours. The small half."
+     ],
+     "dana": [
+      "Dana! Half this sandwich is yours. The small half."
+     ]
+    },
+    "at": "up on the radio hill, running in circles",
+    "gives": "Big Al shares his lunch. You heal while it's quiet."
+   },
+   "fan_afro": {
+    "name": "Solo",
+    "call": "I'm soloing at them! On air guitar! It isn't working!",
+    "join": [
+     "Real noise! That's what I was missing."
+    ],
+    "by": {
+     "augie": [
+      "Augie! Teach me the fast bit. Later. RUN NOW, LEARN LATER."
+     ],
+     "dana": [
+      "Dana! I know every note of yours. On this. It's an air guitar."
+     ]
+    },
+    "at": "down in the hollow, by the stone ring",
+    "gives": "Solo shreds along. Your energy comes back faster."
+   }
+  },
+  "clapYes": [
+   "Yes!",
+   "You know it!"
+  ],
+  "clapNo": [
+   "Nearly. With me.",
+   "Once more."
+  ],
+  "clap": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    1.5,
+    2,
+    3
+   ]
+  ],
+  "gone": "That's three. That's a front row! Moth Room. GO.",
+  "opening": {
+   "name": "THE MISSING SONG",
+   "ask": "YOUR PART",
+   "fanask": "MAKE SOME NOISE",
+   "lines": {
+    "start": "Last chorus. Best night of the tour.",
+    "star": "And something in the sky leaned in to listen.",
+    "broke": "The song broke in four.",
+    "lost": "What was it called? How did it go?",
+    "gone": "Nobody could remember. Not even the band.",
+    "moth": {
+     "text": "Nobody but the moth that just landed on your head.",
+     "by": {
+      "dana": "Nobody but the moth that just landed on your cap.",
+      "augie": "Nobody but the moth that just landed on your cap.",
+      "josh": "Nobody but the moth that just landed in your hair.",
+      "naya": "Nobody but the moth that just landed in your hair.",
+      "drummer": "Nobody but the moth that just landed on you. It can see you fine."
+     }
+    }
+   },
+   "finale": {
+    "count": "One more time.",
+    "back": "THE SONG IS BACK",
+    "line": {
+     "text": "And the front row knew every word.",
+     "by": {
+      "fan": "You were there. You ARE why.",
+      "drummer": "Nobody saw who was on drums. Everybody heard."
+     }
+    }
+   },
+   "ready": "GET READY",
+   "lastsong": "LAST SONG"
+  },
+  "name": "EVO'S LULLABY",
+  "find": "Find {name}",
+  "lead": "{name} is {at}. The moth knows the way.",
+  "talk": [
+   {
+    "at": [
+     56.5,
+     71
+    ],
+    "r": 4,
+    "say": {
+     "fan_punk": "The mill turns in three-four. I've counted.",
+     "any": "Hear that mill? It's in three-four."
+    }
+   },
+   {
+    "at": [
+     56.5,
+     50
+    ],
+    "r": 4,
+    "say": {
+     "fan_punk": "More grass. Fine. It's fine. It's FINE.",
+     "any": "Something in there is snoring in tune."
+    }
+   },
+   {
+    "at": [
+     58,
+     34
+    ],
+    "r": 5,
+    "say": {
+     "any": "Lights! That's the market."
+    }
+   },
+   {
+    "at": [
+     70,
+     31
+    ],
+    "r": 4,
+    "say": {
+     "fan_mohawk": "My first show was past this bridge. I was six. It was LOUD.",
+     "any": "My first show was just past this bridge."
+    }
+   },
+   {
+    "at": [
+     104,
+     33
+    ],
+    "r": 4,
+    "say": {
+     "fan_goth": "You can see the radio tower from here. It can see you too.",
+     "any": "See the tower? The Moth Room's behind it."
+    }
+   },
+   {
+    "at": [
+     122,
+     33
+    ],
+    "r": 5,
+    "say": {
+     "any": "The hill's humming. Hills shouldn't hum."
+    }
+   },
+   {
+    "at": [
+     139,
+     45
+    ],
+    "r": 4,
+    "say": {
+     "fan_beard": "Downhill! My favourite kind of hill.",
+     "any": "Downhill from here. Listen."
+    }
+   },
+   {
+    "at": [
+     139,
+     60
+    ],
+    "r": 4,
+    "say": {
+     "any": "That's the crowd. They're singing it WRONG. Hurry."
+    }
+   },
+   {
+    "at": [
+     21,
+     70
+    ],
+    "r": 5,
+    "say": {
+     "any": "Quietly. It's watching the gate."
+    }
+   },
+   {
+    "at": [
+     22,
+     34
+    ],
+    "r": 5,
+    "say": {
+     "fan_mohawk": "Moths used to land on the amps up here. Every show.",
+     "any": "Look at all the moths."
+    }
+   },
+   {
+    "at": [
+     45,
+     9
+    ],
+    "r": 5,
+    "say": {
+     "any": "Stay out of the red."
+    }
+   }
+  ]
+ }
 }
