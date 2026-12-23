@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 window.RPG_ROOM_URL="wss://nytegaze-rpg-test.nytegaze.workers.dev/room";   /* also used by last-played.js on Home */
 const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const ENGINE_SRC="rpg/game.js", ENGINE_V="2026.12.22-same-size-names"; // bump with every game change
+const ENGINE_SRC="rpg/game.js", ENGINE_V="2026.12.22-clear-ratings"; // bump with every game change
 /* live.js's rule, read-only: anywhere but nytegaze.com, or a phone God mode has marked, is a tester */
 function isTester(){ try{ return location.hostname!=="nytegaze.com" || localStorage.getItem("nq_tester")==="1" || localStorage.getItem("nq_god")==="1"; }catch(_){ return false; } }
 

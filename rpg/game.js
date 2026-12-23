@@ -14274,10 +14274,14 @@ function kTri(g,dir,cx,cy,r,color,edge){ const draw=(ox,oy,col)=>{ g.fillStyle=c
 function kPips(g,x,y,n,color){ for(let i=0;i<3;i++){ const cx=x+3+i*8; fillShape(g,"diamond",cx,y+3,3,C.ink); if(i<n) fillShape(g,"diamond",cx,y+3,2,color||C.gold); else { fillShape(g,"diamond",cx,y+3,2,C.rimDim); fillShape(g,"diamond",cx,y+3,1,C.panel); } } }
 function kCover(g,x,y){ g.fillStyle=C.ink; g.fillRect(x-1,y+3,12,12); g.fillStyle=C.rim; g.fillRect(x,y+4,10,10); g.fillStyle=C.panel; g.fillRect(x+2,y+6,6,6);
   g.fillStyle=C.ink; g.fillRect(x+5,y-1,12,12); g.fillRect(x+4,y,14,10); g.fillStyle=C.shard; g.fillRect(x+6,y,10,10); g.fillRect(x+5,y+1,12,8); g.fillStyle=C.panel; g.fillRect(x+8,y+2,6,6); g.fillStyle=C.shard; g.fillRect(x+10,y+4,2,2); }
-/* the A chip on a button that A presses: "A" on a phone, the bound key or controller button otherwise (keys hook) */
+/* the A chip on a button that A presses: "A" on a phone, the bound key on a keyboard, and on a controller the four face buttons
+   as four dots with the one to press filled in (Dana, 22 Dec 2026, of the word "South": "I don't know what that is") (keys hook) */
+function kAChipFace(){ if(!KB.cur||KB.mode()!=="pad") return -1; const c=KB.cur.keysOf("pad","a")[0], n=c==null?null:padName(c); return n&&n.face>=0?n.face:-1; }
 function kAChipLabel(){ const L=String(keyCapText("a")||"A"); return L.length>6?L.slice(0,6):L; }
-function kAChipW(){ const L=kAChipLabel(); return L.length<=1?18:Math.max(18,textWidth(L,TS)+8); }
-function kAChip(g,x,y){ const L=kAChipLabel(), w=kAChipW(); g.fillStyle=C.ink; g.fillRect(x,y,w,22); g.fillStyle=C.gold; g.fillRect(x+2,y+2,w-4,18); g.fillStyle=C.goldHi; g.fillRect(x+2,y+2,w-4,1); g.fillStyle="#c9973f"; g.fillRect(x+2,y+19,w-4,1); put(g,L,x+Math.round((w-textWidth(L,TS))/2),y+4,C.ink); }
+function kAChipW(){ if(kAChipFace()>=0) return 18; const L=kAChipLabel(); return L.length<=1?18:Math.max(18,textWidth(L,TS)+8); }
+function kAChip(g,x,y){ const L=kAChipLabel(), w=kAChipW(), f=kAChipFace(); g.fillStyle=C.ink; g.fillRect(x,y,w,22); g.fillStyle=C.gold; g.fillRect(x+2,y+2,w-4,18); g.fillStyle=C.goldHi; g.fillRect(x+2,y+2,w-4,1); g.fillStyle="#c9973f"; g.fillRect(x+2,y+19,w-4,1);
+  if(f>=0){ [[0,4],[4,0],[-4,0],[0,-4]].forEach((p,i)=>{ g.fillStyle=i===f?C.ink:"#c9973f"; const X=x+9+p[0], Y=y+10+p[1]; g.fillRect(X-2,Y-1,4,2); g.fillRect(X-1,Y-2,2,4); if(i===f) g.fillRect(X-2,Y-2,4,4); }); return; }
+  put(g,L,x+Math.round((w-textWidth(L,TS))/2),y+4,C.ink); }
 function kTick(g,x,y){ g.fillStyle=C.ink; g.fillRect(x-5,y-5,15,12); g.fillStyle=C.text; for(const [dx,dy] of [[-3,-1],[-1,1],[1,-1],[3,-3],[5,-5]]) g.fillRect(x+dx,y+dy+1,3,3); }
 function kBadge(g,cx,cy,who){ const r=9; g.fillStyle=C.ink; g.fillRect(cx-r-2,cy-r-2,r*2+5,r*2+5); g.fillStyle=C.panel; g.fillRect(cx-r,cy-r,r*2+1,r*2+1);
   if(K_MASKS[who.shape]) kMask(g,who.shape,cx,cy,who.color,1); else fillShape(g,who.shape,cx,cy,6,who.color); }
@@ -15128,13 +15132,14 @@ function makeHeroSelect(env){
   function nameMoves(g){ const id=cur(), nm=CHARS[id].name.toUpperCase(), q=still()?1:clamp((s.sw-5)/8,0,1); if(q<=0) return; const w=kHeadW(nm,28), x=Math.round(s.hx), y=Math.round(lerp(-34,6,easeBack(q))); kHead(g,nm,x-Math.round(w/2)+2,y+3,NIGHT,28); kHead(g,nm,x-Math.round(w/2),y,hue(id),28,true); for(const o of [-1,1]) kShape(g,CHARS[id].shape||"circle",x+o*(Math.round(w/2)+14),y+14,6,hue(id)); }
   /* ----- how they play: leaning bars that charge up, each with a spark on its tip ----- */
   const heat=(col,q)=>q<.5?mix(mix(col,"#6a0f5c",.5),col,Math.round(q*200)/100):mix(col,lite(col),Math.round((q-.5)*160)/100);
+  const RP=10.9;   /* how far apart the eight cells of a rating are: the words left of them need 78 */
   function ratings(g){ const id=cur(), col=hue(id), st=words(id).style||{}, enter=still()?1:easeOut((s.page-2)/10), x0=158+Math.round((1-enter)*200), y0=46, h=WHO_H-y0-1, w=192, k=kick();
     box(g,x0,y0,w,h,true); const q=still()?1:clamp((s.sw-6)/8,0,1); g.globalAlpha=q;
-    kHeadMid(g,(words(id).role||"").toUpperCase(),x0+96,y0+13,lite(col),14,true); putMid(g,words(id).tag,x0+96,y0+29,C.star); g.globalAlpha=1; g.fillStyle=mix(col,NIGHT,.4); g.fillRect(x0+14,y0+45,w-28,1); g.fillStyle=ink; g.fillRect(x0+14,y0+46,w-28,1);
-    HD.bands.forEach(([key,label],i)=>{ const y=y0+50+i*16, v=clamp(guess(id,key,st[key]|0),0,8), bx=x0+63, on=still()?v:clamp((s.sw-8-i*2)*.62,0,v), full=on>=v; put(g,label,x0+13,y,C.text);
-      for(let j=0;j<8;j++){ const X=Math.round(bx+j*14.4), lit=j<Math.floor(on), tip=j===v-1&&full; slab(g,X,y,14,13,ink,.3); slab(g,X+1,y+1,12,11,"#2f1866",.3); slab(g,X+4,y+1,9,1,"#160a3a",.3);
-        if(lit){ const c=heat(col,(j+.5)/8); slab(g,X+1,y+1,12,11,c,.3); slab(g,X+4,y+1,9,2,mix(c,"#ffffff",.55),.3); slab(g,X+1,y+9,12,3,mix(c,NIGHT,.38),.3); if(tip&&k>.2&&!noFlash()){ g.globalAlpha=k*.75; slab(g,X+1,y+1,12,11,"#ffffff",.3); g.globalAlpha=1; } } }
-      if(!full&&on>0&&!still()){ const X=Math.round(bx+on*14.4)+5; g.fillStyle="#ffffff"; g.fillRect(X-1,y-2,3,17); g.fillRect(X-6,y+5,13,2); g.globalAlpha=.4; g.fillStyle=lite(col); g.fillRect(X-16,y+4,12,4); g.globalAlpha=1; } });
+    kHeadMid(g,(words(id).role||"").toUpperCase(),x0+96,y0+12,lite(col),14,true); putMid(g,words(id).tag,x0+96,y0+27,C.star); g.globalAlpha=1; g.fillStyle=mix(col,NIGHT,.4); g.fillRect(x0+14,y0+43,w-28,1); g.fillStyle=ink; g.fillRect(x0+14,y0+44,w-28,1);
+    HD.bands.forEach(([key,label],i)=>{ const y=y0+47+i*17, v=clamp(guess(id,key,st[key]|0),0,8), bx=x0+92, on=still()?v:clamp((s.sw-8-i*2)*.62,0,v), full=on>=v; put(g,label,x0+13,y,C.text);
+      for(let j=0;j<8;j++){ const X=Math.round(bx+j*RP), lit=j<Math.floor(on), tip=j===v-1&&full; slab(g,X,y,11,13,ink,.3); slab(g,X+1,y+1,9,11,"#2f1866",.3); slab(g,X+4,y+1,6,1,"#160a3a",.3);
+        if(lit){ const c=heat(col,(j+.5)/8); slab(g,X+1,y+1,9,11,c,.3); slab(g,X+4,y+1,6,2,mix(c,"#ffffff",.55),.3); slab(g,X+1,y+9,9,3,mix(c,NIGHT,.38),.3); if(tip&&k>.2&&!noFlash()){ g.globalAlpha=k*.75; slab(g,X+1,y+1,9,11,"#ffffff",.3); g.globalAlpha=1; } } }
+      if(!full&&on>0&&!still()){ const X=Math.round(bx+on*RP)+5; g.fillStyle="#ffffff"; g.fillRect(X-1,y-2,3,17); g.fillRect(X-6,y+5,13,2); g.globalAlpha=.4; g.fillStyle=lite(col); g.fillRect(X-16,y+4,12,4); g.globalAlpha=1; } });
     sheen(g,x0+12,y0+12,w-24,h-22,260,.3); }
   /* ----- the numbers: a jewelled strip under the stage ----- */
   function numbers(g){ const st=env.statsFor(cur()), y=WHO_H-1, col=hue(cur()), k=still()?1:clamp((s.sw-6)/14,0,1), sh=KIT(), m=sh&&sh.rects.medal; if(!nine(g,"ribbon",14,y,336,24)) kPanel(g,14,y,336,24,C.gold);

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "The character select screen (src/engine/73-heroes.js). 'order' is the line-up. For each hero: tag (one short line), style (the equaliser, 0 to 8) and moves (what each one does, then what playing it in time adds). Damage, energy and waits are NOT written here: the screen reads them from characters.json, at the player's own level and gear. style is hand-set from the kits, 24 points each, and nobody shares a best one (the mystery's never settle: the screen makes new ones up on every beat): hit = damage, far = the longest moves, hold = stuns, slows and pulls, help = hype and healing, tank = how much they can take. The real numbers (health, energy, power, speed) are each hero's own, in characters.json. If a kit changes, look at these again. Art: GPT-6.3 Astra, cut by dev/cut_heroes.py from dev/art-src/heroes/. Words for a move the kit does not have are simply not used. Naya's and the drummer's portraits move: dev/draw_portraits.js draws them (moving: how many pictures each).",
+ "about": "The character select screen (src/engine/73-heroes.js). 'order' is the line-up. For each hero: tag (one short line), style (the equaliser, 0 to 8) and moves (what each one does, then what playing it in time adds). Damage, energy and waits are NOT written here: the screen reads them from characters.json, at the player's own level and gear. style is hand-set from the kits, 24 points each, and nobody shares a best one (the mystery's never settle: the screen makes new ones up on every beat): 'bands' is the word a fan reads for each: hit = Damage, far = Range (the longest moves), hold = Control (stuns, slows and pulls), help = Support (hype and healing), tank = Tank (how much they can take). The longest word that fits is 78 wide. The real numbers (health, energy, power, speed) are each hero's own, in characters.json. If a kit changes, look at these again. Art: GPT-6.3 Astra, cut by dev/cut_heroes.py from dev/art-src/heroes/. Words for a move the kit does not have are simply not used. Naya's and the drummer's portraits move: dev/draw_portraits.js draws them (moving: how many pictures each).",
  "images": {
   "hero_portraits": "uihero/hero_portraits.png",
   "hero_stage": "uihero/hero_stage.png",
@@ -162,19 +162,19 @@
  "bands": [
   [
    "hit",
-   "Hit"
+   "Damage"
   ],
   [
    "far",
-   "Far"
+   "Range"
   ],
   [
    "hold",
-   "Hold"
+   "Control"
   ],
   [
    "help",
-   "Help"
+   "Support"
   ],
   [
    "tank",
