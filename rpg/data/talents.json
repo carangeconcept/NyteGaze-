@@ -146,8 +146,7 @@
     "line": "Crowd Surf leaves its path stamping: 4 a beat for 4 beats.",
     "brief": "Surf path stamps",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "strip of stamping feet fading a step a beat; a thud each beat"
    },
    {
@@ -168,8 +167,7 @@
     "line": "The bounce jumps two more times, 9 each.",
     "brief": "Three jumps",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "the zig-zag carries on, thinner each jump; each clap a step higher"
    },
    {
@@ -182,7 +180,7 @@
     "effect": "At Roaring, your next Clap in time blows the fuse and Loudness drops to Loud.",
     "numbers": {
      "damage": 30,
-     "radius_cells": 2.5,
+     "radius_cells": 3.5,
      "loudness_set_to": 50,
      "once_every_bars": 8
     },
@@ -190,8 +188,7 @@
     "line": "At Roaring, a Clap in time hits 30 all round. Loudness drops.",
     "brief": "Roaring blast",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "wide white-gold ring, never a screen flash; one big low hit, music top layer out for one beat"
    },
    {
@@ -252,8 +249,7 @@
     "line": "Each Clap in time takes half a second off your skills' waits.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "cooldown sweeps jump forward; a tiny tick"
    },
    {
@@ -272,8 +268,7 @@
     "line": "A Clap in time on beat one of the bar does triple damage.",
     "brief": "Beat one x3",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "bigger impact frame on beat one; a kick drum under the clap"
    },
    {
@@ -294,8 +289,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -346,14 +340,14 @@
     "effect": "A monster retuned while Lit adds 2 to the crowd instead of 1.",
     "numbers": {
      "crowd_per_lit_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "lit"
     },
     "short": "Lighters Up",
     "line": "A Lit monster you retune adds 2 to the crowd, not 1.",
     "brief": "Lit: 2 crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "small flame icon pops above it; a cheer"
    },
    {
@@ -406,8 +400,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ],
@@ -469,8 +462,7 @@
     "line": "Barefoot Dash leaves its footprints burning: 4 a beat.",
     "brief": "Burning steps",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_4",
@@ -486,11 +478,10 @@
      "same_monster_twice": false
     },
     "short": "Jumper Cables",
-    "line": "The bounce jumps two more times, 9 each.",
+    "line": "The arc jumps two more times, 10 each.",
     "brief": "Three arcs",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_5",
@@ -499,18 +490,18 @@
     "cost": 2,
     "requires": "loud_4",
     "name": "Too Much Amp",
-    "effect": "At Roaring, the next Power Chord in time fires three bolts in a fan and drops Loudness to Loud.",
+    "effect": "At Roaring, a Strum in time blows the amp: 30 to everything near, and Loudness drops to Loud.",
     "numbers": {
-     "bolts": 3,
      "loudness_set_to": 50,
-     "once_every_bars": 8
+     "once_every_bars": 8,
+     "damage": 30,
+     "radius_cells": 3.5
     },
     "short": "Too Much Amp",
-    "line": "At Roaring, a Power Chord in time fires three bolts.",
-    "brief": "Three bolts",
+    "line": "At Roaring, a Strum in time blows the amp: 30 all round.",
+    "brief": "Amp blows up",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_1",
@@ -567,8 +558,7 @@
     "line": "Each Strum in time takes half a second off your skills' waits.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "cooldown sweeps jump forward; a tiny tick"
    },
    {
@@ -588,8 +578,7 @@
     "line": "A Strum in time on beat one adds two Shred stacks.",
     "brief": "Beat one: Shred",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_5",
@@ -609,8 +598,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -661,14 +649,14 @@
     "effect": "A monster retuned while Shredded adds 2 crowd instead of 1.",
     "numbers": {
      "crowd_per_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "shred"
     },
     "short": "Shred for Crowd",
     "line": "A Shredded monster you retune adds 2 to the crowd, not 1.",
     "brief": "Shred: 2 crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "crowd_4",
@@ -720,8 +708,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ],
@@ -784,8 +771,7 @@
     "line": "The Low End leaves the floor sparking for four beats.",
     "brief": "Sparking floor",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_4",
@@ -805,8 +791,7 @@
     "line": "Overtones hits two more foes.",
     "brief": "Two more jumps",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_5",
@@ -818,7 +803,7 @@
     "effect": "At Roaring a riff in time blows the fuse.",
     "numbers": {
      "damage": 30,
-     "radius_cells": 2.5,
+     "radius_cells": 3.5,
      "loudness_set_to": 50,
      "once_every_bars": 8
     },
@@ -826,8 +811,7 @@
     "line": "At Roaring a riff in time blows the fuse.",
     "brief": "Bass overload",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_1",
@@ -885,8 +869,7 @@
     "line": "A riff in time cuts skill waits by half a second.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_4",
@@ -904,8 +887,7 @@
     "line": "Finger Fury deals triple damage on beat one.",
     "brief": "Beat one x3",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_5",
@@ -925,8 +907,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -977,14 +958,14 @@
     "effect": "A hooked monster you retune adds 2 to the crowd.",
     "numbers": {
      "crowd_per_lit_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "slow"
     },
     "short": "Big Catch",
-    "line": "A hooked monster you retune adds 2 to the crowd.",
+    "line": "A slowed or stunned monster you retune adds 2 to the crowd.",
     "brief": "Extra crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "crowd_4",
@@ -1036,8 +1017,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ],
@@ -1101,8 +1081,7 @@
     "line": "A Palm Mute leaves quick notes that nip for four beats.",
     "brief": "Mutes leave notes",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_4",
@@ -1122,8 +1101,7 @@
     "line": "String Skip hits two more foes.",
     "brief": "Two more jumps",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_loud_4"
    },
    {
@@ -1136,7 +1114,7 @@
     "effect": "At Roaring a lick in time blows the speaker.",
     "numbers": {
      "damage": 30,
-     "radius_cells": 2.5,
+     "radius_cells": 3.5,
      "loudness_set_to": 50,
      "once_every_bars": 8
     },
@@ -1144,8 +1122,7 @@
     "line": "At Roaring a lick in time blows the speaker.",
     "brief": "Loudest lick",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_dana_loud_5"
    },
    {
@@ -1205,8 +1182,7 @@
     "line": "A lick in time cuts skill waits by half a second.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_4",
@@ -1224,8 +1200,7 @@
     "line": "Quick Lick deals triple damage on beat one.",
     "brief": "Beat one x3",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_tight_4"
    },
    {
@@ -1246,8 +1221,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -1298,14 +1272,14 @@
     "effect": "A stunned monster you retune adds 2 to the crowd.",
     "numbers": {
      "crowd_per_lit_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "stun"
     },
     "short": "Hype Man",
     "line": "A stunned monster you retune adds 2 to the crowd.",
     "brief": "Extra crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_crowd_3"
    },
    {
@@ -1358,8 +1332,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ],
@@ -1423,8 +1396,7 @@
     "line": "Curtain Call leaves notes that nip for four beats.",
     "brief": "Spins leave notes",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_4",
@@ -1444,8 +1416,7 @@
     "line": "Split Ends hits two more foes.",
     "brief": "Two more jumps",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_loud_4"
    },
    {
@@ -1458,7 +1429,7 @@
     "effect": "At Roaring a flip in time blows the speaker.",
     "numbers": {
      "damage": 30,
-     "radius_cells": 2.5,
+     "radius_cells": 3.5,
      "loudness_set_to": 50,
      "once_every_bars": 8
     },
@@ -1466,8 +1437,7 @@
     "line": "At Roaring a flip in time blows the speaker.",
     "brief": "Loudest flip",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_dana_loud_5"
    },
    {
@@ -1527,8 +1497,7 @@
     "line": "A flip in time cuts skill waits by half a second.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_4",
@@ -1546,8 +1515,7 @@
     "line": "Hair Flip deals triple damage on beat one.",
     "brief": "Beat one x3",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_tight_4"
    },
    {
@@ -1568,8 +1536,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -1620,14 +1587,14 @@
     "effect": "A stunned monster you retune adds 2 to the crowd.",
     "numbers": {
      "crowd_per_lit_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "stun"
     },
     "short": "Hype Man",
     "line": "A stunned monster you retune adds 2 to the crowd.",
     "brief": "Extra crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_crowd_3"
    },
    {
@@ -1680,8 +1647,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ],
@@ -1745,8 +1711,7 @@
     "line": "A Who, Me? leaves quick notes that nip for four beats.",
     "brief": "Copies leave notes",
     "glyph": "feet",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "loud_4",
@@ -1766,8 +1731,7 @@
     "line": "Double Stroke hits two more foes.",
     "brief": "Two more jumps",
     "glyph": "zig2",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_loud_4"
    },
    {
@@ -1780,7 +1744,7 @@
     "effect": "At Roaring a hit in time blows the speaker.",
     "numbers": {
      "damage": 30,
-     "radius_cells": 2.5,
+     "radius_cells": 3.5,
      "loudness_set_to": 50,
      "once_every_bars": 8
     },
@@ -1788,8 +1752,7 @@
     "line": "At Roaring a hit in time blows the speaker.",
     "brief": "Loudest hit",
     "glyph": "bolt",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_dana_loud_5"
    },
    {
@@ -1849,8 +1812,7 @@
     "line": "A hit in time cuts skill waits by half a second.",
     "brief": "Faster skills",
     "glyph": "clock",
-    "built": false,
-    "soon": "Coming soon."
+    "built": true
    },
    {
     "id": "tight_4",
@@ -1868,8 +1830,7 @@
     "line": "Boom Bap deals triple damage on beat one.",
     "brief": "Beat one x3",
     "glyph": "one",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_tight_4"
    },
    {
@@ -1890,8 +1851,7 @@
     "line": "A whole bar in time: your next skill is free, with half its wait.",
     "brief": "Free skill",
     "glyph": "four",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "reads": "streak pips light gold in order; next skill button gets a gold rim; four-note fill"
    },
    {
@@ -1942,14 +1902,14 @@
     "effect": "A stunned monster you retune adds 2 to the crowd.",
     "numbers": {
      "crowd_per_lit_retune": 2,
-     "max_extra_crowd_per_run": 15
+     "max_extra_crowd_per_run": 15,
+     "when": "stun"
     },
     "short": "Hype Man",
     "line": "A stunned monster you retune adds 2 to the crowd.",
     "brief": "Extra crowd",
     "glyph": "flame",
-    "built": false,
-    "soon": "Coming soon.",
+    "built": true,
     "icon": "tl_fan_crowd_3"
    },
    {
@@ -2002,8 +1962,7 @@
     "line": "Once a run, a knock-out stands you back up, for 15 crowd.",
     "brief": "Get back up",
     "glyph": "encore",
-    "built": false,
-    "soon": "Waits for the Spare Pick.",
+    "built": true,
     "reads": "the crowd chants on the beat for one bar; the house line shows the 15 leaving"
    }
   ]

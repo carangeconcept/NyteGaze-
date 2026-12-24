@@ -137,38 +137,37 @@
      "name": "Tapping Solo",
      "icon": "tapping_solo",
      "label": "SOLO",
-     "live": "TAP!",
-     "why": "Tap, tap, tap! Shred one foe.",
+     "why": "He shreds one foe. Then you hit the big note.",
      "cost": 30,
-     "beats": 4,
-     "cooldown": 720,
-     "cooldownBeats": 12,
-     "walk": 0.65,
-     "gap": 4,
-     "window": 75,
-     "windowWide": 115,
+     "beats": 2,
+     "cooldown": 480,
+     "cooldownBeats": 8,
+     "walk": 0.8,
+     "window": 110,
+     "windowWide": 165,
      "reach": 156,
      "close": 50,
      "heatMax": 8,
      "note": {
-      "about": "One tap. close: a slash at arm's length, far: a note that flies. hot: on an eighth note; any other tap is a filler.",
-      "close": 7,
-      "far": 5,
-      "filler": 0.4
+      "about": "One note of the run; he plays eight by himself. close: a slash at arm's length, far: a note that flies. Every second one Shreds.",
+      "close": 6,
+      "far": 4
      },
      "stack": 3,
-     "hype": 2,
+     "hype": 10,
      "end": {
-      "damage": 10,
-      "heat": 5,
+      "about": "The big note. damage and shred (for each stack torn off) when he presses as the ring shuts; soft when he does not.",
+      "damage": 36,
       "shred": 8,
+      "soft": 16,
       "stunned": 1.5,
       "knock": 10
      },
      "loud": 8,
      "tags": [],
      "body": "upper",
-     "fillers": 1
+     "fillers": 1,
+     "live": "NOW!"
     },
     {
      "name": "Barefoot Dash",
@@ -232,7 +231,7 @@
     },
     {
      "on": "solo",
-     "text": "{c}: Tapping Solo. Keep tapping {c} to the music!"
+     "text": "{c}: Tapping Solo. Then {a} as the ring shuts!"
     },
     {
      "on": "dash",
@@ -254,7 +253,7 @@
     ],
     [
      "tapping_solo",
-     "{c}: Solo. Tap, tap, tap!"
+     "{c}: Solo. {a} ends it."
     ],
     [
      "dash",

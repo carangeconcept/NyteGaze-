@@ -343,11 +343,35 @@
   "again": [
    {
     "who": "gaff",
-    "text": "You got paid? Nobody gets paid. Same road, new night. Do it again.",
+    "text": "Look at you. Wear that out there. Same road, new night. Go again.",
     "by": {
-     "dana": "Paid, Dana? Buy shoes. Joking. Same road, new night. Do it again.",
-     "band": "A band that got paid. I've seen it all. New night. Do it again."
+     "dana": "Suits you, Dana. Better than shoes. Same road, new night. Go again.",
+     "band": "Look at you. Wear that on stage. Same road, new night. Go again."
     }
+   }
+  ],
+  "learn": [
+   {
+    "who": "gaff",
+    "text": "Something clicked out there. I saw it. You got better."
+   },
+   {
+    "who": "gaff",
+    "text": "Come to the van and pick what you learned. One thing. Choose loud."
+   }
+  ],
+  "spend": [
+   {
+    "who": "gaff",
+    "text": "That's money. Real money. Don't be sensible with it.",
+    "by": {
+     "dana": "That's money, Dana. Not for shoes. We both know that.",
+     "band": "Look at that. The band has money. Don't be sensible with it."
+    }
+   },
+   {
+    "who": "gaff",
+    "text": "Gear shop. Buy something daft. The dafter, the better it works."
    }
   ]
  },

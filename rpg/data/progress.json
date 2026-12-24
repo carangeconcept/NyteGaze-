@@ -116,22 +116,22 @@
  "slots": {
   "fan": [
    "Sign",
-   "Jacket",
+   "Stage gear",
    "Lucky item"
   ],
   "band": [
-   "Instrument",
-   "Rig",
+   "On your {instrument}",
+   "Stage gear",
    "Lucky item"
   ],
   "bag_labels_fan": [
    "Sign",
-   "Jacket",
+   "Stage",
    "Lucky"
   ],
   "bag_labels_band": [
    "Instr.",
-   "Rig",
+   "Stage",
    "Lucky"
   ],
   "instrument_word": {
@@ -174,11 +174,12 @@
    "stats": {
     "power": 4
    },
-   "perk": null,
+   "perk": "haggle",
    "source": "gear shop",
    "price": 300,
    "art": "yard_sale_sign",
-   "band_name": "Yard Sale {instrument}"
+   "say": "A bargain. So is all the rest.",
+   "color": "#e08a4a"
   },
   {
    "id": 2,
@@ -190,10 +191,12 @@
     "power": 6,
     "speed": 3
    },
-   "perk": null,
+   "perk": "steal",
    "source": "the sixth bus stash you open",
    "price": null,
-   "art": "borrowed_never_returned"
+   "art": "borrowed_never_returned",
+   "say": "I never asked where it's from.",
+   "color": "#c8a0a0"
   },
   {
    "id": 3,
@@ -205,11 +208,12 @@
     "power": 8,
     "energy": 5
    },
-   "perk": null,
+   "perk": "ready",
    "source": "gear shop, second delivery",
    "price": 1000,
    "art": "stage_ready_sign",
-   "band_name": "Stage-Ready {instrument}"
+   "say": "Plug in. It's already warm.",
+   "color": "#ffd248"
   },
   {
    "id": 4,
@@ -221,10 +225,12 @@
     "power": 12,
     "energy": 6
    },
-   "perk": "sustain",
+   "perk": "signature",
    "source": "first venue clear on night 5",
    "price": null,
-   "art": "signature"
+   "art": "signature",
+   "say": "They'll know it's you. Loudly.",
+   "color": "#ffb84a"
   },
   {
    "id": 5,
@@ -235,11 +241,12 @@
    "stats": {
     "health": 10
    },
-   "perk": null,
+   "perk": "snack",
    "source": "gear shop",
    "price": 250,
    "art": "thrift_store_jacket",
-   "band_name": "Lunchbox Amp"
+   "say": "Check the pockets. Seriously.",
+   "color": "#6f9ad0"
   },
   {
    "id": 6,
@@ -251,11 +258,12 @@
     "energy": 10,
     "power": 2
    },
-   "perk": null,
+   "perk": "zips",
    "source": "gear shop",
    "price": 300,
    "art": "jacket_with_too_many_zips",
-   "band_name": "Taped-Up Fuzz Box"
+   "say": "Do one up. Now do the rest.",
+   "color": "#9a90b8"
   },
   {
    "id": 7,
@@ -267,11 +275,12 @@
     "health": 20,
     "power": 4
    },
-   "perk": null,
+   "perk": "spikes",
    "source": "gear shop, second delivery",
    "price": 1100,
    "art": "battle_jacket",
-   "band_name": "The Fridge"
+   "say": "Hug nobody.",
+   "color": "#f0d8c0"
   },
   {
    "id": 8,
@@ -283,11 +292,12 @@
     "energy": 14,
     "speed": 3
    },
-   "perk": "quiet_cable",
+   "perk": "rain",
    "source": "the first Stone scale you solve",
    "price": null,
    "art": "rain_poncho",
-   "band_name": "Wobble Pedal"
+   "say": "Built for festivals. You know.",
+   "color": "#4ac0c8"
   },
   {
    "id": 9,
@@ -299,11 +309,12 @@
     "health": 25,
     "energy": 10
    },
-   "perk": "headroom",
+   "perk": "known",
    "source": "the ninth bus stash you open, on night 5 or higher",
    "price": null,
    "art": "tour_jacket",
-   "band_name": "Wall of Stacks"
+   "say": "People see it and follow.",
+   "color": "#a06ae0"
   },
   {
    "id": 10,
@@ -315,10 +326,12 @@
     "health": 8,
     "speed": 2
    },
-   "perk": null,
+   "perk": "frontdoor",
    "source": "your first venue clear",
    "price": null,
-   "art": "expired_backstage_pass"
+   "art": "expired_backstage_pass",
+   "say": "Expired? Nobody checks.",
+   "color": "#e8c8a8"
   },
   {
    "id": 11,
@@ -330,10 +343,12 @@
     "speed": 3,
     "power": 1
    },
-   "perk": null,
+   "perk": "lucky",
    "source": "gear shop",
    "price": 200,
-   "art": "bent_lucky_pick"
+   "art": "bent_lucky_pick",
+   "say": "Bent in just the right place.",
+   "color": "#3ad0d0"
   },
   {
    "id": 12,
@@ -345,10 +360,12 @@
     "health": 12,
     "speed": 4
    },
-   "perk": null,
+   "perk": "catering",
    "source": "gear shop, second delivery",
    "price": 1000,
-   "art": "laminate_from_a_festival_that_never_happened"
+   "art": "laminate_from_a_festival_that_never_happened",
+   "say": "Backstage food. Forever.",
+   "color": "#ffa03a"
   },
   {
    "id": 13,
@@ -363,7 +380,9 @@
    "perk": "deep_pockets",
    "source": "the third bus stash you open",
    "price": null,
-   "art": "van_air_freshener"
+   "art": "van_air_freshener",
+   "say": "Pine. So they told me.",
+   "color": "#b8a058"
   },
   {
    "id": 14,
@@ -376,46 +395,351 @@
     "speed": 4,
     "health": 10
    },
-   "perk": "moth_luck",
+   "perk": "glow",
    "source": "solve all four kinds of puzzle",
    "price": null,
-   "art": "moth_in_a_jar"
+   "art": "moth_in_a_jar",
+   "say": "Don't open it. It likes you.",
+   "color": "#e8f06a"
+  },
+  {
+   "id": 15,
+   "slot": 2,
+   "tier": 2,
+   "name": "Angry Kazoo",
+   "short": "Angry Kazoo",
+   "stats": {
+    "power": 3
+   },
+   "perk": "honk",
+   "source": "gear shop",
+   "price": 200,
+   "art": "angry_kazoo",
+   "say": "Go on. Blow it. I dare you.",
+   "color": "#eb4658"
+  },
+  {
+   "id": 16,
+   "slot": 2,
+   "tier": 2,
+   "name": "Rubber Chicken",
+   "short": "Rubber Chicken",
+   "stats": {
+    "health": 8
+   },
+   "perk": "scream",
+   "source": "gear shop",
+   "price": 160,
+   "art": "rubber_chicken",
+   "say": "Her name is Denise. Don't ask.",
+   "color": "#ffd648"
+  },
+  {
+   "id": 17,
+   "slot": 2,
+   "tier": 2,
+   "name": "Tip Jar",
+   "short": "Tip Jar",
+   "stats": {
+    "speed": 2
+   },
+   "perk": "tips",
+   "source": "gear shop",
+   "price": 300,
+   "art": "tip_jar",
+   "say": "It pays for itself.",
+   "color": "#ffd65c"
+  },
+  {
+   "id": 18,
+   "slot": 2,
+   "tier": 3,
+   "name": "Disco Ball",
+   "short": "Disco Ball",
+   "stats": {
+    "energy": 8
+   },
+   "perk": "disco",
+   "source": "gear shop",
+   "price": 560,
+   "art": "disco_ball",
+   "say": "Fell off a ceiling. Still spins.",
+   "color": "#ff96d2"
+  },
+  {
+   "id": 19,
+   "slot": 1,
+   "tier": 2,
+   "name": "Fog Machine",
+   "short": "Fog Machine",
+   "stats": {
+    "energy": 8,
+    "speed": 2
+   },
+   "perk": "fog",
+   "source": "gear shop",
+   "price": 440,
+   "art": "fog_machine",
+   "say": "Smells like every show. Ever.",
+   "color": "#b2bae0"
+  },
+  {
+   "id": 20,
+   "slot": 1,
+   "tier": 3,
+   "name": "Amp That Explodes",
+   "short": "Exploding Amp",
+   "stats": {
+    "power": 6
+   },
+   "perk": "amp",
+   "source": "gear shop",
+   "price": 800,
+   "art": "exploding_amp",
+   "say": "It does that. No refunds.",
+   "color": "#ff9628"
+  },
+  {
+   "id": 21,
+   "slot": 1,
+   "tier": 2,
+   "name": "Grandma's Cardigan",
+   "short": "Cardigan",
+   "stats": {
+    "health": 14
+   },
+   "perk": "knit",
+   "source": "gear shop",
+   "price": 360,
+   "art": "grandmas_cardigan",
+   "say": "Made for the last band.",
+   "color": "#f4708e"
+  },
+  {
+   "id": 22,
+   "slot": 0,
+   "tier": 3,
+   "name": "Haunted Sign",
+   "short": "Haunted Sign",
+   "stats": {
+    "power": 6,
+    "energy": 4
+   },
+   "perk": "ghost",
+   "source": "gear shop",
+   "price": 900,
+   "art": "haunted",
+   "say": "Plays by itself. Good taste.",
+   "color": "#a8b0ff",
+   "band_name": "Haunted {instrument}"
+  },
+  {
+   "id": 23,
+   "slot": 0,
+   "tier": 2,
+   "name": "Bubblegum Sign",
+   "short": "Bubblegum Sign",
+   "stats": {
+    "power": 3,
+    "energy": 3
+   },
+   "perk": "gum",
+   "source": "gear shop",
+   "price": 300,
+   "art": "bubblegum",
+   "say": "Mind the strings.",
+   "color": "#ff7ab8",
+   "band_name": "Bubblegum {instrument}"
+  },
+  {
+   "id": 24,
+   "slot": 0,
+   "tier": 3,
+   "name": "Lightning Rod",
+   "short": "Lightning Rod",
+   "stats": {
+    "power": 5,
+    "speed": 2
+   },
+   "perk": "zap",
+   "source": "gear shop",
+   "price": 700,
+   "art": "lightning_rod",
+   "say": "Try it over there, please.",
+   "color": "#ffe25c",
+   "band_name": "Lightning {instrument}"
   }
  ],
  "perks": {
-  "sustain": {
-   "name": "Sustain",
-   "does": "A basic hit in time gives 9 energy.",
+  "haggle": {
+   "name": "Haggler",
+   "does": "Every shop price is a fifth lower.",
    "effect": {
-    "sustain": 2
+    "haggle": 0.8
    }
   },
-  "quiet_cable": {
-   "name": "Quiet Cable",
-   "does": "Your basic attack is 1 quieter.",
+  "steal": {
+   "name": "Sticky fingers",
+   "does": "Every hit in time steals 4 energy.",
    "effect": {
-    "quiet": 1
+    "steal": 4
    }
   },
-  "headroom": {
-   "name": "Headroom",
-   "does": "Loudness falls a quarter faster.",
+  "ready": {
+   "name": "Soundchecked",
+   "does": "Every night starts with your hype half full.",
    "effect": {
+    "ready": 0.5
+   }
+  },
+  "signature": {
+   "name": "Signature sound",
+   "does": "Hype fills half again as fast. Hits in time: 2 more energy.",
+   "effect": {
+    "sustain": 2,
+    "hypeup": 1.5
+   }
+  },
+  "snack": {
+   "name": "Something in the pocket",
+   "does": "Every night you find a free quick item in it.",
+   "effect": {
+    "snack": 1
+   }
+  },
+  "zips": {
+   "name": "So many zips",
+   "does": "The first hit on you does nothing. Zips up again in 4 bars.",
+   "effect": {
+    "zips": 16
+   }
+  },
+  "spikes": {
+   "name": "Studs",
+   "does": "Get hit and everything close takes 24 back.",
+   "effect": {
+    "spikes": 24
+   }
+  },
+  "rain": {
+   "name": "It rolls right off",
+   "does": "Every hit on you does a third less.",
+   "effect": {
+    "rain": 0.34
+   }
+  },
+  "known": {
+   "name": "Word gets round",
+   "does": "Every night starts with 15 people already in the crowd.",
+   "effect": {
+    "known": 15,
     "fall": 1.25
    }
   },
-  "deep_pockets": {
-   "name": "Deep Pockets",
-   "does": "Each quick slot holds one more.",
+  "frontdoor": {
+   "name": "Skip the line",
+   "does": "Door money is a quarter higher.",
    "effect": {
-    "pockets": 1
+    "door": 1.25
    }
   },
-  "moth_luck": {
-   "name": "Moth Luck",
-   "does": "Door money is a tenth higher.",
+  "lucky": {
+   "name": "Every eighth",
+   "does": "Every 8th hit in time is LUCKY: triple damage.",
    "effect": {
+    "lucky": 1
+   }
+  },
+  "catering": {
+   "name": "Catering",
+   "does": "Quick items are ready again in 2 seconds, not 5.",
+   "effect": {
+    "rest": 2
+   }
+  },
+  "deep_pockets": {
+   "name": "Deep pockets",
+   "does": "Each quick slot holds two more.",
+   "effect": {
+    "pockets": 2
+   }
+  },
+  "glow": {
+   "name": "Night light",
+   "does": "Foes near you glow. Everybody hits them a quarter harder.",
+   "effect": {
+    "glow": 84,
     "door": 1.1
+   }
+  },
+  "honk": {
+   "name": "HONK",
+   "does": "Every 4th hit in time it honks: 16 to all near, and they fly.",
+   "effect": {
+    "honk": 16
+   }
+  },
+  "scream": {
+   "name": "It screams",
+   "does": "Get hit and it screams: all near you freeze for two beats.",
+   "effect": {
+    "scream": 2
+   }
+  },
+  "tips": {
+   "name": "Keep the change",
+   "does": "Each retune leaves 2 more Nytecoin. Every tenth leaves 15.",
+   "effect": {
+    "tips": 2
+   }
+  },
+  "disco": {
+   "name": "Beat one",
+   "does": "Hit in time on beat one: four beams of light, 14 each.",
+   "effect": {
+    "disco": 14
+   }
+  },
+  "fog": {
+   "name": "Fog",
+   "does": "{move} leaves fog that freezes and bites for 4.",
+   "effect": {
+    "fog": 4
+   }
+  },
+  "amp": {
+   "name": "Do not stand near it",
+   "does": "Every 5th retune it blows up: 45 to all near. Not you.",
+   "effect": {
+    "amp": 45
+   }
+  },
+  "knit": {
+   "name": "Made with love",
+   "does": "Under half health it knits you up: 3 health every beat.",
+   "effect": {
+    "knit": 3
+   }
+  },
+  "ghost": {
+   "name": "It plays along",
+   "does": "A ghost plays each hit in time again, half as hard.",
+   "effect": {
+    "ghost": 0.5
+   }
+  },
+  "gum": {
+   "name": "Sticky",
+   "does": "Hits in time stick and slow. The third pops: 18 and a stun.",
+   "effect": {
+    "gum": 18
+   }
+  },
+  "zap": {
+   "name": "It jumps",
+   "does": "Retune a foe and lightning jumps to the next: 22. It chains.",
+   "effect": {
+    "zap": 22
    }
   }
  },
@@ -499,7 +823,8 @@
     "speed": 1.2,
     "seconds": 20
    }
-  }
+  },
+  "about_rest": "rest_seconds is shortened by the Festival Laminate (perk catering)."
  },
  "shops": {
   "doors": {
@@ -511,7 +836,7 @@
    "name": "GEAR SHOP",
    "tint": "#f37a26",
    "keeper": "gear_shop",
-   "say": "Loud is good. Louder costs extra.",
+   "say": "Loud is good. Strange is better.",
    "sold": "Wear it loud.",
    "poor": "Come back with more.",
    "bye": "Play it loud out there.",
@@ -519,10 +844,23 @@
     {
      "from_level": 1,
      "items": [
+      16,
+      15,
+      17,
+      23,
+      21,
+      11,
       1,
       5,
-      6,
-      11
+      6
+     ]
+    },
+    {
+     "from_level": 3,
+     "items": [
+      19,
+      18,
+      24
      ]
     },
     {
@@ -532,23 +870,36 @@
       7,
       12
      ]
+    },
+    {
+     "from_level": 5,
+     "items": [
+      20,
+      22
+     ]
     }
-   ]
+   ],
+   "special": {
+    "about": "Tonight's special: one thing you do not own yet, chosen by how many nights you have played.",
+    "off": 0.7
+   },
+   "board": "Loud, strange, or both"
   },
   "merch": {
    "name": "MERCH TABLE",
    "tint": "#cf2ca5",
    "keeper": "merch_table",
-   "say": "Snacks, strings, coffee. Cash only.",
+   "say": "Snacks. Strings. Coffee.",
    "sold": "Good choice.",
    "poor": "Come back with more.",
-   "bye": "Stay hydrated."
+   "bye": "Stay hydrated.",
+   "board": "Snacks and strings"
   },
   "record": {
    "name": "RECORD STORE",
    "tint": "#587df3",
    "keeper": "record_store",
-   "say": "One record a run. Choose well.",
+   "say": "One record a night. Choose well.",
    "sold": "That one's a keeper.",
    "poor": "Come back with more.",
    "bye": "Spin it loud.",
@@ -623,7 +974,8 @@
     "price": 150,
     "from_night": 2,
     "wired": false
-   }
+   },
+   "board": "Music for the van"
   },
   "road": {
    "name": "ROAD MERCHANT",

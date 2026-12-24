@@ -169,6 +169,46 @@
    "reward": "Nytecoin"
   },
   {
+   "id": "learn",
+   "title": "Something clicked",
+   "why": "You got better out there. Pick what you learned.",
+   "goal": {
+    "type": "flag",
+    "flag": "learned"
+   },
+   "where": {
+    "area": "first-stop",
+    "thing": "van"
+   },
+   "objective": "Go to the van",
+   "icon": {
+    "sheet": "ui_icons2",
+    "frame": "power"
+   },
+   "reward": "A talent, for good",
+   "giver": "gaff"
+  },
+  {
+   "id": "spend",
+   "title": "Buy something daft",
+   "why": "Money's no use in a pocket. The shop has a chicken.",
+   "goal": {
+    "type": "flag",
+    "flag": "bought"
+   },
+   "where": {
+    "area": "first-stop",
+    "thing": "gear_shop"
+   },
+   "objective": "Go to the gear shop",
+   "icon": {
+    "sheet": "ui_icons2",
+    "frame": "nytecoin"
+   },
+   "reward": "Whatever you bought",
+   "giver": "gaff"
+  },
+  {
    "id": "again",
    "title": "Go again",
    "why": "Every night is a new road and a harder crowd.",

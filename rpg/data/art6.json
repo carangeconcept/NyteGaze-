@@ -48,7 +48,7 @@
   "gear_icons.png": {
    "size": [
     200,
-    120
+    200
    ],
    "frame": [
     40,
@@ -74,7 +74,17 @@
     "bent_lucky_pick",
     "laminate_from_a_festival_that_never_happened",
     "van_air_freshener",
-    "moth_in_a_jar"
+    "moth_in_a_jar",
+    "angry_kazoo",
+    "rubber_chicken",
+    "tip_jar",
+    "disco_ball",
+    "fog_machine",
+    "exploding_amp",
+    "grandmas_cardigan",
+    "haunted",
+    "bubblegum",
+    "lightning_rod"
    ]
   },
   "potions.png": {
